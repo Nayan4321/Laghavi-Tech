@@ -881,7 +881,7 @@ class Vacanam_Admin {
 							</select>
 							&nbsp; <label><?php esc_html_e( 'Size', 'vacanam-language-switcher' ); ?> <input type="number" min="10" max="60" name="s[flag_size]" value="<?php echo esc_attr( $s['flag_size'] ); ?>" class="small-text" data-preview="flag_size" /> px</label>
 						</td></tr>
-						<tr><th><?php esc_html_e( 'Current language', 'vacanam-language-switcher' ); ?></th><td><label><input type="checkbox" name="s[hide_current]" value="1" <?php checked( $s['hide_current'] ); ?> /> <?php esc_html_e( 'Hide it (show only the other languages)', 'vacanam-language-switcher' ); ?></label></td></tr>
+						<tr><th><?php esc_html_e( 'Current language', 'vacanam-language-switcher' ); ?></th><td><label><input type="checkbox" name="s[hide_current]" value="1" <?php checked( $s['hide_current'] ); ?> /> <?php esc_html_e( 'Hide it (show only the other languages)', 'vacanam-language-switcher' ); ?></label><p class="description"><?php esc_html_e( 'Applies to every switcher: menus, widgets, blocks, Elementor and the floating switcher.', 'vacanam-language-switcher' ); ?></p></td></tr>
 						<tr><th><?php esc_html_e( 'Dropdown opens on', 'vacanam-language-switcher' ); ?></th><td>
 							<label><input type="radio" name="s[open_on]" value="click" <?php checked( $s['open_on'], 'click' ); ?> /> <?php esc_html_e( 'Click', 'vacanam-language-switcher' ); ?></label>
 							&nbsp; <label><input type="radio" name="s[open_on]" value="hover" <?php checked( $s['open_on'], 'hover' ); ?> /> <?php esc_html_e( 'Hover', 'vacanam-language-switcher' ); ?></label></td></tr>
@@ -911,11 +911,13 @@ class Vacanam_Admin {
 					<table class="form-table" role="presentation">
 						<tr><th><?php esc_html_e( 'Show', 'vacanam-language-switcher' ); ?></th><td><label><input type="checkbox" name="f[enabled]" value="1" <?php checked( $f['enabled'] ); ?> /> <?php esc_html_e( 'Show a switcher in a corner of every page', 'vacanam-language-switcher' ); ?></label></td></tr>
 						<tr><th><?php esc_html_e( 'Corner', 'vacanam-language-switcher' ); ?></th><td><select name="f[position]">
-							<option value="bottom-end" <?php selected( $f['position'], 'bottom-end' ); ?>><?php esc_html_e( 'Bottom, end side (right in English, left in Arabic)', 'vacanam-language-switcher' ); ?></option>
-							<option value="bottom-start" <?php selected( $f['position'], 'bottom-start' ); ?>><?php esc_html_e( 'Bottom, start side', 'vacanam-language-switcher' ); ?></option>
-							<option value="top-end" <?php selected( $f['position'], 'top-end' ); ?>><?php esc_html_e( 'Top, end side', 'vacanam-language-switcher' ); ?></option>
-							<option value="top-start" <?php selected( $f['position'], 'top-start' ); ?>><?php esc_html_e( 'Top, start side', 'vacanam-language-switcher' ); ?></option>
-						</select></td></tr>
+							<option value="bottom-end" <?php selected( $f['position'], 'bottom-end' ); ?>><?php esc_html_e( 'Bottom right', 'vacanam-language-switcher' ); ?></option>
+							<option value="bottom-start" <?php selected( $f['position'], 'bottom-start' ); ?>><?php esc_html_e( 'Bottom left', 'vacanam-language-switcher' ); ?></option>
+							<option value="top-end" <?php selected( $f['position'], 'top-end' ); ?>><?php esc_html_e( 'Top right', 'vacanam-language-switcher' ); ?></option>
+							<option value="top-start" <?php selected( $f['position'], 'top-start' ); ?>><?php esc_html_e( 'Top left', 'vacanam-language-switcher' ); ?></option>
+						</select>
+						<p><label><input type="checkbox" name="f[mirror]" value="1" <?php checked( ! empty( $f['mirror'] ) ); ?> /> <?php esc_html_e( 'Move it to the other side in right-to-left languages (Arabic, Hebrew…)', 'vacanam-language-switcher' ); ?></label></p>
+						<p class="description"><?php esc_html_e( 'Leave this off when other buttons (chat, WhatsApp, call) stay in the same corner in every language, so the switcher never covers them.', 'vacanam-language-switcher' ); ?></p></td></tr>
 						<tr><th><?php esc_html_e( 'Style', 'vacanam-language-switcher' ); ?></th><td><select name="f[style]">
 							<option value="dropdown" <?php selected( $f['style'], 'dropdown' ); ?>><?php esc_html_e( 'Dropdown', 'vacanam-language-switcher' ); ?></option>
 							<option value="pills" <?php selected( $f['style'], 'pills' ); ?>><?php esc_html_e( 'Buttons (pills)', 'vacanam-language-switcher' ); ?></option>
@@ -978,6 +980,7 @@ class Vacanam_Admin {
 					'position' => isset( $f['position'] ) && in_array( $f['position'], array( 'bottom-end', 'bottom-start', 'top-end', 'top-start' ), true ) ? $f['position'] : 'bottom-end',
 					'style'    => isset( $f['style'] ) && in_array( $f['style'], array( 'dropdown', 'pills', 'select' ), true ) ? $f['style'] : 'dropdown',
 					'mobile'   => empty( $f['mobile'] ) ? 0 : 1,
+					'mirror'   => empty( $f['mirror'] ) ? 0 : 1,
 				),
 			)
 		);

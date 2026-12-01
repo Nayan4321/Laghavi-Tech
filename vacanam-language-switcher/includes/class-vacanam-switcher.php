@@ -409,6 +409,7 @@ class Vacanam_Switcher {
 				'position' => 'bottom-end',
 				'style'    => 'dropdown',
 				'mobile'   => 1,
+				'mirror'   => 0,
 			),
 			is_array( $saved ) ? $saved : array()
 		);
@@ -423,10 +424,17 @@ class Vacanam_Switcher {
 			return;
 		}
 		$position = in_array( $f['position'], array( 'bottom-end', 'bottom-start', 'top-end', 'top-start' ), true ) ? $f['position'] : 'bottom-end';
-		$html     = self::render(
+		list( $vertical, $side ) = explode( '-', $position );
+		// The corner stays where it was chosen in every language (chat and WhatsApp buttons don't move
+		// either), unless the site asks to mirror it in right-to-left languages.
+		$side = 'end' === $side ? 'right' : 'left';
+		if ( ! empty( $f['mirror'] ) && is_rtl() ) {
+			$side = 'right' === $side ? 'left' : 'right';
+		}
+		$html = self::render(
 			array(
 				'style' => 'select' === $f['style'] ? 'select' : ( 'pills' === $f['style'] ? 'pills' : 'dropdown' ),
-				'class' => 'vacanam-floating vacanam-floating-' . $position . ( empty( $f['mobile'] ) ? ' vacanam-hide-mobile' : '' ),
+				'class' => 'vacanam-floating vacanam-floating-' . $vertical . '-' . $side . ( empty( $f['mobile'] ) ? ' vacanam-hide-mobile' : '' ),
 			)
 		);
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in render().

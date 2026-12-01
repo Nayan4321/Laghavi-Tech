@@ -368,7 +368,15 @@ class Vacanam_Menus {
 				$out[] = self::follow_language( $item );
 				continue;
 			}
-			$s     = self::item_settings( $item->ID );
+			$s = self::item_settings( $item->ID );
+			// "Hide the current language" of this menu item, or of the switcher settings (for every switcher).
+			$global = Vacanam_Settings::get( 'switcher' );
+			if ( ! empty( $s['hide_current'] ) || ( is_array( $global ) && ! empty( $global['hide_current'] ) ) ) {
+				// Only the other languages: one menu item each (a dropdown under the current language
+				// would show the language that should be hidden).
+				$s['hide_current'] = 1;
+				$s['display']      = 'inline';
+			}
 			$langs = Vacanam_Switcher::items( array( 'hide_current' => 'inline' === $s['display'] ? $s['hide_current'] : 0 ) );
 			if ( count( $langs ) < 2 && ! ( 'inline' === $s['display'] && $s['hide_current'] && $langs ) ) {
 				continue;

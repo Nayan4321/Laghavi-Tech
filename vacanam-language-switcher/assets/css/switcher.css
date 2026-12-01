@@ -143,3 +143,20 @@
 /* A language this page is not translated into yet, when shown as not translated. */
 .vacanam-switcher .vacanam-item-missing > .vacanam-link { opacity: .5; }
 .vacanam-switcher .vacanam-item-missing > .vacanam-link:hover { opacity: .8; }
+
+/* Space between flag and name wherever the switcher is shown (menus, page builders and mobile menus
+   that change the link's layout included), in both reading directions. */
+/* Links space them with "gap"; menus that wrap the text in their own element (mobile menus) don't. */
+:not(a) > .vacanam-flag + .vacanam-name { margin-inline-start: 6px !important; }
+
+/* Floating switcher: the chosen corner, the same in every language unless mirrored. */
+.vacanam-floating-bottom-right { bottom: 20px; right: 20px; }
+.vacanam-floating-bottom-left { bottom: 20px; left: 20px; }
+.vacanam-floating-top-right { top: 80px; right: 20px; }
+.vacanam-floating-top-left { top: 80px; left: 20px; }
+.vacanam-floating-bottom-right .vacanam-dropdown > .vacanam-list,
+.vacanam-floating-bottom-left .vacanam-dropdown > .vacanam-list { top: auto; bottom: calc(100% + 6px); }
+.vacanam-floating-bottom-right .vacanam-dropdown > .vacanam-list,
+.vacanam-floating-top-right .vacanam-dropdown > .vacanam-list { left: auto; right: 0; inset-inline-start: auto; inset-inline-end: auto; }
+.vacanam-floating-bottom-left .vacanam-dropdown > .vacanam-list,
+.vacanam-floating-top-left .vacanam-dropdown > .vacanam-list { left: 0; right: auto; inset-inline-start: auto; inset-inline-end: auto; }

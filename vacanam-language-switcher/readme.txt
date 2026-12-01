@@ -4,7 +4,7 @@ Tags: multilingual, language switcher, translation, rtl, arabic
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -163,6 +163,11 @@ Flags: [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis
 7. Settings: addresses, SEO, synchronization.
 
 == Changelog ==
+
+= 1.2.2 =
+* Fixed: "Hide the current language" in the switcher settings now applies to switchers in menus too (they show only the other languages).
+* Fixed: space between the flag and the language name in mobile menus and page-builder menus, in both reading directions.
+* Changed: the floating switcher stays in the corner you choose in every language, so it doesn't cover chat or WhatsApp buttons in right-to-left languages. A new option moves it to the other side in right-to-left languages, if you want that.
 
 = 1.2.1 =
 * New translations are copied from the main-language version, even when the copy is started on another translation (English → Spanish, not Hindi → Spanish).
