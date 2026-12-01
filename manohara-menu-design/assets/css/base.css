@@ -7,6 +7,7 @@
 .mnh li::before,.mnh li::after{content:none}
 .mnh .mnh-link{display:flex;align-items:center;gap:8px;color:var(--mnh-text);text-decoration:none;font-weight:var(--mnh-weight);text-transform:var(--mnh-transform);letter-spacing:var(--mnh-spacing);transition:color var(--mnh-dur) var(--mnh-ease),background-color var(--mnh-dur) var(--mnh-ease);border:0;box-shadow:none;outline-offset:3px}
 .mnh .mnh-link:hover,.mnh .mnh-link:focus-visible,.mnh .mnh-current>.mnh-row>.mnh-link{color:var(--mnh-text-hover)}
+.mnh .mnh-link{font-size:var(--mnh-size)}
 .mnh .mnh-sub .mnh-link{font-size:var(--mnh-sub-size)}
 .mnh.mnh .mnh-link,.mnh.mnh .mnh-link:hover,.mnh.mnh .mnh-link:focus{text-decoration:none;background-image:none}
 .mnh :where(button){appearance:none;border:0;border-radius:0;margin:0;padding:0;font:inherit;line-height:1;cursor:pointer;min-height:0;min-width:0;text-transform:none;letter-spacing:normal;width:auto;height:auto}
