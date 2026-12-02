@@ -2,7 +2,7 @@
 Contributors: nayan4321
 Tags: mobile menu, menu design, responsive menu, elementor menu, hamburger menu
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.3.0
 License: GPLv2 or later

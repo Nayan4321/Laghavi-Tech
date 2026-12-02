@@ -77,8 +77,8 @@
 .mnh-template-desc{color:var(--mnh-a-muted);font-size:12px;line-height:1.45}
 .mnh-more{color:var(--mnh-a-muted);font-style:italic;margin-top:12px}
 .mnh-buttons-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mnh-logo-custom{display:flex;gap:6px;margin:8px 0}
-.mnh-logo-langs{display:block;margin:8px 0}.mnh-logo-langs[hidden]{display:none}.mnh-logo-lang{display:flex;gap:6px;align-items:center;margin:6px 0}.mnh-logo-lang-name{min-inline-size:90px;font-weight:600}
+.mnh-logo-custom{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mnh-logo-custom .mnh-logo-url{flex:1 1 140px;min-width:0;width:auto}
+.mnh-logo-langs{display:block;margin:8px 0}.mnh-logo-langs[hidden]{display:none}.mnh-logo-lang{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0;max-width:100%}.mnh-logo-lang .mnh-logo-url{flex:1 1 140px;min-width:0;width:auto}.mnh-logo-lang-name{min-inline-size:90px;font-weight:600}
 .mnh-override-toggle{margin-bottom:12px}
 .mnh-override{border-inline-start:3px solid var(--mnh-a-accent);padding-inline-start:16px}
 
