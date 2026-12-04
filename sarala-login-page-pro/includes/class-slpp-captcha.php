@@ -59,11 +59,11 @@ class SLPP_Captcha {
 		return array(
 			'turnstile' => array(
 				'label'   => 'Cloudflare Turnstile',
-				'script'  => 'https://challenges.cloudflare.com/turnstile/v0/api.js',
+				'script'  => 'https://challenges.cloudflare.com/turnstile/v0/api.js', // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- The CAPTCHA service's own script and API; they cannot be bundled.
 				'class'   => 'cf-turnstile',
 				'field'   => 'cf-turnstile-response',
-				'verify'  => 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-				'console' => 'https://dash.cloudflare.com/?to=/:account/turnstile',
+				'verify'  => 'https://challenges.cloudflare.com/turnstile/v0/siteverify', // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- The CAPTCHA service's own script and API; they cannot be bundled.
+				'console' => 'https://dash.cloudflare.com/?to=/:account/turnstile', // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- The CAPTCHA service's own script and API; they cannot be bundled.
 			),
 			'recaptcha' => array(
 				'label'   => 'Google reCAPTCHA v2 (checkbox)',

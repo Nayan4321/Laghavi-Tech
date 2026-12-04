@@ -1,18 +1,61 @@
 === Sarala Login Page Pro ===
 Contributors: nayan4321
-Tags: super admin, activity log, admin menu editor, hide blocks, user roles
+Tags: super admin, activity log, password policy, session management, login security
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Pro add-on for Sarala Login Page: 7 more login providers, button styles, CAPTCHA with a backup, encrypted keys, login redirects, a login widget, profile pictures, a protected super admin, an activity log and per-role control.
+Pro add-on for Sarala Login Page: password policy, active sessions, suspicious login alerts, super admin, activity log and more.
 
 == Description ==
 
 Requires the free **Sarala Login Page** plugin. Buy a license at [laghavi.site](https://laghavi.site/).
+
+**Strong passwords**
+
+* Choose the roles that need strong passwords (default: administrators, editors, shop managers and authors) and a minimum length (default 12).
+* Refuses the 1,000 most common passwords (also with numbers or symbols around them) and passwords that contain the username, display name or email name.
+* Checked on the server wherever a password is set: the profile screen, Users > Add New, the reset password screen, sign-up, and WooCommerce's account details, sign-up, checkout and reset password forms. The "Confirm use of weak password" box is hidden for these roles.
+
+**Password expiry (off by default)**
+
+* Passwords of chosen roles expire after a number of days (default 90). When you turn it on, everyone's clock starts that day, so nobody is locked out at once.
+* Logging in with an expired password leads straight to the "choose a new password" screen, with a clear message. The dashboard stays closed until a new password is chosen.
+* The last passwords (default 5) cannot be used again. They are kept only as WordPress password hashes.
+* A reminder email 7 days before a password expires.
+
+**Password reset protection**
+
+* At most 3 reset requests per hour per IP address and per account (you choose the number).
+* The "Lost your password?" form (WordPress and WooCommerce) gives the same answer whether or not the account exists, so it can't be used to find out who has an account.
+* Optionally turn off password reset by email for chosen roles, such as administrators. The site's only administrator can always reset their password.
+* Optionally make reset links expire sooner (default 2 hours when on, instead of WordPress's 24).
+* Users get an email when their password was reset; administrators optionally when a user changes their password. Resets, refused requests and changes appear in the activity log.
+
+**Active sessions and session limits**
+
+* Sarala Login > Active sessions lists everyone who is logged in: role, number of sessions, and for each session the IP address, browser and device, country, login time, last seen and expiry.
+* Log out a single session, all sessions of a user, or everyone except you.
+* Users see their own sessions on their profile and in WooCommerce My Account, with "Log out other devices".
+* Per role (all off by default): devices at the same time (log out the oldest session, or refuse the new login), log out after a number of idle minutes, and a fixed session length in hours.
+* Administrators are never refused: they get their oldest session logged out instead.
+
+**Suspicious login alerts**
+
+* Each user's last 20 login places (country, network and device) are remembered.
+* A login is suspicious when it comes from a new country, from a new network on a new device, from another country than a login less than 2 hours earlier, after many failed attempts, or from an IP address on Transara Pro's malicious list.
+* The chosen administrators (default: all) and the user get an email with the time, IP address, country and device. The user's email has a single-use "This wasn't me" link that logs out all their sessions, makes them choose a new password and alerts the administrators.
+* Optional (off by default): hold a suspicious administrator login until a 6-digit code sent by email is entered.
+* With Transara installed, alerts also go to its webhooks (Slack, Discord, Teams).
+* Sarala Login > Suspicious logins shows the last 100.
+* The country comes from Transara Pro's country database or Cloudflare's CF-IPCountry header (only on requests that really come from Cloudflare). An outside lookup is available but off by default; without a country, the network and device are compared.
+
+**Emergency switch**
+
+* `define( 'SLPP_DISABLE_SECURITY', true );` in wp-config.php switches off the password, session and suspicious login rules at once (for example if email stops working while login codes are on). Your settings are kept.
 
 **More login providers**
 
@@ -134,7 +177,34 @@ Yes. Click "Deactivate on this site" on the Pro license screen, then activate it
 
 Page caching plugins usually serve the same page to every logged-out visitor and skip the cache for logged-in users, so "logged-out visitors" rules and role rules both work. If your cache also serves logged-in users, exclude pages that use role-based blocks.
 
+= Does Pro send data to outside services? =
+
+Only if you turn on "Look up unknown countries with a free outside service" under Sarala Login > Login security (off by default). See External services below.
+
+== External services ==
+
+**Country lookup for suspicious logins (optional, off by default).** When turned on, and the country of a login's IP address is not known from Transara Pro or Cloudflare, the IP address is sent to the service you choose, once per address (the answer is kept for 30 days):
+
+* ipapi.co: `https://ipapi.co/{ip}/country/` – [terms](https://ipapi.co/terms/), [privacy policy](https://ipapi.co/privacy/).
+* ip-api.com: `http://ip-api.com/line/{ip}?fields=countryCode` (the free plan has no HTTPS) – [terms](https://ip-api.com/docs/legal), [privacy policy](https://ip-api.com/docs/legal).
+
+Only the IP address is sent, nothing else about the user. Mention it in your privacy policy if you turn it on.
+
+**License server.** The license key, the site address and the plugin version are sent to laghavi.site to activate the license and check for updates.
+
+== Privacy ==
+
+For the new security features Pro stores, on your own site: each user's last 20 login places (IP address, country, network and device), the time of their last password change, hashes of their last passwords (when password expiry is on), and a list of the last 100 suspicious logins. Sessions keep a "last seen" time and country next to WordPress's own session data. Everything is removed when Pro is deleted.
+
 == Changelog ==
+
+= 1.4.0 =
+* New: strong passwords per role: minimum length, the 1,000 most common passwords refused, no username, name or email in the password. Checked on WordPress and WooCommerce forms.
+* New: password expiry per role (off by default) with a "choose a new password" screen at login, no reuse of the last passwords, and reminder emails.
+* New: password reset protection: rate limits per IP and per account, the same answer for unknown accounts, reset by email off for chosen roles, shorter reset links, and emails when a password was reset or changed.
+* New: Active sessions screen, sessions on the profile and My Account, and per-role limits for devices at the same time, idle time and session length.
+* New: suspicious login alerts (new country, new network and device, impossible travel, many failed attempts, malicious IP) by email, with a "This wasn't me" link, optional email codes for administrators, Transara webhooks and a Suspicious logins screen.
+* New: security events in the activity log, and the SLPP_DISABLE_SECURITY emergency switch.
 
 = 1.3.1 =
 * The daily license check is scheduled once WordPress is ready, so other plugins (such as WooCommerce) no longer load their translations too early.

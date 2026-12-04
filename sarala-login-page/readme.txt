@@ -4,7 +4,7 @@ Tags: social login, google login, limit login attempts, hide login, woocommerce 
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,10 @@ After 5 failed logins within 15 minutes (you choose the numbers), the IP address
 **Force password reset**
 
 Make passwords expire after a number of days you choose (for example 90), for every role or only the ones you pick. When a password is too old, the login is refused and the user is emailed a link to choose a new one. Existing users start counting from their next login, so nobody is locked out the moment you switch it on.
+
+**Want more? Sarala Login Page Pro**
+
+A separate paid add-on (nothing in this plugin is locked). It adds strong passwords per role, password expiry with reminders and no password reuse, password reset protection, an Active sessions screen with per-role session limits, suspicious login alerts with a "This wasn't me" link, login page templates, login redirects, a login widget, a super admin, a user activity log and per-role restrictions. See Sarala Login > Pro features.
 
 **Built to be safe**
 
@@ -181,6 +185,9 @@ The plugin stores the visitor's provider account ID and email on their WordPress
 5. Connected accounts on the user's profile.
 
 == Changelog ==
+
+= 1.2.2 =
+* The Pro features screen lists Pro's new password policy, active sessions and suspicious login alerts.
 
 = 1.2.1 =
 * A "Works great with" box on Sarala's screens suggests Rinnovo Subscriptions & Licenses and Performance Insight for WooCommerce, with Install / Activate buttons that use WordPress's own installer. Only for admins who can install plugins, only for plugins not active yet, and each suggestion can be dismissed.

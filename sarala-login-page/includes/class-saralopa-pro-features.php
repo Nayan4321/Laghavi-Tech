@@ -122,6 +122,34 @@ class SARALOPA_Pro_Features {
 					__( 'Blocked redirects: addresses nobody is ever sent to after logging in or out', 'sarala-login-page' ),
 				),
 			),
+			__( 'Password policy', 'sarala-login-page' )   => array(
+				__( 'Strong, fresh passwords for the accounts that matter.', 'sarala-login-page' ),
+				array(
+					__( 'Strong passwords per role: minimum length, the 1,000 most common passwords refused, no username, name or email inside', 'sarala-login-page' ),
+					__( 'Checked on WordPress and WooCommerce forms: profile, sign-up, checkout and reset password', 'sarala-login-page' ),
+					__( 'Password expiry per role with a "choose a new password" screen at login, reminder emails and no reuse of the last passwords', 'sarala-login-page' ),
+					__( 'Reset protection: rate limits per IP and account, the same answer for unknown accounts, shorter reset links, reset by email off for chosen roles', 'sarala-login-page' ),
+					__( 'Emails when a password was reset or changed', 'sarala-login-page' ),
+				),
+			),
+			__( 'Active sessions', 'sarala-login-page' )   => array(
+				__( 'See who is logged in where, and end any session.', 'sarala-login-page' ),
+				array(
+					__( 'Every logged-in user with IP address, browser and device, country, login time and last seen', 'sarala-login-page' ),
+					__( 'Log out one session, all sessions of a user, or everyone except you', 'sarala-login-page' ),
+					__( 'Users see their own sessions on their profile and in My Account, with "Log out other devices"', 'sarala-login-page' ),
+					__( 'Per role: devices at the same time, log out after idle time, and a fixed session length', 'sarala-login-page' ),
+				),
+			),
+			__( 'Suspicious login alerts', 'sarala-login-page' ) => array(
+				__( 'Know right away when an account is used from somewhere new.', 'sarala-login-page' ),
+				array(
+					__( 'Flags logins from a new country, a new network and device, "impossible travel", after many failed attempts or from a malicious IP', 'sarala-login-page' ),
+					__( 'Emails the administrators and the user, with a "This wasn\'t me" link that logs out every session and asks for a new password', 'sarala-login-page' ),
+					__( 'Optional email code before a suspicious administrator login goes through', 'sarala-login-page' ),
+					__( 'Alerts also reach Transara\'s Slack, Discord and Teams webhooks', 'sarala-login-page' ),
+				),
+			),
 			__( 'Super admin', 'sarala-login-page' )       => array(
 				__( 'You stay the owner of the site, even with other administrators.', 'sarala-login-page' ),
 				array(
@@ -204,7 +232,7 @@ class SARALOPA_Pro_Features {
 				<div>
 					<span class="saralopa-pro__badge"><?php esc_html_e( 'Sarala Login Page Pro', 'sarala-login-page' ); ?></span>
 					<h1><?php esc_html_e( 'Make your login page yours', 'sarala-login-page' ); ?></h1>
-					<p><?php esc_html_e( 'Everything in the free plugin keeps working. Pro is an add-on that adds login page templates with your brand, login redirects per role, a login widget, a super admin, a user activity log and per-role restrictions.', 'sarala-login-page' ); ?></p>
+					<p><?php esc_html_e( 'Everything in the free plugin keeps working. Pro is an add-on that adds login page templates with your brand, strong passwords and password expiry, active sessions with session limits, suspicious login alerts, login redirects per role, a login widget, a super admin, a user activity log and per-role restrictions.', 'sarala-login-page' ); ?></p>
 					<p><a class="button button-hero saralopa-pro__cta" href="<?php echo esc_url( self::url( 'features-top' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Get Pro – from USD 54 / year', 'sarala-login-page' ); ?></a></p>
 				</div>
 			</div>
@@ -249,6 +277,6 @@ class SARALOPA_Pro_Features {
 		if ( self::pro_active() ) {
 			return;
 		}
-		echo '<div class="saralopa-card saralopa-pro-note"><h2>' . esc_html__( 'Want your own login page design?', 'sarala-login-page' ) . '</h2><p>' . esc_html__( 'Sarala Login Page Pro adds five login page templates with your logo, colours and texts, login redirects per role, an AJAX login widget, a super admin, a user activity log and per-role restrictions.', 'sarala-login-page' ) . '</p><p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=' . self::PAGE ) ) . '">' . esc_html__( 'See the Pro features', 'sarala-login-page' ) . '</a></p></div>';
+		echo '<div class="saralopa-card saralopa-pro-note"><h2>' . esc_html__( 'Want your own login page design?', 'sarala-login-page' ) . '</h2><p>' . esc_html__( 'Sarala Login Page Pro adds five login page templates with your logo, colours and texts, strong passwords and password expiry, active sessions, suspicious login alerts, login redirects per role, an AJAX login widget, a super admin, a user activity log and per-role restrictions.', 'sarala-login-page' ) . '</p><p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=' . self::PAGE ) ) . '">' . esc_html__( 'See the Pro features', 'sarala-login-page' ) . '</a></p></div>';
 	}
 }

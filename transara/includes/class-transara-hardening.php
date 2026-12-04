@@ -208,6 +208,11 @@ class Transara_Hardening {
 	 * @return string
 	 */
 	public static function login_error( $error ) {
+		// Only the log-in form itself; reset, sign-up and password rules (for example Sarala's) keep their own message.
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only reads which screen this is.
+		if ( 'login' !== $action ) {
+			return $error;
+		}
 		if ( false !== stripos( (string) $error, 'password' ) || false !== stripos( (string) $error, 'username' ) || false !== stripos( (string) $error, 'email' ) ) {
 			return __( '<strong>Error:</strong> The username or password is not correct.', 'transara' );
 		}

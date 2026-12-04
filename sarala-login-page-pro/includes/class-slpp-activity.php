@@ -192,6 +192,26 @@ class SLPP_Activity {
 			'page_view'          => array( 'views', __( 'Viewed %s', 'sarala-login-page-pro' ) ),
 			/* translators: %s: admin screen. */
 			'admin_view'         => array( 'views', __( 'Opened admin screen %s', 'sarala-login-page-pro' ) ),
+			'password_reset'           => array( 'security', __( 'Reset their password', 'sarala-login-page-pro' ) ),
+			/* translators: %s: user's name. */
+			'password_changed'         => array( 'security', __( 'Changed the password of %s', 'sarala-login-page-pro' ) ),
+			'password_reset_requested' => array( 'security', __( 'Asked for a password reset link', 'sarala-login-page-pro' ) ),
+			/* translators: %s: reason. */
+			'password_reset_blocked'   => array( 'security', __( 'Password reset request refused: %s', 'sarala-login-page-pro' ) ),
+			'password_expired'         => array( 'security', __( 'Was asked to choose a new password (expired or reset)', 'sarala-login-page-pro' ) ),
+			/* translators: %s: user's name. */
+			'session_ended'            => array( 'security', __( 'Ended a session of %s', 'sarala-login-page-pro' ) ),
+			/* translators: %s: user's name, or "everyone". */
+			'sessions_ended'           => array( 'security', __( 'Logged out all sessions of %s', 'sarala-login-page-pro' ) ),
+			/* translators: %s: number of sessions. */
+			'session_limit'            => array( 'security', __( 'Too many devices: logged out %s', 'sarala-login-page-pro' ) ),
+			'session_idle'             => array( 'security', __( 'Logged out after being idle', 'sarala-login-page-pro' ) ),
+			/* translators: %s: reason. */
+			'login_refused'            => array( 'security', __( 'Login refused: %s', 'sarala-login-page-pro' ) ),
+			/* translators: %s: reasons. */
+			'suspicious_login'         => array( 'security', __( 'Suspicious login: %s', 'sarala-login-page-pro' ) ),
+			'login_verified'           => array( 'security', __( 'Confirmed a suspicious login with the emailed code', 'sarala-login-page-pro' ) ),
+			'not_me'                   => array( 'security', __( 'Reported a login with "This wasn\'t me"', 'sarala-login-page-pro' ) ),
 		);
 	}
 
@@ -208,6 +228,7 @@ class SLPP_Activity {
 			'site'        => __( 'Plugins, themes & settings', 'sarala-login-page-pro' ),
 			'woocommerce' => __( 'WooCommerce', 'sarala-login-page-pro' ),
 			'views'       => __( 'Page views', 'sarala-login-page-pro' ),
+			'security'    => __( 'Security', 'sarala-login-page-pro' ),
 		);
 	}
 
