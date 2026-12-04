@@ -18,3 +18,4 @@
 .trp-waf-filters label { margin-right: 6px; }
 .trp-waf-log .trp-waf-req { max-width: 380px; word-break: break-all; }
 .trp-waf-log code { word-break: break-all; }
+.trp-waf-log td:nth-child(2) code { white-space: nowrap; }
