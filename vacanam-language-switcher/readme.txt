@@ -4,7 +4,7 @@ Tags: multilingual, language switcher, translation, rtl, arabic
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -163,6 +163,11 @@ Flags: [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis
 7. Settings: addresses, SEO, synchronization.
 
 == Changelog ==
+
+= 1.3.0 =
+* New: Languages › Upgrade to Pro shows what Vacanam Language Switcher Pro adds (hidden when Pro is active).
+* New: a short review request 7 days after install; "Maybe later" asks again 7 days later, "I already did" hides it for good.
+* New: "Works great with" box on Vacanam's screens recommending Sarala Login Page, Aarye Marketing Addon, Rinnovo Subscriptions & Licenses and Performance Insight for WooCommerce. Each card can be dismissed.
 
 = 1.2.2 =
 * Fixed: "Hide the current language" in the switcher settings now applies to switchers in menus too (they show only the other languages).
