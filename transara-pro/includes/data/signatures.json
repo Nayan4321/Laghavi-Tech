@@ -1,0 +1,204 @@
+{
+	"version": "2026.12.1",
+	"signatures": [
+		{
+			"name": "Backdoor: function name taken from visitor data",
+			"regex": "/\\$[a-z_]\\w{0,20}\\s*\\(\\s*\\$_(POST|GET|REQUEST|COOKIE)\\s*\\[[^\\]]{1,40}\\]\\s*\\)\\s*;/i",
+			"severity": "medium"
+		},
+		{
+			"name": "Backdoor: preg_replace_callback with visitor data",
+			"regex": "/preg_replace_callback\\s*\\(\\s*[^,;]{1,200},\\s*\\$_(POST|GET|REQUEST|COOKIE)\\s*\\[/i",
+			"severity": "high"
+		},
+		{
+			"name": "Backdoor: create_function with visitor data",
+			"regex": "/create_function\\s*\\([^;]{0,200}\\$_(POST|GET|REQUEST|COOKIE)/i",
+			"severity": "high"
+		},
+		{
+			"name": "Backdoor: code run when a cookie or header is sent",
+			"regex": "/\\b(eval|assert)\\s*\\([^;]{0,120}\\$_(COOKIE|SERVER\\s*\\[\\s*[\\\"']HTTP_[A-Z0-9_]+[\\\"']\\s*\\])/i",
+			"severity": "high"
+		},
+		{
+			"name": "Backdoor: code decoded from a cookie or header",
+			"regex": "/base64_decode\\s*\\(\\s*\\$_(COOKIE|SERVER\\s*\\[\\s*[\\\"']HTTP_[A-Z0-9_]+[\\\"']\\s*\\])[^;]{0,200};[^;]{0,200}\\b(eval|assert|create_function|include|require)\\b/i",
+			"severity": "high"
+		},
+		{
+			"name": "Backdoor: includes a file that is not PHP",
+			"regex": "/\\b(include|require)(_once)?(\\s*\\(\\s*|\\s+)[^;\\n]{0,160}\\.(ico|png|jpe?g|gif|bmp|txt|log)[\\\"']\\s*\\)?\\s*;/i",
+			"severity": "high"
+		},
+		{
+			"name": "Backdoor: obfuscated include path",
+			"regex": "/@include\\s*\\(?\\s*[\\\"'](\\\\\\\\x[0-9a-f]{2}|\\\\\\\\[0-7]{3}){6,}/i",
+			"severity": "high"
+		},
+		{
+			"name": "Backdoor: creates an administrator account",
+			"regex": "/wp_(insert|create)_user\\s*\\([^;]{0,400}[\\\"']administrator[\\\"']/is",
+			"severity": "medium"
+		},
+		{
+			"name": "Backdoor: sets PHP to run a file before every page",
+			"regex": "/ini_set\\s*\\(\\s*[\\\"']auto_(prepend|append)_file[\\\"']/i",
+			"severity": "medium"
+		},
+		{
+			"name": "Obfuscation: long chr() chain",
+			"regex": "/(chr\\s*\\(\\s*\\d{2,3}\\s*\\)\\s*\\.\\s*){10,}/i",
+			"severity": "medium"
+		},
+		{
+			"name": "Obfuscation: hex code packed with pack()",
+			"regex": "/pack\\s*\\(\\s*[\\\"']H\\*[\\\"']\\s*,\\s*[\\\"'][0-9a-f]{60,}[\\\"']/i",
+			"severity": "medium"
+		},
+		{
+			"name": "Obfuscation: nested decode functions run as code",
+			"regex": "/\\b(eval|assert)\\s*\\(\\s*\\$[a-z_]\\w*\\s*\\(\\s*\\$[a-z_]\\w*\\s*\\(/i",
+			"severity": "medium"
+		},
+		{
+			"name": "Obfuscation: gzinflate/str_rot13 chain",
+			"regex": "/(gzinflate|gzuncompress|gzdecode)\\s*\\(\\s*(str_rot13|strrev|base64_decode)\\s*\\(\\s*(str_rot13|strrev|base64_decode)\\s*\\(/i",
+			"severity": "high"
+		},
+		{
+			"name": "Obfuscation: code hidden in $GLOBALS arrays",
+			"regex": "/\\$GLOBALS\\s*\\[\\s*[\\\"'][a-z0-9_]{1,12}[\\\"']\\s*\\]\\s*\\[\\s*\\d+\\s*\\]\\s*\\(\\s*\\$GLOBALS\\s*\\[/i",
+			"severity": "medium"
+		},
+		{
+			"name": "Obfuscation: very long encoded string in a variable",
+			"regex": "/\\$[a-z_]\\w*\\s*=\\s*[\\\"'][A-Za-z0-9+\\/=]{8000,}[\\\"']\\s*;/",
+			"severity": "medium"
+		},
+		{
+			"name": "Known web shell",
+			"regex": "/(wso_version|Alfa_?Shell|AnonymousFox|0byt3m1n1|Mini Shell|leafmailer|marijuana shell|Sh3ll Uploader)/i",
+			"severity": "high"
+		},
+		{
+			"name": "JavaScript: runs encoded code (new Function + atob)",
+			"regex": "/new\\s+Function\\s*\\(\\s*(atob|unescape|decodeURIComponent\\s*\\(\\s*escape)\\s*\\(/i",
+			"severity": "high"
+		},
+		{
+			"name": "JavaScript: encoded redirect",
+			"regex": "/(window|document|top|self)\\.location(\\.href)?\\s*=\\s*(atob|unescape|String\\.fromCharCode)\\s*\\(/i",
+			"severity": "high"
+		},
+		{
+			"name": "JavaScript: character-code chain that changes the page address",
+			"regex": "/String\\.fromCharCode\\s*\\((\\s*\\d{2,3}\\s*,){12,}[^;]{0,400}(window|document|top)\\.location/is",
+			"severity": "high"
+		},
+		{
+			"name": "JavaScript: loads a script from an encoded address",
+			"regex": "/createElement\\s*\\(\\s*[\\\"']script[\\\"']\\s*\\)[^;]{0,200};[^;]{0,200}\\.src\\s*=\\s*(atob|unescape|String\\.fromCharCode)\\s*\\(/is",
+			"severity": "high"
+		},
+		{
+			"name": "JavaScript: NDSW/NDSJ injection",
+			"regex": "/if\\s*\\(\\s*typeof\\s+nds[wj]\\s*===?\\s*[\\\"']undefined[\\\"']\\s*\\)/i",
+			"severity": "high"
+		},
+		{
+			"name": "JavaScript: known malicious domain",
+			"regex": "/(trackstatisticsss|collectfasttracks|lowerbeforwarden|stay\\.linestoget|dragonforseasons|gotosecond2\\.com|letsmakeparty3\\.ga)/i",
+			"severity": "high"
+		},
+		{
+			"name": "JavaScript: card skimmer sending form data",
+			"regex": "/new\\s+Image\\s*\\(\\s*\\)\\s*\\.src\\s*=\\s*[^;]{0,200}(btoa|encodeURIComponent)\\s*\\(\\s*(JSON\\.stringify|document\\.forms)/i",
+			"severity": "medium"
+		},
+		{
+			"name": "JavaScript: card fields read and encoded",
+			"regex": "/[\\\"'#](cc_?number|card_?number|cardnumber|cc-number|cvv2?|cvc)[\\\"'][^;]{0,400}\\b(btoa|atob)\\s*\\(/i",
+			"severity": "medium"
+		}
+	],
+	"mu_plugins_known": [
+		"wpengine",
+		"wpe-",
+		"kinsta",
+		"endurance",
+		"sso.php",
+		"object-cache",
+		"wp-rocket",
+		"elementor-safe-mode",
+		"health-check",
+		"wordfence",
+		"jetpack",
+		"redis",
+		"wpcomsh",
+		"gd-system-plugin",
+		"sg-cachepress",
+		"sg-security",
+		"siteground",
+		"bluehost",
+		"hostinger",
+		"litespeed",
+		"wp-stack-cache",
+		"pantheon",
+		"breeze",
+		"query-monitor",
+		"installatron",
+		"mojo",
+		"00-",
+		"000-",
+		"load.php",
+		"local-by-flywheel",
+		"flywheel",
+		"cloudways",
+		"pressable",
+		"wpmudev",
+		"wp-cli",
+		"atomic",
+		"dreamhost",
+		"imh-",
+		"nexcess",
+		"savvii",
+		"rocket",
+		"autoptimize",
+		"perfmatters",
+		"freesoul",
+		"plugin-organizer",
+		"wp-smtp",
+		"w3tc",
+		"wpmu",
+		"defender",
+		"ithemes",
+		"solid",
+		"sucuri",
+		"malcare",
+		"blogvault",
+		"managewp",
+		"infinitewp",
+		"wp-umbrella",
+		"mainwp",
+		"godaddy",
+		"wpaas",
+		"starter",
+		"bh-",
+		"system-plugin",
+		"transara"
+	],
+	"prepend_known": [
+		"wordfence-waf.php",
+		"malcare-waf.php",
+		"bv-waf.php",
+		"ninjafirewall",
+		"sucuri",
+		"aios-bootstrap.php",
+		"bbwaf",
+		"defender",
+		"shield",
+		"wp-defender",
+		"litespeed"
+	]
+}
