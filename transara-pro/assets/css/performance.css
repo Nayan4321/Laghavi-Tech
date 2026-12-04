@@ -1,0 +1,6 @@
+/* Transara Pro: Performance screen (visitor speed, slow plugins, object cache). */
+.trp-side { position:sticky; top:46px; display:flex; flex-direction:column; gap:2px; background:#fff; border:1px solid var(--t-line,#e3e6ee); border-radius:12px; padding:8px; }
+.trp-side a { padding:8px 10px; border-radius:8px; text-decoration:none; color:#1d2327; }
+.trp-side a:hover, .trp-side a.is-on { background:#eef2ff; color:var(--t-brand,#4f46e5); }
+.trp-perf .transara-table td .description { font-size:12px; }
+@media (max-width:960px) { .trp-side { position:static; flex-direction:row; flex-wrap:wrap; } }

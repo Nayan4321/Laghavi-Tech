@@ -1,0 +1,20 @@
+/* Transara Pro: firewall screen. */
+.trp-fw-tabs { margin: 8px 0 4px; }
+.trp-waf-wide { grid-column: span 2; }
+.trp-waf-chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 4px 0; border-bottom: 1px solid #dcdcde; }
+.trp-waf-bar { flex: 1; display: flex; flex-direction: column-reverse; height: 100%; min-width: 4px; }
+.trp-waf-bar i { display: block; width: 100%; }
+.trp-waf-bar i.b, .trp-waf-key.b { background: #d63638; }
+.trp-waf-bar i.l, .trp-waf-key.l { background: #dba617; }
+.trp-waf-key { display: inline-block; width: 10px; height: 10px; vertical-align: middle; }
+.trp-waf-alert { border-left: 4px solid #d63638; }
+.trp-waf-groups td { vertical-align: top; }
+.trp-waf-groups .description { margin: 2px 0 0; }
+.trp-waf-off td { opacity: .55; }
+.trp-waf-actions { white-space: nowrap; }
+.trp-waf-delete { color: #b32d2e; }
+.trp-waf-err { color: #b32d2e; }
+.trp-waf-filters { margin: 12px 0; }
+.trp-waf-filters label { margin-right: 6px; }
+.trp-waf-log .trp-waf-req { max-width: 380px; word-break: break-all; }
+.trp-waf-log code { word-break: break-all; }
