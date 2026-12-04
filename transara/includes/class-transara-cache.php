@@ -463,13 +463,31 @@ class Transara_Cache {
 	 * @return bool
 	 */
 	private static function skip_optimise() {
-		$off = isset( $_GET['transara'] ) && 'off' === $_GET['transara'] && current_user_can( 'manage_options' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only switch for administrators to compare a page.
+		$off = ( isset( $_GET['transara'] ) && 'off' === $_GET['transara'] && current_user_can( 'manage_options' ) ) || self::builder_preview(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only switch for administrators to compare a page.
 		/**
 		 * Skip all optimisations for this request.
 		 *
 		 * @param bool $off Skip.
 		 */
 		return (bool) apply_filters( 'transara_skip_optimise', $off );
+	}
+
+	/**
+	 * A page builder is showing the page inside its editor (Elementor, Beaver Builder, Divi, Bricks, Oxygen,
+	 * Brizy, WPBakery, Thrive, Breakdance, Visual Composer). Never optimise or cache those: the editor needs the
+	 * page exactly as WordPress makes it.
+	 *
+	 * @return bool
+	 */
+	public static function builder_preview() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only checks whether these keys are present.
+		foreach ( array( 'elementor-preview', 'elementor_library', 'fl_builder', 'et_fb', 'bricks', 'ct_builder', 'oxygen_iframe', 'brizy-edit-iframe', 'vc_editable', 'vcv-editable', 'tve', 'breakdance_iframe', 'preview_id' ) as $key ) {
+			if ( isset( $_GET[ $key ] ) ) {
+				return true;
+			}
+		}
+		// phpcs:enable
+		return false;
 	}
 
 	/**
@@ -481,7 +499,7 @@ class Transara_Cache {
 		if ( ! defined( 'TRANSARA_CACHE_FILE' ) || ( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE ) || 200 !== http_response_code() ) {
 			return false;
 		}
-		if ( is_404() || is_search() || is_preview() || is_customize_preview() || ( is_singular() && post_password_required() ) ) {
+		if ( is_404() || is_search() || is_preview() || is_customize_preview() || self::builder_preview() || ( is_singular() && post_password_required() ) ) {
 			return false;
 		}
 		if ( is_user_logged_in() && ! Transara_Settings::on( 'cache_logged_in' ) ) {
