@@ -115,6 +115,9 @@ class TRP_Webp {
 		if ( ! is_file( $file ) || ( is_file( $dest ) && filemtime( $dest ) >= filemtime( $file ) ) ) {
 			return is_file( $dest );
 		}
+		if ( self::is_animated( $file ) ) {
+			return false;
+		}
 		$editor = wp_get_image_editor( $file );
 		if ( is_wp_error( $editor ) ) {
 			return false;
@@ -130,6 +133,43 @@ class TRP_Webp {
 			return false;
 		}
 		return true;
+	}
+
+	/**
+	 * Whether a PNG is animated (APNG): converting it would keep only the first frame.
+	 *
+	 * @param string $file File.
+	 * @return bool
+	 */
+	public static function is_animated( $file ) {
+		if ( ! preg_match( '/\.png$/i', $file ) ) {
+			return false;
+		}
+		$fh = @fopen( $file, 'rb' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Reads the chunk headers only; unreadable files return false.
+		if ( ! $fh ) {
+			return false;
+		}
+		$found = false;
+		if ( "\x89PNG\r\n\x1a\n" === fread( $fh, 8 ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- Chunk headers.
+			// The animation chunk (acTL) comes before the first image data chunk (IDAT).
+			for ( $i = 0; $i < 64; $i++ ) {
+				$head = fread( $fh, 8 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- Chunk headers.
+				if ( 8 !== strlen( (string) $head ) ) {
+					break;
+				}
+				$len  = unpack( 'N', substr( $head, 0, 4 ) );
+				$type = substr( $head, 4, 4 );
+				if ( 'acTL' === $type ) {
+					$found = true;
+					break;
+				}
+				if ( 'IDAT' === $type || 'IEND' === $type || fseek( $fh, $len[1] + 4, SEEK_CUR ) < 0 ) {
+					break;
+				}
+			}
+		}
+		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Pairs with fopen above.
+		return $found;
 	}
 
 	/**
@@ -252,38 +292,92 @@ class TRP_Webp {
 	 */
 
 	/**
-	 * WebP address of an uploads image, when the copy exists.
+	 * Formats offered in <picture>, best first: extension => MIME type. Transara Pro's AVIF module adds
+	 * AVIF in front of WebP through the trp_image_formats filter, so one <picture> carries both.
+	 *
+	 * @return array
+	 */
+	public static function formats() {
+		$formats = Transara_Settings::on( 'trp_webp_serve' ) ? array( 'webp' => 'image/webp' ) : array();
+		/**
+		 * Image formats offered in <picture>, best first.
+		 *
+		 * @param array $formats extension => MIME type.
+		 */
+		$formats = (array) apply_filters( 'trp_image_formats', $formats );
+		return array_filter(
+			$formats,
+			static function ( $mime, $ext ) {
+				return is_string( $mime ) && preg_match( '/^[a-z0-9]+$/', (string) $ext );
+			},
+			ARRAY_FILTER_USE_BOTH
+		);
+	}
+
+	/**
+	 * Address of the copy of an uploads image in another format (file.jpg.webp), when the copy exists.
 	 *
 	 * @param string $url Image address.
+	 * @param string $ext Extension of the copy (webp, avif).
 	 * @return string
 	 */
-	private static function webp_url( $url ) {
+	public static function alt_url( $url, $ext = 'webp' ) {
 		static $base = null;
 		if ( null === $base ) {
 			$up   = wp_get_upload_dir();
 			$base = array( set_url_scheme( $up['baseurl'], 'https' ), set_url_scheme( $up['baseurl'], 'http' ), $up['basedir'] );
 		}
 		$clean = strtok( html_entity_decode( $url ), '?' );
-		if ( ! preg_match( '/\.(jpe?g|png)$/i', $clean ) ) {
+		if ( ! preg_match( '/\.(jpe?g|png)$/i', (string) $clean ) ) {
 			return '';
 		}
 		foreach ( array( $base[0], $base[1] ) as $prefix ) {
 			if ( 0 === strpos( $clean, $prefix ) ) {
 				$file = $base[2] . substr( $clean, strlen( $prefix ) );
-				return is_file( $file . '.webp' ) ? $url . '.webp' : '';
+				return is_file( $file . '.' . $ext ) ? $clean . '.' . $ext : '';
 			}
 		}
 		return '';
 	}
 
 	/**
-	 * Wrap images that have WebP copies in <picture>.
+	 * The srcset of one format for an image: every candidate in that format, or just the main image
+	 * when some sizes have no copy.
+	 *
+	 * @param string $src    Image address.
+	 * @param string $srcset The image's srcset ('' when none).
+	 * @param string $ext    Extension of the copies.
+	 * @return array|null [ srcset, whether it is the full responsive set ], or null when there is no copy.
+	 */
+	private static function source_set( $src, $srcset, $ext ) {
+		$main = self::alt_url( $src, $ext );
+		if ( '' === $main ) {
+			return null;
+		}
+		if ( '' === $srcset ) {
+			return array( $main, false );
+		}
+		$items = array();
+		foreach ( explode( ',', $srcset ) as $item ) {
+			$bits = preg_split( '/\s+/', trim( $item ), 2 );
+			$alt  = self::alt_url( $bits[0], $ext );
+			if ( '' === $alt ) {
+				return array( $main, false );
+			}
+			$items[] = $alt . ( isset( $bits[1] ) ? ' ' . $bits[1] : '' );
+		}
+		return array( implode( ', ', $items ), true );
+	}
+
+	/**
+	 * Wrap images that have WebP (or AVIF) copies in one <picture>, best format first.
 	 *
 	 * @param string $html Page.
 	 * @return string
 	 */
 	public static function rewrite( $html ) {
-		if ( ! Transara_Settings::on( 'trp_webp_serve' ) || false === stripos( $html, '<img' ) ) {
+		$formats = self::formats();
+		if ( ! $formats || false === stripos( $html, '<img' ) ) {
 			return $html;
 		}
 		// Leave images already inside <picture> alone.
@@ -294,60 +388,49 @@ class TRP_Webp {
 			}
 			$parts[ $i ] = preg_replace_callback(
 				'#<img\b[^>]*>#i',
-				static function ( $m ) {
+				static function ( $m ) use ( $formats ) {
 					$tag = $m[0];
 					if ( ! preg_match( '#\ssrc=(["\'])([^"\']+)\1#i', $tag, $src ) ) {
 						return $tag;
 					}
-					$webp = self::webp_url( $src[2] );
-					if ( '' === $webp ) {
-						return $tag;
-					}
-					$srcset = $webp;
-					if ( preg_match( '#\ssrcset=(["\'])([^"\']+)\1#i', $tag, $set ) ) {
-						$items = array();
-						foreach ( explode( ',', $set[2] ) as $item ) {
-							$bits = preg_split( '/\s+/', trim( $item ), 2 );
-							$w    = self::webp_url( $bits[0] );
-							if ( '' === $w ) {
-								return '<picture><source type="image/webp" srcset="' . esc_attr( $webp ) . '">' . $tag . '</picture>';
-							}
-							$items[] = $w . ( isset( $bits[1] ) ? ' ' . $bits[1] : '' );
+					$srcset  = preg_match( '#\ssrcset=(["\'])([^"\']+)\1#i', $tag, $set ) ? $set[2] : '';
+					$sizes   = preg_match( '#\ssizes=(["\'])([^"\']+)\1#i', $tag, $sz ) ? ' sizes="' . esc_attr( $sz[2] ) . '"' : '';
+					$sources = '';
+					foreach ( $formats as $ext => $mime ) {
+						$one = self::source_set( $src[2], $srcset, $ext );
+						if ( null !== $one ) {
+							$sources .= '<source type="' . esc_attr( $mime ) . '" srcset="' . esc_attr( $one[0] ) . '"' . ( $one[1] ? $sizes : '' ) . '>';
 						}
-						$srcset = implode( ', ', $items );
 					}
-					$sizes = preg_match( '#\ssizes=(["\'])([^"\']+)\1#i', $tag, $sz ) ? ' sizes="' . esc_attr( $sz[2] ) . '"' : '';
-					return '<picture><source type="image/webp" srcset="' . esc_attr( $srcset ) . '"' . $sizes . '>' . $tag . '</picture>';
+					return '' === $sources ? $tag : '<picture>' . $sources . $tag . '</picture>';
 				},
 				$part
 			);
 		}
 		$html = implode( '', $parts );
-		// The main image's preload (Transara › Speed) asks for the WebP too, so it is not downloaded twice.
+		// The main image's preload (Transara › Speed) asks for the same file the <picture> picks in browsers
+		// that support the best format, so it is not downloaded twice. Other browsers skip a preload whose
+		// type they don't support and load their own format as usual.
 		return (string) preg_replace_callback(
 			'#<link\b[^>]*\brel=(["\'])preload\1[^>]*\bas=(["\'])image\2[^>]*>#i',
-			static function ( $m ) {
+			static function ( $m ) use ( $formats ) {
 				$tag = $m[0];
 				if ( false !== stripos( $tag, 'type=' ) || ! preg_match( '#\shref=(["\'])([^"\']+)\1#i', $tag, $href ) ) {
 					return $tag;
 				}
-				$webp = self::webp_url( $href[2] );
-				if ( '' === $webp ) {
-					return $tag;
-				}
-				if ( preg_match( '#\simagesrcset=(["\'])([^"\']+)\1#i', $tag, $set ) ) {
-					$items = array();
-					foreach ( explode( ',', $set[2] ) as $item ) {
-						$bits = preg_split( '/\s+/', trim( $item ), 2 );
-						$w    = self::webp_url( $bits[0] );
-						if ( '' === $w ) {
-							return $tag;
-						}
-						$items[] = $w . ( isset( $bits[1] ) ? ' ' . $bits[1] : '' );
+				$set = preg_match( '#\simagesrcset=(["\'])([^"\']+)\1#i', $tag, $s ) ? $s : null;
+				foreach ( $formats as $ext => $mime ) {
+					$one = self::source_set( html_entity_decode( $href[2] ), $set ? html_entity_decode( $set[2] ) : '', $ext );
+					if ( null === $one ) {
+						continue;
 					}
-					$tag = str_replace( $set[0], ' imagesrcset="' . esc_attr( implode( ', ', $items ) ) . '"', $tag );
+					if ( $set ) {
+						// Without the full set the <picture> offers one file for every width: preload just that one.
+						$tag = $one[1] ? str_replace( $set[0], ' imagesrcset="' . esc_attr( $one[0] ) . '"', $tag ) : (string) preg_replace( '#\s(imagesrcset|imagesizes)=(["\'])[^"\']*\2#i', '', $tag );
+					}
+					$main = self::alt_url( html_entity_decode( $href[2] ), $ext );
+					return str_replace( $href[0], ' href="' . esc_url( $main ) . '" type="' . esc_attr( $mime ) . '"', $tag );
 				}
-				$tag = str_replace( $href[0], ' href="' . esc_attr( $webp ) . '" type="image/webp"', $tag );
 				return $tag;
 			},
 			$html
