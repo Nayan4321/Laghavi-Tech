@@ -131,7 +131,12 @@ class TRP_Firewall {
 				self::stop( 'bad_bot', substr( $ua, 0, 120 ) );
 			}
 		}
-		if ( ! empty( $s['patterns'] ) ) {
+		/**
+		 * Whether the simple address patterns run (the Pro web application firewall replaces them).
+		 *
+		 * @param bool $on On.
+		 */
+		if ( apply_filters( 'trp_firewall_patterns', ! empty( $s['patterns'] ) ) ) {
 			$query = isset( $_SERVER['QUERY_STRING'] ) ? (string) wp_unslash( $_SERVER['QUERY_STRING'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only matched against patterns.
 			$rule  = self::match( strtolower( rawurldecode( rawurldecode( $query . ' ' . (string) wp_parse_url( $uri, PHP_URL_PATH ) ) ) ) );
 			if ( '' !== $rule ) {
@@ -208,7 +213,7 @@ class TRP_Firewall {
 	 *
 	 * @param string $ip IP.
 	 */
-	private static function ban( $ip ) {
+	public static function ban( $ip ) {
 		$s = self::settings();
 		set_transient( 'trp_fw_ban_' . md5( $ip ), 1, max( 1, (int) $s['ban'] ) * MINUTE_IN_SECONDS );
 	}
@@ -321,8 +326,145 @@ class TRP_Firewall {
 	 * @param string $rule   Rule.
 	 * @param string $detail Detail.
 	 */
-	public static function block( $rule, $detail = '' ) {
+	public static function block( $rule, $detail = '', $sub = '' ) {
+		self::$sub = (string) $sub;
 		self::stop( $rule, $detail );
+	}
+
+	/**
+	 * Sub-rule of the next blocked request (for the event log).
+	 *
+	 * @var string
+	 */
+	private static $sub = '';
+
+	/**
+	 * Note a request that matched a rule in "log only" mode (the request goes on).
+	 *
+	 * @param string $rule   Rule.
+	 * @param string $detail Matched text.
+	 * @param string $sub    Sub-rule.
+	 */
+	public static function log_event( $rule, $detail = '', $sub = '' ) {
+		self::record( $rule, $detail, 'logged', $sub );
+	}
+
+	/**
+	 * Firewall events table.
+	 *
+	 * @return string
+	 */
+	public static function table() {
+		global $wpdb;
+		return $wpdb->prefix . 'trp_fw_events';
+	}
+
+	/**
+	 * Create the events table once.
+	 */
+	public static function maybe_install() {
+		if ( '1' === (string) get_option( 'trp_fw_events_db' ) ) {
+			return;
+		}
+		global $wpdb;
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		dbDelta(
+			'CREATE TABLE ' . self::table() . " (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			time int(10) unsigned NOT NULL DEFAULT 0,
+			ip varchar(45) NOT NULL DEFAULT '',
+			country char(2) NOT NULL DEFAULT '',
+			grp varchar(40) NOT NULL DEFAULT '',
+			rule varchar(100) NOT NULL DEFAULT '',
+			action varchar(10) NOT NULL DEFAULT '',
+			method varchar(8) NOT NULL DEFAULT '',
+			url varchar(200) NOT NULL DEFAULT '',
+			ua varchar(200) NOT NULL DEFAULT '',
+			snippet varchar(100) NOT NULL DEFAULT '',
+			PRIMARY KEY  (id),
+			KEY time (time),
+			KEY ip (ip),
+			KEY grp (grp)
+			) " . $wpdb->get_charset_collate() . ';'
+		);
+		update_option( 'trp_fw_events_db', '1', true );
+	}
+
+	/**
+	 * Add one to a short-lived counter and return the new value. Uses APCu when the server has it,
+	 * then a persistent object cache, then a transient (one read and one write).
+	 *
+	 * @param string $key Key (short, unique).
+	 * @param int    $ttl Seconds to keep it.
+	 * @param int    $by  Amount to add.
+	 * @return int
+	 */
+	public static function count( $key, $ttl = 120, $by = 1 ) {
+		$key = 'trp_c_' . $key;
+		if ( function_exists( 'apcu_inc' ) && function_exists( 'apcu_enabled' ) && apcu_enabled() ) {
+			apcu_add( $key, 0, $ttl );
+			$n = apcu_inc( $key, $by );
+			if ( false !== $n ) {
+				return (int) $n;
+			}
+		}
+		if ( wp_using_ext_object_cache() ) {
+			wp_cache_add( $key, 0, 'trp', $ttl );
+			$n = wp_cache_incr( $key, $by, 'trp' );
+			if ( false !== $n ) {
+				return (int) $n;
+			}
+		}
+		$n = (int) get_transient( $key ) + $by;
+		set_transient( $key, $n, $ttl );
+		return $n;
+	}
+
+	/**
+	 * Write an event to the events table (at most a set number a minute, so a flood cannot fill it).
+	 *
+	 * @param string $rule   Rule (group).
+	 * @param string $detail Matched text.
+	 * @param string $action blocked or logged.
+	 * @param string $sub    Sub-rule.
+	 */
+	public static function record( $rule, $detail = '', $action = 'blocked', $sub = '' ) {
+		if ( '1' !== (string) get_option( 'trp_fw_events_db' ) ) {
+			return;
+		}
+		/**
+		 * Events written a minute at most.
+		 *
+		 * @param int $max Events.
+		 */
+		$max = (int) apply_filters( 'trp_fw_events_max', 60 );
+		if ( $max > 0 && self::count( 'ev' . gmdate( 'YmdHi' ), 90 ) > $max ) {
+			return;
+		}
+		$ip      = self::ip();
+		$country = '';
+		if ( '' !== $ip && class_exists( 'TRP_Geo' ) && method_exists( 'TRP_Geo', 'country' ) ) {
+			$country = strtoupper( substr( (string) call_user_func( array( 'TRP_Geo', 'country' ), $ip ), 0, 2 ) );
+		}
+		$uri    = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- esc_url_raw cleans it.
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : '';
+		$ua     = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		global $wpdb;
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table.
+			self::table(),
+			array(
+				'time'    => time(),
+				'ip'      => $ip,
+				'country' => $country,
+				'grp'     => substr( sanitize_key( $rule ), 0, 40 ),
+				'rule'    => mb_substr( sanitize_text_field( $sub ), 0, 100 ),
+				'action'  => 'logged' === $action ? 'logged' : 'blocked',
+				'method'  => substr( $method, 0, 8 ),
+				'url'     => mb_substr( $uri, 0, 200 ),
+				'ua'      => mb_substr( $ua, 0, 200 ),
+				'snippet' => mb_substr( sanitize_text_field( $detail ), 0, 100 ),
+			)
+		);
 	}
 
 	/**
@@ -348,8 +490,9 @@ class TRP_Firewall {
 		);
 		$log['last'] = array_slice( $log['last'], 0, 50 );
 		set_transient( self::LOG, $log, 31 * DAY_IN_SECONDS );
+		self::record( $rule, $detail, 'blocked', self::$sub );
 		nocache_headers();
-		status_header( 'rate' === $rule || 'scan' === $rule || 'banned' === $rule ? 429 : 403 );
+		status_header( 0 === strpos( $rule, 'rate' ) || 'scan' === $rule || 'banned' === $rule ? 429 : 403 );
 		header( 'Content-Type: text/plain; charset=utf-8' );
 		echo 'This request was blocked for security reasons.';
 		exit;
@@ -397,6 +540,48 @@ class TRP_Firewall {
 		add_action( 'admin_post_trp_firewall', array( __CLASS__, 'save' ) );
 		add_action( 'admin_post_trp_firewall_unban', array( __CLASS__, 'unban' ) );
 		add_filter( 'transara_admin_pages', array( __CLASS__, 'pages' ) );
+		self::maybe_install();
+	}
+
+	/**
+	 * Sub-tabs of the firewall screen: key => [ label, callback ]. 'overview' is this class's screen.
+	 *
+	 * @return array
+	 */
+	public static function tabs() {
+		/**
+		 * Firewall screen tabs added by other Pro modules.
+		 *
+		 * @param array $tabs key => [ label, callback ].
+		 */
+		$tabs = (array) apply_filters( 'trp_firewall_tabs', array() );
+		return array( 'overview' => array( __( 'Overview', 'transara-pro' ), null ) ) + $tabs;
+	}
+
+	/**
+	 * Sub-tab links; runs the tab's own screen when one other than the overview is open.
+	 *
+	 * @return bool True when another tab was shown.
+	 */
+	private static function tab_nav() {
+		$tabs = self::tabs();
+		if ( count( $tabs ) < 2 ) {
+			return false;
+		}
+		$current = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks a tab.
+		$current = isset( $tabs[ $current ] ) ? $current : 'overview';
+		echo '<ul class="subsubsub trp-fw-tabs">';
+		$links = array();
+		foreach ( $tabs as $key => $tab ) {
+			$links[] = '<li><a href="' . esc_url( admin_url( 'admin.php?page=transara-firewall' . ( 'overview' === $key ? '' : '&tab=' . $key ) ) ) . '"' . ( $key === $current ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( $tab[0] ) . '</a></li>';
+		}
+		echo implode( ' | ', $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts above.
+		echo '</ul><br class="clear" />';
+		if ( 'overview' === $current || ! is_callable( $tabs[ $current ][1] ) ) {
+			return false;
+		}
+		call_user_func( $tabs[ $current ][1] );
+		return true;
 	}
 
 	/**
@@ -478,6 +663,10 @@ class TRP_Firewall {
 	 */
 	public static function page() {
 		Transara_Admin::header( 'transara-firewall' );
+		if ( self::tab_nav() ) {
+			Transara_Admin::footer();
+			return;
+		}
 		$s      = self::settings();
 		$log    = get_transient( self::LOG );
 		$log    = is_array( $log ) ? $log : array( 'count' => array(), 'last' => array() );
@@ -489,6 +678,10 @@ class TRP_Firewall {
 			}
 		}
 		echo '<div class="transara-grid"><section class="transara-card transara-stat"><h2>' . esc_html__( 'Blocked in the last 7 days', 'transara-pro' ) . '</h2><p class="transara-big">' . esc_html( number_format_i18n( $week ) ) . '</p><p>' . esc_html( $s['on'] ? __( 'The firewall is on.', 'transara-pro' ) : __( 'The firewall is off.', 'transara-pro' ) ) . '</p></section></div>';
+		/**
+		 * More overview cards (charts, top addresses) from other Pro modules.
+		 */
+		do_action( 'trp_firewall_overview' );
 
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="trp_firewall" />';
 		wp_nonce_field( 'trp_firewall' );
@@ -497,7 +690,11 @@ class TRP_Firewall {
 			echo '<tr><th scope="row"></th><td><input type="hidden" name="fw[' . esc_attr( $key ) . ']" value="0" /><label class="transara-switch"><input type="checkbox" name="fw[' . esc_attr( $key ) . ']" value="1"' . checked( ! empty( $s[ $key ] ), true, false ) . ' /><span class="transara-switch__ui" aria-hidden="true"></span> ' . esc_html( $label ) . '</label>' . ( '' !== $desc ? '<p class="description">' . esc_html( $desc ) . '</p>' : '' ) . '</td></tr>';
 		};
 		$check( 'on', __( 'Turn on the firewall', 'transara-pro' ) );
-		$check( 'patterns', __( 'Block attack patterns in addresses', 'transara-pro' ), __( 'SQL injection, script injection, PHP code and path traversal in the address or its parameters.', 'transara-pro' ) );
+		if ( has_filter( 'trp_firewall_patterns' ) ) {
+			echo '<tr><th scope="row"></th><td><input type="hidden" name="fw[patterns]" value="' . esc_attr( (string) (int) ! empty( $s['patterns'] ) ) . '" /><p class="description">' . esc_html__( 'Attack patterns (SQL injection, script injection, path traversal and more) are set in the Rules tab.', 'transara-pro' ) . '</p></td></tr>';
+		} else {
+			$check( 'patterns', __( 'Block attack patterns in addresses', 'transara-pro' ), __( 'SQL injection, script injection, PHP code and path traversal in the address or its parameters.', 'transara-pro' ) );
+		}
 		$check( 'bots', __( 'Block known attack tools', 'transara-pro' ), __( 'Scanners such as sqlmap, Nikto, WPScan and Acunetix.', 'transara-pro' ) );
 		$check( 'uploads', __( 'Block PHP files in the uploads folder', 'transara-pro' ), __( 'Uploads are images and documents; a PHP file there is almost always a backdoor.', 'transara-pro' ) );
 		echo '<tr><th scope="row"><label for="trp-rate">' . esc_html__( 'Requests a minute', 'transara-pro' ) . '</label></th><td><input type="number" class="small-text" id="trp-rate" name="fw[rate]" min="0" value="' . esc_attr( (string) $s['rate'] ) . '" /> <span>' . esc_html__( 'per visitor (0 = no limit; 120 suits most sites)', 'transara-pro' ) . '</span></td></tr>';
