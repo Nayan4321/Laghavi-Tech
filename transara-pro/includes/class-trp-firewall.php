@@ -462,7 +462,8 @@ class TRP_Firewall {
 				'method'  => substr( $method, 0, 8 ),
 				'url'     => mb_substr( $uri, 0, 200 ),
 				'ua'      => mb_substr( $ua, 0, 200 ),
-				'snippet' => mb_substr( sanitize_text_field( $detail ), 0, 100 ),
+				// Attack text is kept as it came (tags too) so it can be read in the log; it is escaped when shown.
+				'snippet' => mb_substr( trim( (string) preg_replace( '/[\x00-\x1f\x7f]+/', ' ', wp_check_invalid_utf8( (string) $detail, true ) ) ), 0, 100 ),
 			)
 		);
 	}
@@ -534,7 +535,8 @@ class TRP_Firewall {
 	public static function init() {
 		add_filter( 'transara_schema', array( __CLASS__, 'xmlrpc_field' ) );
 		add_filter( 'transara_disable_xmlrpc', array( __CLASS__, 'xmlrpc_off' ) );
-		self::author_archives();
+		// Settings are read on init, after every Pro module has added its fields (before sitemaps start at init 10).
+		add_action( 'init', array( __CLASS__, 'author_archives' ), 1 );
 		add_action( 'template_redirect', array( __CLASS__, 'not_found' ), 1 );
 		add_action( 'init', array( __CLASS__, 'rate' ), 0 );
 		add_action( 'admin_post_trp_firewall', array( __CLASS__, 'save' ) );
