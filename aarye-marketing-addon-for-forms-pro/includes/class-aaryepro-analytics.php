@@ -41,6 +41,7 @@ class AARYEPRO_Analytics {
 					'url'     => esc_url_raw( rest_url( 'aarye-pro/v1/track' ) ),
 					'journey' => AARYE_Settings::on( 'pro_journey' ),
 					'clicks'  => AARYE_Settings::on( 'pro_clicks' ),
+					'typed'   => AARYE_Settings::on( 'pro_abandons' ) && AARYE_Settings::on( 'pro_abandon_values' ),
 				)
 			) . ';',
 			'before'
@@ -119,6 +120,9 @@ class AARYEPRO_Analytics {
 				set_transient( $once, 1, 2 * HOUR_IN_SECONDS );
 			}
 			self::count( (string) $ev['t'], sanitize_key( $ev['p'] ), $form, $channel, $field );
+			if ( 'abandon' === $ev['t'] ) {
+				AARYEPRO_Abandons::record( $ev, $visit['visitor'], $ip, $touch );
+			}
 		}
 		if ( isset( $body['c'] ) && is_array( $body['c'] ) && AARYE_Settings::on( 'pro_clicks' ) ) {
 			AARYEPRO_Clicks::record( $visit['visitor'], $body['c'], $ip, $touch );

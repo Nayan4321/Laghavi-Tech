@@ -4,7 +4,7 @@ Tags: utm tracking, lead tracking, lead source, contact form 7, marketing attrib
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -235,6 +235,11 @@ The plugin also makes a background request to your own website (wp-admin/admin-p
 5. Google Sheets: each lead as a row with its source.
 
 == Changelog ==
+
+= 1.3.1 =
+* New: Aarye Leads › Blocked senders lists everyone you blocked, with the name, email and phone of the lead they came from, the form, the date, and how many times they were refused since. Search, unblock, or block an address yourself.
+* Fixed: leads sent from the Facebook and Instagram in-app browsers (and other browsers that keep no cookies, or before cookie consent) now get their source, campaign and ad: Aarye reads the ad tags from the address of the page the form was sent from, and the landing page shows as the first step of the journey.
+* Fixed: speed plugins that delay scripts until the visitor moves (WP Rocket, LiteSpeed Cache, Cloudflare Rocket Loader) no longer hold back Aarye's small tracker.
 
 = 1.3.0 =
 * New: security question above the submit button, printed into the form by the website (shows even when scripts are delayed or blocked), for all forms or chosen forms (Elementor Pro, Contact Form 7, WPForms, Gravity Forms, Fluent Forms, Formidable, Forminator).

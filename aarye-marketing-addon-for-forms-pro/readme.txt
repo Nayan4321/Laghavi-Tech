@@ -5,7 +5,7 @@ Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: aarye-marketing-addon
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,11 @@ Pro connects only to the services you set up under Connections, and sends each n
 When you turn on reCAPTCHA or Turnstile under Aarye Leads > Spam protection, visitors' browsers load the check from Google (www.google.com/recaptcha, [terms](https://policies.google.com/terms), [privacy](https://policies.google.com/privacy)) or Cloudflare (challenges.cloudflare.com, [terms](https://www.cloudflare.com/website-terms/), [privacy](https://www.cloudflare.com/privacypolicy/)) on the forms you chose, and when a form is sent your website sends the visitor's answer token, your secret key and the visitor's IP address to the same service to verify it.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: Aarye Leads › Abandoned forms: a history of every form started and left without sending, with the time, page, source, campaign and ad, the field where the visitor stopped, the fields they filled in, time on the page, device, IP address, the pages they viewed first, and whether they came back and sent it. Filters, CSV export, delete.
+* New: optional "keep what was typed" (off by default) to follow up with people who left a form. Passwords, card numbers and files are never kept.
+* New: on a lead, "Forms started and left before" shows forms the same visitor abandoned earlier.
 
 = 1.1.0 =
 * New: Google reCAPTCHA v2 or Cloudflare Turnstile above the submit button, on every form or only the forms you choose (Aarye Leads > Spam protection). Failed checks are refused before the form plugin sends anything. Needs Aarye 1.3.

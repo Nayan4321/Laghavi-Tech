@@ -245,7 +245,25 @@ class AARYE_Protect {
 	 */
 	public static function blocks() {
 		$rules = get_option( self::BLOCKS, array() );
-		return is_array( $rules ) ? array_values( $rules ) : array();
+		$out   = array();
+		foreach ( is_array( $rules ) ? array_values( $rules ) : array() as $rule ) {
+			if ( is_array( $rule ) && isset( $rule['ip'] ) ) {
+				$out[] = wp_parse_args(
+					$rule,
+					array(
+						'ip'        => '',
+						'form'      => '',
+						'form_name' => '',
+						'note'      => '',
+						'added'     => 0,
+						'entry'     => 0,
+						'hits'      => 0,
+						'last'      => 0,
+					)
+				);
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -255,9 +273,10 @@ class AARYE_Protect {
 	 * @param string $form      "plugin:id", or "" for all forms.
 	 * @param string $form_name Name of the form, for the list.
 	 * @param string $note      Why.
+	 * @param int    $entry     Entry the address came from, if any.
 	 * @return bool
 	 */
-	public static function add_block( $ip, $form = '', $form_name = '', $note = '' ) {
+	public static function add_block( $ip, $form = '', $form_name = '', $note = '', $entry = 0 ) {
 		$ip = trim( (string) $ip );
 		if ( ! self::valid_rule( $ip ) ) {
 			return false;
@@ -274,6 +293,9 @@ class AARYE_Protect {
 			'form_name' => mb_substr( sanitize_text_field( $form_name ), 0, 120 ),
 			'note'      => mb_substr( sanitize_text_field( $note ), 0, 160 ),
 			'added'     => time(),
+			'entry'     => absint( $entry ),
+			'hits'      => 0,
+			'last'      => 0,
 		);
 		update_option( self::BLOCKS, array_slice( $rules, -2000 ), false );
 		return true;
@@ -288,6 +310,23 @@ class AARYE_Protect {
 		$rules = self::blocks();
 		unset( $rules[ $index ] );
 		update_option( self::BLOCKS, array_values( $rules ), false );
+	}
+
+	/**
+	 * Count a refused submission on its blocking rule.
+	 *
+	 * @param array $rule Rule.
+	 */
+	private static function hit( $rule ) {
+		$rules = self::blocks();
+		foreach ( $rules as $i => $r ) {
+			if ( $r['ip'] === $rule['ip'] && $r['form'] === $rule['form'] ) {
+				$rules[ $i ]['hits'] = (int) $r['hits'] + 1;
+				$rules[ $i ]['last'] = time();
+				update_option( self::BLOCKS, $rules, false );
+				return;
+			}
+		}
 	}
 
 	/**
@@ -650,6 +689,7 @@ class AARYE_Protect {
 		$ip      = AARYE_Entries::ip();
 		$rule    = '' !== $ip ? self::blocked_by( $ip, $form ) : null;
 		if ( $rule ) {
+			self::hit( $rule );
 			$reason  = '' === $rule['form'] ? __( 'Blocked IP (all forms)', 'aarye-marketing-addon' ) : __( 'Blocked IP (this form)', 'aarye-marketing-addon' );
 			$message = __( 'Sorry, this form cannot be sent from your connection. Please contact us another way.', 'aarye-marketing-addon' );
 		} elseif ( AARYE_Settings::on( 'block_automation' ) ) {

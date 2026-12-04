@@ -28,6 +28,7 @@ class AARYE_Protect_Admin {
 	 */
 	public static function menu() {
 		add_submenu_page( AARYE_Admin::SLUG, __( 'Spam protection', 'aarye-marketing-addon' ), __( 'Spam protection', 'aarye-marketing-addon' ), 'manage_options', AARYE_Admin::SLUG . '-protect', array( __CLASS__, 'page' ) );
+		add_submenu_page( AARYE_Admin::SLUG, __( 'Blocked senders', 'aarye-marketing-addon' ), __( 'Blocked senders', 'aarye-marketing-addon' ), 'manage_options', AARYE_Admin::SLUG . '-blocked', array( __CLASS__, 'blocked_page' ) );
 	}
 
 	/**
@@ -108,46 +109,14 @@ class AARYE_Protect_Admin {
 			</form>
 
 			<div class="aarye-card">
-				<h2><?php esc_html_e( 'Blocked IP addresses', 'aarye-marketing-addon' ); ?></h2>
-				<p><?php esc_html_e( 'These addresses cannot send the chosen form (or any form); they can still open every page. Open an entry to block its address with one click (needs "Save the visitor\'s IP address" in Settings).', 'aarye-marketing-addon' ); ?></p>
-				<?php if ( $blocks ) : ?>
-					<table class="widefat striped aarye-table">
-						<thead><tr><th><?php esc_html_e( 'IP address', 'aarye-marketing-addon' ); ?></th><th><?php esc_html_e( 'Form', 'aarye-marketing-addon' ); ?></th><th><?php esc_html_e( 'Note', 'aarye-marketing-addon' ); ?></th><th><?php esc_html_e( 'Added', 'aarye-marketing-addon' ); ?></th><th></th></tr></thead>
-						<tbody>
-							<?php foreach ( $blocks as $i => $rule ) : ?>
-								<tr>
-									<td><code><?php echo esc_html( $rule['ip'] ); ?></code></td>
-									<td><?php echo esc_html( '' === $rule['form'] ? __( 'All forms', 'aarye-marketing-addon' ) : ( '' !== $rule['form_name'] ? $rule['form_name'] : $rule['form'] ) ); ?></td>
-									<td><?php echo esc_html( $rule['note'] ); ?></td>
-									<td><?php echo esc_html( wp_date( get_option( 'date_format' ), $rule['added'] ) ); ?></td>
-									<td>
-										<form method="post" action="<?php echo $action; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?>">
-											<input type="hidden" name="action" value="aarye_protect" />
-											<input type="hidden" name="todo" value="unblock" />
-											<input type="hidden" name="index" value="<?php echo esc_attr( (string) $i ); ?>" />
-											<?php wp_nonce_field( 'aarye_protect' ); ?>
-											<button class="button-link aarye-danger"><?php esc_html_e( 'Remove', 'aarye-marketing-addon' ); ?></button>
-										</form>
-									</td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
-				<?php endif; ?>
-				<form method="post" action="<?php echo $action; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?>" class="aarye-inline-form">
-					<input type="hidden" name="action" value="aarye_protect" />
-					<input type="hidden" name="todo" value="block" />
-					<?php wp_nonce_field( 'aarye_protect' ); ?>
-					<input type="text" name="ip" placeholder="203.0.113.7 / 203.0.113.0/24 / 203.0.113.*" class="regular-text code" required />
-					<select name="form">
-						<option value=""><?php esc_html_e( 'All forms', 'aarye-marketing-addon' ); ?></option>
-						<?php foreach ( $forms as $form ) : ?>
-							<option value="<?php echo esc_attr( $form['plugin'] . ':' . $form['id'] ); ?>"><?php echo esc_html( $form['title'] . ' · ' . $form['plugin_name'] ); ?></option>
-						<?php endforeach; ?>
-					</select>
-					<input type="text" name="note" placeholder="<?php esc_attr_e( 'Note (optional)', 'aarye-marketing-addon' ); ?>" />
-					<button class="button"><?php esc_html_e( 'Block', 'aarye-marketing-addon' ); ?></button>
-				</form>
+				<h2><?php esc_html_e( 'Blocked senders', 'aarye-marketing-addon' ); ?></h2>
+				<p>
+					<?php
+					/* translators: %s: number of blocked addresses. */
+					echo esc_html( sprintf( _n( '%s sender is blocked.', '%s senders are blocked.', count( $blocks ), 'aarye-marketing-addon' ), number_format_i18n( count( $blocks ) ) ) );
+					?>
+					<a class="button" href="<?php echo esc_url( AARYE_Admin::url( 'blocked' ) ); ?>"><?php esc_html_e( 'See and manage blocked senders', 'aarye-marketing-addon' ); ?></a>
+				</p>
 			</div>
 
 			<div class="aarye-card">
@@ -170,6 +139,128 @@ class AARYE_Protect_Admin {
 					</table>
 				<?php endif; ?>
 			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Entry a blocking rule came from (new rules store it; older ones say it in their note).
+	 *
+	 * @param array $rule Rule.
+	 * @return object|null
+	 */
+	private static function rule_entry( $rule ) {
+		$id = (int) $rule['entry'];
+		if ( ! $id && preg_match( '/#(\d+)/', (string) $rule['note'], $m ) ) {
+			$id = (int) $m[1];
+		}
+		return $id ? AARYE_Entries::get( $id ) : null;
+	}
+
+	/**
+	 * Blocked senders screen: every blocked address with the lead it came from, how often it was refused
+	 * since, and a button to unblock it.
+	 */
+	public static function blocked_page() {
+		$blocks = AARYE_Protect::blocks();
+		$forms  = AARYE_Integrations::all_forms();
+		$action = esc_url( admin_url( 'admin-post.php' ) );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search.
+		$find = isset( $_GET['q'] ) ? strtolower( sanitize_text_field( wp_unslash( $_GET['q'] ) ) ) : '';
+		?>
+		<div class="wrap aarye">
+			<h1><?php esc_html_e( 'Blocked senders', 'aarye-marketing-addon' ); ?></h1>
+			<?php AARYE_Admin::show_flash(); ?>
+			<p class="aarye-muted"><?php esc_html_e( 'Everyone you blocked, newest first. Blocked senders cannot send the chosen form (or any form); they can still open every page. Block a sender from their entry (Block button), or add an address below. Unblock lets them send forms again.', 'aarye-marketing-addon' ); ?></p>
+			<form method="get" class="aarye-filters">
+				<input type="hidden" name="page" value="<?php echo esc_attr( AARYE_Admin::SLUG . '-blocked' ); ?>" />
+				<input type="search" name="q" value="<?php echo esc_attr( $find ); ?>" placeholder="<?php esc_attr_e( 'Name, email, phone or IP address', 'aarye-marketing-addon' ); ?>" />
+				<button class="button"><?php esc_html_e( 'Search', 'aarye-marketing-addon' ); ?></button>
+			</form>
+			<div class="aarye-card">
+				<?php if ( ! $blocks ) : ?>
+					<p class="aarye-muted"><?php esc_html_e( 'Nobody is blocked yet. Open a spam entry and click Block to stop that sender.', 'aarye-marketing-addon' ); ?></p>
+				<?php else : ?>
+					<table class="widefat striped aarye-table">
+						<thead><tr>
+							<th><?php esc_html_e( 'Sender', 'aarye-marketing-addon' ); ?></th>
+							<th><?php esc_html_e( 'IP address', 'aarye-marketing-addon' ); ?></th>
+							<th><?php esc_html_e( 'Blocked on', 'aarye-marketing-addon' ); ?></th>
+							<th><?php esc_html_e( 'Blocked since', 'aarye-marketing-addon' ); ?></th>
+							<th><?php esc_html_e( 'Tries refused', 'aarye-marketing-addon' ); ?></th>
+							<th></th>
+						</tr></thead>
+						<tbody>
+							<?php
+							$shown = 0;
+							foreach ( array_reverse( $blocks, true ) as $i => $rule ) :
+								$e    = self::rule_entry( $rule );
+								$text = strtolower( $rule['ip'] . ' ' . $rule['note'] . ( $e ? ' ' . $e->name . ' ' . $e->email . ' ' . $e->phone : '' ) );
+								if ( '' !== $find && false === strpos( $text, $find ) ) {
+									continue;
+								}
+								++$shown;
+								?>
+								<tr>
+									<td>
+										<?php if ( $e ) : ?>
+											<a href="<?php echo esc_url( AARYE_Admin::url( 'entries', array( 'entry' => (int) $e->id ) ) ); ?>"><strong><?php echo esc_html( '' !== $e->name ? $e->name : sprintf( /* translators: %d: entry number. */ __( 'Entry #%d', 'aarye-marketing-addon' ), (int) $e->id ) ); ?></strong></a><br />
+											<span class="aarye-muted"><?php echo esc_html( implode( ' · ', array_filter( array( $e->email, $e->phone ) ) ) ); ?></span>
+										<?php else : ?>
+											<span class="aarye-muted"><?php esc_html_e( 'Added by hand', 'aarye-marketing-addon' ); ?></span>
+										<?php endif; ?>
+										<?php if ( '' !== $rule['note'] && ! $e ) : ?>
+											<br /><?php echo esc_html( $rule['note'] ); ?>
+										<?php endif; ?>
+									</td>
+									<td><code><?php echo esc_html( $rule['ip'] ); ?></code></td>
+									<td><?php echo esc_html( '' === $rule['form'] ? __( 'All forms', 'aarye-marketing-addon' ) : ( '' !== $rule['form_name'] ? $rule['form_name'] : $rule['form'] ) ); ?></td>
+									<td><?php echo $rule['added'] ? esc_html( wp_date( get_option( 'date_format' ), $rule['added'] ) ) : '&ndash;'; ?></td>
+									<td>
+										<?php echo esc_html( number_format_i18n( (int) $rule['hits'] ) ); ?>
+										<?php if ( $rule['last'] ) : ?>
+											<br /><span class="aarye-muted"><?php echo esc_html( sprintf( /* translators: %s: date and time. */ __( 'Last: %s', 'aarye-marketing-addon' ), wp_date( get_option( 'date_format' ) . ' H:i', $rule['last'] ) ) ); ?></span>
+										<?php endif; ?>
+									</td>
+									<td>
+										<form method="post" action="<?php echo $action; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?>" onsubmit="return confirm(this.getAttribute('data-ask'));" data-ask="<?php esc_attr_e( 'Unblock this sender? They can send your forms again.', 'aarye-marketing-addon' ); ?>">
+											<input type="hidden" name="action" value="aarye_protect" />
+											<input type="hidden" name="todo" value="unblock" />
+											<input type="hidden" name="back" value="blocked" />
+											<input type="hidden" name="index" value="<?php echo esc_attr( (string) $i ); ?>" />
+											<?php wp_nonce_field( 'aarye_protect' ); ?>
+											<button class="button-link aarye-danger"><?php esc_html_e( 'Unblock', 'aarye-marketing-addon' ); ?></button>
+										</form>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+							<?php if ( ! $shown ) : ?>
+								<tr><td colspan="6"><?php esc_html_e( 'No blocked sender matches your search.', 'aarye-marketing-addon' ); ?></td></tr>
+							<?php endif; ?>
+						</tbody>
+					</table>
+				<?php endif; ?>
+			</div>
+			<div class="aarye-card">
+				<h2><?php esc_html_e( 'Block an address yourself', 'aarye-marketing-addon' ); ?></h2>
+				<p><?php esc_html_e( 'An IP address, a range (203.0.113.0/24) or a pattern (203.0.113.*). Mobile networks share addresses between many people: block single addresses, not whole ranges, unless you are sure.', 'aarye-marketing-addon' ); ?></p>
+				<form method="post" action="<?php echo $action; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?>" class="aarye-inline-form">
+					<input type="hidden" name="action" value="aarye_protect" />
+					<input type="hidden" name="todo" value="block" />
+					<input type="hidden" name="back" value="blocked" />
+					<?php wp_nonce_field( 'aarye_protect' ); ?>
+					<input type="text" name="ip" placeholder="203.0.113.7 / 203.0.113.0/24 / 203.0.113.*" class="regular-text code" required />
+					<select name="form">
+						<option value=""><?php esc_html_e( 'All forms', 'aarye-marketing-addon' ); ?></option>
+						<?php foreach ( $forms as $form ) : ?>
+							<option value="<?php echo esc_attr( $form['plugin'] . ':' . $form['id'] ); ?>"><?php echo esc_html( $form['title'] . ' · ' . $form['plugin_name'] ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<input type="text" name="note" placeholder="<?php esc_attr_e( 'Note (optional)', 'aarye-marketing-addon' ); ?>" />
+					<button class="button"><?php esc_html_e( 'Block', 'aarye-marketing-addon' ); ?></button>
+				</form>
+			</div>
+
 		</div>
 		<?php
 	}
@@ -227,7 +318,8 @@ class AARYE_Protect_Admin {
 			AARYE_Settings::update( (array) apply_filters( 'aarye_save_protect_settings', $values ) );
 			AARYE_Admin::flash( __( 'Settings saved.', 'aarye-marketing-addon' ) );
 		}
-		wp_safe_redirect( AARYE_Admin::url( 'protect' ) );
+		$back = isset( $_POST['back'] ) && 'blocked' === sanitize_key( wp_unslash( $_POST['back'] ) ) ? 'blocked' : 'protect';
+		wp_safe_redirect( AARYE_Admin::url( $back ) );
 		exit;
 	}
 
@@ -250,7 +342,7 @@ class AARYE_Protect_Admin {
 			} else {
 				$form = 'form' === $todo ? $e->form_plugin . ':' . $e->form_id : '';
 				/* translators: %d: entry number. */
-				AARYE_Protect::add_block( $e->ip, $form, '' !== $form ? $e->form_name : '', sprintf( __( 'From entry #%d', 'aarye-marketing-addon' ), $id ) );
+				AARYE_Protect::add_block( $e->ip, $form, '' !== $form ? $e->form_name : '', sprintf( __( 'From entry #%d', 'aarye-marketing-addon' ), $id ), $id );
 				AARYE_Entries::set_status( $id, 'spam' );
 				AARYE_Admin::flash( __( 'Blocked. The entry was marked as spam.', 'aarye-marketing-addon' ) );
 			}
@@ -356,7 +448,7 @@ class AARYE_Protect_Admin {
 			<?php if ( '' === $e->ip ) : ?>
 				<p class="aarye-muted"><?php esc_html_e( 'No IP address was saved with this entry. Turn on "Save the visitor\'s IP address" in Settings to block senders from their entries.', 'aarye-marketing-addon' ); ?></p>
 			<?php elseif ( $rule ) : ?>
-				<p><?php echo esc_html( sprintf( /* translators: %s: IP address. */ __( '%s is blocked.', 'aarye-marketing-addon' ), $e->ip ) ); ?> <a href="<?php echo esc_url( AARYE_Admin::url( 'protect' ) ); ?>"><?php esc_html_e( 'Manage blocked addresses', 'aarye-marketing-addon' ); ?></a></p>
+				<p><?php echo esc_html( sprintf( /* translators: %s: IP address. */ __( '%s is blocked.', 'aarye-marketing-addon' ), $e->ip ) ); ?> <a href="<?php echo esc_url( AARYE_Admin::url( 'blocked' ) ); ?>"><?php esc_html_e( 'See all blocked senders', 'aarye-marketing-addon' ); ?></a></p>
 			<?php else : ?>
 				<p><?php echo esc_html( sprintf( /* translators: %s: IP address. */ __( 'Stop %s from sending forms. They can still open your website.', 'aarye-marketing-addon' ), $e->ip ) ); ?></p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">

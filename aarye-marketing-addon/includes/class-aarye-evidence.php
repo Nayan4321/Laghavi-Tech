@@ -38,6 +38,7 @@ class AARYE_Evidence {
 			'v'           => 1,
 			'tracker'     => isset( $_COOKIE['aarye_attr'] ),
 			'consent'     => AARYE_Settings::on( 'wait_for_consent' ),
+			'from_page'   => ! empty( $visit['last']['request'] ),
 			'post_ref'    => mb_substr( $post_ref, 0, 300 ),
 			'accept_lang' => mb_substr( $lang, 0, 60 ),
 			'pages'       => isset( $extra['pv'] ) ? absint( $extra['pv'] ) : null,
@@ -293,7 +294,9 @@ class AARYE_Evidence {
 		if ( $ev ) {
 			// Did our page script run at all?
 			if ( empty( $ev['tracker'] ) ) {
-				if ( ! empty( $ev['consent'] ) ) {
+				if ( ! empty( $ev['from_page'] ) ) {
+					$add( 'script', __( 'Page script', 'aarye-marketing-addon' ), __( 'No cookie, source read from the page', 'aarye-marketing-addon' ), 'info', __( 'The browser kept no Aarye cookie (Facebook and Instagram in-app browsers, private browsing, cookie blockers or no cookie consent), so the source was read from the address of the page the form was sent from, with its ad tags. Pages viewed before the form are not known.', 'aarye-marketing-addon' ) );
+				} elseif ( ! empty( $ev['consent'] ) ) {
 					$add( 'script', __( 'Page script', 'aarye-marketing-addon' ), __( 'No cookie', 'aarye-marketing-addon' ), 'info', __( 'The visitor did not accept marketing cookies, so the visit was not recorded. Nothing can be said about where they came from.', 'aarye-marketing-addon' ) );
 				} elseif ( AARYE_Sources::is_own( (string) $ev['post_ref'] ) ) {
 					// Sent from a page of the site: a browser was used, only the cookie is missing (private

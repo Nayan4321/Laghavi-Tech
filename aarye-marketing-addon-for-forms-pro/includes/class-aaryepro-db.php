@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class AARYEPRO_DB {
 
-	const VERSION = '2';
+	const VERSION = '3';
 
 	/**
 	 * Table name.
@@ -105,6 +105,30 @@ class AARYEPRO_DB {
 			KEY visitor (visitor_id,clicked_at),
 			KEY clicked_at (clicked_at),
 			KEY ip (ip)
+			) $c;"
+		);
+		dbDelta(
+			'CREATE TABLE ' . self::table( 'abandons' ) . " (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			left_at datetime NOT NULL,
+			form_plugin varchar(32) NOT NULL DEFAULT '',
+			form_id varchar(64) NOT NULL DEFAULT '',
+			visitor_id varchar(32) NOT NULL DEFAULT '',
+			page varchar(500) NOT NULL DEFAULT '',
+			last_field varchar(100) NOT NULL DEFAULT '',
+			filled text NULL,
+			typed text NULL,
+			seconds int(10) unsigned NOT NULL DEFAULT 0,
+			ip varchar(45) NOT NULL DEFAULT '',
+			device varchar(20) NOT NULL DEFAULT '',
+			channel varchar(30) NOT NULL DEFAULT '',
+			source_label varchar(150) NOT NULL DEFAULT '',
+			campaign varchar(255) NOT NULL DEFAULT '',
+			ad varchar(255) NOT NULL DEFAULT '',
+			PRIMARY KEY  (id),
+			KEY left_at (left_at),
+			KEY visitor (visitor_id,left_at),
+			KEY form (form_plugin,form_id,left_at)
 			) $c;"
 		);
 		update_option( 'aaryepro_db_version', self::VERSION );

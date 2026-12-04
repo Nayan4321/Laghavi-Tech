@@ -1,7 +1,8 @@
 /*
  * Aarye Pro – form analytics and pages viewed.
  * Counts when a form is seen, when someone starts filling it in, and the last field before they leave
- * without sending. Sends nothing typed in the form.
+ * without sending, with the names of the fields filled in. What was typed is sent only when the site
+ * owner switched on "keep what was typed" (never passwords, card numbers or files).
  */
 ( function () {
 	'use strict';
@@ -119,6 +120,36 @@
 		return text.replace( /\s+/g, ' ' ).replace( /\*/g, '' ).trim().slice( 0, 100 );
 	}
 
+	// Fields filled in: [ label, value ] (value only when the site keeps what was typed).
+	var SKIP = /^(password|hidden|file|submit|button|reset|image)$/;
+	var PRIVATE = /pass|card|cc-|cvv|cvc|iban|security|captcha|recaptcha|turnstile|nonce|token|aarye_|_wpcf7|honeypot/i;
+	function filled( form ) {
+		var out = [];
+		var seen = {};
+		Array.prototype.forEach.call( form.elements || [], function ( el ) {
+			if ( ! el.name || SKIP.test( el.type ) || PRIVATE.test( el.name ) || PRIVATE.test( el.autocomplete || '' ) ) {
+				return;
+			}
+			if ( ( el.type === 'checkbox' || el.type === 'radio' ) && ! el.checked ) {
+				return;
+			}
+			var v = String( el.value || '' ).trim();
+			if ( ! v ) {
+				return;
+			}
+			var l = label( el ) || el.name;
+			if ( seen[ l ] !== undefined ) {
+				if ( cfg.typed ) {
+					out[ seen[ l ] ][ 1 ] += ', ' + v.slice( 0, 100 );
+				}
+				return;
+			}
+			seen[ l ] = out.length;
+			out.push( [ l, cfg.typed ? v.slice( 0, 500 ) : '' ] );
+		} );
+		return out.slice( 0, 30 );
+	}
+
 	function watch( form ) {
 		if ( form.getAttribute( 'data-aarye-track' ) ) {
 			return;
@@ -161,6 +192,7 @@
 			st.field = label( el );
 			if ( ! st.started ) {
 				st.started = true;
+				st.at = Date.now();
 				push( { t: 'start', p: st.p, f: st.f } );
 			}
 		}
@@ -201,7 +233,13 @@
 		forms.forEach( function ( st ) {
 			if ( st.started && ! st.sent && ! st.done ) {
 				st.done = true;
-				queue.push( { t: 'abandon', p: st.p, f: st.f, fld: st.field } );
+				var ev = { t: 'abandon', p: st.p, f: st.f, fld: st.field, u: location.href, s: Math.round( ( Date.now() - ( st.at || Date.now() ) ) / 1000 ) };
+				var list = filled( st.el );
+				ev.fl = list.map( function ( x ) { return x[ 0 ]; } );
+				if ( cfg.typed ) {
+					ev.v = list;
+				}
+				queue.push( ev );
 			}
 		} );
 		var extra = {};

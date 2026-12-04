@@ -210,6 +210,26 @@
 		} );
 	}
 
+	// The page address goes with every form sent (a hidden field), so the ad's tags are known even when
+	// the browser keeps no cookie (Facebook and Instagram in-app browsers, private browsing, no consent).
+	// Nothing is stored in the browser for this.
+	function stamp( e ) {
+		var form = e.target && e.target.closest ? e.target.closest( 'form' ) : null;
+		if ( ! form || ( form.method && form.method.toLowerCase() === 'get' ) ) {
+			return;
+		}
+		var input = form.querySelector( 'input[name="aarye_page"]' );
+		if ( ! input ) {
+			input = document.createElement( 'input' );
+			input.type = 'hidden';
+			input.name = 'aarye_page';
+			form.appendChild( input );
+		}
+		input.value = cut( location.href, 1000 );
+	}
+	document.addEventListener( 'focusin', stamp, true );
+	document.addEventListener( 'submit', stamp, true );
+
 	run();
 	// Store as soon as consent is given on this page.
 	document.addEventListener( 'wp_listen_for_consent_change', function ( e ) {

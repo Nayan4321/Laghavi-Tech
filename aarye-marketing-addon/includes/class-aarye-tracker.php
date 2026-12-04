@@ -17,6 +17,153 @@ class AARYE_Tracker {
 	 */
 	public static function init() {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 1 );
+		add_filter( 'script_loader_tag', array( __CLASS__, 'no_delay' ), 10, 2 );
+		add_filter( 'wp_inline_script_attributes', array( __CLASS__, 'no_delay_inline' ) );
+		add_filter( 'rocket_delay_js_exclusions', array( __CLASS__, 'exclude' ) );
+		add_filter( 'rocket_exclude_defer_js', array( __CLASS__, 'exclude' ) );
+	}
+
+	/**
+	 * Speed plugins that hold scripts back until the visitor moves the mouse (WP Rocket, LiteSpeed Cache,
+	 * Cloudflare Rocket Loader) can keep the tracker from seeing the ad's address before a quick visitor
+	 * sends the form. The tracker is tiny: ask them to load it normally.
+	 *
+	 * @param string $tag    Script tag.
+	 * @param string $handle Handle.
+	 * @return string
+	 */
+	public static function no_delay( $tag, $handle ) {
+		if ( 'aarye-tracker' !== $handle || false !== strpos( $tag, 'nowprocket' ) ) {
+			return $tag;
+		}
+		return str_replace( '<script ', '<script data-no-optimize="1" data-no-defer="1" data-cfasync="false" nowprocket ', $tag );
+	}
+
+	/**
+	 * The same for the tracker's settings (inline script).
+	 *
+	 * @param array $attributes Attributes.
+	 * @return array
+	 */
+	public static function no_delay_inline( $attributes ) {
+		if ( isset( $attributes['id'] ) && 0 === strpos( (string) $attributes['id'], 'aarye-tracker-js-' ) ) {
+			$attributes['data-no-optimize'] = '1';
+			$attributes['data-no-defer']    = '1';
+			$attributes['data-cfasync']     = 'false';
+		}
+		return $attributes;
+	}
+
+	/**
+	 * WP Rocket: never delay or defer the tracker.
+	 *
+	 * @param array $list Excluded scripts.
+	 * @return array
+	 */
+	public static function exclude( $list ) {
+		$list   = is_array( $list ) ? $list : array();
+		$list[] = 'aarye-marketing-addon/assets/js/tracker.js';
+		$list[] = 'aaryeTrack';
+		return $list;
+	}
+
+	/**
+	 * The visit, read from the form submission itself, for when the tracker's cookie is missing (cookies
+	 * blocked, consent not given, the tracker held back by a speed plugin, or an in-app browser that
+	 * drops cookies). The address of the page the form was sent from still carries the ad's tags
+	 * (fbclid, gclid, utm_…). Nothing is stored in the visitor's browser.
+	 *
+	 * @return array|null Touch, like the tracker's, or null.
+	 */
+	public static function from_request() {
+		$candidates = array();
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Read while the form plugin handles its own submission.
+		foreach ( array( 'aarye_page', 'referrer', 'page_url', 'current_url' ) as $key ) {
+			if ( isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ) {
+				$candidates[] = esc_url_raw( wp_unslash( $_POST[ $key ] ) );
+			}
+		}
+		// phpcs:enable
+		if ( isset( $_SERVER['HTTP_REFERER'] ) ) {
+			$candidates[] = esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) );
+		}
+		$url = '';
+		foreach ( $candidates as $c ) {
+			if ( '' === $c || ! AARYE_Sources::is_own( $c ) || false !== strpos( $c, '/wp-admin/' ) || false !== strpos( $c, '/wp-json/' ) ) {
+				continue;
+			}
+			if ( '' === $url ) {
+				$url = $c;
+			}
+			if ( false !== strpos( $c, '?' ) ) {
+				$url = $c;
+				break;
+			}
+		}
+		if ( '' === $url ) {
+			return null;
+		}
+		$query  = (string) wp_parse_url( $url, PHP_URL_QUERY );
+		$args   = array();
+		$params = array();
+		wp_parse_str( $query, $args );
+		$keys = AARYE_Sources::click_params();
+		foreach ( $args as $key => $value ) {
+			$k = strtolower( (string) $key );
+			if ( is_scalar( $value ) && ( 0 === strpos( $k, 'utm_' ) || in_array( $k, $keys, true ) ) ) {
+				$params[ sanitize_key( $k ) ] = mb_substr( sanitize_text_field( (string) $value ), 0, 200 );
+			}
+		}
+		return array(
+			'time'    => time(),
+			'url'     => $url,
+			'ref'     => '',
+			'params'  => $params,
+			'request' => true,
+		);
+	}
+
+	/**
+	 * Fill in the visit from the submission when the cookie has no source, or when the page the form
+	 * was sent from carries ad tags the cookie never saw.
+	 *
+	 * @param array $visit What read() returned.
+	 * @return array
+	 */
+	public static function complete( $visit ) {
+		$req = self::from_request();
+		if ( ! $req ) {
+			return $visit;
+		}
+		$last = $visit['last'] ? $visit['last'] : $visit['first'];
+		if ( ! $last ) {
+			$visit['first']  = $req;
+			$visit['last']   = $req;
+			$visit['visits'] = max( 1, (int) $visit['visits'] );
+		} elseif ( $req['params'] && empty( $last['params'] ) ) {
+			$visit['last'] = $req;
+		} else {
+			return $visit;
+		}
+		if ( '' === $visit['page'] ) {
+			$visit['page'] = $req['url'];
+		}
+		if ( empty( $visit['journey'] ) ) {
+			$p     = $req['params'];
+			$from  = isset( $p['utm_source'] ) ? 'utm:' . mb_substr( $p['utm_source'], 0, 30 ) : ( isset( $p['gclid'] ) ? 'gclid' : ( isset( $p['fbclid'] ) ? 'fbclid' : '-' ) );
+			$parts = wp_parse_url( $req['url'] );
+			$query = trim( (string) preg_replace( '/(^|&)(fbclid|gclid|gbraid|wbraid|msclkid|ttclid)=[^&]*/', '', isset( $parts['query'] ) ? $parts['query'] : '' ), '&' );
+			$path  = ( isset( $parts['path'] ) ? $parts['path'] : '/' ) . ( '' !== $query ? '?' . $query : '' );
+			$visit['journey'] = array(
+				array(
+					'path'    => mb_substr( $path, 0, 120 ),
+					'time'    => time(),
+					'seconds' => 0,
+					'from'    => $from,
+				),
+			);
+		}
+		return $visit;
 	}
 
 	/**

@@ -247,7 +247,7 @@ class AARYE_Entries {
 				'lang'    => '',
 				'visitor' => '',
 			)
-		) : AARYE_Tracker::read();
+		) : AARYE_Tracker::complete( AARYE_Tracker::read() );
 		$touch  = $visit['last'] ? $visit['last'] : $visit['first'];
 		$source = AARYE_Sources::classify( $touch ? $touch : array() );
 		if ( $args['imported'] && 'direct' === $source['channel'] ) {
@@ -412,7 +412,7 @@ class AARYE_Entries {
 			$name  = isset( $field['name'] ) ? sanitize_text_field( (string) $field['name'] ) : '';
 			$label = isset( $field['label'] ) && '' !== trim( (string) $field['label'] ) ? sanitize_text_field( (string) $field['label'] ) : self::humanize( $name );
 			$type  = isset( $field['type'] ) ? sanitize_key( (string) $field['type'] ) : '';
-			if ( 0 === strpos( $name, 'aarye_q_' ) || 0 === strpos( $name, 'g-recaptcha' ) || 0 === strpos( $name, 'cf-turnstile' ) ) {
+			if ( 'aarye_page' === $name || 0 === strpos( $name, 'aarye_q_' ) || 0 === strpos( $name, 'g-recaptcha' ) || 0 === strpos( $name, 'cf-turnstile' ) ) {
 				continue; // Aarye's security question and captcha answers are not part of the lead.
 			}
 			if ( in_array( $type, array( 'submit', 'html', 'captcha', 'recaptcha', 'hcaptcha', 'turnstile', 'honeypot', 'divider', 'section', 'page', 'pagebreak', 'step' ), true ) ) {
