@@ -27,6 +27,8 @@ class Transara_Settings {
 	 */
 	public static function init() {
 		add_action( 'update_option_' . self::OPTION, array( __CLASS__, 'flush' ) );
+		// Add-ons add their fields (and defaults) after this plugin loads: read the values again once everything is loaded.
+		add_action( 'init', array( __CLASS__, 'flush' ), 0 );
 	}
 
 	/**
