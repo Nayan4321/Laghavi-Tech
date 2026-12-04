@@ -1,6 +1,6 @@
 <?php
 /**
- * Hardening: switches that close common doors (file editor, XML-RPC, user lists, author scans,
+ * Hardening: switches that close common doors (file editor, user lists, author scans,
  * version numbers, PHP in uploads, sensitive files), and security headers.
  *
  * @package Transara
@@ -78,7 +78,6 @@ class Transara_Hardening {
 					'fields'      => array(
 						'hide_version'       => $f( __( 'Hide the WordPress version', 'transara' ), __( 'Removes the version from the page source, feeds and file addresses.', 'transara' ), 1 ),
 						'disable_file_edit'  => $f( __( 'Turn off the theme and plugin file editor', 'transara' ), __( 'Code can no longer be changed from the dashboard, even with a stolen admin password.', 'transara' ) ),
-						'disable_xmlrpc'     => $f( __( 'Turn off XML-RPC', 'transara' ), __( 'Blocks password guessing through xmlrpc.php. Leave off if you use the WordPress mobile app or Jetpack.', 'transara' ) ),
 						'hide_users'         => $f( __( 'Hide the user list from the REST API', 'transara' ), __( 'Visitors can no longer read usernames at /wp-json/wp/v2/users.', 'transara' ), 1 ),
 						'block_author_scan'  => $f( __( 'Stop username discovery through ?author=1', 'transara' ), __( 'Visitors who try author numbers are sent to the home page.', 'transara' ), 1 ),
 						'generic_login_error' => $f( __( 'One login error message', 'transara' ), __( 'Says "wrong username or password" instead of telling which one was wrong.', 'transara' ), 1 ),
@@ -113,7 +112,8 @@ class Transara_Hardening {
 		if ( Transara_Settings::on( 'disable_file_edit' ) ) {
 			add_filter( 'map_meta_cap', array( __CLASS__, 'no_file_edit' ), 10, 2 );
 		}
-		if ( Transara_Settings::on( 'disable_xmlrpc' ) ) {
+		// Turning off XML-RPC is a Transara Pro switch; Pro turns it on with this filter.
+		if ( apply_filters( 'transara_disable_xmlrpc', false ) ) {
 			add_filter( 'xmlrpc_enabled', '__return_false' );
 			add_filter( 'xmlrpc_methods', '__return_empty_array' );
 			add_filter( 'wp_headers', array( __CLASS__, 'no_pingback_header' ) );

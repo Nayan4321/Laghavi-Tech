@@ -17,3 +17,11 @@ foreach ( array( 'trp_update_info', 'trp_summary', 'trp_report', 'trp_firewall_l
 foreach ( array( 'trp_daily', 'trp_sync', 'trp_webp_batch' ) as $trp_hook ) {
 	wp_clear_scheduled_hook( $trp_hook );
 }
+
+// Modules added in 1.1.0 remove their own options, tables, files and scheduled tasks.
+require_once __DIR__ . '/transara-pro.php';
+foreach ( trp_modules() as $trp_class ) {
+	if ( class_exists( $trp_class ) && method_exists( $trp_class, 'uninstall' ) ) {
+		call_user_func( array( $trp_class, 'uninstall' ) );
+	}
+}

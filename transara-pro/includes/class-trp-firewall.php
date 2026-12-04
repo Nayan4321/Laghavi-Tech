@@ -111,6 +111,12 @@ class TRP_Firewall {
 		if ( self::in_list( $ip, $s['block'] ) ) {
 			self::stop( 'blocked_ip', '' );
 		}
+		/**
+		 * Other Pro checks (country blocking, bad bots) run here, after the never-block list.
+		 *
+		 * @param string $ip Visitor IP.
+		 */
+		do_action( 'trp_firewall_early', $ip );
 		if ( get_transient( 'trp_fw_ban_' . md5( $ip ) ) ) {
 			self::stop( 'banned', '' );
 		}
@@ -208,6 +214,118 @@ class TRP_Firewall {
 	}
 
 	/**
+	 * The "Turn off XML-RPC" switch in Transara › Security › Hardening.
+	 *
+	 * @param array $schema Schema.
+	 * @return array
+	 */
+	public static function xmlrpc_field( $schema ) {
+		if ( isset( $schema['security']['sections']['hardening']['fields'] ) ) {
+			$fields = $schema['security']['sections']['hardening']['fields'];
+			$new    = array();
+			foreach ( $fields as $key => $field ) {
+				$new[ $key ] = $field;
+				if ( 'block_author_scan' === $key ) {
+					$new['trp_no_author_archives'] = array(
+						'type'        => 'checkbox',
+						'label'       => __( 'Turn off author pages (Pro)', 'transara-pro' ),
+						'description' => __( 'Author pages (/author/name/) show "not found", author links point to the home page, and authors are left out of the sitemap and oEmbed data, so usernames can\'t be read from the site. Leave off if your theme shows author pages to visitors.', 'transara-pro' ),
+						'default'     => 0,
+					);
+				}
+				if ( 'disable_file_edit' === $key ) {
+					$new['trp_disable_xmlrpc'] = array(
+						'type'        => 'checkbox',
+						'label'       => __( 'Turn off XML-RPC (Pro)', 'transara-pro' ),
+						'description' => __( 'Blocks password guessing and pingback attacks through xmlrpc.php. Leave off if you use the WordPress mobile app or Jetpack.', 'transara-pro' ),
+						'default'     => 0,
+					);
+				}
+			}
+			$schema['security']['sections']['hardening']['fields'] = $new;
+		}
+		return $schema;
+	}
+
+	/**
+	 * Whether XML-RPC is turned off. Requests to xmlrpc.php are then refused before WordPress answers them.
+	 *
+	 * @return bool
+	 */
+	public static function xmlrpc_off() {
+		$off = Transara_Settings::on( 'trp_disable_xmlrpc' );
+		if ( $off && defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST && ! headers_sent() ) {
+			status_header( 403 );
+			header( 'Content-Type: text/plain; charset=utf-8' );
+			echo 'XML-RPC is turned off on this site.';
+			exit;
+		}
+		return $off;
+	}
+
+	/**
+	 * Turn off author pages when the switch is on.
+	 */
+	public static function author_archives() {
+		if ( ! Transara_Settings::on( 'trp_no_author_archives' ) ) {
+			return;
+		}
+		add_action( 'template_redirect', array( __CLASS__, 'author_not_found' ), 0 );
+		add_filter( 'author_link', array( __CLASS__, 'home_link' ), 99 );
+		add_filter( 'oembed_response_data', array( __CLASS__, 'oembed_no_author' ), 99 );
+		add_filter(
+			'wp_sitemaps_add_provider',
+			static function ( $provider, $name ) {
+				return 'users' === $name ? false : $provider;
+			},
+			10,
+			2
+		);
+	}
+
+	/**
+	 * Author pages answer "not found".
+	 */
+	public static function author_not_found() {
+		if ( is_author() && ! is_admin() ) {
+			global $wp_query;
+			$wp_query->set_404();
+			status_header( 404 );
+			nocache_headers();
+		}
+	}
+
+	/**
+	 * Author links point to the home page.
+	 *
+	 * @return string
+	 */
+	public static function home_link() {
+		return home_url( '/' );
+	}
+
+	/**
+	 * oEmbed data without the author's name and page.
+	 *
+	 * @param array $data Data.
+	 * @return array
+	 */
+	public static function oembed_no_author( $data ) {
+		unset( $data['author_name'], $data['author_url'] );
+		return $data;
+	}
+
+	/**
+	 * Refuse the request and note it (for other Pro modules).
+	 *
+	 * @param string $rule   Rule.
+	 * @param string $detail Detail.
+	 */
+	public static function block( $rule, $detail = '' ) {
+		self::stop( $rule, $detail );
+	}
+
+	/**
 	 * Refuse the request and note it.
 	 *
 	 * @param string $rule   Rule.
@@ -243,7 +361,7 @@ class TRP_Firewall {
 	 * @return array
 	 */
 	public static function labels() {
-		return array(
+		$labels = array(
 			'blocked_ip'  => __( 'Blocked address', 'transara-pro' ),
 			'banned'      => __( 'Temporarily blocked', 'transara-pro' ),
 			'uploads_php' => __( 'PHP file in uploads', 'transara-pro' ),
@@ -255,6 +373,12 @@ class TRP_Firewall {
 			'rate'        => __( 'Too many requests', 'transara-pro' ),
 			'scan'        => __( 'Scanning for pages', 'transara-pro' ),
 		);
+		/**
+		 * Rule names added by other Pro modules.
+		 *
+		 * @param array $labels Rule => label.
+		 */
+		return (array) apply_filters( 'trp_firewall_labels', $labels );
 	}
 
 	/*
@@ -265,6 +389,9 @@ class TRP_Firewall {
 	 * Hook up the admin side.
 	 */
 	public static function init() {
+		add_filter( 'transara_schema', array( __CLASS__, 'xmlrpc_field' ) );
+		add_filter( 'transara_disable_xmlrpc', array( __CLASS__, 'xmlrpc_off' ) );
+		self::author_archives();
 		add_action( 'template_redirect', array( __CLASS__, 'not_found' ), 1 );
 		add_action( 'init', array( __CLASS__, 'rate' ), 0 );
 		add_action( 'admin_post_trp_firewall', array( __CLASS__, 'save' ) );
@@ -383,6 +510,11 @@ class TRP_Firewall {
 		echo '</table><div class="transara-savebar">';
 		submit_button( __( 'Save changes', 'transara-pro' ), 'primary', 'submit', false );
 		echo '</div></section></form>';
+
+		/**
+		 * More firewall cards from other Pro modules (countries and bots), each with its own form.
+		 */
+		do_action( 'trp_firewall_page_after' );
 
 		echo '<section class="transara-card"><h2>' . esc_html__( 'Last blocked requests', 'transara-pro' ) . '</h2>';
 		if ( ! $log['last'] ) {

@@ -41,6 +41,49 @@ require_once TRP_DIR . 'includes/class-trp-admin.php';
 require_once TRP_DIR . 'includes/class-trp-webp.php';
 require_once TRP_DIR . 'includes/class-trp-woo.php';
 
+/**
+ * Pro modules added in 1.1.0: file => class. Each class has init(), and may have deactivate()
+ * (clears its scheduled tasks) and uninstall() (removes its data).
+ *
+ * @return array
+ */
+function trp_modules() {
+	return array(
+		'class-trp-lazy.php'      => 'TRP_Lazy',
+		'class-trp-scripts.php'   => 'TRP_Scripts',
+		'class-trp-local-js.php'  => 'TRP_Local_Js',
+		'class-trp-rum.php'       => 'TRP_Rum',
+		'class-trp-profiler.php'  => 'TRP_Profiler',
+		'class-trp-objcache.php'  => 'TRP_Objcache',
+		'class-trp-images.php'    => 'TRP_Images',
+		'class-trp-backups.php'   => 'TRP_Backups',
+		'class-trp-integrity.php' => 'TRP_Integrity',
+		'class-trp-cleanup.php'   => 'TRP_Cleanup',
+		'class-trp-vulnfix.php'   => 'TRP_Vulnfix',
+		'class-trp-geo.php'       => 'TRP_Geo',
+		'class-trp-email.php'     => 'TRP_Email',
+		'class-trp-forms.php'     => 'TRP_Forms',
+		'class-trp-deface.php'    => 'TRP_Deface',
+		'class-trp-links.php'     => 'TRP_Links',
+		'class-trp-journeys.php'  => 'TRP_Journeys',
+		'class-trp-waf.php'       => 'TRP_Waf',
+		'class-trp-hardening.php' => 'TRP_Hardening',
+		'class-trp-malware.php'   => 'TRP_Malware',
+	);
+}
+
+/**
+ * Load the module files.
+ */
+function trp_load_modules() {
+	foreach ( trp_modules() as $trp_file => $trp_class ) {
+		if ( ! class_exists( $trp_class ) && is_readable( TRP_DIR . 'includes/' . $trp_file ) ) {
+			require_once TRP_DIR . 'includes/' . $trp_file;
+		}
+	}
+}
+trp_load_modules();
+
 // The firewall looks at each request as soon as plugins are loaded, before themes and other plugins run.
 add_action(
 	'plugins_loaded',
@@ -72,6 +115,11 @@ add_action(
 		TRP_Admin::init();
 		TRP_Webp::init();
 		TRP_Woo::init();
+		foreach ( trp_modules() as $trp_class ) {
+			if ( class_exists( $trp_class ) && method_exists( $trp_class, 'init' ) ) {
+				call_user_func( array( $trp_class, 'init' ) );
+			}
+		}
 	},
 	20
 );
@@ -91,5 +139,10 @@ register_deactivation_hook(
 		wp_clear_scheduled_hook( 'trp_daily' );
 		wp_clear_scheduled_hook( 'trp_sync' );
 		wp_clear_scheduled_hook( 'trp_webp_batch' );
+		foreach ( trp_modules() as $trp_class ) {
+			if ( class_exists( $trp_class ) && method_exists( $trp_class, 'deactivate' ) ) {
+				call_user_func( array( $trp_class, 'deactivate' ) );
+			}
+		}
 	}
 );

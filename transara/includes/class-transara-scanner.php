@@ -1,7 +1,7 @@
 <?php
 /**
- * Security scan: WordPress core and plugin files compared with the official checksums from
- * WordPress.org, files searched for known malware patterns, PHP files found in uploads, and installed
+ * Security scan: WordPress core, plugin and theme files compared with the originals from
+ * WordPress.org, files that changed since the last scan, files searched for known malware patterns, PHP files found in uploads, and installed
  * versions checked against a public vulnerability database. Runs in steps so large sites never time out.
  *
  * @package Transara
@@ -132,6 +132,7 @@ class Transara_Scanner {
 				'previous' => array_keys( self::keyed( $old['findings'] ) ),
 			)
 		);
+		wp_delete_file( self::snapshot_file( 'new' ) );
 		Transara_Activity::log( 'scan', __( 'Started', 'transara' ) );
 	}
 
@@ -166,6 +167,9 @@ class Transara_Scanner {
 					break;
 				case 'plugins':
 					$s = self::scan_plugins( $s, $until );
+					break;
+				case 'themes':
+					$s = self::scan_themes( $s, $until );
 					break;
 				case 'list':
 					$list        = self::content_files();
@@ -368,6 +372,181 @@ class Transara_Scanner {
 					$s = self::add( $s, 'plugin_modified', 'high', $slug . '/' . $file, sprintf( __( 'This file of %s is different from the version on WordPress.org.', 'transara' ), $slug ), (string) $have );
 				}
 			}
+			$s = self::extra_files( $s, $p[2], $data['files'], 'plugin_unknown', $slug );
+		}
+		$s['step']   = 'themes';
+		$s['offset'] = 0;
+		return $s;
+	}
+
+	/**
+	 * PHP files in a WordPress.org plugin or theme folder that its original doesn't have.
+	 *
+	 * @param array  $s     State.
+	 * @param string $dir   Folder.
+	 * @param array  $known Relative paths of the original files.
+	 * @param string $type  Finding type.
+	 * @param string $name  Plugin or theme slug.
+	 * @return array
+	 */
+	private static function extra_files( $s, $dir, $known, $type, $name ) {
+		if ( ! is_dir( $dir ) ) {
+			return $s;
+		}
+		$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) );
+		$n  = 0;
+		foreach ( $it as $f ) {
+			if ( ! $f->isFile() || ! preg_match( '/\.(php\d?|phtml|phar)$/i', $f->getFilename() ) ) {
+				continue;
+			}
+			$rel = str_replace( '\\', '/', substr( $f->getPathname(), strlen( $dir ) + 1 ) );
+			if ( isset( $known[ $rel ] ) ) {
+				continue;
+			}
+			/* translators: %s: plugin or theme */
+			$s = self::add( $s, $type, 'medium', $name . '/' . $rel, sprintf( __( 'This PHP file is not part of the original %s from WordPress.org. Added files are often left by attackers.', 'transara' ), $name ), (string) md5_file( $f->getPathname() ) );
+			if ( ++$n >= 50 ) {
+				break;
+			}
+		}
+		return $s;
+	}
+
+	/*
+	 * Themes.
+	 */
+
+	/**
+	 * Themes from WordPress.org: slug => [ version, dir ].
+	 *
+	 * @return array
+	 */
+	private static function org_themes() {
+		$updates = get_site_transient( 'update_themes' );
+		$org     = array();
+		if ( is_object( $updates ) ) {
+			foreach ( array( 'response', 'no_update' ) as $k ) {
+				if ( ! empty( $updates->$k ) && is_array( $updates->$k ) ) {
+					foreach ( $updates->$k as $slug => $info ) {
+						$info = (array) $info;
+						if ( empty( $info['url'] ) || false !== strpos( (string) $info['url'], 'wordpress.org' ) ) {
+							$org[ $slug ] = true;
+						}
+					}
+				}
+			}
+		}
+		$out = array();
+		foreach ( wp_get_themes() as $slug => $theme ) {
+			if ( isset( $org[ $slug ] ) ) {
+				$out[ $slug ] = array( (string) $theme->get( 'Version' ), $theme->get_stylesheet_directory() );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Checksums of a WordPress.org theme, read from its official download (kept for a week).
+	 *
+	 * @param string $slug    Theme.
+	 * @param string $version Version.
+	 * @return array relative path => md5, or empty.
+	 */
+	private static function theme_sums( $slug, $version ) {
+		$key  = 'transara_theme_sums_' . md5( $slug . $version );
+		$sums = get_transient( $key );
+		if ( is_array( $sums ) ) {
+			return $sums;
+		}
+		if ( ! class_exists( 'ZipArchive' ) || ! function_exists( 'download_url' ) ) {
+			if ( ! function_exists( 'download_url' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+			if ( ! class_exists( 'ZipArchive' ) ) {
+				return array();
+			}
+		}
+		$tmp = download_url( 'https://downloads.wordpress.org/theme/' . rawurlencode( $slug ) . '.' . rawurlencode( $version ) . '.zip', 30 );
+		if ( is_wp_error( $tmp ) ) {
+			return array();
+		}
+		$sums = array();
+		$zip  = new ZipArchive();
+		if ( true === $zip->open( $tmp ) ) {
+			for ( $i = 0; $i < $zip->numFiles; $i++ ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- ZipArchive property.
+				$name = (string) $zip->getNameIndex( $i );
+				if ( '/' === substr( $name, -1 ) || 0 !== strpos( $name, $slug . '/' ) ) {
+					continue;
+				}
+				$data = $zip->getFromIndex( $i );
+				if ( false !== $data ) {
+					$rel          = substr( $name, strlen( $slug ) + 1 );
+					$sums[ $rel ] = md5( self::theme_header_free( $rel, $data ) );
+				}
+			}
+			$zip->close();
+		}
+		wp_delete_file( $tmp );
+		if ( $sums ) {
+			set_transient( $key, $sums, WEEK_IN_SECONDS );
+		}
+		return $sums;
+	}
+
+	/**
+	 * Theme stylesheets without the header lines WordPress updates in bundled themes ("Tested up to").
+	 *
+	 * @param string $file File.
+	 * @param string $data Content.
+	 * @return string
+	 */
+	private static function theme_header_free( $file, $data ) {
+		if ( preg_match( '/(^|\/)style(\.min)?\.css$/', $file ) ) {
+			$data = (string) preg_replace( '/(Tested up to|Requires at least|Requires PHP)\s*:\s*[0-9.]+/i', '', $data );
+		}
+		return $data;
+	}
+
+	/**
+	 * Theme files compared with WordPress.org (one theme per step).
+	 *
+	 * @param array $s     State.
+	 * @param float $until Stop time.
+	 * @return array
+	 */
+	private static function scan_themes( $s, $until ) {
+		global $wp_version;
+		$themes = array_slice( self::org_themes(), (int) $s['offset'], null, true );
+		$core   = get_transient( 'transara_core_sums_' . $wp_version );
+		$core   = is_array( $core ) ? $core : array();
+		foreach ( $themes as $slug => $t ) {
+			if ( microtime( true ) > $until ) {
+				return $s;
+			}
+			++$s['offset'];
+			$sums = self::theme_sums( $slug, $t[0] );
+			if ( ! $sums ) {
+				continue;
+			}
+			$s['counts']['themes'] = ( isset( $s['counts']['themes'] ) ? $s['counts']['themes'] : 0 ) + 1;
+			foreach ( $sums as $file => $md5 ) {
+				$path = $t[1] . '/' . $file;
+				if ( ! is_file( $path ) || preg_match( '#(^|/)readme\.txt$#i', $file ) ) {
+					continue;
+				}
+				// Default themes that come with WordPress can be built a little differently from the
+				// WordPress.org download; WordPress's own checksums count as original too.
+				$bundled = 'wp-content/themes/' . $slug . '/' . $file;
+				if ( isset( $core[ $bundled ] ) && md5_file( $path ) === $core[ $bundled ] ) {
+					continue;
+				}
+				$have = md5( self::theme_header_free( $file, (string) file_get_contents( $path ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading a local file to compare it.
+				if ( $have !== $md5 ) {
+					/* translators: %s: theme */
+					$s = self::add( $s, 'theme_modified', 'high', $slug . '/' . $file, sprintf( __( 'This file of the %s theme is different from the version on WordPress.org.', 'transara' ), $slug ), (string) $have );
+				}
+			}
+			$s = self::extra_files( $s, $t[1], $sums, 'theme_unknown', $slug );
 		}
 		$s['step']   = 'list';
 		$s['offset'] = 0;
@@ -434,7 +613,7 @@ class Transara_Scanner {
 	 * @return array
 	 */
 	public static function signatures() {
-		return array(
+		$sigs = array(
 			__( 'Hidden code runs (eval of encoded text)', 'transara' )          => array( '/\b(eval|assert)\s*\(\s*(@?\s*(base64_decode|gzinflate|gzuncompress|gzdecode|str_rot13|strrev|hex2bin|convert_uudecode)\s*\()/i', 'high' ),
 			__( 'Runs code sent by visitors', 'transara' )                       => array( '/\b(eval|assert|create_function)\s*\(\s*(@?\s*stripslashes\s*\(\s*)?\$_(POST|GET|REQUEST|COOKIE|SERVER)/i', 'high' ),
 			__( 'Runs server commands sent by visitors', 'transara' )            => array( '/\b(system|exec|shell_exec|passthru|popen|proc_open|pcntl_exec)\s*\(\s*(@?\s*(base64_decode|stripslashes)\s*\(\s*)?\$_(POST|GET|REQUEST|COOKIE)/i', 'high' ),
@@ -446,6 +625,12 @@ class Transara_Scanner {
 			__( 'Hidden iframe', 'transara' )                                    => array( '/<iframe[^>]+(width|height)\s*=\s*["\']?0["\'\s>][^>]*>/i', 'medium' ),
 			__( 'Obfuscated JavaScript writing to the page', 'transara' )        => array( '/document\.write\s*\(\s*(unescape|atob|String\.fromCharCode)\s*\(/i', 'medium' ),
 		);
+		/**
+		 * More malware patterns (Transara Pro adds its own).
+		 *
+		 * @param array $sigs name => [ regex, severity ].
+		 */
+		return (array) apply_filters( 'transara_scan_signatures', $sigs );
 	}
 
 	/**
@@ -461,6 +646,7 @@ class Transara_Scanner {
 		$sigs  = self::signatures();
 		$up    = wp_normalize_path( wp_upload_dir( null, false )['basedir'] ) . '/';
 		$n     = 0;
+		$hash  = array();
 		while ( $s['offset'] < count( $files ) && $n < self::CHUNK && microtime( true ) < $until ) {
 			$path = $files[ $s['offset'] ];
 			++$s['offset'];
@@ -470,6 +656,7 @@ class Transara_Scanner {
 			}
 			$rel  = ltrim( substr( $path, strlen( wp_normalize_path( ABSPATH ) ) ), '/' );
 			$code = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading local files to scan them.
+			$hash[] = md5( $code ) . ' ' . $rel;
 			if ( 0 === strpos( $path, $up ) && preg_match( '/\.(php\d?|phtml|phar)$/i', $path ) && ! preg_match( '#^<\?php\s*(//[^\n]*\s*)?$#', trim( $code ) ) ) {
 				$s = self::add( $s, 'upload_php', 'high', $rel, __( 'A PHP file in the uploads folder. Uploads should only hold images and documents.', 'transara' ), md5( $code ) );
 			}
@@ -480,10 +667,121 @@ class Transara_Scanner {
 				}
 			}
 		}
+		if ( $hash ) {
+			self::append( self::snapshot_file( 'new' ), implode( "\n", $hash ) . "\n" );
+		}
 		$s['counts']['files'] = (int) $s['offset'];
 		if ( $s['offset'] >= count( $files ) ) {
+			$s         = self::compare_snapshots( $s );
 			$s['step'] = 'vulns';
 		}
+		return $s;
+	}
+
+	/*
+	 * Changed files since the last scan.
+	 */
+
+	/**
+	 * File with the checksums of the last scan ('old') or of the scan running now ('new').
+	 *
+	 * @param string $which old or new.
+	 * @return string
+	 */
+	private static function snapshot_file( $which ) {
+		self::list_file(); // Makes sure the protected folder exists.
+		return self::work_dir() . '/' . substr( wp_hash( 'transara-scan-snapshot-' . $which ), 0, 32 ) . '.list';
+	}
+
+	/**
+	 * Add text to a file.
+	 *
+	 * @param string $file File.
+	 * @param string $text Text.
+	 */
+	private static function append( $file, $text ) {
+		$old = is_file( $file ) ? (string) Transara_Cache::fs()->get_contents( $file ) : '';
+		Transara_Cache::fs()->put_contents( $file, $old . $text );
+	}
+
+	/**
+	 * Read a checksum file.
+	 *
+	 * @param string $file File.
+	 * @return array relative path => md5.
+	 */
+	private static function read_snapshot( $file ) {
+		$out = array();
+		$raw = is_file( $file ) ? (string) Transara_Cache::fs()->get_contents( $file ) : '';
+		foreach ( explode( "\n", $raw ) as $line ) {
+			if ( strlen( $line ) > 33 ) {
+				$out[ substr( $line, 33 ) ] = substr( $line, 0, 32 );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Versions of plugins and themes, so files changed by an update are not reported.
+	 *
+	 * @return array folder => version.
+	 */
+	private static function versions() {
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		$out = array();
+		foreach ( get_plugins() as $file => $data ) {
+			$out[ 'plugins/' . dirname( $file ) ] = (string) $data['Version'];
+		}
+		foreach ( wp_get_themes() as $slug => $theme ) {
+			$out[ 'themes/' . $slug ] = (string) $theme->get( 'Version' );
+		}
+		return $out;
+	}
+
+	/**
+	 * Compare this scan's files with the last scan's: new and changed code files that no update explains.
+	 *
+	 * @param array $s State.
+	 * @return array
+	 */
+	private static function compare_snapshots( $s ) {
+		$old_file = self::snapshot_file( 'old' );
+		$new_file = self::snapshot_file( 'new' );
+		$old      = self::read_snapshot( $old_file );
+		$new      = self::read_snapshot( $new_file );
+		$was      = get_option( 'transara_scan_versions', array() );
+		$now      = self::versions();
+		$content  = ltrim( substr( wp_normalize_path( WP_CONTENT_DIR ), strlen( wp_normalize_path( ABSPATH ) ) ), '/' ) . '/';
+		if ( $old && is_array( $was ) ) {
+			$added   = 0;
+			$changed = 0;
+			foreach ( $new as $rel => $md5 ) {
+				if ( isset( $old[ $rel ] ) && $old[ $rel ] === $md5 ) {
+					continue;
+				}
+				// A plugin or theme that was updated (or installed) since the last scan.
+				$inner = 0 === strpos( $rel, $content ) ? substr( $rel, strlen( $content ) ) : $rel;
+				$parts = explode( '/', $inner );
+				$owner = count( $parts ) > 2 ? $parts[0] . '/' . $parts[1] : '';
+				if ( '' !== $owner && isset( $now[ $owner ] ) && ( ! isset( $was[ $owner ] ) || $was[ $owner ] !== $now[ $owner ] ) ) {
+					continue;
+				}
+				if ( isset( $old[ $rel ] ) ) {
+					if ( ++$changed <= 50 ) {
+						$s = self::add( $s, 'file_changed', 'low', $rel, __( 'This file changed since the last scan, and no update explains it. Check that you or someone you trust changed it.', 'transara' ), $md5 );
+					}
+				} elseif ( preg_match( '/\.(php\d?|phtml|phar)$/i', $rel ) && ++$added <= 50 ) {
+					$s = self::add( $s, 'file_added', 'medium', $rel, __( 'A new PHP file appeared since the last scan, and no install or update explains it.', 'transara' ), $md5 );
+				}
+			}
+			$s['counts']['changed'] = $changed + $added;
+		}
+		if ( is_file( $new_file ) ) {
+			Transara_Cache::fs()->move( $new_file, $old_file, true );
+		}
+		update_option( 'transara_scan_versions', $now, false );
 		return $s;
 	}
 

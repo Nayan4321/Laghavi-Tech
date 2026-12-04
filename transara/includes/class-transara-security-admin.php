@@ -215,7 +215,7 @@ class Transara_Security_Admin {
 			echo '<p class="transara-warn">' . esc_html( sprintf( /* translators: 1: step, 2: files done, 3: files total */ __( 'Scanning (%1$s) %2$d of %3$d files… Reload in a minute.', 'transara' ), $scan['step'], (int) $scan['offset'], (int) $scan['files'] ) ) . '</p>';
 		} else {
 			$c = $scan['counts'];
-			echo '<p class="transara-card__lead">' . esc_html( sprintf( /* translators: 1: time ago, 2: core files, 3: plugins, 4: files, 5: items */ __( 'Last scan %1$s ago: %2$s WordPress files, %3$d plugins compared with WordPress.org, %4$d files searched for malware, %5$d items checked for vulnerabilities.', 'transara' ), human_time_diff( (int) $scan['finished'] ), isset( $c['core'] ) && $c['core'] >= 0 ? number_format_i18n( $c['core'] ) : __( 'no', 'transara' ), isset( $c['plugins'] ) ? (int) $c['plugins'] : 0, isset( $c['files'] ) ? (int) $c['files'] : 0, isset( $c['vulns'] ) ? (int) $c['vulns'] : 0 ) ) . '</p>';
+			echo '<p class="transara-card__lead">' . esc_html( sprintf( /* translators: 1: time ago, 2: core files, 3: plugins, 4: themes, 5: files, 6: items */ __( 'Last scan %1$s ago: %2$s WordPress files, %3$d plugins and %4$d themes compared with WordPress.org, %5$d files searched for malware and changes, %6$d items checked for vulnerabilities.', 'transara' ), human_time_diff( (int) $scan['finished'] ), isset( $c['core'] ) && $c['core'] >= 0 ? number_format_i18n( $c['core'] ) : __( 'no', 'transara' ), isset( $c['plugins'] ) ? (int) $c['plugins'] : 0, isset( $c['themes'] ) ? (int) $c['themes'] : 0, isset( $c['files'] ) ? (int) $c['files'] : 0, isset( $c['vulns'] ) ? (int) $c['vulns'] : 0 ) ) . '</p>';
 		}
 		if ( ! $scan['findings'] ) {
 			if ( 'done' === $scan['status'] ) {
@@ -228,6 +228,11 @@ class Transara_Security_Admin {
 			'core_modified'   => __( 'Changed WordPress file', 'transara' ),
 			'core_unknown'    => __( 'Unknown file in WordPress folders', 'transara' ),
 			'plugin_modified' => __( 'Changed plugin file', 'transara' ),
+			'plugin_unknown'  => __( 'Added file in a plugin', 'transara' ),
+			'theme_modified'  => __( 'Changed theme file', 'transara' ),
+			'theme_unknown'   => __( 'Added file in a theme', 'transara' ),
+			'file_changed'    => __( 'Changed since last scan', 'transara' ),
+			'file_added'      => __( 'New PHP file since last scan', 'transara' ),
 			'malware'         => __( 'Possible malware', 'transara' ),
 			'upload_php'      => __( 'PHP in uploads', 'transara' ),
 			'vuln'            => __( 'Known vulnerability', 'transara' ),

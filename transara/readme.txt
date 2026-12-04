@@ -40,7 +40,7 @@ Transara makes your site fast, tells you when something breaks, and keeps an eye
 
 = Security =
 
-* **Hardening**: hide the WordPress version, turn off the file editor and XML-RPC, hide the user list from the REST API, stop username discovery, one login error message, block PHP files in uploads, block sensitive files and folder listings.
+* **Hardening**: hide the WordPress version, turn off the file editor, hide the user list from the REST API, stop username discovery, one login error message, block PHP files in uploads, block sensitive files and folder listings.
 * **Security headers**, and HSTS when you turn it on.
 * **Security scan**: WordPress and plugin files compared with the originals from WordPress.org, known malware patterns, PHP files in uploads, and (when you turn it on) known vulnerabilities in your plugins, themes and WordPress.
 * **Activity log**: logins, failed logins, new users and role changes, plugin, theme and core changes, settings and content changes, with an alert when someone becomes an administrator.

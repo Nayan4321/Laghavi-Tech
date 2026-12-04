@@ -50,11 +50,6 @@ class Transara_Media {
 							'max'         => 20,
 							'default'     => 2,
 						),
-						'lazy_iframes'    => array(
-							'type'    => 'checkbox',
-							'label'   => __( 'Lazy load iframes and videos', 'transara' ),
-							'default' => 1,
-						),
 						'youtube_preview' => array(
 							'type'        => 'checkbox',
 							'label'       => __( 'Show a YouTube preview image until the visitor clicks play', 'transara' ),
@@ -113,7 +108,8 @@ class Transara_Media {
 	 */
 	public static function process( $html ) {
 		$lazy    = Transara_Settings::on( 'lazy_images' );
-		$iframes = Transara_Settings::on( 'lazy_iframes' );
+		// Lazy loading of iframes and videos is a Transara Pro feature; Pro turns it on with this filter.
+		$iframes = (bool) apply_filters( 'transara_lazy_iframes', false );
 		$yt      = Transara_Settings::on( 'youtube_preview' );
 		$dims    = Transara_Settings::on( 'image_dimensions' );
 		$lcp     = Transara_Settings::on( 'lcp_preload' );
