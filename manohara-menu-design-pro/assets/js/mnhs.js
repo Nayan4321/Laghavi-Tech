@@ -254,8 +254,20 @@
 						io.disconnect();
 					}
 				} );
-			}, { threshold: 0.08 } );
+			}, { threshold: 0, rootMargin: '0px 0px -40px 0px' } );
 			io.observe( footer );
+			// Safety net: never leave the footer hidden (page builders, lazy scripts, odd scrolling).
+			var check = function () {
+				if ( footer.classList.contains( 'is-in' ) ) {
+					window.removeEventListener( 'scroll', check );
+					return;
+				}
+				if ( footer.getBoundingClientRect().top < window.innerHeight ) {
+					footer.classList.add( 'is-in' );
+				}
+			};
+			window.addEventListener( 'scroll', check, { passive: true } );
+			window.setTimeout( check, 1500 );
 		}
 	}
 }() );

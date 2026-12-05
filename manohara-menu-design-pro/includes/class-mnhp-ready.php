@@ -173,6 +173,8 @@ class MNHP_Ready {
 		};
 		$d  = array(
 			'accent'  => '',
+			'bg'      => '',
+			'text'    => '',
 			'motion'  => 'auto',
 			'intro'   => array(
 				'title'  => __( 'Explore', 'manohara-menu-design-pro' ),
@@ -394,6 +396,8 @@ class MNHP_Ready {
 		};
 		$out  = array(
 			'accent' => isset( $in['accent'] ) ? (string) sanitize_hex_color( (string) $in['accent'] ) : '',
+			'bg'     => isset( $in['bg'] ) ? (string) sanitize_hex_color( (string) $in['bg'] ) : '',
+			'text'   => isset( $in['text'] ) ? (string) sanitize_hex_color( (string) $in['text'] ) : '',
 			'motion' => isset( $in['motion'] ) && isset( self::motions()[ $in['motion'] ] ) ? $in['motion'] : 'auto',
 		);
 		$i    = isset( $in['intro'] ) && is_array( $in['intro'] ) ? $in['intro'] : array();
@@ -498,6 +502,15 @@ class MNHP_Ready {
 		self::enqueue();
 		$motion = 'auto' === $d['motion'] ? $designs[ $design ]['motion'] : $d['motion'];
 		$style  = '' !== $d['accent'] ? '--mnhr-accent:' . $d['accent'] . ';' : '';
+		$bg     = isset( $d['bg'] ) ? (string) $d['bg'] : '';
+		$ink    = isset( $d['text'] ) ? (string) $d['text'] : '';
+		if ( '' !== $ink ) {
+			$style .= '--mnhr-ink:' . $ink . ';--mnhr-mute:color-mix(in srgb,' . $ink . ' 62%,transparent);';
+		}
+		if ( '' !== $bg ) {
+			// Hover, card and line shades follow the chosen background.
+			$style .= '--mnhr-bg:' . $bg . ';--mnhr-hover:color-mix(in srgb,var(--mnhr-ink) 7%,' . $bg . ');--mnhr-line:color-mix(in srgb,var(--mnhr-ink) 14%,' . $bg . ');';
+		}
 		$method = 'html_' . $design;
 		$html   = '<div class="mnhr-wrap"><div class="' . esc_attr( 'mnhr mnhr-' . $design . ' mnhr-m-' . $motion ) . '"' . ( '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . ' data-mnhr="' . esc_attr( $design ) . '">';
 		$html  .= self::$method( $d, $uid ? $uid : wp_rand( 1000, 999999 ) );
@@ -1143,9 +1156,15 @@ class MNHP_Ready {
 						<?php endforeach; ?>
 					</select>
 				</label>
-				<label class="mnhr-ed-accent"><strong><?php esc_html_e( 'Accent colour', 'manohara-menu-design-pro' ); ?></strong>
+				<div class="mnhr-ed-accent"><strong><?php esc_html_e( 'Accent colour', 'manohara-menu-design-pro' ); ?></strong>
 					<input type="text" class="mnhr-color" name="mnhr[accent]" value="<?php echo esc_attr( $d['accent'] ); ?>" data-default-color="" />
-				</label>
+				</div>
+				<div class="mnhr-ed-accent"><strong><?php esc_html_e( 'Background colour', 'manohara-menu-design-pro' ); ?></strong>
+					<input type="text" class="mnhr-color" name="mnhr[bg]" value="<?php echo esc_attr( isset( $d['bg'] ) ? $d['bg'] : '' ); ?>" data-default-color="" />
+				</div>
+				<div class="mnhr-ed-accent"><strong><?php esc_html_e( 'Text colour', 'manohara-menu-design-pro' ); ?></strong>
+					<input type="text" class="mnhr-color" name="mnhr[text]" value="<?php echo esc_attr( isset( $d['text'] ) ? $d['text'] : '' ); ?>" data-default-color="" />
+				</div>
 			</div>
 			<p class="description"><?php echo esc_html( $spec['desc'] ); ?> <?php esc_html_e( 'Change the texts, links, icons and pictures below; the layout and the animation are ready. Changing the design keeps your content.', 'manohara-menu-design-pro' ); ?></p>
 
@@ -1390,6 +1409,31 @@ class MNHP_Ready {
 	 *
 	 * @param string $design Design.
 	 * @param string $title  Title.
+	 * @return int|WP_Error
+	 */
+	/**
+	 * Switch an existing mega menu to a ready design.
+	 *
+	 * @param int    $id     Mega menu.
+	 * @param string $design Design.
+	 * @return true|WP_Error
+	 */
+	public static function convert( $id, $design ) {
+		if ( ! isset( self::designs()[ $design ] ) ) {
+			return new WP_Error( 'mnhp_design', __( 'Unknown design.', 'manohara-menu-design-pro' ) );
+		}
+		update_post_meta( $id, self::META_DESIGN, $design );
+		update_post_meta( $id, self::META_DATA, self::sample( $design ) );
+		// Elementor would otherwise keep drawing its own version of this mega menu.
+		delete_post_meta( $id, '_elementor_edit_mode' );
+		return true;
+	}
+
+	/**
+	 * New mega menu from a ready design.
+	 *
+	 * @param string $design Design.
+	 * @param string $title  Name.
 	 * @return int|WP_Error
 	 */
 	public static function create( $design, $title ) {

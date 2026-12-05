@@ -22,3 +22,5 @@
 .mnhp-ready-list .mnhp-starter-preview{height:230px;align-items:flex-start;background:repeating-conic-gradient(#eef0f3 0 25%,#e6e8ec 0 50%) 0 0/20px 20px}
 .mnhp-ready-list .mnhp-starter-scale{top:0;transform:scale(var(--mnhp-s,.3));transform-origin:0 0}
 .mnhp-ready-list .mnhp-panel{width:1200px}
+.mnhp-how .mnhp-modes-notice{margin:8px 0 10px}.mnhp-how .mnhp-mode{padding:14px 18px}.mnhp-switch{margin:12px 0 4px!important}.mnhp-switch .button{margin-left:6px}
+.mnhp-how .mnhp-mode,.mnhp-how .mnhp-mode span,.mnhp-how .mnhp-mode strong{text-decoration:none}

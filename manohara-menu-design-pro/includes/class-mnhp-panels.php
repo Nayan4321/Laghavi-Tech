@@ -48,6 +48,10 @@ class MNHP_Panels {
 		add_action( 'enqueue_block_assets', array( __CLASS__, 'editor_assets' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'guard_view' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'how_it_works' ) );
+		add_action( 'edit_form_after_title', array( __CLASS__, 'switch_offer' ), 5 );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'notice_assets' ) );
+		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'switch_offer_block' ) );
+		add_filter( 'post_row_actions', array( __CLASS__, 'row_actions' ), 10, 2 );
 		add_filter( 'template_include', array( __CLASS__, 'view_template' ), 99 );
 
 		// Any theme's menu (wp_nav_menu with the core walker or one based on it).
@@ -231,8 +235,16 @@ class MNHP_Panels {
 		wp_enqueue_style( 'mnhp-admin-panels', MNHP_URL . 'assets/css/admin-panels.css', array(), MNHP_VERSION );
 		MNHP_Ready::register();
 		wp_enqueue_style( 'mnhp-ready' );
-		$field = static function ( $starter, $editor ) use ( $item ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only prefills the form.
+		$replace = isset( $_GET['replace'] ) ? absint( $_GET['replace'] ) : 0;
+		if ( $replace && ( self::TYPE !== get_post_type( $replace ) || ! current_user_can( 'edit_post', $replace ) ) ) {
+			$replace = 0;
+		}
+		$field = static function ( $starter, $editor ) use ( $item, $replace ) {
 			wp_nonce_field( 'mnhp_new_mega', 'mnhp_nonce', false );
+			if ( $replace ) {
+				echo '<input type="hidden" name="replace" value="' . (int) $replace . '" />';
+			}
 			echo '<input type="hidden" name="action" value="mnhp_new_mega" />';
 			echo '<input type="hidden" name="item" value="' . (int) $item . '" />';
 			echo '<input type="hidden" name="starter" value="' . esc_attr( $starter ) . '" />';
@@ -240,13 +252,16 @@ class MNHP_Panels {
 		};
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses what the screen shows.
 		$mode = isset( $_GET['mode'] ) ? sanitize_key( wp_unslash( $_GET['mode'] ) ) : '';
-		$base = admin_url( 'options.php?page=' . self::PICKER . ( $item ? '&item=' . $item : '' ) );
+		$base = admin_url( 'options.php?page=' . self::PICKER . ( $item ? '&item=' . $item : '' ) . ( $replace ? '&replace=' . $replace : '' ) );
 		?>
 		<div class="wrap mnhp-picker">
 			<h1><?php esc_html_e( 'New mega menu', 'manohara-menu-design-pro' ); ?></h1>
 			<p class="mnhp-picker-lead">
 				<?php
-				if ( $item_title ) {
+				if ( $replace ) {
+					/* translators: %s: mega menu name. */
+					printf( esc_html__( 'Switching “%s” to a ready design. The menu items that open it keep it; its old content stays in its revisions.', 'manohara-menu-design-pro' ), esc_html( get_the_title( $replace ) ) );
+				} elseif ( $item_title ) {
 					/* translators: %s: menu item name. */
 					printf( esc_html__( 'For the menu item “%s”. Pick a design to start from; you change everything in the editor.', 'manohara-menu-design-pro' ), esc_html( $item_title ) );
 				} else {
@@ -347,6 +362,19 @@ class MNHP_Panels {
 		$item     = isset( $_POST['item'] ) ? absint( $_POST['item'] ) : 0;
 		$title    = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
 		$ready    = isset( $_POST['ready'] ) ? sanitize_key( wp_unslash( $_POST['ready'] ) ) : '';
+		$replace  = isset( $_POST['replace'] ) ? absint( $_POST['replace'] ) : 0;
+		if ( '' !== $ready && $replace ) {
+			// An existing mega menu switches to a ready design: menu items keep pointing at it.
+			if ( self::TYPE !== get_post_type( $replace ) || ! current_user_can( 'edit_post', $replace ) ) {
+				wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'manohara-menu-design-pro' ) );
+			}
+			$done = MNHP_Ready::convert( $replace, $ready );
+			if ( is_wp_error( $done ) ) {
+				wp_die( esc_html( $done->get_error_message() ) );
+			}
+			wp_safe_redirect( admin_url( 'post.php?post=' . (int) $replace . '&action=edit' ) );
+			exit;
+		}
 		if ( '' !== $ready ) {
 			$id = MNHP_Ready::create( $ready, $title );
 			if ( is_wp_error( $id ) ) {
@@ -395,19 +423,91 @@ class MNHP_Panels {
 		if ( ! $screen || ! in_array( $screen->id, array( 'appearance_page_manohara', 'edit-' . self::TYPE ), true ) || ! current_user_can( 'edit_pages' ) ) {
 			return;
 		}
-		$new   = admin_url( 'post-new.php?post_type=' . self::TYPE );
+		$pick  = admin_url( 'options.php?page=' . self::PICKER );
 		$menus = admin_url( 'nav-menus.php' );
 		?>
 		<div class="notice notice-info mnhp-how">
-			<p><strong><?php esc_html_e( 'Mega menus in three steps', 'manohara-menu-design-pro' ); ?></strong></p>
-			<ol>
-				<li><?php esc_html_e( 'Create a mega menu and pick a starting design. Build it like a page, in the block editor or with Elementor, then publish it.', 'manohara-menu-design-pro' ); ?></li>
-				<li><?php esc_html_e( 'In Appearance › Menus, open a top-level item and choose it under “Mega menu”. Save the menu.', 'manohara-menu-design-pro' ); ?></li>
-				<li><?php esc_html_e( 'Done. It opens under that item in your theme’s menu and in menus drawn by Manohara, and inside the menu on phones.', 'manohara-menu-design-pro' ); ?></li>
-			</ol>
-			<p><a class="button button-primary" href="<?php echo esc_url( $new ); ?>"><?php esc_html_e( 'Create a mega menu', 'manohara-menu-design-pro' ); ?></a> <a class="button" href="<?php echo esc_url( $menus ); ?>"><?php esc_html_e( 'Go to Menus', 'manohara-menu-design-pro' ); ?></a></p>
+			<p><strong><?php esc_html_e( 'Make a mega menu: choose one of two ways', 'manohara-menu-design-pro' ); ?></strong></p>
+			<div class="mnhp-modes mnhp-modes-notice">
+				<a class="mnhp-mode" href="<?php echo esc_url( $pick . '&mode=build' ); ?>">
+					<span class="mnhp-mode-ico dashicons dashicons-layout" aria-hidden="true"></span>
+					<strong><?php esc_html_e( '1. Build it yourself', 'manohara-menu-design-pro' ); ?></strong>
+					<span><?php esc_html_e( 'The template builder: blank or a starter, designed in the block editor or with Elementor.', 'manohara-menu-design-pro' ); ?></span>
+				</a>
+				<a class="mnhp-mode" href="<?php echo esc_url( $pick . '&mode=ready' ); ?>">
+					<span class="mnhp-mode-ico dashicons dashicons-superhero-alt" aria-hidden="true"></span>
+					<strong><?php esc_html_e( '2. Ready designs with animation', 'manohara-menu-design-pro' ); ?></strong>
+					<span><?php esc_html_e( 'Ten finished designs with their animation set up. Change only names, links, icons, pictures and colours.', 'manohara-menu-design-pro' ); ?></span>
+				</a>
+			</div>
+			<p><?php esc_html_e( 'Then, in Appearance › Menus, open a top-level item, choose the mega menu under “Mega menu” and save the menu. A mega menu made from a menu item is linked to it for you.', 'manohara-menu-design-pro' ); ?> <a href="<?php echo esc_url( $menus ); ?>"><?php esc_html_e( 'Go to Menus', 'manohara-menu-design-pro' ); ?></a></p>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Address of the ready designs for switching a mega menu.
+	 *
+	 * @param int $id Mega menu.
+	 * @return string
+	 */
+	public static function switch_url( $id ) {
+		return admin_url( 'options.php?page=' . self::PICKER . '&mode=ready&replace=' . (int) $id );
+	}
+
+	/**
+	 * Mega Menus list: "Switch to a ready design" under built ones.
+	 *
+	 * @param string[] $actions Actions.
+	 * @param WP_Post  $post    Post.
+	 * @return string[]
+	 */
+	public static function row_actions( $actions, $post ) {
+		if ( self::TYPE === $post->post_type && '' === MNHP_Ready::design_of( $post->ID ) && current_user_can( 'edit_post', $post->ID ) ) {
+			$actions['mnhp_ready'] = '<a href="' . esc_url( self::switch_url( $post->ID ) ) . '">' . esc_html__( 'Switch to a ready design', 'manohara-menu-design-pro' ) . '</a>';
+		}
+		return $actions;
+	}
+
+	/**
+	 * Block editor: the same offer as a notice.
+	 */
+	public static function switch_offer_block() {
+		$post = get_post();
+		if ( ! $post || self::TYPE !== $post->post_type || '' !== MNHP_Ready::design_of( $post->ID ) || ! current_user_can( 'edit_post', $post->ID ) ) {
+			return;
+		}
+		wp_enqueue_script( 'wp-notices' );
+		wp_add_inline_script(
+			'wp-notices',
+			'wp.domReady&&wp.domReady(function(){wp.data.dispatch("core/notices").createNotice("info",' . wp_json_encode( __( 'Built with the template builder. Prefer a finished design with animation, where you only change texts, icons, pictures and colours?', 'manohara-menu-design-pro' ) ) . ',{isDismissible:true,actions:[{label:' . wp_json_encode( __( 'Switch to a ready design', 'manohara-menu-design-pro' ) ) . ',url:' . wp_json_encode( self::switch_url( $post->ID ) ) . '}]});});'
+		);
+	}
+
+	/**
+	 * Styles of the "two ways" box.
+	 *
+	 * @param string $hook Screen.
+	 */
+	public static function notice_assets( $hook ) {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( $screen && in_array( $screen->id, array( 'appearance_page_manohara', 'edit-' . self::TYPE ), true ) ) {
+			wp_enqueue_style( 'mnhp-admin-panels', MNHP_URL . 'assets/css/admin-panels.css', array(), MNHP_VERSION );
+		}
+		unset( $hook );
+	}
+
+	/**
+	 * Edit screen of a mega menu built in the editor: offer to switch it to a ready design.
+	 *
+	 * @param WP_Post $post Post.
+	 */
+	public static function switch_offer( $post ) {
+		if ( self::TYPE !== $post->post_type || '' !== MNHP_Ready::design_of( $post->ID ) || ! current_user_can( 'edit_post', $post->ID ) ) {
+			return;
+		}
+		$url = self::switch_url( $post->ID );
+		echo '<div class="notice notice-info inline mnhp-switch"><p>' . esc_html__( 'This mega menu is built with the template builder. Prefer a finished design with animation, where you only change the texts, icons, pictures and colours?', 'manohara-menu-design-pro' ) . ' <a class="button" href="' . esc_url( $url ) . '">' . esc_html__( 'Switch to a ready design', 'manohara-menu-design-pro' ) . '</a></p></div>';
 	}
 
 	/*

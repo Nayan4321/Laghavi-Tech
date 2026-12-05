@@ -131,6 +131,8 @@ class MNHP_Site {
 			'copyright'      => '© {year} {site}',
 			'top'            => 1,
 			'hide_leftovers' => 1,
+			'footer_logo'    => 0,
+			'logo_light'     => 1,
 		);
 	}
 
@@ -549,11 +551,18 @@ class MNHP_Site {
 	 * @param string $class Class.
 	 * @return string
 	 */
-	private static function brand( $class = 'mnhs-brand' ) {
-		$s    = self::current();
-		$name = '' !== self::t( 'name' ) ? self::t( 'name' ) : get_bloginfo( 'name' );
-		$logo = $s['logo'] ? wp_get_attachment_image(
-			(int) $s['logo'],
+	private static function brand( $class = 'mnhs-brand', $footer = false ) {
+		$s     = self::current();
+		$name  = '' !== self::t( 'name' ) ? self::t( 'name' ) : get_bloginfo( 'name' );
+		$image = $footer && $s['footer_logo'] ? (int) $s['footer_logo'] : (int) $s['logo'];
+		$mime  = $image ? (string) get_post_mime_type( $image ) : '';
+		// Only logos with a see-through background (PNG, SVG, WebP, GIF): a photo would turn into a white box.
+		if ( $footer && ! $s['footer_logo'] && $s['logo_light'] && self::is_dark( $s['footer_bg'] ) && in_array( $mime, array( 'image/png', 'image/svg+xml', 'image/webp', 'image/gif' ), true ) ) {
+			// A dark logo would vanish on a dark footer: shown in white there.
+			$class .= ' mnhs-logo-light';
+		}
+		$logo = $image ? wp_get_attachment_image(
+			$image,
 			'medium',
 			false,
 			array(
@@ -575,6 +584,26 @@ class MNHP_Site {
 		}
 		$inner = $logo ? $logo : '<span class="mnhs-name">' . esc_html( $name ) . '</span>';
 		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( self::home() ) . '" rel="home">' . $inner . '</a>';
+	}
+
+	/**
+	 * Whether a colour is dark.
+	 *
+	 * @param string $hex #rrggbb or #rgb.
+	 * @return bool
+	 */
+	private static function is_dark( $hex ) {
+		$hex = ltrim( (string) $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		if ( 6 !== strlen( $hex ) || ! ctype_xdigit( $hex ) ) {
+			return false;
+		}
+		$r = hexdec( substr( $hex, 0, 2 ) );
+		$g = hexdec( substr( $hex, 2, 2 ) );
+		$b = hexdec( substr( $hex, 4, 2 ) );
+		return ( 0.299 * $r + 0.587 * $g + 0.114 * $b ) < 128;
 	}
 
 	/**
@@ -953,7 +982,7 @@ class MNHP_Site {
 		}
 
 		$h .= '<div class="mnhs-fmain">';
-		$h .= '<div class="mnhs-fbrand mnhs-reveal">' . self::brand( 'mnhs-brand mnhs-fbrand-logo' );
+		$h .= '<div class="mnhs-fbrand mnhs-reveal">' . self::brand( 'mnhs-brand mnhs-fbrand-logo', true );
 		if ( '' !== $tag && ! in_array( 'statement', $parts, true ) ) {
 			$h .= '<p class="mnhs-tagline">' . esc_html( $tag ) . '</p>';
 		}
@@ -1103,6 +1132,7 @@ class MNHP_Site {
 		$out['enabled']        = $pick( (string) $get( 'enabled' ), array( 'off', 'both', 'header', 'footer' ), 'off' );
 		$out['set']            = $pick( (string) $get( 'set' ), array_keys( self::sets() ), 'island' );
 		$out['logo']           = absint( $get( 'logo' ) );
+		$out['footer_logo']    = absint( $get( 'footer_logo' ) );
 		$out['logo_width']     = min( 600, max( 40, absint( $get( 'logo_width' ) ? $get( 'logo_width' ) : $d['logo_width'] ) ) );
 		$out['breakpoint']     = absint( $get( 'breakpoint' ) );
 		$out['breakpoint']     = $out['breakpoint'] ? min( 2000, max( 480, $out['breakpoint'] ) ) : 0;
@@ -1134,7 +1164,7 @@ class MNHP_Site {
 			}
 		}
 		$out['social'] = implode( "\n", array_slice( $social, 0, 12 ) );
-		foreach ( array( 'search', 'lang', 'account', 'cart', 'top', 'hide_leftovers' ) as $k ) {
+		foreach ( array( 'search', 'lang', 'account', 'cart', 'top', 'hide_leftovers', 'logo_light' ) as $k ) {
 			$out[ $k ] = $get( $k ) ? 1 : 0;
 		}
 		return $out;
@@ -1202,8 +1232,8 @@ class MNHP_Site {
 						$modes = array(
 							'off'    => __( 'Off: the theme’s own', 'manohara-menu-design-pro' ),
 							'both'   => __( 'Header and footer', 'manohara-menu-design-pro' ),
-							'header' => __( 'Header only', 'manohara-menu-design-pro' ),
-							'footer' => __( 'Footer only', 'manohara-menu-design-pro' ),
+							'header' => __( 'Header only (the theme’s footer stays)', 'manohara-menu-design-pro' ),
+							'footer' => __( 'Footer only (the theme’s header stays)', 'manohara-menu-design-pro' ),
 						);
 						foreach ( $modes as $v => $l ) {
 							echo '<label><input type="radio" name="mnhs[enabled]" value="' . esc_attr( $v ) . '" ' . checked( $s['enabled'], $v, false ) . ' /><span>' . esc_html( $l ) . '</span></label>';
@@ -1335,7 +1365,17 @@ class MNHP_Site {
 					</div>
 					<div>
 						<h2><?php esc_html_e( '6. Footer', 'manohara-menu-design-pro' ); ?></h2>
+						<p class="mnhs-f"><span class="mnhs-lab"><?php esc_html_e( 'Footer logo', 'manohara-menu-design-pro' ); ?></span>
+							<span class="mnhs-logo-pick">
+								<span class="mnhs-logo-prev"><?php echo $s['footer_logo'] ? wp_get_attachment_image( (int) $s['footer_logo'], 'thumbnail' ) : ''; ?></span>
+								<input type="hidden" name="mnhs[footer_logo]" value="<?php echo esc_attr( (string) $s['footer_logo'] ); ?>" class="mnhs-logo-id" />
+								<button type="button" class="button mnhs-logo-choose"><?php esc_html_e( 'Choose', 'manohara-menu-design-pro' ); ?></button>
+								<button type="button" class="button-link mnhs-logo-remove"><?php esc_html_e( 'Remove', 'manohara-menu-design-pro' ); ?></button>
+							</span>
+							<span class="description"><?php esc_html_e( 'For example a light version of your logo for a dark footer. Empty: the header logo.', 'manohara-menu-design-pro' ); ?></span>
+						</p>
 						<?php
+						$check( 'logo_light', __( 'Without a footer logo: show the logo in white when the footer is dark', 'manohara-menu-design-pro' ) );
 						$field( 'cta_title', __( 'Call-to-action heading', 'manohara-menu-design-pro' ), 'text', __( 'Shown by sets with a call-to-action block.', 'manohara-menu-design-pro' ), __( 'Ready to start?', 'manohara-menu-design-pro' ) );
 						$field( 'cta_text', __( 'Call-to-action text', 'manohara-menu-design-pro' ), 'textarea' );
 						$field( 'cta_button', __( 'Call-to-action button', 'manohara-menu-design-pro' ), 'text', '', __( 'Talk to us', 'manohara-menu-design-pro' ) );

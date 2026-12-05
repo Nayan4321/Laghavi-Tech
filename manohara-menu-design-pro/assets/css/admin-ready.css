@@ -28,3 +28,4 @@
 .mnhr-editor .mnhp-icon-pick input{flex:1;min-width:0}
 .mnhr-editor .mnhp-icon-grid{position:relative;z-index:5}
 .mnhr-editor .ui-sortable-placeholder{visibility:visible!important;border:1px dashed #2271b1;background:#f0f6fc;border-radius:6px}
+.mnhr-ed-top .mnhr-ed-accent{display:flex;flex-direction:column;gap:4px}.mnhr-ed-top .mnhr-ed-accent .wp-picker-container{display:block}

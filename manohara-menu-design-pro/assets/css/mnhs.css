@@ -409,3 +409,5 @@
 @media (max-width:1279px){.mnhs-heritage .mnhs-actions > .mnhs-btns{display:none}}
 /* Buttons a theme adds to its own menu items (e.g. "+ -" sub-menu toggles): the set has its own. */
 .mnhs-nav .mnhs-menu li > :is(button,.sub-menu-toggle,.dropdown-toggle,.submenu-expand):not(.mnhs-sub-toggle):not(.mnhp-panel-toggle){display:none!important}
+/* Logo in white on a dark footer (when no footer logo is chosen). */
+.mnhs-footer .mnhs-logo-light img{filter:brightness(0) invert(1)}

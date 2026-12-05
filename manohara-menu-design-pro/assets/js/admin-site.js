@@ -34,9 +34,11 @@
 	} );
 	hints();
 
-	// Logo.
+	// Logos (header and footer): each picker fills its own field.
 	var frame = null;
+	var $pick = null;
 	$form.on( 'click', '.mnhs-logo-choose', function () {
+		$pick = $( this ).closest( '.mnhs-logo-pick' );
 		if ( ! frame ) {
 			frame = wp.media( {
 				title: D.pick,
@@ -47,14 +49,15 @@
 			frame.on( 'select', function () {
 				var a = frame.state().get( 'selection' ).first().toJSON();
 				var url = a.sizes && a.sizes.thumbnail ? a.sizes.thumbnail.url : a.url;
-				$form.find( '.mnhs-logo-id' ).val( a.id );
-				$form.find( '.mnhs-logo-prev' ).html( $( '<img alt="" />' ).attr( 'src', url ) );
+				$pick.find( '.mnhs-logo-id' ).val( a.id );
+				$pick.find( '.mnhs-logo-prev' ).html( $( '<img alt="" />' ).attr( 'src', url ) );
 			} );
 		}
 		frame.open();
 	} );
 	$form.on( 'click', '.mnhs-logo-remove', function () {
-		$form.find( '.mnhs-logo-id' ).val( '' );
-		$form.find( '.mnhs-logo-prev' ).empty();
+		var $p = $( this ).closest( '.mnhs-logo-pick' );
+		$p.find( '.mnhs-logo-id' ).val( '' );
+		$p.find( '.mnhs-logo-prev' ).empty();
 	} );
 }( jQuery ) );

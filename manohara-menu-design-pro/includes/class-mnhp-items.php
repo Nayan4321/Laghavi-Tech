@@ -139,8 +139,9 @@ class MNHP_Items {
 					<?php endforeach; ?>
 				</select>
 				<a class="button mnhp-panel-edit" href="<?php echo esc_url( $edit ); ?>" target="_blank" rel="noopener"<?php echo '' === $edit ? ' hidden' : ''; ?>><?php esc_html_e( 'Edit', 'manohara-menu-design-pro' ); ?></a>
-				<a class="button mnhp-panel-new" href="<?php echo esc_url( $new ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Create new', 'manohara-menu-design-pro' ); ?></a>
-				<p class="description"><?php esc_html_e( 'Opens a full panel instead of the normal dropdown. Build it in Appearance › Mega Menus. A new one made with “Create new” is linked here automatically.', 'manohara-menu-design-pro' ); ?></p>
+				<a class="button mnhp-panel-new" href="<?php echo esc_url( $new . '&mode=build' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'New: build it yourself', 'manohara-menu-design-pro' ); ?></a>
+				<a class="button button-primary mnhp-panel-new" href="<?php echo esc_url( $new . '&mode=ready' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'New: ready design', 'manohara-menu-design-pro' ); ?></a>
+				<p class="description"><?php esc_html_e( 'Opens a full panel instead of the normal dropdown. Build it in Appearance › Mega Menus. A new one made with the buttons above is linked here automatically. “Ready design”: a finished design with animation where you only change texts, icons, pictures and colours.', 'manohara-menu-design-pro' ); ?></p>
 			</div>
 			<details class="mnhp-more">
 				<summary><?php esc_html_e( 'Icon, badge and visibility', 'manohara-menu-design-pro' ); ?></summary>

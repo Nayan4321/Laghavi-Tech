@@ -21,3 +21,4 @@
 .mnhp-icon-btn:hover{border-color:#2271b1}
 .mnhp-icon-btn svg{width:22px;height:22px}
 @media (max-width:782px){.mnhp-grid{grid-template-columns:1fr}}
+.mnhp-panel-edit[hidden]{display:none!important}
