@@ -107,7 +107,7 @@ class MNHP_Features {
 				<input type="text" name="<?php echo esc_attr( $n( 'toggle_label' ) ); ?>" value="<?php echo esc_attr( $o['mnhp_toggle_label'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. Menu', 'manohara-menu-design-pro' ); ?>" />
 			</label>
 			<label><?php esc_html_e( 'Logo on this device (header bar)', 'manohara-menu-design-pro' ); ?>
-				<span class="mnhp-inline"><input type="url" class="mnhp-url-field" name="<?php echo esc_attr( $n( 'mobile_logo' ) ); ?>" value="<?php echo esc_attr( $o['mnhp_mobile_logo'] ); ?>" placeholder="https://" /><button type="button" class="button mnhp-pick-url"><?php esc_html_e( 'Choose', 'manohara-menu-design-pro' ); ?></button></span>
+				<span class="mnhp-inline"><input type="text" inputmode="url" spellcheck="false" class="mnhp-url-field code" name="<?php echo esc_attr( $n( 'mobile_logo' ) ); ?>" value="<?php echo esc_attr( $o['mnhp_mobile_logo'] ); ?>" placeholder="https://" /><button type="button" class="button mnhp-pick-url"><?php esc_html_e( 'Choose', 'manohara-menu-design-pro' ); ?></button></span>
 			</label>
 			<label><?php esc_html_e( 'Side panel width (px, 0 = template)', 'manohara-menu-design-pro' ); ?>
 				<input type="number" min="0" max="1200" class="small-text" name="<?php echo esc_attr( $n( 'drawer_width' ) ); ?>" value="<?php echo (int) $o['mnhp_drawer_width']; ?>" />

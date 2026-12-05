@@ -1215,7 +1215,9 @@ class MNHP_Ready {
 		if ( 'textarea' === $type ) {
 			echo '<textarea name="' . esc_attr( $name ) . '" rows="2">' . esc_textarea( $value ) . '</textarea>';
 		} else {
-			echo '<input type="' . esc_attr( $type ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( 'url' === $type ? $value : $value ) . '" />';
+			// Links stay plain text boxes: the browser would refuse to save the form over "#" or "/page" in an address box.
+			$attrs = 'url' === $type ? ' inputmode="url" spellcheck="false" class="code" placeholder="https://"' : '';
+			echo '<input type="text" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . $attrs . ' />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed attributes.
 		}
 		echo '</label>';
 	}

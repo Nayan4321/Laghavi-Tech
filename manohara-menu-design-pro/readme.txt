@@ -4,7 +4,7 @@ Tags: mega menu, header footer, navigation, sticky header, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,9 @@ Works with Vacanam Language Switcher, Polylang, WPML and TranslatePress, and wit
 The license key is checked with Laghavi Digital's license server at laghavi.site, when you activate it and once a day, to switch Pro features on and to offer updates. Sent: the license key, this site's address and the plugin name. Nothing about your visitors is sent. You can remove sites from My Account › Licenses on laghavi.site.
 
 == Changelog ==
+
+= 1.2.3 =
+* Fix: Ready mega menus could not be published or saved: the browser refused the form because the example links ("#") were in web-address boxes. Link boxes are now plain text boxes, so "#", "/page" and full addresses are all accepted. The same for the links on the Header & Footer page and the phone logo address.
 
 = 1.2.2 =
 * New: The two ways to make a mega menu (build it yourself, or a ready design with animation) are shown on Appearance › Mega Menus and as two buttons on every menu item.

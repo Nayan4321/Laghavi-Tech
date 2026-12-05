@@ -1185,7 +1185,8 @@ class MNHP_Site {
 			if ( 'textarea' === $type ) {
 				echo '<textarea id="mnhs-' . esc_attr( $key ) . '" name="mnhs[' . esc_attr( $key ) . ']" rows="3" placeholder="' . esc_attr( $placeholder ) . '">' . esc_textarea( (string) $s[ $key ] ) . '</textarea>';
 			} else {
-				echo '<input type="' . esc_attr( $type ) . '" id="mnhs-' . esc_attr( $key ) . '" name="mnhs[' . esc_attr( $key ) . ']" value="' . esc_attr( (string) $s[ $key ] ) . '" placeholder="' . esc_attr( $placeholder ) . '" class="' . ( 'url' === $type ? 'code' : 'regular-text' ) . '" />';
+				// Links are plain text boxes ("#", "/page" are fine); numbers keep their box.
+				echo '<input type="' . esc_attr( 'url' === $type ? 'text' : $type ) . '"' . ( 'url' === $type ? ' inputmode="url" spellcheck="false"' : '' ) . ' id="mnhs-' . esc_attr( $key ) . '" name="mnhs[' . esc_attr( $key ) . ']" value="' . esc_attr( (string) $s[ $key ] ) . '" placeholder="' . esc_attr( $placeholder ) . '" class="' . ( 'url' === $type ? 'code regular-text' : 'regular-text' ) . '" />';
 			}
 			if ( '' !== $help ) {
 				echo '<span class="description">' . esc_html( $help ) . '</span>';
