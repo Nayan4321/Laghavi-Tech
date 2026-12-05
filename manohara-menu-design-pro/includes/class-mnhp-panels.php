@@ -229,6 +229,8 @@ class MNHP_Panels {
 		$action     = admin_url( 'admin-post.php' );
 		wp_enqueue_style( 'mnhp-panels', MNHP_URL . 'assets/css/mnhp-panels.css', array( 'wp-block-library' ), MNHP_VERSION );
 		wp_enqueue_style( 'mnhp-admin-panels', MNHP_URL . 'assets/css/admin-panels.css', array(), MNHP_VERSION );
+		MNHP_Ready::register();
+		wp_enqueue_style( 'mnhp-ready' );
 		$field = static function ( $starter, $editor ) use ( $item ) {
 			wp_nonce_field( 'mnhp_new_mega', 'mnhp_nonce', false );
 			echo '<input type="hidden" name="action" value="mnhp_new_mega" />';
@@ -236,6 +238,9 @@ class MNHP_Panels {
 			echo '<input type="hidden" name="starter" value="' . esc_attr( $starter ) . '" />';
 			echo '<input type="hidden" name="editor" value="' . esc_attr( $editor ) . '" />';
 		};
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses what the screen shows.
+		$mode = isset( $_GET['mode'] ) ? sanitize_key( wp_unslash( $_GET['mode'] ) ) : '';
+		$base = admin_url( 'options.php?page=' . self::PICKER . ( $item ? '&item=' . $item : '' ) );
 		?>
 		<div class="wrap mnhp-picker">
 			<h1><?php esc_html_e( 'New mega menu', 'manohara-menu-design-pro' ); ?></h1>
@@ -252,27 +257,58 @@ class MNHP_Panels {
 			<label class="mnhp-picker-name"><?php esc_html_e( 'Name', 'manohara-menu-design-pro' ); ?>
 				<input type="text" form="mnhp-name-holder" id="mnhp-name" class="regular-text" value="<?php echo esc_attr( $item_title ); ?>" placeholder="<?php esc_attr_e( 'For example: Products', 'manohara-menu-design-pro' ); ?>" />
 			</label>
+			<div class="mnhp-modes">
+				<a class="mnhp-mode<?php echo 'build' === $mode ? ' is-on' : ''; ?>" href="<?php echo esc_url( $base . '&mode=build' ); ?>">
+					<span class="mnhp-mode-ico dashicons dashicons-layout" aria-hidden="true"></span>
+					<strong><?php esc_html_e( 'Build it yourself', 'manohara-menu-design-pro' ); ?></strong>
+					<span><?php esc_html_e( 'The template builder: start blank or from a starter and design every part in the block editor or with Elementor.', 'manohara-menu-design-pro' ); ?></span>
+				</a>
+				<a class="mnhp-mode<?php echo 'ready' === $mode ? ' is-on' : ''; ?>" href="<?php echo esc_url( $base . '&mode=ready' ); ?>">
+					<span class="mnhp-mode-ico dashicons dashicons-superhero-alt" aria-hidden="true"></span>
+					<strong><?php esc_html_e( 'Ready designs with animation', 'manohara-menu-design-pro' ); ?></strong>
+					<span><?php esc_html_e( 'Finished layouts with their animation already set up. You only change the names, links, icons and pictures.', 'manohara-menu-design-pro' ); ?></span>
+				</a>
+			</div>
+			<?php if ( 'ready' === $mode ) : ?>
+				<h2><?php esc_html_e( 'Pick a ready design', 'manohara-menu-design-pro' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Point at a preview to play its animation. Every design starts with example content that you replace in a simple form.', 'manohara-menu-design-pro' ); ?></p>
+				<div class="mnhp-starters mnhp-ready-list">
+					<?php foreach ( MNHP_Ready::designs() as $key => $s ) : ?>
+						<form method="post" action="<?php echo esc_url( $action ); ?>" class="mnhp-starter-card mnhp-start">
+							<?php $field( '', 'block' ); ?>
+							<input type="hidden" name="ready" value="<?php echo esc_attr( $key ); ?>" />
+							<input type="hidden" name="title" value="" />
+							<button type="submit" class="mnhp-starter-pick" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: design name. */ __( 'Use “%s”', 'manohara-menu-design-pro' ), $s['title'] ) ); ?>">
+								<span class="mnhp-starter-preview mnhp-ready-preview" aria-hidden="true"><span class="mnhp-starter-scale"><span class="mnhp-panel mnhp-static"><span class="mnhp-panel-body"><?php echo MNHP_Ready::render( $key, MNHP_Ready::clean( MNHP_Ready::sample( $key ) ), 1 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while built. ?></span></span></span></span>
+								<span class="mnhp-starter-name"><?php echo esc_html( $s['title'] ); ?></span>
+								<span class="mnhp-starter-desc"><?php echo esc_html( $s['desc'] ); ?></span>
+							</button>
+						</form>
+					<?php endforeach; ?>
+				</div>
+			<?php elseif ( 'build' === $mode ) : ?>
 			<div class="mnhp-picker-blank">
-				<form method="post" action="<?php echo esc_url( $action ); ?>" class="mnhp-start"><?php $field( '', 'block' ); ?><input type="hidden" name="title" value="" /><button type="submit" class="button button-hero"><?php esc_html_e( 'Blank, in the block editor', 'manohara-menu-design-pro' ); ?></button></form>
-				<?php if ( $elementor ) : ?>
-					<form method="post" action="<?php echo esc_url( $action ); ?>" class="mnhp-start"><?php $field( '', 'elementor' ); ?><input type="hidden" name="title" value="" /><button type="submit" class="button button-hero"><?php esc_html_e( 'Blank, with Elementor', 'manohara-menu-design-pro' ); ?></button></form>
-				<?php endif; ?>
-			</div>
-			<h2><?php esc_html_e( 'Start from a design', 'manohara-menu-design-pro' ); ?></h2>
-			<div class="mnhp-starters">
-				<?php foreach ( self::starters() as $key => $s ) : ?>
-					<form method="post" action="<?php echo esc_url( $action ); ?>" class="mnhp-starter-card mnhp-start">
-						<?php $field( $key, 'block' ); ?>
-						<input type="hidden" name="title" value="" />
-						<button type="submit" class="mnhp-starter-pick" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: design name. */ __( 'Start from “%s”', 'manohara-menu-design-pro' ), $s['title'] ) ); ?>">
-							<span class="mnhp-starter-preview" aria-hidden="true"><span class="mnhp-starter-scale mnhp-panel-body"><?php echo self::content_from_blocks( $s['content'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Our own block content. ?></span></span>
-							<span class="mnhp-starter-name"><?php echo esc_html( $s['title'] ); ?></span>
-							<span class="mnhp-starter-desc"><?php echo esc_html( $s['desc'] ); ?></span>
-						</button>
-					</form>
-				<?php endforeach; ?>
-			</div>
-			<p class="description"><?php esc_html_e( 'Starters are made of normal blocks (columns, headings, lists, buttons). To build with Elementor, start blank with Elementor, or use one of your Elementor templates directly on the menu item.', 'manohara-menu-design-pro' ); ?></p>
+					<form method="post" action="<?php echo esc_url( $action ); ?>" class="mnhp-start"><?php $field( '', 'block' ); ?><input type="hidden" name="title" value="" /><button type="submit" class="button button-hero"><?php esc_html_e( 'Blank, in the block editor', 'manohara-menu-design-pro' ); ?></button></form>
+					<?php if ( $elementor ) : ?>
+						<form method="post" action="<?php echo esc_url( $action ); ?>" class="mnhp-start"><?php $field( '', 'elementor' ); ?><input type="hidden" name="title" value="" /><button type="submit" class="button button-hero"><?php esc_html_e( 'Blank, with Elementor', 'manohara-menu-design-pro' ); ?></button></form>
+					<?php endif; ?>
+				</div>
+				<h2><?php esc_html_e( 'Start from a design', 'manohara-menu-design-pro' ); ?></h2>
+				<div class="mnhp-starters">
+					<?php foreach ( self::starters() as $key => $s ) : ?>
+						<form method="post" action="<?php echo esc_url( $action ); ?>" class="mnhp-starter-card mnhp-start">
+							<?php $field( $key, 'block' ); ?>
+							<input type="hidden" name="title" value="" />
+							<button type="submit" class="mnhp-starter-pick" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: design name. */ __( 'Start from “%s”', 'manohara-menu-design-pro' ), $s['title'] ) ); ?>">
+								<span class="mnhp-starter-preview" aria-hidden="true"><span class="mnhp-starter-scale mnhp-panel-body"><?php echo self::content_from_blocks( $s['content'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Our own block content. ?></span></span>
+								<span class="mnhp-starter-name"><?php echo esc_html( $s['title'] ); ?></span>
+								<span class="mnhp-starter-desc"><?php echo esc_html( $s['desc'] ); ?></span>
+							</button>
+						</form>
+					<?php endforeach; ?>
+				</div>
+				<p class="description"><?php esc_html_e( 'Starters are made of normal blocks (columns, headings, lists, buttons). To build with Elementor, start blank with Elementor, or use one of your Elementor templates directly on the menu item.', 'manohara-menu-design-pro' ); ?></p>
+					<?php endif; ?>
 		</div>
 		<script>
 		function mnhpFit() {
@@ -284,6 +320,12 @@ class MNHP_Panels {
 		}
 		mnhpFit();
 		window.addEventListener( 'resize', mnhpFit );
+		document.querySelectorAll( '.mnhp-ready-preview' ).forEach( function ( box ) {
+			box.closest( 'button' ).addEventListener( 'mouseenter', function () {
+				var b = box.querySelector( '.mnhp-panel-body' );
+				b.innerHTML = b.innerHTML;
+			} );
+		} );
 		document.querySelectorAll( '.mnhp-start' ).forEach( function ( f ) {
 			f.addEventListener( 'submit', function () {
 				f.querySelector( 'input[name="title"]' ).value = document.getElementById( 'mnhp-name' ).value;
@@ -304,6 +346,18 @@ class MNHP_Panels {
 		$editor   = isset( $_POST['editor'] ) && 'elementor' === $_POST['editor'] ? 'elementor' : 'block';
 		$item     = isset( $_POST['item'] ) ? absint( $_POST['item'] ) : 0;
 		$title    = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
+		$ready    = isset( $_POST['ready'] ) ? sanitize_key( wp_unslash( $_POST['ready'] ) ) : '';
+		if ( '' !== $ready ) {
+			$id = MNHP_Ready::create( $ready, $title );
+			if ( is_wp_error( $id ) ) {
+				wp_die( esc_html( $id->get_error_message() ) );
+			}
+			if ( $item && 'nav_menu_item' === get_post_type( $item ) && current_user_can( 'edit_theme_options' ) ) {
+				MNHP_Items::set_panel( $item, (int) $id );
+			}
+			wp_safe_redirect( admin_url( 'post.php?post=' . (int) $id . '&action=edit' ) );
+			exit;
+		}
 		$starters = self::starters();
 		if ( '' === $title ) {
 			$title = $item && get_the_title( $item ) ? get_the_title( $item ) : ( isset( $starters[ $starter ] ) ? $starters[ $starter ]['title'] : __( 'Mega menu', 'manohara-menu-design-pro' ) );
@@ -580,7 +634,9 @@ class MNHP_Panels {
 			return '';
 		}
 		++$depth;
-		if ( ( 'elementor_library' === $p->post_type || self::built_with_elementor( $id ) ) && class_exists( '\Elementor\Plugin' ) ) {
+		if ( self::TYPE === $p->post_type && '' !== MNHP_Ready::design_of( $id ) ) {
+			$html = MNHP_Ready::render_post( $id );
+		} elseif ( ( 'elementor_library' === $p->post_type || self::built_with_elementor( $id ) ) && class_exists( '\Elementor\Plugin' ) ) {
 			$html = (string) \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( $id, true );
 		} else {
 			$html = self::content_from_blocks( $p->post_content );

@@ -12,3 +12,13 @@
 .mnhp-starter-scale a{text-decoration:none!important;color:inherit}
 .mnhp-starter-name{display:block;padding:12px 14px 2px;font-weight:600;font-size:14px;color:#1d2327}
 .mnhp-starter-desc{display:block;padding:0 14px 14px;color:#646970;font-size:13px;line-height:1.45}
+/* Two ways to make a mega menu. */
+.mnhp-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:980px;margin:6px 0 22px}
+.mnhp-mode{display:flex;flex-direction:column;gap:6px;padding:20px 22px;background:#fff;border:2px solid #dcdcde;border-radius:12px;text-decoration:none;color:#50575e;transition:border-color .15s,box-shadow .15s,transform .15s}
+.mnhp-mode strong{font-size:16px;color:#1d2327}
+.mnhp-mode:hover,.mnhp-mode:focus-visible{border-color:#2271b1;transform:translateY(-1px);box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
+.mnhp-mode.is-on{border-color:#2271b1;box-shadow:0 0 0 1px #2271b1;background:#f0f6fc}
+.mnhp-mode-ico{font-size:28px;width:28px;height:28px;color:#2271b1;margin-bottom:4px}
+.mnhp-ready-list .mnhp-starter-preview{height:230px;align-items:flex-start;background:repeating-conic-gradient(#eef0f3 0 25%,#e6e8ec 0 50%) 0 0/20px 20px}
+.mnhp-ready-list .mnhp-starter-scale{top:0;transform:scale(var(--mnhp-s,.3));transform-origin:0 0}
+.mnhp-ready-list .mnhp-panel{width:1200px}

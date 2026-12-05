@@ -1,0 +1,274 @@
+/* Manohara Menu Design Pro – ready mega menus: shared parts, ten designs and their animations. */
+
+/* The design draws its own panel (background, corners, shadow). */
+.mnhp-panel .mnhp-panel-body:has(>.mnhr-wrap),.mnhp-panel.mnhp-shadow .mnhp-panel-body:has(>.mnhr-wrap){background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.mnhr-wrap{container:mnhr/inline-size;width:100%}
+.mnhr{--mnhr-accent:#4f46e5;--mnhr-ink:#0f172a;--mnhr-mute:#64748b;--mnhr-line:#e5e7eb;--mnhr-bg:#fff;--mnhr-hover:#f4f5f7;--mnhr-pad:28px;position:relative;display:grid;gap:28px;padding:var(--mnhr-pad);background:var(--mnhr-bg);color:var(--mnhr-ink);font-size:14px;line-height:1.45;text-align:start;box-sizing:border-box;border-radius:0 0 16px 16px;box-shadow:0 24px 48px -16px rgba(15,23,42,.28),0 2px 6px rgba(15,23,42,.06)}
+.mnhr *,.mnhr *::before,.mnhr *::after{box-sizing:border-box}
+.mnhp-panel .mnhr a,.mnhr a{color:inherit;text-decoration:none!important;font:inherit}
+.mnhr a:not([class]){background:none}
+.mnhr p{margin:0}
+.mnhr ul,.mnhr ol{list-style:none;margin:0;padding:0}
+.mnhr li{margin:0;padding:0}
+.mnhr :focus-visible{outline:2px solid var(--mnhr-accent);outline-offset:2px}
+.mnhr-head{font-size:12px;font-weight:600;color:var(--mnhr-mute);margin:0 0 10px!important}
+.mnhr-item{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:10px;transition:background-color .2s,border-color .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.mnhr-item:hover,.mnhr-item:focus-visible{background:var(--mnhr-hover)}
+.mnhr-ico{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--mnhr-hover);color:var(--mnhr-accent);overflow:hidden}
+.mnhr-ico svg,.mnhr-ico .mnhp-icon{width:20px;height:20px;font-size:20px}
+.mnhr-ico img{width:100%;height:100%;object-fit:cover}
+.mnhr-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mnhr-t{font-weight:600;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mnhr-d{color:var(--mnhr-mute);font-size:13px;line-height:1.4}
+.mnhr-badge{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 7px;border-radius:99px;background:var(--mnhr-accent);color:#fff;line-height:1.6;vertical-align:middle}
+.mnhr-grid{display:grid;grid-template-columns:repeat(var(--gc,3),minmax(0,1fr));gap:2px 14px}
+.mnhr-cols{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:24px}
+.mnhr-img{display:block;width:100%;height:100%;object-fit:cover;max-width:none}
+.mnhr-ph{background:linear-gradient(135deg,color-mix(in srgb,var(--mnhr-accent) 70%,#fff),color-mix(in srgb,var(--mnhr-accent) 45%,#000))}
+.mnhr-links{display:flex;flex-direction:column;gap:2px}
+.mnhr-link{display:inline-flex;align-items:center;gap:8px;padding:4px 0;position:relative}
+.mnhr-link::after{content:"";position:absolute;left:0;bottom:2px;height:1px;width:100%;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.mnhr-link:hover::after,.mnhr-link:focus-visible::after{transform:scaleX(1);transform-origin:left}
+.mnhr-btn{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;background:var(--mnhr-accent);color:#fff!important;font-weight:600;transition:transform .2s,filter .2s}
+.mnhr-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+
+/* Featured card, strip, tiles. */
+.mnhr .mnhr-feature{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--mnhr-hover);min-width:0}
+.mnhr-feature-media{display:block;aspect-ratio:16/10;overflow:hidden}
+.mnhr-feature-media .mnhr-img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.mnhr-feature:hover .mnhr-img{transform:scale(1.05)}
+.mnhr-feature-body{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px}
+.mnhr-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.mnhr-feature-title{font-size:17px;font-weight:700;line-height:1.25}
+.mnhr-feature-text{font-size:13px;opacity:.85}
+.mnhr-more{font-weight:600;font-size:13px;margin-top:4px}
+.mnhr-more span,.mnhr-foot-link span{display:inline-block;transition:transform .25s}
+a:hover>.mnhr-feature-body .mnhr-more span,.mnhr-foot-link:hover span{transform:translateX(4px)}
+.mnhr-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:14px var(--mnhr-pad);margin:0 calc(-1 * var(--mnhr-pad)) calc(-1 * var(--mnhr-pad));background:var(--mnhr-hover);border-top:1px solid var(--mnhr-line);font-size:13px;border-radius:0 0 inherit inherit}
+.mnhr-foot-link{font-weight:600;color:var(--mnhr-accent)!important}
+.mnhr-tiles{display:grid;grid-template-columns:repeat(var(--tiles,2),minmax(0,1fr));gap:14px;min-width:0}
+.mnhr-tile{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mnhr-tile-media{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:10px}
+.mnhr-tile-media .mnhr-img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.mnhr-tile:hover .mnhr-img,.mnhr-tile:focus-visible .mnhr-img{transform:scale(1.06)}
+.mnhr-tile-media .mnhr-badge{position:absolute;top:10px;inset-inline-start:10px}
+.mnhr-tile-cap{display:flex;flex-direction:column;gap:2px}
+.mnhr-tile-t{font-weight:600}
+.mnhr-tile-d{font-size:12px;color:var(--mnhr-mute)}
+
+/*
+ * Animations. The panel is drawn each time it opens, so they play every time.
+ * Items with --i come in one after another.
+ */
+@keyframes mnhr-drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes mnhr-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mnhr-fade{from{opacity:0}to{opacity:1}}
+@keyframes mnhr-curtain{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes mnhr-lineup{from{opacity:0;transform:translateY(105%)}to{opacity:1;transform:none}}
+@keyframes mnhr-slide{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes mnhr-pop{from{opacity:0;transform:scale(.965) translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes mnhr-blur{from{opacity:0;filter:blur(10px);transform:translateY(-8px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes mnhr-bounce{0%{opacity:0;transform:translateY(16px) scale(.95)}60%{opacity:1;transform:translateY(-3px) scale(1.015)}100%{opacity:1;transform:none}}
+@keyframes mnhr-unfold{from{clip-path:inset(0 0 100% 0);opacity:.6}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes mnhr-zoomin{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+.mnhr-m-drop{animation:mnhr-drop .35s cubic-bezier(.2,.8,.2,1) backwards}
+.mnhr-m-drop [style*="--i:"]{animation:mnhr-rise .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 30ms + 70ms)}
+.mnhr-m-curtain{animation:mnhr-curtain .55s cubic-bezier(.7,0,.2,1) backwards}
+.mnhr-m-curtain [style*="--i:"]{animation:mnhr-rise .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 45ms + 260ms)}
+.mnhr-m-slide{animation:mnhr-fade .25s ease-out backwards}
+.mnhr-m-slide [style*="--i:"]{animation:mnhr-slide .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 35ms + 40ms)}
+.mnhr-m-pop{animation:mnhr-pop .32s cubic-bezier(.2,.9,.3,1.2) backwards;transform-origin:50% 0}
+.mnhr-m-pop [style*="--i:"]{animation:mnhr-pop .4s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(var(--i) * 22ms + 60ms)}
+.mnhr-m-fade{animation:mnhr-fade .35s ease-out backwards}
+.mnhr-m-fade [style*="--i:"]{animation:mnhr-fade .5s ease-out backwards;animation-delay:calc(var(--i) * 30ms + 60ms)}
+.mnhr-m-fade .mnhr-tile-media .mnhr-img{animation:mnhr-zoomin 1.1s cubic-bezier(.2,.7,.2,1) backwards}
+.mnhr-m-blur{animation:mnhr-blur .45s cubic-bezier(.2,.8,.2,1) backwards}
+.mnhr-m-blur [style*="--i:"]{animation:mnhr-rise .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 30ms + 120ms)}
+.mnhr-m-bounce{animation:mnhr-pop .3s ease-out backwards}
+.mnhr-m-bounce [style*="--i:"]{animation:mnhr-bounce .6s cubic-bezier(.3,.7,.3,1) backwards;animation-delay:calc(var(--i) * 45ms + 60ms)}
+.mnhr-m-unfold{animation:mnhr-unfold .6s cubic-bezier(.7,0,.2,1) backwards}
+.mnhr-m-unfold [style*="--i:"]{animation:mnhr-rise .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 40ms + 220ms)}
+.mnhr-m-unfold .mnhr-tile-media .mnhr-img{animation:mnhr-zoomin 1.2s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:inherit}
+@media (prefers-reduced-motion:reduce){.mnhr,.mnhr *{animation:none!important;transition:none!important}}
+.mnhr-m-none,.mnhr-m-none *{animation:none!important}
+
+/* Behind the panel: the page blurs or dims (see mnhp-ready.js). */
+.mnhr-veil{position:fixed;left:0;right:0;bottom:0;z-index:99980;pointer-events:none;opacity:0;transition:opacity .35s ease,backdrop-filter .35s ease,-webkit-backdrop-filter .35s ease}
+.mnhr-veil.is-on{opacity:1}
+.mnhr-veil.is-blur{background:rgba(245,246,248,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mnhr-veil.is-dim{background:rgba(10,10,10,.42)}
+
+/* 1. Product sections: labelled rows, tall colourful card. */
+.mnhr-columns{--mnhr-accent:#8b2cf5;grid-template-columns:minmax(0,1fr) 250px;gap:24px;padding:22px 22px 22px 26px;border-radius:0 0 14px 14px}
+.mnhr-columns .mnhr-section+.mnhr-section{border-top:1px solid var(--mnhr-line);padding-top:12px;margin-top:12px}
+.mnhr-columns .mnhr-head{font-size:11px;color:var(--mnhr-ink);font-weight:700;margin:0 0 4px!important}
+.mnhr-columns .mnhr-item{padding:8px;gap:10px}
+.mnhr-columns .mnhr-ico{width:20px;height:20px;background:none;color:var(--mnhr-ink);margin-top:1px}
+.mnhr-columns .mnhr-ico svg{width:18px;height:18px}
+.mnhr-columns .mnhr-t{font-size:13px}
+.mnhr-columns .mnhr-d{font-size:12px}
+.mnhr-columns .mnhr-feature{flex-direction:column-reverse;justify-content:space-between;background:linear-gradient(180deg,var(--mnhr-accent),color-mix(in srgb,var(--mnhr-accent) 60%,#e879f9));color:#fff;border-radius:6px}
+.mnhr-columns .mnhr-feature-media{aspect-ratio:4/3;margin:0 14px 14px;border-radius:6px}
+.mnhr-columns .mnhr-feature-media .mnhr-ph{background:rgba(255,255,255,.18)}
+
+/* 2. Studio showcase: dark, big links, small columns, changing picture. */
+.mnhr-spotlight{--mnhr-accent:#c6f432;--mnhr-ink:#f4f4f5;--mnhr-mute:#8a8a93;--mnhr-bg:#0c0c0d;--mnhr-hover:#18181b;--mnhr-line:#232326;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:36px;padding:30px 36px;border-radius:0 0 18px 18px}
+.mnhr-spotlight .mnhr-head{font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.mnhr-spotlight .mnhr-big{display:flex;flex-direction:column;gap:6px;margin-bottom:22px!important}
+.mnhr-big-link{display:block;font-size:26px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.mnhr-big-t{position:relative;display:inline-block;overflow:hidden;vertical-align:top}
+.mnhr-big-t>span{display:inline-block;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.mnhr-big-t::after{content:attr(data-text);position:absolute;left:0;top:100%;color:var(--mnhr-accent);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.mnhr-big-link:hover .mnhr-big-t>span,.mnhr-big-link:focus-visible .mnhr-big-t>span,.mnhr-big-link:hover .mnhr-big-t::after,.mnhr-big-link:focus-visible .mnhr-big-t::after{transform:translateY(-100%)}
+.mnhr-spotlight .mnhr-btn{background:transparent;color:var(--mnhr-ink)!important;padding:0;gap:12px}
+.mnhr-btn-dot{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--mnhr-accent);color:#0c0c0d;transition:transform .3s}
+.mnhr-btn:hover .mnhr-btn-dot{transform:rotate(45deg)}
+.mnhr-spotlight .mnhr-midcol .mnhr-cols{gap:18px 22px}
+.mnhr-spotlight .mnhr-midcol .mnhr-head{color:var(--mnhr-ink);text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;margin-bottom:6px!important}
+.mnhr-spotlight .mnhr-midcol>.mnhr-head{color:var(--mnhr-mute);text-transform:uppercase;letter-spacing:.12em;font-size:10px;margin-bottom:14px!important}
+.mnhr-spotlight .mnhr-link{color:var(--mnhr-mute);font-size:12px;padding:2px 0}
+.mnhr-spotlight .mnhr-link:hover{color:var(--mnhr-ink)}
+.mnhr-stage{position:relative;display:block;min-height:230px;border-radius:12px;overflow:hidden;background:var(--mnhr-hover)}
+.mnhr-stage-media,.mnhr-shot{position:absolute;inset:0;display:block}
+.mnhr-shot{opacity:0;transform:scale(1.06);transition:opacity .5s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.mnhr-shot.is-on{opacity:1;transform:none}
+.mnhr-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 40%,transparent 60%,rgba(0,0,0,.55))}
+.mnhr-stage-title{position:absolute;z-index:1;top:16px;inset-inline-start:16px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:15px}
+.mnhr-stage-more{position:absolute;z-index:1;bottom:14px;inset-inline-start:16px;font-size:12px}
+
+/* 3. Minimal list: full width, quiet, page blurs behind. */
+.mnhr-minimal{--mnhr-bg:rgba(250,250,251,.94);--mnhr-mute:#8b8f98;padding:26px max(26px,calc((100% - 1180px)/2));border-radius:0;box-shadow:0 1px 0 rgba(15,23,42,.06);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.mnhr-minimal .mnhr-cols{grid-template-columns:repeat(var(--cols,3),minmax(0,240px));gap:24px 64px}
+.mnhr-minimal .mnhr-head{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;margin-bottom:12px!important}
+.mnhr-minimal .mnhr-ico{display:none}
+.mnhr-minimal .mnhr-item{padding:6px 0;border-radius:0}
+.mnhr-minimal .mnhr-item:hover{background:none}
+.mnhr-minimal .mnhr-t{font-size:14px;transition:color .2s}
+.mnhr-minimal .mnhr-item:hover .mnhr-t{color:var(--mnhr-accent)}
+.mnhr-minimal .mnhr-d{font-size:12px}
+
+/* 4. Dark icon grid: floating rounded panel. */
+.mnhr-glass{--mnhr-accent:#f5efe6;--mnhr-ink:#f5efe6;--mnhr-mute:#a39d95;--mnhr-bg:rgba(30,28,26,.94);--mnhr-hover:rgba(255,255,255,.06);--mnhr-line:rgba(255,255,255,.08);--mnhr-pad:24px;--gc:4;margin-top:10px;border-radius:16px;border:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.mnhr-glass .mnhr-groups{display:flex;flex-direction:column;gap:18px}
+.mnhr-glass .mnhr-head{font-size:12px;font-weight:500;color:var(--mnhr-mute);margin-bottom:6px!important}
+.mnhr-glass .mnhr-item{align-items:center;padding:8px}
+.mnhr-glass .mnhr-ico{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--mnhr-ink)}
+.mnhr-glass .mnhr-ico svg{width:16px;height:16px}
+.mnhr-glass .mnhr-t{font-weight:500;font-size:13px}
+.mnhr-glass .mnhr-d{font-size:12px}
+.mnhr-glass .mnhr-badge{background:var(--mnhr-ink);color:#1e1c1a}
+.mnhr-glass .mnhr-foot{background:rgba(255,255,255,.04);border-radius:0 0 16px 16px}
+
+/* 5. Beauty store: blush, serif, picture tiles. */
+.mnhr-store{--mnhr-accent:#b5646f;--mnhr-ink:#3b2a2c;--mnhr-mute:#8f7a7c;--mnhr-bg:#fbf3ef;--mnhr-hover:#f3e4de;--mnhr-line:#ead8d1;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;padding:32px 40px}
+.mnhr-store .mnhr-head{font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;font-size:21px;font-weight:500;font-style:italic;color:var(--mnhr-ink);margin-bottom:12px!important}
+.mnhr-store .mnhr-link{font-size:14px;letter-spacing:.01em;padding:5px 0}
+.mnhr-store .mnhr-tile-media{border-radius:2px;aspect-ratio:3/4}
+.mnhr-store .mnhr-tile-cap{align-items:center;text-align:center}
+.mnhr-store .mnhr-tile-t{font-size:12px;text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+.mnhr-store .mnhr-tile-d{color:var(--mnhr-accent);font-size:12px;text-decoration:underline;text-underline-offset:3px}
+
+/* 6. Clean tech: mono labels, square icon tiles, status card. */
+.mnhr-fleet{--mnhr-accent:#2f6fed;--mnhr-line:#e8eaee;grid-template-columns:minmax(0,1fr) 290px;padding:26px;border-radius:0 0 12px 12px}
+.mnhr-fleet .mnhr-head,.mnhr-fleet .mnhr-eyebrow{font-family:ui-monospace,"SFMono-Regular","JetBrains Mono",Menlo,Consolas,monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.mnhr-fleet .mnhr-head{color:#9aa1ad;font-weight:500}
+.mnhr-fleet .mnhr-ico{border:1px solid var(--mnhr-line);background:#f7f8fa;color:#111;border-radius:6px;width:34px;height:34px}
+.mnhr-fleet .mnhr-item{padding:8px;align-items:center}
+.mnhr-fleet .mnhr-item:hover .mnhr-ico{border-color:var(--mnhr-accent);color:var(--mnhr-accent);background:#fff}
+.mnhr-fleet .mnhr-feature{position:relative;border-radius:8px;background:#f1f3f6}
+.mnhr-fleet .mnhr-feature-media{aspect-ratio:4/3}
+.mnhr-fleet .mnhr-eyebrow{position:absolute;top:12px;inset-inline-start:12px;display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:6px;background:#fff;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:1}
+.mnhr-fleet .mnhr-eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2);animation:mnhr-pulse 1.6s ease-in-out infinite}
+@keyframes mnhr-pulse{50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
+
+/* 7. Outlined cards: deep navy, thin borders, side list. */
+.mnhr-outline{--mnhr-accent:#1ea7fd;--mnhr-ink:#e6f1f8;--mnhr-mute:#7d93a3;--mnhr-bg:#04161f;--mnhr-hover:rgba(30,167,253,.06);--mnhr-line:rgba(125,170,200,.18);--gc:2;grid-template-columns:minmax(0,1fr) 280px;gap:0;padding:0;border-radius:0;border-bottom:1px solid var(--mnhr-line);background-image:linear-gradient(var(--mnhr-line) 1px,transparent 1px),linear-gradient(90deg,var(--mnhr-line) 1px,transparent 1px);background-size:100% 100%,25% 100%;background-color:var(--mnhr-bg)}
+.mnhr-outline .mnhr-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0}
+.mnhr-outline .mnhr-group{padding:24px 26px;border-inline-end:1px solid var(--mnhr-line)}
+.mnhr-outline .mnhr-head{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:14px!important}
+.mnhr-outline .mnhr-grid{gap:8px}
+.mnhr-outline .mnhr-item{border:1px solid var(--mnhr-line);border-radius:6px;background:rgba(255,255,255,.015);align-items:center;padding:10px 12px}
+.mnhr-outline .mnhr-item:hover,.mnhr-outline .mnhr-item:focus-visible{border-color:var(--mnhr-accent);background:var(--mnhr-hover);box-shadow:0 0 0 3px rgba(30,167,253,.12)}
+.mnhr-outline .mnhr-ico{background:rgba(30,167,253,.1);width:30px;height:30px;border-radius:6px}
+.mnhr-outline .mnhr-t{font-size:13px;font-weight:600}
+.mnhr-side{padding:24px 26px;display:flex;flex-direction:column;gap:2px}
+.mnhr-side-link{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px;font-weight:600;transition:color .2s,transform .25s}
+.mnhr-side-link:hover{color:var(--mnhr-accent);transform:translateX(3px)}
+.mnhr-side-link .mnhr-ico{width:22px;height:22px;background:none}
+.mnhr-side-link .mnhr-ico svg{width:16px;height:16px}
+.mnhr-outline .mnhr-foot{margin:0;padding:12px 26px;background:transparent;justify-content:center}
+.mnhr-outline .mnhr-foot-link{border:1px solid var(--mnhr-line);border-radius:6px;padding:6px 14px}
+
+/* 8. Fashion editorial: white, full width, tall pictures with captions on them. */
+.mnhr-editorial{--mnhr-accent:#1d4ed8;--mnhr-mute:#8c8c8c;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;padding:24px max(24px,calc((100% - 1400px)/2));border-radius:0;box-shadow:0 20px 40px -20px rgba(0,0,0,.35)}
+.mnhr-editorial .mnhr-cols{gap:16px 40px}
+.mnhr-editorial .mnhr-head{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;margin-bottom:8px!important}
+.mnhr-editorial .mnhr-link{font-size:12px;padding:2px 0}
+.mnhr-editorial .mnhr-col:first-child .mnhr-head{display:none}
+.mnhr-editorial .mnhr-col:first-child .mnhr-link{font-size:15px;font-weight:500;padding:3px 0}
+.mnhr-editorial .mnhr-badge{background:none;color:var(--mnhr-accent);padding:0;font-size:11px}
+.mnhr-editorial .mnhr-tiles{gap:6px}
+.mnhr-editorial .mnhr-tile{position:relative;gap:0}
+.mnhr-editorial .mnhr-tile-media{border-radius:0;aspect-ratio:3/4}
+.mnhr-editorial .mnhr-tile-cap{position:absolute;inset:auto 0 0 0;padding:14px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.45))}
+.mnhr-editorial .mnhr-tile-d{color:rgba(255,255,255,.85)}
+
+/* 9. Tabs with preview. */
+.mnhr-tabs{--gc:2;grid-template-columns:210px minmax(0,1fr);gap:20px}
+.mnhr-tablist{display:flex;flex-direction:column;gap:4px;padding-inline-end:16px;border-inline-end:1px solid var(--mnhr-line)}
+.mnhr .mnhr-tab{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;font-weight:600;cursor:pointer;color:var(--mnhr-mute);transition:background-color .2s,color .2s}
+.mnhr .mnhr-tab.is-on,.mnhr .mnhr-tab:hover{background:var(--mnhr-hover);color:var(--mnhr-ink)}
+.mnhr .mnhr-tab:focus-visible{outline:2px solid var(--mnhr-accent)}
+.mnhr-tab-arrow{opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .25s;color:var(--mnhr-accent)}
+.mnhr-tab.is-on .mnhr-tab-arrow{opacity:1;transform:none}
+.mnhr-tabpanels{display:flex;flex-direction:column;gap:18px;min-width:0}
+.mnhr-tabpanel[hidden]{display:none}
+.mnhr-tabpanel.is-on .mnhr-item{animation:mnhr-slide .4s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 35ms)}
+.mnhr-tabs .mnhr-feature{flex-direction:row;align-items:stretch}
+.mnhr-tabs .mnhr-feature-media{flex:0 0 38%;aspect-ratio:auto;min-height:110px}
+
+/* 10. Customer login (Sarala Login Page buttons). */
+.mnhr-account{--mnhr-accent:#111827;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;max-width:860px;margin-inline:auto;border-radius:0 0 16px 16px}
+.mnhr-intro-title{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-bottom:4px!important}
+.mnhr-intro-text{color:var(--mnhr-mute);margin-bottom:14px!important}
+.mnhr-login form{display:flex;flex-direction:column;gap:10px;margin:0}
+.mnhr-login form p{margin:0}
+.mnhr-login label{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+.mnhr-login input[type=text],.mnhr-login input[type=password],.mnhr-login input[type=email]{display:block;width:100%;height:42px;padding:0 12px;border:1px solid var(--mnhr-line);border-radius:10px;background:#fff;color:var(--mnhr-ink);font:inherit;transition:border-color .2s,box-shadow .2s}
+.mnhr-login input:focus{outline:none;border-color:var(--mnhr-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--mnhr-accent) 18%,transparent)}
+.mnhr-login .login-remember label{display:inline-flex;gap:6px;align-items:center;font-weight:400}
+.mnhr-login input[type=submit]{width:100%;height:44px;border:0;border-radius:10px;background:var(--mnhr-accent);color:#fff;font:inherit;font-weight:600;cursor:pointer;transition:filter .2s,transform .2s}
+.mnhr-login input[type=submit]:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.mnhr-lost{margin-top:8px!important;font-size:12px}
+.mnhr-login .saralopa-buttons{margin-top:12px}
+.mnhr-acc-reg{margin-top:14px!important;font-weight:600}
+.mnhr-acc-side{background:var(--mnhr-hover);border-radius:14px;padding:22px}
+.mnhr-benefits{display:flex;flex-direction:column;gap:12px}
+.mnhr-benefits li{display:flex;align-items:center;gap:12px;font-weight:500}
+.mnhr-benefits .mnhr-ico{background:#fff}
+.mnhr-acc-in{grid-column:1/-1;--gc:3}
+.mnhr-acc-hello{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.mnhr-avatar{border-radius:50%}
+.mnhr-logout{margin-top:10px;color:var(--mnhr-mute)}
+
+/* Narrow panels (phones, tablets, narrow "below the item" panels): one column. */
+@container mnhr (max-width:760px){
+	.mnhr,.mnhr-columns,.mnhr-spotlight,.mnhr-store,.mnhr-fleet,.mnhr-outline,.mnhr-editorial,.mnhr-tabs,.mnhr-account{grid-template-columns:minmax(0,1fr);gap:20px;--mnhr-pad:18px;padding:18px;border-radius:12px;box-shadow:none}
+	.mnhr-grid,.mnhr-glass,.mnhr-outline,.mnhr-acc-in{--gc:1}
+	.mnhr-cols,.mnhr-minimal .mnhr-cols{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+	.mnhr-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+	.mnhr-stage{display:none}
+	.mnhr-big-link{font-size:21px}
+	.mnhr-tablist{flex-direction:row;flex-wrap:wrap;border:0;padding:0}
+	.mnhr-tabs .mnhr-feature{flex-direction:column}
+	.mnhr-outline .mnhr-group,.mnhr-side{padding:0;border:0}
+	.mnhr-glass{margin-top:0}
+}
+html.mnhp-mobile .mnhr-veil{display:none}
+
+/* Theme button and badge spacing fixes. */
+.mnhr.mnhr .mnhr-tab{background:transparent!important;color:var(--mnhr-mute)!important;border:0;box-shadow:none;text-transform:none;letter-spacing:normal;font-size:14px;line-height:1.3;width:100%;min-height:0;text-align:start}
+.mnhr.mnhr .mnhr-tab.is-on,.mnhr.mnhr .mnhr-tab:hover{background:var(--mnhr-hover)!important;color:var(--mnhr-ink)!important}
+.mnhr-link .mnhr-badge,.mnhr-side-link .mnhr-badge{margin-inline-start:6px}
+.mnhr-tabs .mnhr-feature-media{max-height:150px}
+@container mnhr (max-width:760px){.mnhr-tabs .mnhr-feature-media{aspect-ratio:16/7;flex-basis:auto}}

@@ -36,6 +36,7 @@ require_once MNHP_DIR . 'includes/class-mnhp-i18n.php';
 require_once MNHP_DIR . 'includes/class-mnhp-items.php';
 require_once MNHP_DIR . 'includes/class-mnhp-panels.php';
 require_once MNHP_DIR . 'includes/class-mnhp-mega.php';
+require_once MNHP_DIR . 'includes/class-mnhp-ready.php';
 require_once MNHP_DIR . 'includes/class-mnhp-features.php';
 require_once MNHP_DIR . 'includes/class-mnhp-woo.php';
 require_once MNHP_DIR . 'includes/class-mnhp-frontend.php';
@@ -58,6 +59,7 @@ add_action(
 		MNHP_Items::init();
 		MNHP_Panels::init();
 		MNHP_Mega::init();
+		MNHP_Ready::init();
 		MNHP_Features::init();
 		MNHP_Woo::init();
 		MNHP_Frontend::init();

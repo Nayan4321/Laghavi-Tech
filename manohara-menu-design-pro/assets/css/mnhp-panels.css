@@ -17,7 +17,7 @@ html:not(.mnhp-js) .mnhp-has-panel:hover>.mnhp-panel,html:not(.mnhp-js) .mnhp-ha
  * Themes style everything inside their menu (links, list items, buttons). Inside a mega menu those
  * styles are undone, so the panel looks as it does in the editor.
  */
-.mnhp-panel.mnhp-panel .mnhp-panel-body :where(a:not(.wp-block-button__link),li,ul,ol,button,span:not(.mnhp-ml-ico)){all:revert}
+.mnhp-panel.mnhp-panel .mnhp-panel-body :where(a:not(.wp-block-button__link),li,ul,ol,button,span:not(.mnhp-ml-ico)):not(.mnhr-wrap *){all:revert}
 .mnhp-panel.mnhp-panel .mnhp-panel-body :where(a:not(.wp-block-button__link)){color:inherit;text-decoration:none;font:inherit}
 .mnhp-panel.mnhp-panel .mnhp-panel-body :where(a:not(.wp-block-button__link)):hover{text-decoration:underline}
 .mnhp-panel.mnhp-panel .mnhp-panel-body .wp-block-button__link:hover{text-decoration:none;filter:brightness(1.08)}

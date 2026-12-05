@@ -1,0 +1,30 @@
+/* Manohara Menu Design Pro – form of a ready mega menu. */
+.mnhr-editor{margin:16px 0 20px;padding:18px 20px;background:#fff;border:1px solid #dcdcde;border-radius:8px}
+.mnhr-ed-top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;margin-bottom:8px}
+.mnhr-ed-top label{display:flex;flex-direction:column;gap:4px}
+.mnhr-ed-h{display:flex;align-items:center;gap:12px;margin:22px 0 10px;font-size:14px}
+.mnhr-ed-preview{position:relative;padding:0 0 20px;margin:0 -20px;background:repeating-conic-gradient(#f3f4f6 0 25%,#eceef1 0 50%) 0 0/24px 24px;border-block:1px solid #e5e7eb;overflow:hidden}
+.mnhr-ed-preview .mnhp-panel{display:block;position:relative;width:100%;max-width:none;z-index:1}
+.mnhr-ed-preview .mnhp-panel-body{max-width:1240px;margin:0 auto}
+.mnhr-ed-preview .mnhr{color-scheme:normal}
+.mnhr-ed-preview .mnhr a{cursor:default}
+.mnhr-ed-sec{border-top:1px solid #f0f0f1;margin-top:8px}
+.mnhr-ed-sec[hidden]{display:none}
+.mnhr-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px;flex:1}
+.mnhr-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mnhr-f>span:first-child{font-size:12px;font-weight:600;color:#50575e}
+.mnhr-f input[type=text],.mnhr-f input[type=url],.mnhr-f textarea{width:100%}
+.mnhr-group-box{border:1px solid #dcdcde;border-radius:8px;padding:12px;margin-bottom:12px;background:#f6f7f7}
+.mnhr-group-top{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px}
+.mnhr-group-top .mnhr-f{flex:0 1 320px}
+.mnhr-del-group{color:#b32d2e!important;margin-bottom:6px!important}
+.mnhr-items{display:flex;flex-direction:column;gap:8px;min-height:10px}
+.mnhr-item-row{position:relative;display:flex;gap:10px;align-items:flex-start;padding:10px 36px 10px 10px;border:1px solid #e0e0e0;border-radius:6px;background:#fff;margin-bottom:8px}
+.mnhr-tiles-list .mnhr-item-row{margin-bottom:8px}
+.mnhr-handle{cursor:move;color:#8c8f94;margin-top:22px}
+.mnhr-del-item{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:none;color:#b32d2e;font-size:18px;line-height:1;cursor:pointer}
+.mnhr-del-item:hover{background:#fcf0f1}
+.mnhr-add-item{margin-top:4px!important}
+.mnhr-editor .mnhp-icon-pick input{flex:1;min-width:0}
+.mnhr-editor .mnhp-icon-grid{position:relative;z-index:5}
+.mnhr-editor .ui-sortable-placeholder{visibility:visible!important;border:1px dashed #2271b1;background:#f0f6fc;border-radius:6px}

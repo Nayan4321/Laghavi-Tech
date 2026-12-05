@@ -27,8 +27,13 @@ $mnhp_id = get_queried_object_id();
 	echo '<div class="mnhp-panel mnhp-pw-' . esc_attr( $mnhp_s['width'] ) . ( $mnhp_s['shadow'] ? ' mnhp-shadow' : '' ) . ' mnhp-static" style="--mnhp-pmax:' . (int) $mnhp_s['width_px'] . 'px"><div class="mnhp-panel-body">';
 	while ( have_posts() ) {
 		the_post();
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered blocks.
-		echo MNHP_Panels::content_from_blocks( get_the_content() );
+		if ( '' !== MNHP_Ready::design_of( get_the_ID() ) ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while built.
+			echo MNHP_Ready::render_post( get_the_ID() );
+		} else {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered blocks.
+			echo MNHP_Panels::content_from_blocks( get_the_content() );
+		}
 	}
 	echo '</div></div>';
 	?>
