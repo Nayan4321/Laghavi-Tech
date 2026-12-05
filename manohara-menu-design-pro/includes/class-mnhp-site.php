@@ -133,6 +133,15 @@ class MNHP_Site {
 			'hide_leftovers' => 1,
 			'footer_logo'    => 0,
 			'logo_light'     => 1,
+			'menu_size'      => 0,
+			'menu_weight'    => '',
+			'menu_case'      => '',
+			'menu_space'     => 0,
+			'bar_height'     => 0,
+			'buttons'        => 'auto',
+			'icon_search'    => '',
+			'icon_account'   => '',
+			'icon_cart'      => '',
 		);
 	}
 
@@ -429,6 +438,26 @@ class MNHP_Site {
 		}
 		$css .= '}';
 		// Before the script runs: the phone layout already hides the long menu.
+		$a = array();
+		if ( $s['menu_size'] ) {
+			$a[] = 'font-size:' . (int) $s['menu_size'] . 'px';
+		}
+		if ( '' !== $s['menu_weight'] ) {
+			$a[] = 'font-weight:' . (int) $s['menu_weight'];
+		}
+		if ( '' !== $s['menu_case'] ) {
+			$a[] = 'text-transform:' . ( 'uppercase' === $s['menu_case'] ? 'uppercase;letter-spacing:.06em' : 'none;letter-spacing:normal' );
+		}
+		if ( $s['menu_space'] ) {
+			$a[] = 'padding-inline:' . (int) $s['menu_space'] . 'px';
+		}
+		if ( $a ) {
+			// The menu text as chosen, over the set's own.
+			$css .= '#mnhs-header .mnhs-h-bar-nav .mnhs-menu>li>a{' . implode( ';', $a ) . '}';
+		}
+		if ( $s['bar_height'] ) {
+			$css .= '#mnhs-header{--mnhs-pad-y:' . (int) $s['bar_height'] . 'px}#mnhs-header.mnhs-sticky-shrink.is-scrolled{--mnhs-pad-y:' . max( 2, (int) floor( $s['bar_height'] / 2 ) ) . 'px}';
+		}
 		$css .= '@media (max-width:' . (int) $s['breakpoint'] . 'px){.mnhs-header:not(.mnhs-compact) .mnhs-h-bar-nav{display:none}.mnhs-header:not(.mnhs-compact) .mnhs-burger{display:inline-flex}.mnhs-header:not(.mnhs-compact) .mnhs-hide-compact{display:none}}';
 		if ( $s['hide_leftovers'] ) {
 			if ( self::replaces( 'header' ) ) {
@@ -644,6 +673,28 @@ class MNHP_Site {
 	}
 
 	/**
+	 * Icon of a header button: the one chosen on the settings page, or the set's.
+	 *
+	 * @param string $which search, account or cart.
+	 * @return string
+	 */
+	private static function btn_icon( $which ) {
+		$chosen = (string) self::current()[ 'icon_' . $which ];
+		if ( '' !== $chosen ) {
+			$html = MNHP_Icons::html( $chosen, 'mnhs-i' );
+			if ( '' !== $html ) {
+				return $html;
+			}
+		}
+		$own = array(
+			'search'  => 'search',
+			'account' => 'user',
+			'cart'    => 'cart',
+		);
+		return self::icon( $own[ $which ] );
+	}
+
+	/**
 	 * The main menu.
 	 *
 	 * @return string
@@ -734,21 +785,21 @@ class MNHP_Site {
 		$id = 'mnhs-acc-' . wp_rand( 100, 99999 );
 		if ( is_user_logged_in() ) {
 			$user  = wp_get_current_user();
-			$label = get_avatar( $user->ID, 28, '', '', array( 'class' => 'mnhs-avatar' ) ) . '<span class="mnhs-hide-compact">' . esc_html( $user->display_name ) . '</span>';
+			$label = ( '' !== self::current()['icon_account'] ? self::btn_icon( 'account' ) : get_avatar( $user->ID, 28, '', '', array( 'class' => 'mnhs-avatar' ) ) ) . '<span class="mnhs-btn-label mnhs-acc-label mnhs-hide-compact">' . esc_html( $user->display_name ) . '</span>';
 			$body  = '<p class="mnhs-acc-hi">' . esc_html( sprintf( /* translators: %s: name. */ __( 'Hello, %s', 'manohara-menu-design-pro' ), $user->display_name ) ) . '</p><ul class="mnhs-acc-links">';
 			foreach ( MNHP_Ready::account_links() as $l ) {
 				$body .= '<li><a href="' . esc_url( $l['url'] ) . '">' . MNHP_Icons::html( $l['icon'] ) . '<span>' . esc_html( $l['title'] ) . '</span></a></li>';
 			}
 			$body .= '<li><a href="' . esc_url( wp_logout_url( self::home() ) ) . '"><span>' . esc_html__( 'Log out', 'manohara-menu-design-pro' ) . '</span></a></li></ul>';
 		} else {
-			$label = self::icon( 'user' ) . '<span class="mnhs-hide-compact">' . esc_html__( 'Log in', 'manohara-menu-design-pro' ) . '</span>';
+			$label = self::btn_icon( 'account' ) . '<span class="mnhs-btn-label mnhs-acc-label mnhs-hide-compact">' . esc_html__( 'Log in', 'manohara-menu-design-pro' ) . '</span>';
 			$body  = '<p class="mnhs-acc-hi">' . esc_html__( 'Welcome back', 'manohara-menu-design-pro' ) . '</p>' . MNHP_Ready::login_form( $id );
 			if ( get_option( 'users_can_register' ) || ( function_exists( 'wc_get_page_permalink' ) && 'yes' === get_option( 'woocommerce_enable_myaccount_registration' ) ) ) {
 				$reg   = function_exists( 'wc_get_page_permalink' ) && 'yes' === get_option( 'woocommerce_enable_myaccount_registration' ) ? wc_get_page_permalink( 'myaccount' ) : wp_registration_url();
 				$body .= '<p class="mnhs-acc-reg">' . esc_html__( 'New here?', 'manohara-menu-design-pro' ) . ' <a href="' . esc_url( $reg ) . '">' . esc_html__( 'Create an account', 'manohara-menu-design-pro' ) . '</a></p>';
 			}
 		}
-		return '<div class="mnhs-acc"><button type="button" class="mnhs-icon-btn mnhs-acc-btn" aria-expanded="false" aria-controls="' . esc_attr( $id ) . '" data-mnhs-toggle="acc">' . $label . '</button><div class="mnhs-acc-panel" id="' . esc_attr( $id ) . '" hidden>' . $body . '</div></div>';
+		return '<div class="mnhs-acc"><button type="button" class="mnhs-icon-btn mnhs-acc-btn" aria-expanded="false" aria-controls="' . esc_attr( $id ) . '" data-mnhs-toggle="acc" aria-label="' . esc_attr( is_user_logged_in() ? __( 'Your account', 'manohara-menu-design-pro' ) : __( 'Log in', 'manohara-menu-design-pro' ) ) . '">' . $label . '</button><div class="mnhs-acc-panel" id="' . esc_attr( $id ) . '" hidden>' . $body . '</div></div>';
 	}
 
 	/**
@@ -760,7 +811,7 @@ class MNHP_Site {
 		if ( ! self::current()['cart'] || ! function_exists( 'wc_get_cart_url' ) ) {
 			return '';
 		}
-		return '<a class="mnhs-icon-btn mnhs-cart" href="' . esc_url( wc_get_cart_url() ) . '" aria-label="' . esc_attr__( 'Cart', 'manohara-menu-design-pro' ) . '">' . self::icon( 'cart' ) . self::cart_count() . '</a>';
+		return '<a class="mnhs-icon-btn mnhs-cart" href="' . esc_url( wc_get_cart_url() ) . '" aria-label="' . esc_attr__( 'Cart', 'manohara-menu-design-pro' ) . '">' . self::btn_icon( 'cart' ) . '<span class="mnhs-btn-label mnhs-hide-compact">' . esc_html__( 'Cart', 'manohara-menu-design-pro' ) . '</span>' . self::cart_count() . '</a>';
 	}
 
 	/**
@@ -795,7 +846,7 @@ class MNHP_Site {
 		$layout = $set['header'];
 		$logo   = isset( $set['logo'] ) ? $set['logo'] : 'left';
 		$label  = '' !== self::t( 'menu_label' ) ? self::t( 'menu_label' ) : __( 'Menu', 'manohara-menu-design-pro' );
-		$class  = 'mnhs-header mnhs-' . $s['set'] . ' mnhs-h-' . $layout . ' mnhs-nav-' . $set['nav'] . ' mnhs-logo-' . $logo . ' mnhs-m-' . $set['motion'] . ' mnhs-sticky-' . $s['sticky'];
+		$class  = 'mnhs-header mnhs-' . $s['set'] . ' mnhs-h-' . $layout . ' mnhs-nav-' . $set['nav'] . ' mnhs-logo-' . $logo . ' mnhs-m-' . $set['motion'] . ' mnhs-sticky-' . $s['sticky'] . ' mnhs-btns-' . $s['buttons'];
 		if ( self::is_transparent() ) {
 			$class .= ' mnhs-transparent';
 		}
@@ -838,7 +889,7 @@ class MNHP_Site {
 
 		$h .= '<div class="mnhs-actions">';
 		if ( $s['search'] ) {
-			$h .= '<button type="button" class="mnhs-icon-btn mnhs-search-btn" aria-expanded="false" aria-controls="mnhs-search" data-mnhs-toggle="search" aria-label="' . esc_attr__( 'Search', 'manohara-menu-design-pro' ) . '">' . self::icon( 'search' ) . '</button>';
+			$h .= '<button type="button" class="mnhs-icon-btn mnhs-search-btn" aria-expanded="false" aria-controls="mnhs-search" data-mnhs-toggle="search" aria-label="' . esc_attr__( 'Search', 'manohara-menu-design-pro' ) . '">' . self::btn_icon( 'search' ) . '<span class="mnhs-btn-label mnhs-hide-compact">' . esc_html__( 'Search', 'manohara-menu-design-pro' ) . '</span></button>';
 		}
 		$h .= '<span class="mnhs-hide-compact">' . self::lang( 'dropdown' ) . '</span>';
 		$h .= self::account() . self::cart();
@@ -1063,6 +1114,7 @@ class MNHP_Site {
 		wp_enqueue_style( 'mnhs', MNHP_URL . 'assets/css/mnhs.css', array(), MNHP_VERSION );
 		wp_enqueue_style( 'mnhs-admin', MNHP_URL . 'assets/css/admin-site.css', array( 'mnhs' ), MNHP_VERSION );
 		wp_enqueue_script( 'mnhs-admin', MNHP_URL . 'assets/js/admin-site.js', array( 'jquery', 'wp-color-picker' ), MNHP_VERSION, true );
+		MNHP_Items::picker_assets();
 		wp_localize_script(
 			'mnhs-admin',
 			'mnhsAdmin',
@@ -1133,6 +1185,20 @@ class MNHP_Site {
 		$out['set']            = $pick( (string) $get( 'set' ), array_keys( self::sets() ), 'island' );
 		$out['logo']           = absint( $get( 'logo' ) );
 		$out['footer_logo']    = absint( $get( 'footer_logo' ) );
+		$num                   = static function ( $v, $min, $max ) {
+			$v = absint( $v );
+			return $v ? min( $max, max( $min, $v ) ) : 0;
+		};
+		$out['menu_size']      = $num( $get( 'menu_size' ), 10, 40 );
+		$out['menu_space']     = $num( $get( 'menu_space' ), 1, 60 );
+		$out['bar_height']     = $num( $get( 'bar_height' ), 2, 60 );
+		$out['menu_weight']    = $pick( (string) $get( 'menu_weight' ), array( '', '300', '400', '500', '600', '700' ), '' );
+		$out['menu_case']      = $pick( (string) $get( 'menu_case' ), array( '', 'none', 'uppercase' ), '' );
+		$out['buttons']        = $pick( (string) $get( 'buttons' ), array( 'auto', 'icons', 'both', 'text' ), 'auto' );
+		foreach ( array( 'icon_search', 'icon_account', 'icon_cart' ) as $k ) {
+			$v         = trim( (string) $get( $k ) );
+			$out[ $k ] = preg_match( '/^(svg:[a-z0-9_-]+|img:\d+|dashicons-[a-z0-9-]+)$/', $v ) ? $v : '';
+		}
 		$out['logo_width']     = min( 600, max( 40, absint( $get( 'logo_width' ) ? $get( 'logo_width' ) : $d['logo_width'] ) ) );
 		$out['breakpoint']     = absint( $get( 'breakpoint' ) );
 		$out['breakpoint']     = $out['breakpoint'] ? min( 2000, max( 480, $out['breakpoint'] ) ) : 0;
@@ -1177,8 +1243,10 @@ class MNHP_Site {
 		$s     = self::saved();
 		$sets  = self::sets();
 		$fonts = self::fonts();
-		if ( ! $s['breakpoint'] ) {
-			$s['breakpoint'] = '';
+		foreach ( array( 'breakpoint', 'menu_size', 'menu_space', 'bar_height' ) as $k ) {
+			if ( ! $s[ $k ] ) {
+				$s[ $k ] = '';
+			}
 		}
 		$field = static function ( $key, $label, $type = 'text', $help = '', $placeholder = '' ) use ( $s ) {
 			echo '<p class="mnhs-f"><label for="mnhs-' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label>';
@@ -1361,6 +1429,53 @@ class MNHP_Site {
 						$check( 'lang', __( 'Language switcher (Vacanam or Polylang)', 'manohara-menu-design-pro' ) );
 						$check( 'account', __( 'Account button: a login form with Sarala Login Page’s social buttons; logged-in customers see their account links', 'manohara-menu-design-pro' ) );
 						$check( 'cart', __( 'Cart with its count (WooCommerce)', 'manohara-menu-design-pro' ) );
+						$select(
+							'buttons',
+							__( 'Search, account and cart buttons', 'manohara-menu-design-pro' ),
+							array(
+								'auto'  => __( 'The set’s own (icons; account with “Log in”)', 'manohara-menu-design-pro' ),
+								'icons' => __( 'Icons only', 'manohara-menu-design-pro' ),
+								'both'  => __( 'Icons and text', 'manohara-menu-design-pro' ),
+								'text'  => __( 'Text only', 'manohara-menu-design-pro' ),
+							),
+							__( 'On phones the buttons always show their icons.', 'manohara-menu-design-pro' )
+						);
+						$icons = array(
+							'icon_search'  => __( 'Search icon', 'manohara-menu-design-pro' ),
+							'icon_account' => __( 'Account icon', 'manohara-menu-design-pro' ),
+							'icon_cart'    => __( 'Cart icon', 'manohara-menu-design-pro' ),
+						);
+						foreach ( $icons as $k => $l ) {
+							echo '<p class="mnhs-f"><label for="mnhs-' . esc_attr( $k ) . '">' . esc_html( $l ) . '</label><span class="mnhp-icon-pick"><input type="text" id="mnhs-' . esc_attr( $k ) . '" class="mnhp-icon-value code" name="mnhs[' . esc_attr( $k ) . ']" value="' . esc_attr( (string) $s[ $k ] ) . '" placeholder="' . esc_attr__( 'The set’s own', 'manohara-menu-design-pro' ) . '" /><button type="button" class="button mnhp-icon-open">' . esc_html__( 'Choose', 'manohara-menu-design-pro' ) . '</button></span></p>';
+						}
+						?>
+						<h3 class="mnhs-sub"><?php esc_html_e( 'Menu text and spacing', 'manohara-menu-design-pro' ); ?></h3>
+						<p class="description"><?php esc_html_e( 'Empty: the set’s own. These apply to the menu in the header bar.', 'manohara-menu-design-pro' ); ?></p>
+						<?php
+						$field( 'menu_size', __( 'Menu text size (px)', 'manohara-menu-design-pro' ), 'number', '', '15' );
+						$select(
+							'menu_weight',
+							__( 'Menu text weight', 'manohara-menu-design-pro' ),
+							array(
+								''    => __( 'The set’s own', 'manohara-menu-design-pro' ),
+								'300' => __( 'Light', 'manohara-menu-design-pro' ),
+								'400' => __( 'Regular', 'manohara-menu-design-pro' ),
+								'500' => __( 'Medium', 'manohara-menu-design-pro' ),
+								'600' => __( 'Semi-bold', 'manohara-menu-design-pro' ),
+								'700' => __( 'Bold', 'manohara-menu-design-pro' ),
+							)
+						);
+						$select(
+							'menu_case',
+							__( 'Capitals', 'manohara-menu-design-pro' ),
+							array(
+								''          => __( 'The set’s own', 'manohara-menu-design-pro' ),
+								'none'      => __( 'As typed', 'manohara-menu-design-pro' ),
+								'uppercase' => __( 'ALL CAPITALS', 'manohara-menu-design-pro' ),
+							)
+						);
+						$field( 'menu_space', __( 'Space on each side of a menu item (px)', 'manohara-menu-design-pro' ), 'number', '', '13' );
+						$field( 'bar_height', __( 'Space above and below the header bar (px)', 'manohara-menu-design-pro' ), 'number', __( 'Makes the header taller or slimmer.', 'manohara-menu-design-pro' ), '16' );
 						?>
 						<p class="description"><?php esc_html_e( 'Which menu shows in the header and footer: see “7. Menus” below.', 'manohara-menu-design-pro' ); ?></p>
 					</div>

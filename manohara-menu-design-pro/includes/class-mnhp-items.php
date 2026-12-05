@@ -74,6 +74,13 @@ class MNHP_Items {
 		if ( 'nav-menus.php' !== $hook ) {
 			return;
 		}
+		self::picker_assets();
+	}
+
+	/**
+	 * Icon picker and media (menu items, the Header & Footer page).
+	 */
+	public static function picker_assets() {
 		wp_enqueue_media();
 		wp_enqueue_style( 'mnhp-items', MNHP_URL . 'assets/css/admin-items.css', array(), MNHP_VERSION );
 		wp_enqueue_script( 'mnhp-items', MNHP_URL . 'assets/js/admin-items.js', array( 'jquery' ), MNHP_VERSION, true );

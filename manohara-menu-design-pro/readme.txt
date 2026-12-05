@@ -4,7 +4,7 @@ Tags: mega menu, header footer, navigation, sticky header, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,12 @@ Works with Vacanam Language Switcher, Polylang, WPML and TranslatePress, and wit
 The license key is checked with Laghavi Digital's license server at laghavi.site, when you activate it and once a day, to switch Pro features on and to offer updates. Sent: the license key, this site's address and the plugin name. Nothing about your visitors is sent. You can remove sites from My Account › Licenses on laghavi.site.
 
 == Changelog ==
+
+= 1.2.4 =
+* New: Header & Footer › 5. Header › "Menu text and spacing": menu text size, weight, capitals, space between items and header height. No more custom CSS to resize the menu.
+* New: Search, account and cart buttons can show icon only, icon and text, or text only, and each can use your own icon (icon library or an uploaded image).
+* Fix: On phones and tablets, the plugin's own mega menus now open inside the set's phone menu (tap the arrow next to the item) instead of being hidden. No double arrows, and the first focus goes to the close button.
+* Fix: Desktop menu items no longer break onto two lines when the theme adds its own sub-menu buttons.
 
 = 1.2.3 =
 * Fix: Ready mega menus could not be published or saved: the browser refused the form because the example links ("#") were in web-address boxes. Link boxes are now plain text boxes, so "#", "/page" and full addresses are all accepted. The same for the links on the Header & Footer page and the phone logo address.

@@ -33,9 +33,14 @@
 			} );
 			// Open and close buttons for sub-menus in the drawer and the full-screen menus.
 			nav.querySelectorAll( '.mnhs-menu li' ).forEach( function ( li ) {
-				var sub = li.querySelector( ':scope > .sub-menu' );
+				// A mega menu opens in the phone menu too, in place of the item's sub-menu links.
+				var mega = li.querySelector( ':scope > .mnhp-panel' );
+				var sub = mega || li.querySelector( ':scope > .sub-menu' );
 				if ( ! sub ) {
 					return;
+				}
+				if ( mega ) {
+					li.classList.add( 'mnhs-has-mega' );
 				}
 				var a = li.querySelector( ':scope > a' );
 				var b = document.createElement( 'button' );
@@ -94,7 +99,9 @@
 				lastFocus = document.activeElement;
 				setTimeout( function () {
 					var f = focusables( nav );
-					var first = nav.querySelector( '.mnhs-menu a' ) || f[ 0 ];
+					// The close button takes the focus: a ring on the first link looks like a selected item.
+					var close = nav.querySelector( '.mnhs-close' );
+					var first = close && close.offsetParent ? close : nav.querySelector( '.mnhs-menu a' ) || f[ 0 ];
 					if ( first ) {
 						first.focus( { preventScroll: true } );
 					}
