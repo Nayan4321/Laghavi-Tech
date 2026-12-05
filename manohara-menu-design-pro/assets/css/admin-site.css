@@ -1,0 +1,59 @@
+/* Manohara Menu Design Pro – Appearance › Header & Footer. */
+.mnhs-admin{max-width:1240px}
+.mnhs-lead{font-size:14px;max-width:780px}
+.mnhs-box{margin:18px 0;padding:20px 24px;background:#fff;border:1px solid #dcdcde;border-radius:10px}
+.mnhs-box h2{margin:0 0 12px;font-size:16px}
+.mnhs-cols2{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+@media (max-width:1100px){.mnhs-cols2{grid-template-columns:1fr}}
+.mnhs-f{display:grid;gap:4px;margin:0 0 14px}
+.mnhs-f>label,.mnhs-lab{font-weight:600}
+.mnhs-f input[type=text],.mnhs-f input[type=url],.mnhs-f input[type=number],.mnhs-f select,.mnhs-f textarea{width:100%;max-width:440px}
+.mnhs-f .description{font-size:12px}
+.mnhs-c{margin:0 0 8px}
+.mnhs-seg{display:flex;flex-wrap:wrap;gap:8px}
+.mnhs-seg label{position:relative}
+.mnhs-seg input{position:absolute;opacity:0}
+.mnhs-seg span{display:inline-block;padding:9px 16px;border:1px solid #c3c4c7;border-radius:999px;cursor:pointer;transition:all .2s}
+.mnhs-seg input:checked+span{background:#2271b1;border-color:#2271b1;color:#fff}
+.mnhs-seg input:focus-visible+span{outline:2px solid #2271b1;outline-offset:2px}
+.mnhs-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.mnhs-logo-pick{display:flex;align-items:center;gap:10px}
+.mnhs-logo-prev img{display:block;max-width:120px;max-height:60px;width:auto;height:auto;background:repeating-conic-gradient(#f0f0f1 0 25%,#fff 0 50%) 0 0/12px 12px;border-radius:6px}
+
+/* Sets */
+.mnhs-sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:14px}
+.mnhs-set{position:relative;display:flex;flex-direction:column;border:2px solid #dcdcde;border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;transition:border-color .2s,box-shadow .2s,transform .25s}
+.mnhs-set:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(0,0,0,.4)}
+.mnhs-set.is-on{border-color:#2271b1;box-shadow:0 0 0 3px rgba(34,113,177,.18)}
+.mnhs-set>input{position:absolute;top:12px;right:12px;z-index:2}
+.mnhs-set-tx{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.mnhs-set-tx strong{font-size:15px}
+.mnhs-set-tx span{color:#50575e;font-size:12.5px;line-height:1.45}
+.mnhs-set-tx a{align-self:flex-start;font-size:12.5px}
+
+/* Thumbnails: a drawing of the set's header, page and footer in its colours. */
+.mnhs-thumb{display:flex;flex-direction:column;height:150px;background:#f6f7f7;border-bottom:1px solid #eee}
+.mnhs-thumb-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--t-bg);color:var(--t-text)}
+.mnhs-thumb-head b{font-family:var(--t-head);font-size:12px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.mnhs-thumb-head i{display:block;width:22px;height:4px;border-radius:2px;background:currentColor;opacity:.55}
+.mnhs-thumb-head em{display:block;width:34px;height:14px;border-radius:999px;background:var(--t-accent)}
+.mnhs-thumb-page{flex:1;background:linear-gradient(#e7e8ea,#e7e8ea) 14px 14px/50% 8px no-repeat,linear-gradient(#eceef0,#eceef0) 14px 30px/70% 6px no-repeat,linear-gradient(#eceef0,#eceef0) 14px 42px/62% 6px no-repeat,#fafafa}
+.mnhs-thumb-foot{display:flex;gap:10px;align-items:center;padding:12px;height:38px;background:var(--t-fbg);color:var(--t-ftext)}
+.mnhs-thumb-foot i{display:block;width:28px;height:4px;border-radius:2px;background:currentColor;opacity:.5}
+.mnhs-thumb-island .mnhs-thumb-head{margin:8px 10px 0;border-radius:999px;box-shadow:0 4px 12px -6px rgba(0,0,0,.4)}
+.mnhs-thumb-island .mnhs-thumb-page{margin-top:-30px;padding-top:30px}
+.mnhs-thumb-nocturne .mnhs-thumb-head b,.mnhs-thumb-heritage .mnhs-thumb-head b{font-style:italic;font-weight:400}
+.mnhs-thumb-nocturne .mnhs-thumb-head em,.mnhs-thumb-heritage .mnhs-thumb-head em,.mnhs-thumb-manifesto .mnhs-thumb-head em{border-radius:0}
+.mnhs-thumb-manifesto .mnhs-thumb-head i,.mnhs-thumb-heritage .mnhs-thumb-head i,.mnhs-thumb-cinema .mnhs-thumb-head i,.mnhs-thumb-ticket .mnhs-thumb-head i{display:none}
+.mnhs-thumb-manifesto .mnhs-thumb-head em{background:var(--t-text)}
+.mnhs-thumb-suite .mnhs-thumb-head{border-top:6px solid var(--t-accent)}
+.mnhs-thumb-suite .mnhs-thumb-head em{background:var(--t-text)}
+.mnhs-thumb-neon .mnhs-thumb-head{border-top:6px solid var(--t-accent)}
+.mnhs-thumb-neon .mnhs-thumb-head em{box-shadow:0 0 10px var(--t-accent)}
+.mnhs-thumb-blueprint .mnhs-thumb-head,.mnhs-thumb-blueprint .mnhs-thumb-foot{background-image:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px);background-size:10px 10px}
+.mnhs-thumb-heritage .mnhs-thumb-head{justify-content:center}
+.mnhs-thumb-heritage .mnhs-thumb-head b{margin:0;letter-spacing:.2em;text-transform:uppercase}
+.mnhs-thumb-cinema .mnhs-thumb-head{background:linear-gradient(135deg,#3a3a3a,#111);color:#fff}
+.mnhs-thumb-cinema .mnhs-thumb-head em{width:30px;height:10px}
+.mnhs-thumb-ticket .mnhs-thumb-head b{font-size:16px;text-transform:uppercase;font-weight:700}
+.mnhs-thumb-ticket .mnhs-thumb-head em{border-radius:4px;width:40px;height:20px}

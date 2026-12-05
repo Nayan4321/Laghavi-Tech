@@ -1,10 +1,10 @@
 === Manohara Menu Design Pro ===
 Contributors: laghavidigital
-Tags: mega menu, menu, navigation, sticky header, woocommerce
+Tags: mega menu, header footer, navigation, sticky header, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,20 @@ Manohara Menu Design Pro needs the free Manohara Menu Design plugin. Enter your 
 2. Appearance › Menus: open a top-level item and choose the mega menu under "Mega menu". Or click "Create new" there; the new mega menu is linked to the item automatically.
 3. The mega menu opens under that item.
 
+Two ways to make one: "Build it yourself" with the template builder (block editor or Elementor), or "Ready designs with animation".
+
+= Ready mega menus with animation =
+
+Ten finished designs whose animation is already set up. You only change the names, links, icons, pictures and short texts in a simple form, with a live preview:
+
+* Product sections: labelled rows of icon links and a tall colourful card.
+* Studio showcase: big links on a dark panel; the picture changes with the link under the mouse.
+* Minimal list: quiet full-width columns while the page behind softly blurs.
+* Dark icon grid, Beauty store, Clean tech, Outlined cards, Fashion editorial (the page behind dims) and Tabs with preview.
+* Customer login: a login form with Sarala Login Page's social login buttons; logged-in customers see their account links.
+
+Ten animations to choose from (drop, curtain, slide, pop, fade, blur, bounce, unfold…) or the design's own, and an accent colour.
+
 * Works with your theme's own menu (classic themes such as Astra, GeneratePress, OceanWP, Twenty Twenty-One, and page-builder headers whose menu is a WordPress menu), and with menus drawn by Manohara. Nothing in your header has to be replaced.
 * 10 starting designs with live previews: classic columns, icon cards, intro and links, features and showcase, dark icon tiles, store columns and banner, side tabs, resources and highlight card, wide columns and footer row, and your menu as columns. Every part is normal blocks you can change.
 * Use what you already have: any Elementor template or block editor synced pattern can be the mega menu of an item.
@@ -30,6 +44,22 @@ Manohara Menu Design Pro needs the free Manohara Menu Design plugin. Enter your 
 * The panel opens on hover, keyboard focus or tap, stays on the screen, works with sticky and transformed headers, and closes with Escape or a click elsewhere.
 * Phones and tablets (below the tablet breakpoint in the free plugin's settings): the mega menu opens inside the menu, under its item, with an arrow button, and columns stack.
 * Theme menu styles are undone inside the panel, so it looks as it does in the editor.
+
+= Header & Footer sets =
+
+Appearance › Header & Footer replaces your theme's header and footer (or only one of them) with a designed set, while your pages, posts, shop and their features stay as they are. Works with classic themes and block themes. Switch it off to get the theme's own back.
+
+* Nine sets, each with its own layout and animation: Island (floating blurred bar), Nocturne (dark, elegant serif), Manifesto (full-screen menu with huge rising links), Suite (announcement strip, giant striped name), Neon (moving ticker, glowing button), Blueprint (grid lines), Heritage (numbered menu cards), Cinema (see-through, typewriter capitals) and Ticket (menu card shaped like a ticket).
+* "Preview on my site" shows a set on your home page before you save.
+* Colours (header, accent, footer) and fonts (system fonts, or a font your site already loads) for every set.
+* Scrolling: scrolls away, stays at the top, gets slimmer, or hides going down and comes back going up. See-through over the first picture on the home page or every page.
+* Responsive: a drawer, full-screen menu or card on phones and tablets, at the tablet width from the free plugin's settings or your own.
+* Logo, announcement strip or moving ticker, two buttons, search, cart with its count (WooCommerce).
+* Account button: a login form with Sarala Login Page's social login buttons, or the customer's account links when logged in.
+* Mega menus (built or ready) work in the set's menu.
+* Footer: call-to-action, columns from a menu, contact, social links, legal links, giant name, "back to top".
+* Multilingual: menus per language (Vacanam, Polylang, WPML), language switcher, every text registered for string translation, right-to-left languages.
+* Keyboard friendly (Escape closes, focus stays in the open menu, skip link) and respects "reduce motion".
 
 = Menu items =
 
@@ -70,6 +100,11 @@ Works with Vacanam Language Switcher, Polylang, WPML and TranslatePress, and wit
 The license key is checked with Laghavi Digital's license server at laghavi.site, when you activate it and once a day, to switch Pro features on and to offer updates. Sent: the license key, this site's address and the plugin name. Nothing about your visitors is sent. You can remove sites from My Account › Licenses on laghavi.site.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: Ready mega menus: ten finished designs with animation; change the texts, links, icons and pictures in a simple form with a live preview. Includes a customer login design with Sarala Login Page's social buttons.
+* New: Appearance › Header & Footer: nine designed header and footer sets that replace the theme's, with colours, fonts, sticky and see-through options, phone layouts, Vacanam and Sarala support.
+* Fixed: the panel style reset no longer touches the ready designs.
 
 = 1.1.1 =
 * Fixed: mega menu columns on sites that remove WordPress's block styles.
