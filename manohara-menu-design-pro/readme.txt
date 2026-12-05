@@ -106,6 +106,7 @@ The license key is checked with Laghavi Digital's license server at laghavi.site
 * New: Search, account and cart buttons can show icon only, icon and text, or text only, and each can use your own icon (icon library or an uploaded image).
 * Fix: On phones and tablets, the plugin's own mega menus now open inside the set's phone menu (tap the arrow next to the item) instead of being hidden. No double arrows, and the first focus goes to the close button.
 * Fix: Desktop menu items no longer break onto two lines when the theme adds its own sub-menu buttons.
+* Fix: Ready mega menus: a picture chosen for a menu item now shows next to it (it was saved but only icons were shown).
 
 = 1.2.3 =
 * Fix: Ready mega menus could not be published or saved: the browser refused the form because the example links ("#") were in web-address boxes. Link boxes are now plain text boxes, so "#", "/page" and full addresses are all accepted. The same for the links on the Header & Footer page and the phone logo address.

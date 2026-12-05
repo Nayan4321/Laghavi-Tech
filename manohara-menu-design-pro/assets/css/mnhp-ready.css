@@ -272,3 +272,6 @@ html.mnhp-mobile .mnhr-veil{display:none}
 .mnhr-link .mnhr-badge,.mnhr-side-link .mnhr-badge{margin-inline-start:6px}
 .mnhr-tabs .mnhr-feature-media{max-height:150px}
 @container mnhr (max-width:760px){.mnhr-tabs .mnhr-feature-media{aspect-ratio:16/7;flex-basis:auto}}
+.mnhr .mnhr-ico.has-img{padding:0;background:none}
+.mnhr .mnhr-ico.has-img img{width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;border-radius:inherit;display:block;margin:0}
+.mnhr-minimal .mnhr-ico.has-img{display:inline-flex}

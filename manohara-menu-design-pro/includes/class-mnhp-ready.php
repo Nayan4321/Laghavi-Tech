@@ -570,6 +570,22 @@ class MNHP_Ready {
 	 * @return string
 	 */
 	private static function icon( $it ) {
+		// A picture chosen for the item wins over its icon.
+		if ( ! empty( $it['image'] ) ) {
+			$img = wp_get_attachment_image(
+				(int) $it['image'],
+				'thumbnail',
+				false,
+				array(
+					'class'   => 'mnhr-ico-img',
+					'loading' => 'lazy',
+					'alt'     => '',
+				)
+			);
+			if ( '' !== $img ) {
+				return '<span class="mnhr-ico has-img">' . $img . '</span>';
+			}
+		}
 		$icon = isset( $it['icon'] ) ? MNHP_Icons::html( $it['icon'] ) : '';
 		return '' !== $icon ? '<span class="mnhr-ico">' . $icon . '</span>' : '';
 	}
