@@ -340,6 +340,11 @@ class MNHP_Site {
 				add_action( 'get_footer', array( __CLASS__, 'classic_footer' ), 1000 );
 			}
 		}
+		if ( self::replaces( 'header' ) && class_exists( 'Manohara_Frontend' ) ) {
+			// The free plugin's own header bars would sit above or below the set's header.
+			remove_action( 'wp_body_open', array( 'Manohara_Frontend', 'bars' ), 5 );
+			remove_action( 'wp_footer', array( 'Manohara_Frontend', 'bars_fallback' ), 5 );
+		}
 		if ( class_exists( 'WooCommerce' ) ) {
 			add_filter( 'woocommerce_add_to_cart_fragments', array( __CLASS__, 'cart_fragment' ) );
 		}
@@ -642,7 +647,18 @@ class MNHP_Site {
 			}
 			$args['theme_location'] = $found;
 		}
-		return (string) wp_nav_menu( $args );
+		// The set styles its own menu: without the free plugin's design for that location, which brings
+		// its own bar, colours and phone button into the set's header.
+		$takeover = array( 'Manohara_Frontend', 'takeover' );
+		$priority = has_filter( 'pre_wp_nav_menu', $takeover );
+		if ( false !== $priority ) {
+			remove_filter( 'pre_wp_nav_menu', $takeover, $priority );
+		}
+		$html = (string) wp_nav_menu( $args );
+		if ( false !== $priority ) {
+			add_filter( 'pre_wp_nav_menu', $takeover, $priority, 2 );
+		}
+		return $html;
 	}
 
 	/**
@@ -1045,6 +1061,19 @@ class MNHP_Site {
 		$in  = isset( $_POST['mnhs'] ) && is_array( $_POST['mnhs'] ) ? wp_unslash( $_POST['mnhs'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each field is cleaned below.
 		$out = self::clean( $in );
 		update_option( self::OPTION, $out, true );
+		// Menus chosen on this page go to the set's menu locations.
+		if ( isset( $_POST['mnhs_loc'] ) && is_array( $_POST['mnhs_loc'] ) ) {
+			$locs = (array) get_theme_mod( 'nav_menu_locations', array() );
+			foreach ( array( 'mnhp-header', 'mnhp-footer', 'mnhp-footer-legal' ) as $loc ) {
+				$id = isset( $_POST['mnhs_loc'][ $loc ] ) ? absint( wp_unslash( $_POST['mnhs_loc'][ $loc ] ) ) : 0;
+				if ( $id && is_nav_menu( $id ) ) {
+					$locs[ $loc ] = $id;
+				} else {
+					unset( $locs[ $loc ] );
+				}
+			}
+			set_theme_mod( 'nav_menu_locations', $locs );
+		}
 		$back = add_query_arg(
 			array(
 				'page'    => self::PAGE,
@@ -1302,15 +1331,7 @@ class MNHP_Site {
 						$check( 'account', __( 'Account button: a login form with Sarala Login Page’s social buttons; logged-in customers see their account links', 'manohara-menu-design-pro' ) );
 						$check( 'cart', __( 'Cart with its count (WooCommerce)', 'manohara-menu-design-pro' ) );
 						?>
-						<p class="description">
-							<?php
-							printf(
-								/* translators: %s: link to the menu locations screen. */
-								esc_html__( 'Menus: choose them in %s under “Header & Footer set: main menu”, “footer columns” and “footer legal links”. With Vacanam, Polylang or WPML choose one per language there. Mega menus set on menu items show here too. Until a main menu is chosen, the theme’s main menu is used.', 'manohara-menu-design-pro' ),
-								'<a href="' . esc_url( $menus_url ) . '">' . esc_html__( 'Appearance › Menus › Manage locations', 'manohara-menu-design-pro' ) . '</a>'
-							);
-							?>
-						</p>
+						<p class="description"><?php esc_html_e( 'Which menu shows in the header and footer: see “7. Menus” below.', 'manohara-menu-design-pro' ); ?></p>
 					</div>
 					<div>
 						<h2><?php esc_html_e( '6. Footer', 'manohara-menu-design-pro' ); ?></h2>
@@ -1329,6 +1350,45 @@ class MNHP_Site {
 						?>
 						<p class="description"><?php esc_html_e( 'All texts here can be translated in Vacanam’s, Polylang’s or WPML’s string translations (group “Manohara Header & Footer”).', 'manohara-menu-design-pro' ); ?></p>
 					</div>
+				</div>
+				<div class="mnhs-box">
+					<h2><?php esc_html_e( '7. Menus', 'manohara-menu-design-pro' ); ?></h2>
+					<p class="description">
+						<?php
+						printf(
+							/* translators: 1: link to the menus screen. */
+							esc_html__( 'Make or change menus in %1$s. Footer columns: each top-level item becomes a column heading and its sub-items the links under it; items without sub-items make a first column. Mega menus set on main menu items show in the header too.', 'manohara-menu-design-pro' ),
+							'<a href="' . esc_url( admin_url( 'nav-menus.php' ) ) . '">' . esc_html__( 'Appearance › Menus', 'manohara-menu-design-pro' ) . '</a>'
+						);
+						?>
+					</p>
+					<?php
+					$all_menus = wp_get_nav_menus();
+					$assigned  = (array) get_nav_menu_locations();
+					$slots     = array(
+						'mnhp-header'       => array( __( 'Main menu (header)', 'manohara-menu-design-pro' ), __( '— The theme’s main menu —', 'manohara-menu-design-pro' ) ),
+						'mnhp-footer'       => array( __( 'Footer columns', 'manohara-menu-design-pro' ), __( '— None —', 'manohara-menu-design-pro' ) ),
+						'mnhp-footer-legal' => array( __( 'Footer legal links (privacy, terms…)', 'manohara-menu-design-pro' ), __( '— None —', 'manohara-menu-design-pro' ) ),
+					);
+					foreach ( $slots as $loc => $labels ) {
+						$cur = isset( $assigned[ $loc ] ) ? (int) $assigned[ $loc ] : 0;
+						echo '<p class="mnhs-f"><label for="mnhs-loc-' . esc_attr( $loc ) . '">' . esc_html( $labels[0] ) . '</label><select id="mnhs-loc-' . esc_attr( $loc ) . '" name="mnhs_loc[' . esc_attr( $loc ) . ']">';
+						echo '<option value="0">' . esc_html( $labels[1] ) . '</option>';
+						foreach ( $all_menus as $m ) {
+							echo '<option value="' . esc_attr( (string) $m->term_id ) . '" ' . selected( $cur, (int) $m->term_id, false ) . '>' . esc_html( $m->name ) . '</option>';
+						}
+						echo '</select></p>';
+					}
+					?>
+					<p class="description">
+						<?php
+						printf(
+							/* translators: %s: link to the menu locations screen. */
+							esc_html__( 'A different menu per language (Vacanam, Polylang or WPML): choose it in %s under “Header & Footer set: …”.', 'manohara-menu-design-pro' ),
+							'<a href="' . esc_url( $menus_url ) . '">' . esc_html__( 'Appearance › Menus › Manage locations', 'manohara-menu-design-pro' ) . '</a>'
+						);
+						?>
+					</p>
 				</div>
 				<?php submit_button( __( 'Save', 'manohara-menu-design-pro' ) ); ?>
 			</form>

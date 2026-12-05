@@ -4,7 +4,7 @@ Tags: mega menu, header footer, navigation, sticky header, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,13 @@ Works with Vacanam Language Switcher, Polylang, WPML and TranslatePress, and wit
 The license key is checked with Laghavi Digital's license server at laghavi.site, when you activate it and once a day, to switch Pro features on and to offer updates. Sent: the license key, this site's address and the plugin name. Nothing about your visitors is sent. You can remove sites from My Account › Licenses on laghavi.site.
 
 == Changelog ==
+
+= 1.2.1 =
+* Fix: Header & Footer sets now always show their own menu design. On sites where a Manohara (free) design was set on the theme's menu, that design's bar, colours and phone button appeared inside the set's header.
+* Fix: Manohara (free) header bars no longer show next to the set's header.
+* Fix: "+ -" sub-menu buttons added by some themes are hidden inside the set's menu.
+* Fix: Heritage set: the centred name no longer runs into the buttons on narrower screens.
+* New: "7. Menus" on the Header & Footer page: choose the main, footer columns and footer legal menus right there.
 
 = 1.2.0 =
 * New: Ready mega menus: ten finished designs with animation; change the texts, links, icons and pictures in a simple form with a live preview. Includes a customer login design with Sarala Login Page's social buttons.

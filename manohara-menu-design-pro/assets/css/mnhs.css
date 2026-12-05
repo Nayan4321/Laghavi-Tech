@@ -404,3 +404,8 @@
 	.mnhs-header *,.mnhs-footer *,.mnhs-header,.mnhs-footer{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 	.mnhs-ticker-track{animation:none!important}
 }
+/* Heritage: the centred name keeps room; the language and buttons stay in the open menu. */
+@media (max-width:1599px){.mnhs-heritage .mnhs-actions > .mnhs-hide-compact:not(.mnhs-btns){display:none}}
+@media (max-width:1279px){.mnhs-heritage .mnhs-actions > .mnhs-btns{display:none}}
+/* Buttons a theme adds to its own menu items (e.g. "+ -" sub-menu toggles): the set has its own. */
+.mnhs-nav .mnhs-menu li > :is(button,.sub-menu-toggle,.dropdown-toggle,.submenu-expand):not(.mnhs-sub-toggle):not(.mnhp-panel-toggle){display:none!important}
