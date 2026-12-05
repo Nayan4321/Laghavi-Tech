@@ -4,7 +4,7 @@ Tags: cache, performance, uptime monitor, security, optimization
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,8 +18,9 @@ Transara makes your site fast, tells you when something breaks, and keeps an eye
 
 * **Page cache**: pages are saved as ready HTML files (with a compressed copy) and sent without running WordPress again. Cached pages update by themselves when you edit content, comments or menus. Options for phones, logged-in users, pages, cookies and browsers that are never cached, and query strings that get their own copy. WooCommerce cart, checkout and account pages are never cached.
 * **Preload**: pages from your sitemap are cached in the background, so the first visitor gets a fast page too. Links can be loaded early when a visitor is about to click them.
+* **Remove unused CSS and critical CSS**: each page gets only the CSS it uses at first, and the rest loads after the page is shown, so the first screen draws at once.
 * **CSS and JavaScript**: minify CSS and JavaScript files, load scripts deferred, or delay scripts until the visitor interacts (chat widgets, trackers and ads), with lists of files to leave alone. Minify HTML and remove the emoji script.
-* **Images and videos**: lazy load images, iframes and videos, load the first images and the main image at once, add missing image sizes, and show a YouTube preview image until the visitor clicks play.
+* **Images and videos**: lazy load images, load the first images and the main image at once, add missing image sizes, and show a YouTube preview image until the visitor clicks play.
 * **Fonts**: host Google Fonts on your own site, show text while fonts load, connect early to other domains and preload font files.
 * **Database**: remove old revisions, automatic drafts, trashed posts, spam and trashed comments and expired temporary data, optimise tables, and do it automatically.
 * **Heartbeat**: slow down or stop WordPress's background requests in the dashboard, the editor and the website.
@@ -42,7 +43,7 @@ Transara makes your site fast, tells you when something breaks, and keeps an eye
 
 * **Hardening**: hide the WordPress version, turn off the file editor, hide the user list from the REST API, stop username discovery, one login error message, block PHP files in uploads, block sensitive files and folder listings.
 * **Security headers**, and HSTS when you turn it on.
-* **Security scan**: WordPress and plugin files compared with the originals from WordPress.org, known malware patterns, PHP files in uploads, and (when you turn it on) known vulnerabilities in your plugins, themes and WordPress.
+* **Security scan**: WordPress, plugin and theme files compared with the originals from WordPress.org, extra PHP files added inside plugins and themes, files changed since the last scan that no update explains, known malware patterns, PHP files in uploads, and (when you turn it on) known vulnerabilities in your plugins, themes and WordPress.
 * **Activity log**: logins, failed logins, new users and role changes, plugin, theme and core changes, settings and content changes, with an alert when someone becomes an administrator.
 * A security score with what to fix.
 * Works alongside the Sarala Login Page plugin for login security (two-step login, login limits, a custom login address).
@@ -83,7 +84,7 @@ Transara only contacts the services below, and only when the feature that needs 
 * **Google PageSpeed Insights** (googleapis.com): when you run a speed test, or on the schedule you turn on in Transara › Monitoring › Speed reports. Sent: the addresses of the pages to test, and your Google API key if you entered one. [Terms](https://developers.google.com/terms), [Privacy Policy](https://policies.google.com/privacy).
 * **Google Fonts** (fonts.googleapis.com, fonts.gstatic.com): only when "Host Google Fonts on your site" is on. Transara downloads the font files your theme already uses once, so visitors no longer contact Google. Sent: a normal download request for those files. [Privacy Policy](https://policies.google.com/privacy).
 * **YouTube** (i.ytimg.com): only when "Show a YouTube preview image" is on. Visitors' browsers load the preview image of each embedded video from YouTube; the video itself loads only when they click play. [Terms](https://www.youtube.com/t/terms), [Privacy Policy](https://policies.google.com/privacy).
-* **WordPress.org** (api.wordpress.org, downloads.wordpress.org): during security scans, to get the checksums of WordPress and plugin files. Sent: your WordPress version and locale, and the names and versions of plugins from WordPress.org. [Privacy Policy](https://wordpress.org/about/privacy/).
+* **WordPress.org** (api.wordpress.org, downloads.wordpress.org): during security scans, to get the checksums of WordPress and plugin files and the original theme files. Sent: your WordPress version and locale, and the names and versions of plugins and themes from WordPress.org. [Privacy Policy](https://wordpress.org/about/privacy/).
 * **WPVulnerability** (wpvulnerability.net): only when "Check for known vulnerabilities" is on. Sent: the names and versions of WordPress, your plugins and themes. [Terms and privacy](https://www.wpvulnerability.com/).
 * **Cloudflare** (api.cloudflare.com): only when you enter a Cloudflare API token and zone ID, to clear Cloudflare's cache when Transara's cache is cleared. Sent: your token, zone ID and the addresses to clear. [Terms](https://www.cloudflare.com/website-terms/), [Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 * **Your webhook** (Slack, Discord, Microsoft Teams or another address you enter): only when you enter one, for alerts. Sent: the alert text (which monitor, what happened, when).
@@ -96,6 +97,15 @@ Transara only contacts the services below, and only when the feature that needs 
 * Transara adds no cookies and no tracking.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: remove unused CSS and critical CSS.
+* New: theme files are compared with the WordPress.org originals in the security scan.
+* New: extra PHP files inside plugins and themes are reported.
+* New: modified file detection: files changed since the last scan that no update explains.
+* Lazy loading of iframes and videos, and turning off XML-RPC, moved to Transara Pro.
+* Fix: page builders (Elementor, Beaver Builder, Divi, Bricks, Oxygen and others) are never optimised or cached while you edit.
+* Fix: the "one login error message" option no longer changes messages on the password reset screen.
 
 = 1.0.0 =
 * First release.

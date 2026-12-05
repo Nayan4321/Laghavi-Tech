@@ -880,6 +880,12 @@ class Transara_Scanner {
 	 */
 	private static function finish( $s ) {
 		Transara_Activity::log( 'scan', __( 'Finished', 'transara' ), sprintf( /* translators: %d: number */ _n( '%d finding', '%d findings', count( $s['findings'] ), 'transara' ), count( $s['findings'] ) ) );
+		/**
+		 * Fires when a security scan has finished.
+		 *
+		 * @param array $s Scan state with findings.
+		 */
+		do_action( 'transara_scan_finished', $s );
 		if ( ! Transara_Settings::on( 'alert_scan' ) ) {
 			return;
 		}
