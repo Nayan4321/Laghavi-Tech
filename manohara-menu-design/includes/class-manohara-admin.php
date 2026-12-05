@@ -850,9 +850,48 @@ class Manohara_Admin {
 	}
 
 	/**
+	 * The posted design form, sanitized as soon as it is read: keys with sanitize_key(), text with tags
+	 * stripped and invalid UTF-8 removed (line breaks and URL characters are kept for the fields that need them).
+	 * design_from_form() then validates every value against what that field allows.
+	 *
+	 * @return array
+	 */
+	public static function posted_form() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Callers check the nonce and capability first; every value is sanitized by clean_posted() before anything else reads it.
+		return self::clean_posted( wp_unslash( $_POST ) );
+	}
+
+	/**
+	 * Sanitize posted data recursively.
+	 *
+	 * @param mixed $value Value.
+	 * @param int   $depth Depth.
+	 * @return mixed Array, string, or '' for anything else.
+	 */
+	private static function clean_posted( $value, $depth = 0 ) {
+		if ( is_array( $value ) ) {
+			if ( $depth > 6 ) {
+				return array();
+			}
+			$out = array();
+			foreach ( $value as $key => $item ) {
+				$key = is_int( $key ) ? $key : sanitize_key( $key );
+				if ( '' !== $key ) {
+					$out[ $key ] = self::clean_posted( $item, $depth + 1 );
+				}
+			}
+			return $out;
+		}
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+		return trim( wp_strip_all_tags( wp_check_invalid_utf8( (string) $value ) ) );
+	}
+
+	/**
 	 * A design from the form.
 	 *
-	 * @param array $in Raw form ($_POST, unslashed).
+	 * @param array $in Form fields, already sanitized by posted_form().
 	 * @return array
 	 */
 	public static function design_from_form( $in ) {
@@ -925,7 +964,7 @@ class Manohara_Admin {
 			 * A device's setup about to be saved (add-ons clean and keep their fields).
 			 *
 			 * @param array  $set    Clean setup.
-			 * @param array  $raw    Posted fields (unslashed, not cleaned).
+			 * @param array  $raw    Posted fields for this device (sanitized text; validate each value you keep).
 			 * @param string $device Device.
 			 */
 			$design['devices'][ $device ] = (array) apply_filters( 'manohara_device_clean', $design['devices'][ $device ], $raw, $device );
@@ -941,7 +980,7 @@ class Manohara_Admin {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'manohara-menu-design' ), 403 );
 		}
 		check_admin_referer( 'manohara_save' );
-		$design = self::design_from_form( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Every value is cleaned in design_from_form().
+		$design = self::design_from_form( self::posted_form() );
 		if ( ! empty( $_POST['reset_all'] ) ) {
 			$fresh = Manohara_Store::new_design();
 			foreach ( $design['devices'] as $device => $set ) {
@@ -1050,7 +1089,7 @@ class Manohara_Admin {
 		}
 		$device = isset( $_POST['device'] ) ? sanitize_key( wp_unslash( $_POST['device'] ) ) : 'mobile';
 		$device = isset( Manohara_Store::devices()[ $device ] ) ? $device : 'mobile';
-		$design = Manohara_Store::normalize( self::design_from_form( wp_unslash( $_POST ) ), 0 ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Every value is cleaned in design_from_form().
+		$design = Manohara_Store::normalize( self::design_from_form( self::posted_form() ), 0 );
 		$set    = $design['devices'][ $device ];
 		$name   = get_bloginfo( 'name' );
 		$html   = '<div class="mnh-mock">';
