@@ -275,3 +275,5 @@ html.mnhp-mobile .mnhr-veil{display:none}
 .mnhr .mnhr-ico.has-img{padding:0;background:none}
 .mnhr .mnhr-ico.has-img img{width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;border-radius:inherit;display:block;margin:0}
 .mnhr-minimal .mnhr-ico.has-img{display:inline-flex}
+/* Joined and Indic scripts: no letter spacing, capitals or mono fonts on small labels. */
+:is(:lang(ar),:lang(fa),:lang(ur),:lang(he),:lang(hi),:lang(mr),:lang(ne),:lang(bn),:lang(gu),:lang(pa),:lang(ta),:lang(te),:lang(kn),:lang(ml),:lang(th)) .mnhr :is(.mnhr-head,.mnhr-eyebrow,.mnhr-badge,.mnhr-more){letter-spacing:normal!important;text-transform:none!important;font-family:inherit!important}
