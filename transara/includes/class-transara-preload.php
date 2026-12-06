@@ -38,7 +38,7 @@ class Transara_Preload {
 	public static function schedules( $s ) {
 		$s['transara_minute'] = array(
 			'interval' => MINUTE_IN_SECONDS,
-			'display'  => did_action( 'init' ) ? __( 'Every minute (Transara)', 'transara' ) : 'Every minute (Transara)',
+			'display'  => did_action( 'init' ) ? __( 'Every minute (Transara)', 'laghavi-transara' ) : 'Every minute (Transara)',
 		);
 		return $s;
 	}
@@ -219,12 +219,15 @@ class Transara_Preload {
 	 */
 	private static function sitemaps() {
 		$maps = Transara_Settings::lines( 'preload_sitemaps' );
-		if ( defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath' ) ) {
-			$maps[] = home_url( '/sitemap_index.xml' );
+		// The sitemap index as the SEO plugin (or WordPress) itself builds its address.
+		if ( defined( 'WPSEO_VERSION' ) && class_exists( 'WPSEO_Sitemaps_Router' ) ) {
+			$maps[] = WPSEO_Sitemaps_Router::get_base_url( 'sitemap_index.xml' );
+		} elseif ( class_exists( '\RankMath\Sitemap\Router' ) ) {
+			$maps[] = \RankMath\Sitemap\Router::get_base_url( 'sitemap_index.xml' );
 		} elseif ( defined( 'SEOPRESS_VERSION' ) ) {
 			$maps[] = home_url( '/sitemaps.xml' );
-		} else {
-			$maps[] = home_url( '/wp-sitemap.xml' );
+		} elseif ( function_exists( 'get_sitemap_url' ) && get_sitemap_url( 'index' ) ) {
+			$maps[] = get_sitemap_url( 'index' );
 		}
 		/**
 		 * Sitemaps used by the preload.
@@ -288,10 +291,10 @@ class Transara_Preload {
 	public static function handle_start() {
 		check_admin_referer( 'transara_preload' );
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'transara' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
 		self::start();
-		Transara_Admin::flash( sprintf( /* translators: %d: number of pages */ __( 'Preload started: %d pages are cached in the background, a few every minute.', 'transara' ), count( self::queue() ) ) );
+		Transara_Admin::flash( sprintf( /* translators: %d: number of pages */ __( 'Preload started: %d pages are cached in the background, a few every minute.', 'laghavi-transara' ), count( self::queue() ) ) );
 		Transara_Admin::back();
 	}
 }

@@ -34,18 +34,18 @@ class Transara_Status_Page {
 			'monitoring',
 			array(
 				'status_page' => array(
-					'title'       => __( 'Status page', 'transara' ),
-					'description' => __( 'Put the [transara_status] shortcode or the "Status page" block on any page. It shows the monitors marked "Show on the public status page".', 'transara' ),
+					'title'       => __( 'Status page', 'laghavi-transara' ),
+					'description' => __( 'Put the [transara_status] shortcode or the "Status page" block on any page. It shows the monitors marked "Show on the public status page".', 'laghavi-transara' ),
 					'fields'      => array(
 						'status_title'  => array(
 							'type'    => 'text',
-							'label'   => __( 'Title', 'transara' ),
+							'label'   => __( 'Title', 'laghavi-transara' ),
 							'default' => '',
 						),
 						'status_notice' => array(
 							'type'        => 'text',
-							'label'       => __( 'Notice for visitors', 'transara' ),
-							'description' => __( 'For example: "Planned maintenance on Sunday 02:00–03:00." Empty = no notice.', 'transara' ),
+							'label'       => __( 'Notice for visitors', 'laghavi-transara' ),
+							'description' => __( 'For example: "Planned maintenance on Sunday 02:00–03:00." Empty = no notice.', 'laghavi-transara' ),
 							'default'     => '',
 						),
 					),
@@ -63,7 +63,7 @@ class Transara_Status_Page {
 			'transara/status',
 			array(
 				'api_version'     => 3,
-				'title'           => __( 'Status page', 'transara' ),
+				'title'           => __( 'Status page', 'laghavi-transara' ),
 				'category'        => 'widgets',
 				'icon'            => 'performance',
 				'editor_script'   => 'transara-status-block',
@@ -102,15 +102,15 @@ class Transara_Status_Page {
 		if ( '' !== $title ) {
 			$out .= '<h2 class="transara-status__title">' . esc_html( $title ) . '</h2>';
 		}
-		$out .= '<div class="transara-status__banner ' . ( $down ? 'is-down' : 'is-up' ) . '">' . esc_html( $down ? ( count( $down ) === count( $monitors ) ? __( 'Major outage', 'transara' ) : __( 'Some systems have problems', 'transara' ) ) : __( 'All systems operational', 'transara' ) ) . '</div>';
+		$out .= '<div class="transara-status__banner ' . ( $down ? 'is-down' : 'is-up' ) . '">' . esc_html( $down ? ( count( $down ) === count( $monitors ) ? __( 'Major outage', 'laghavi-transara' ) : __( 'Some systems have problems', 'laghavi-transara' ) ) : __( 'All systems operational', 'laghavi-transara' ) ) . '</div>';
 		if ( '' !== $notice ) {
 			$out .= '<div class="transara-status__notice">' . esc_html( $notice ) . '</div>';
 		}
 		foreach ( $monitors as $m ) {
 			$u    = Transara_Monitors::uptime( $m->id, time() - 90 * DAY_IN_SECONDS );
-			$out .= '<div class="transara-status__row"><div class="transara-status__head"><strong>' . esc_html( $m->name ) . '</strong><span class="transara-status__state is-' . esc_attr( $m->status ) . '">' . esc_html( 'down' === $m->status ? __( 'Down', 'transara' ) : ( 'up' === $m->status ? __( 'Operational', 'transara' ) : __( 'Checking', 'transara' ) ) ) . '</span></div>';
+			$out .= '<div class="transara-status__row"><div class="transara-status__head"><strong>' . esc_html( $m->name ) . '</strong><span class="transara-status__state is-' . esc_attr( $m->status ) . '">' . esc_html( 'down' === $m->status ? __( 'Down', 'laghavi-transara' ) : ( 'up' === $m->status ? __( 'Operational', 'laghavi-transara' ) : __( 'Checking', 'laghavi-transara' ) ) ) . '</span></div>';
 			$out .= Transara_Monitoring_Admin::bars( Transara_Monitors::daily( $m->id, 90 ) );
-			$out .= '<div class="transara-status__foot"><span>' . esc_html__( '90 days ago', 'transara' ) . '</span><span>' . esc_html( null === $u['uptime'] ? '' : sprintf( /* translators: %s: uptime */ __( '%s uptime', 'transara' ), number_format_i18n( $u['uptime'], 2 ) . '%' ) ) . '</span><span>' . esc_html__( 'Today', 'transara' ) . '</span></div></div>';
+			$out .= '<div class="transara-status__foot"><span>' . esc_html__( '90 days ago', 'laghavi-transara' ) . '</span><span>' . esc_html( null === $u['uptime'] ? '' : sprintf( /* translators: %s: uptime */ __( '%s uptime', 'laghavi-transara' ), number_format_i18n( $u['uptime'], 2 ) . '%' ) ) . '</span><span>' . esc_html__( 'Today', 'laghavi-transara' ) . '</span></div></div>';
 		}
 		$ids       = wp_list_pluck( $monitors, 'name', 'id' );
 		$incidents = array_filter(
@@ -120,14 +120,14 @@ class Transara_Status_Page {
 			}
 		);
 		if ( $incidents ) {
-			$out .= '<h3 class="transara-status__sub">' . esc_html__( 'Recent incidents', 'transara' ) . '</h3><ul class="transara-status__incidents">';
+			$out .= '<h3 class="transara-status__sub">' . esc_html__( 'Recent incidents', 'laghavi-transara' ) . '</h3><ul class="transara-status__incidents">';
 			foreach ( $incidents as $i ) {
 				$end  = (int) $i->ended;
-				$out .= '<li><strong>' . esc_html( $ids[ (int) $i->monitor_id ] ) . '</strong> · ' . esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $i->started ) ) . ' · ' . esc_html( $end ? sprintf( /* translators: %s: duration */ __( 'resolved after %s', 'transara' ), human_time_diff( (int) $i->started, $end ) ) : __( 'ongoing', 'transara' ) ) . '</li>';
+				$out .= '<li><strong>' . esc_html( $ids[ (int) $i->monitor_id ] ) . '</strong> · ' . esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $i->started ) ) . ' · ' . esc_html( $end ? sprintf( /* translators: %s: duration */ __( 'resolved after %s', 'laghavi-transara' ), human_time_diff( (int) $i->started, $end ) ) : __( 'ongoing', 'laghavi-transara' ) ) . '</li>';
 			}
 			$out .= '</ul>';
 		}
-		$out .= '<p class="transara-status__updated">' . esc_html( sprintf( /* translators: %s: time */ __( 'Updated %s', 'transara' ), wp_date( get_option( 'time_format' ) ) ) ) . '</p></div>';
+		$out .= '<p class="transara-status__updated">' . esc_html( sprintf( /* translators: %s: time */ __( 'Updated %s', 'laghavi-transara' ), wp_date( get_option( 'time_format' ) ) ) ) . '</p></div>';
 		return $out;
 	}
 }

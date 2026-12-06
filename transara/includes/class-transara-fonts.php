@@ -38,31 +38,31 @@ class Transara_Fonts {
 			'speed',
 			array(
 				'fonts' => array(
-					'title'       => __( 'Fonts and connections', 'transara' ),
-					'description' => __( 'Fonts from your own site load faster and send no visitor data to Google.', 'transara' ),
+					'title'       => __( 'Fonts and connections', 'laghavi-transara' ),
+					'description' => __( 'Fonts from your own site load faster and send no visitor data to Google.', 'laghavi-transara' ),
 					'fields'      => array(
 						'google_fonts_local' => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Host Google Fonts on your site', 'transara' ),
-							'description' => __( 'Each Google Fonts file your pages use is copied once into wp-content/uploads/transara-fonts.', 'transara' ),
+							'label'       => __( 'Host Google Fonts on your site', 'laghavi-transara' ),
+							'description' => __( 'Each Google Fonts file your pages use is copied once into wp-content/uploads/transara-fonts.', 'laghavi-transara' ),
 							'default'     => 0,
 						),
 						'font_display'       => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Show text while Google Fonts load', 'transara' ),
-							'description' => __( 'Adds display=swap, so text never stays invisible.', 'transara' ),
+							'label'       => __( 'Show text while Google Fonts load', 'laghavi-transara' ),
+							'description' => __( 'Adds display=swap, so text never stays invisible.', 'laghavi-transara' ),
 							'default'     => 1,
 						),
 						'preconnect'         => array(
 							'type'        => 'lines',
-							'label'       => __( 'Connect early to these domains', 'transara' ),
-							'description' => __( 'One address per line, for example https://cdn.example.com.', 'transara' ),
+							'label'       => __( 'Connect early to these domains', 'laghavi-transara' ),
+							'description' => __( 'One address per line, for example https://cdn.example.com.', 'laghavi-transara' ),
 							'default'     => array(),
 						),
 						'preload_fonts'      => array(
 							'type'        => 'lines',
-							'label'       => __( 'Preload these font files', 'transara' ),
-							'description' => __( 'Full addresses of .woff2 files used at the top of every page, one per line.', 'transara' ),
+							'label'       => __( 'Preload these font files', 'laghavi-transara' ),
+							'description' => __( 'Full addresses of .woff2 files used at the top of every page, one per line.', 'laghavi-transara' ),
 							'default'     => array(),
 						),
 					),

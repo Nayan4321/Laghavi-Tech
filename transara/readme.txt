@@ -1,10 +1,10 @@
-=== Transara – Speed, Uptime & Security ===
+=== Laghavi Transara – Speed, Uptime & Security ===
 Contributors: nayan4321
 Tags: cache, performance, uptime monitor, security, optimization
-Requires at least: 6.3
+Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,7 +84,7 @@ Transara only contacts the services below, and only when the feature that needs 
 * **Google PageSpeed Insights** (googleapis.com): when you run a speed test, or on the schedule you turn on in Transara › Monitoring › Speed reports. Sent: the addresses of the pages to test, and your Google API key if you entered one. [Terms](https://developers.google.com/terms), [Privacy Policy](https://policies.google.com/privacy).
 * **Google Fonts** (fonts.googleapis.com, fonts.gstatic.com): only when "Host Google Fonts on your site" is on. Transara downloads the font files your theme already uses once, so visitors no longer contact Google. Sent: a normal download request for those files. [Privacy Policy](https://policies.google.com/privacy).
 * **YouTube** (i.ytimg.com): only when "Show a YouTube preview image" is on. Visitors' browsers load the preview image of each embedded video from YouTube; the video itself loads only when they click play. [Terms](https://www.youtube.com/t/terms), [Privacy Policy](https://policies.google.com/privacy).
-* **WordPress.org** (api.wordpress.org, downloads.wordpress.org): during security scans, to get the checksums of WordPress and plugin files and the original theme files. Sent: your WordPress version and locale, and the names and versions of plugins and themes from WordPress.org. [Privacy Policy](https://wordpress.org/about/privacy/).
+* **WordPress.org** (api.wordpress.org, downloads.wordpress.org): only when you start a security scan, or turn on "Scan automatically" (off by default), to get the checksums of WordPress and plugin files and the original theme files. Sent: your WordPress version and locale, and the names and versions of plugins and themes from WordPress.org. [Privacy Policy](https://wordpress.org/about/privacy/).
 * **WPVulnerability** (wpvulnerability.net): only when "Check for known vulnerabilities" is on. Sent: the names and versions of WordPress, your plugins and themes. [Terms and privacy](https://www.wpvulnerability.com/).
 * **Cloudflare** (api.cloudflare.com): only when you enter a Cloudflare API token and zone ID, to clear Cloudflare's cache when Transara's cache is cleared. Sent: your token, zone ID and the addresses to clear. [Terms](https://www.cloudflare.com/website-terms/), [Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 * **Your webhook** (Slack, Discord, Microsoft Teams or another address you enter): only when you enter one, for alerts. Sent: the alert text (which monitor, what happened, when).
@@ -105,6 +105,16 @@ Transara only contacts the services below, and only when the feature that needs 
 5. Tools: development mode, settings export and import, and rules for Nginx.
 
 == Changelog ==
+
+= 1.2.0 =
+* New name: Laghavi Transara – Speed, Uptime & Security.
+* Security scans no longer run on a schedule until you turn "Scan automatically" on, because a scan contacts WordPress.org.
+* Each logged-in user's cache copy is now named with a random key of Transara's own, not with a WordPress key or salt.
+* The page cache no longer trusts the X-Forwarded-Proto header sent by visitors (as WordPress's own is_ssl()).
+* Pages are optimised and cached through WordPress's template output buffer (WordPress 6.9 or newer).
+* Used CSS is served as a stylesheet file from the cache folder.
+* Fix: the Security screen and dashboard no longer stop with an error when another login protection plugin is active without Sarala.
+* Transara's messages only show on its own screens and the Plugins screen.
 
 = 1.1.1 =
 * The security score no longer counts login protection as off when another plugin already protects the log-in page (Wordfence, Limit Login Attempts Reloaded, Loginizer, Solid Security and others).

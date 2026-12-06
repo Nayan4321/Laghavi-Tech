@@ -57,25 +57,25 @@ class Transara_Activity {
 			'security',
 			array(
 				'activity' => array(
-					'title'  => __( 'Activity log', 'transara' ),
+					'title'  => __( 'Activity log', 'laghavi-transara' ),
 					'fields' => array(
 						'activity_on'     => array(
 							'type'    => 'checkbox',
-							'label'   => __( 'Keep an activity log', 'transara' ),
+							'label'   => __( 'Keep an activity log', 'laghavi-transara' ),
 							'default' => 1,
 						),
 						'activity_days'   => array(
 							'type'    => 'number',
-							'label'   => __( 'Keep entries for', 'transara' ),
-							'unit'    => __( 'days', 'transara' ),
+							'label'   => __( 'Keep entries for', 'laghavi-transara' ),
+							'unit'    => __( 'days', 'laghavi-transara' ),
 							'min'     => 7,
 							'max'     => 730,
 							'default' => 90,
 						),
 						'alert_new_admin' => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Alert when someone becomes an administrator', 'transara' ),
-							'description' => __( 'The most common sign that a site was broken into.', 'transara' ),
+							'label'       => __( 'Alert when someone becomes an administrator', 'laghavi-transara' ),
+							'description' => __( 'The most common sign that a site was broken into.', 'laghavi-transara' ),
 							'default'     => 1,
 						),
 					),
@@ -172,25 +172,25 @@ class Transara_Activity {
 	 */
 	public static function labels() {
 		return array(
-			'login'          => __( 'Logged in', 'transara' ),
-			'login_failed'   => __( 'Failed login', 'transara' ),
-			'logout'         => __( 'Logged out', 'transara' ),
-			'user_created'   => __( 'User created', 'transara' ),
-			'user_deleted'   => __( 'User deleted', 'transara' ),
-			'role_changed'   => __( 'Role changed', 'transara' ),
-			'password_reset' => __( 'Password reset', 'transara' ),
-			'plugin_on'      => __( 'Plugin activated', 'transara' ),
-			'plugin_off'     => __( 'Plugin deactivated', 'transara' ),
-			'plugin_deleted' => __( 'Plugin deleted', 'transara' ),
-			'installed'      => __( 'Installed', 'transara' ),
-			'updated'        => __( 'Updated', 'transara' ),
-			'theme'          => __( 'Theme changed', 'transara' ),
-			'published'      => __( 'Published', 'transara' ),
-			'unpublished'    => __( 'Unpublished or trashed', 'transara' ),
-			'deleted'        => __( 'Deleted permanently', 'transara' ),
-			'setting'        => __( 'Setting changed', 'transara' ),
-			'lockout'        => __( 'Locked out (Sarala)', 'transara' ),
-			'scan'           => __( 'Security scan', 'transara' ),
+			'login'          => __( 'Logged in', 'laghavi-transara' ),
+			'login_failed'   => __( 'Failed login', 'laghavi-transara' ),
+			'logout'         => __( 'Logged out', 'laghavi-transara' ),
+			'user_created'   => __( 'User created', 'laghavi-transara' ),
+			'user_deleted'   => __( 'User deleted', 'laghavi-transara' ),
+			'role_changed'   => __( 'Role changed', 'laghavi-transara' ),
+			'password_reset' => __( 'Password reset', 'laghavi-transara' ),
+			'plugin_on'      => __( 'Plugin activated', 'laghavi-transara' ),
+			'plugin_off'     => __( 'Plugin deactivated', 'laghavi-transara' ),
+			'plugin_deleted' => __( 'Plugin deleted', 'laghavi-transara' ),
+			'installed'      => __( 'Installed', 'laghavi-transara' ),
+			'updated'        => __( 'Updated', 'laghavi-transara' ),
+			'theme'          => __( 'Theme changed', 'laghavi-transara' ),
+			'published'      => __( 'Published', 'laghavi-transara' ),
+			'unpublished'    => __( 'Unpublished or trashed', 'laghavi-transara' ),
+			'deleted'        => __( 'Deleted permanently', 'laghavi-transara' ),
+			'setting'        => __( 'Setting changed', 'laghavi-transara' ),
+			'lockout'        => __( 'Locked out (Sarala)', 'laghavi-transara' ),
+			'scan'           => __( 'Security scan', 'laghavi-transara' ),
 		);
 	}
 
@@ -280,15 +280,15 @@ class Transara_Activity {
 		Transara_Alerts::send(
 			'new_admin',
 			/* translators: %s: username */
-			sprintf( __( 'New administrator: %s', 'transara' ), $u->user_login ),
+			sprintf( __( 'New administrator: %s', 'laghavi-transara' ), $u->user_login ),
 			array(
-				__( 'Someone became an administrator on your site. If this was not you or your team, act now: change passwords and check Users.', 'transara' ),
+				__( 'Someone became an administrator on your site. If this was not you or your team, act now: change passwords and check Users.', 'laghavi-transara' ),
 				/* translators: %s: username */
-				sprintf( __( 'User: %s', 'transara' ), $u->user_login . ' <' . $u->user_email . '>' ),
+				sprintf( __( 'User: %s', 'laghavi-transara' ), $u->user_login . ' <' . $u->user_email . '>' ),
 				/* translators: %s: username or "nobody logged in" */
-				sprintf( __( 'Done by: %s', 'transara' ), $by && $by->ID ? $by->user_login : __( 'nobody logged in (code or database)', 'transara' ) ),
+				sprintf( __( 'Done by: %s', 'laghavi-transara' ), $by && $by->ID ? $by->user_login : __( 'nobody logged in (code or database)', 'laghavi-transara' ) ),
 				/* translators: %s: IP address */
-				sprintf( __( 'IP address: %s', 'transara' ), self::ip() ),
+				sprintf( __( 'IP address: %s', 'laghavi-transara' ), self::ip() ),
 			),
 			array( 'user' => $u->user_login ),
 			true

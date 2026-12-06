@@ -52,10 +52,11 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 		foreach ( (array) $request['cookies'] as $name => $value ) {
 			$name = (string) $name;
 			if ( 0 === strpos( $name, 'wordpress_logged_in_' ) ) {
-				if ( empty( $config['logged_in'] ) ) {
+				// No key yet (a drop-in from before 1.2.0): don't cache logged-in visits until it is rewritten.
+				if ( empty( $config['logged_in'] ) || empty( $config['key'] ) ) {
 					return '';
 				}
-				$user = substr( md5( (string) $value . $config['salt'] ), 0, 16 );
+				$user = substr( md5( (string) $value . $config['key'] ), 0, 16 );
 				continue;
 			}
 			foreach ( (array) $config['reject_cookies'] as $prefix ) {
@@ -129,11 +130,12 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 			}
 		}
 		$https = isset( $_SERVER['HTTPS'] ) ? strtolower( $text( $_SERVER['HTTPS'], 10 ) ) : '';
-		$proto = isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ? strtolower( $text( $_SERVER['HTTP_X_FORWARDED_PROTO'], 10 ) ) : '';
 		$req   = array(
 			'host'    => isset( $_SERVER['HTTP_HOST'] ) ? preg_replace( '/[^A-Za-z0-9.\-:]/', '', $text( $_SERVER['HTTP_HOST'], 255 ) ) : '',
 			'uri'     => isset( $_SERVER['REQUEST_URI'] ) ? $text( $_SERVER['REQUEST_URI'] ) : '/',
-			'https'   => ( '' !== $https && 'off' !== $https ) || 'https' === $proto || ( isset( $_SERVER['SERVER_PORT'] ) && 443 === (int) $_SERVER['SERVER_PORT'] ),
+			// Same test as is_ssl(): a client-sent X-Forwarded-Proto header is not trusted. Sites behind
+			// a proxy that ends HTTPS set $_SERVER['HTTPS'] in wp-config.php, which runs before this file.
+			'https'   => ( '' !== $https && 'off' !== $https ) || ( isset( $_SERVER['SERVER_PORT'] ) && 443 === (int) $_SERVER['SERVER_PORT'] ),
 			'method'  => isset( $_SERVER['REQUEST_METHOD'] ) ? preg_replace( '/[^A-Z]/', '', strtoupper( $text( $_SERVER['REQUEST_METHOD'], 10 ) ) ) : 'GET',
 			'cookies' => $cookies,
 			'ua'      => isset( $_SERVER['HTTP_USER_AGENT'] ) ? $text( $_SERVER['HTTP_USER_AGENT'], 512 ) : '',

@@ -4,7 +4,7 @@
  * Plugin URI:        https://laghavi.site/transara/
  * Description:       Pro add-on for Transara: checks from outside your server in several regions, SMS, WhatsApp, Telegram and team alerts with escalation and quiet hours, hosted status pages with your own domain, monthly uptime reports, API, DNS and domain expiry checks, a firewall, WebP images and WooCommerce checks.
  * Version:           1.1.1
- * Requires at least: 6.3
+ * Requires at least: 6.9
  * Requires PHP:      7.4
  * Requires Plugins:  transara
  * Author:            Laghavi Digital

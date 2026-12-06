@@ -1,7 +1,7 @@
 === Transara Pro ===
 Contributors: laghavidigital
 Tags: firewall, malware, backups, monitoring, performance
-Requires at least: 6.3
+Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 1.1.1

@@ -76,8 +76,8 @@ class Transara_Health {
 				Transara_Alerts::send(
 					'health',
 					/* translators: %s: site name */
-					sprintf( __( 'Health problem on %s', 'transara' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
-					array_merge( array( __( 'Transara found a new problem on your WordPress site.', 'transara' ) ), $new ),
+					sprintf( __( 'Health problem on %s', 'laghavi-transara' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
+					array_merge( array( __( 'Transara found a new problem on your WordPress site.', 'laghavi-transara' ) ), $new ),
 					array( 'problems' => $new )
 				);
 			}
@@ -110,12 +110,12 @@ class Transara_Health {
 				$late += count( (array) $hooks );
 			}
 		}
-		$label = __( 'Background tasks', 'transara' );
+		$label = __( 'Background tasks', 'laghavi-transara' );
 		if ( $late ) {
 			/* translators: %d: number of tasks */
-			return array( 'bad', $label, sprintf( _n( '%d task is more than an hour late. WP-Cron only runs when the site has visitors; set up a real cron job in your hosting panel.', '%d tasks are more than an hour late. WP-Cron only runs when the site has visitors; set up a real cron job in your hosting panel.', $late, 'transara' ), $late ) );
+			return array( 'bad', $label, sprintf( _n( '%d task is more than an hour late. WP-Cron only runs when the site has visitors; set up a real cron job in your hosting panel.', '%d tasks are more than an hour late. WP-Cron only runs when the site has visitors; set up a real cron job in your hosting panel.', $late, 'laghavi-transara' ), $late ) );
 		}
-		return array( 'ok', $label, __( 'Running on time.', 'transara' ) );
+		return array( 'ok', $label, __( 'Running on time.', 'laghavi-transara' ) );
 	}
 
 	/**
@@ -124,7 +124,7 @@ class Transara_Health {
 	 * @return array
 	 */
 	private static function php_errors() {
-		$label = __( 'PHP errors', 'transara' );
+		$label = __( 'PHP errors', 'laghavi-transara' );
 		$log   = '';
 		if ( defined( 'WP_DEBUG_LOG' ) && WP_DEBUG_LOG ) {
 			$log = is_string( WP_DEBUG_LOG ) ? WP_DEBUG_LOG : WP_CONTENT_DIR . '/debug.log';
@@ -132,12 +132,12 @@ class Transara_Health {
 			$log = (string) ini_get( 'error_log' );
 		}
 		if ( '' === $log || ! is_readable( $log ) ) {
-			return array( 'info', $label, __( 'No error log to read. Turn on WP_DEBUG_LOG to have errors checked.', 'transara' ) );
+			return array( 'info', $label, __( 'No error log to read. Turn on WP_DEBUG_LOG to have errors checked.', 'laghavi-transara' ) );
 		}
 		$size = filesize( $log );
 		$fh   = fopen( $log, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Reading the end of a large log file.
 		if ( ! $fh ) {
-			return array( 'info', $label, __( 'The error log could not be read.', 'transara' ) );
+			return array( 'info', $label, __( 'The error log could not be read.', 'laghavi-transara' ) );
 		}
 		fseek( $fh, max( 0, $size - 300000 ) );
 		$tail = (string) fread( $fh, 300000 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- See above.
@@ -156,9 +156,9 @@ class Transara_Health {
 		}
 		if ( $count ) {
 			/* translators: 1: number, 2: last error */
-			return array( 'bad', $label, sprintf( _n( '%1$d fatal error in the last 24 hours. Last: %2$s', '%1$d fatal errors in the last 24 hours. Last: %2$s', $count, 'transara' ), $count, substr( $last, 0, 200 ) ) );
+			return array( 'bad', $label, sprintf( _n( '%1$d fatal error in the last 24 hours. Last: %2$s', '%1$d fatal errors in the last 24 hours. Last: %2$s', $count, 'laghavi-transara' ), $count, substr( $last, 0, 200 ) ) );
 		}
-		return array( 'ok', $label, __( 'No fatal errors in the last 24 hours.', 'transara' ) );
+		return array( 'ok', $label, __( 'No fatal errors in the last 24 hours.', 'laghavi-transara' ) );
 	}
 
 	/**
@@ -167,15 +167,15 @@ class Transara_Health {
 	 * @return array
 	 */
 	private static function disk() {
-		$label = __( 'Disk space', 'transara' );
+		$label = __( 'Disk space', 'laghavi-transara' );
 		$free  = function_exists( 'disk_free_space' ) ? @disk_free_space( ABSPATH ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Often disabled by hosts.
 		if ( false === $free ) {
-			return array( 'info', $label, __( 'Your host does not report free space.', 'transara' ) );
+			return array( 'info', $label, __( 'Your host does not report free space.', 'laghavi-transara' ) );
 		}
 		/* translators: %s: size */
-		$detail = sprintf( __( '%s free.', 'transara' ), size_format( $free ) );
+		$detail = sprintf( __( '%s free.', 'laghavi-transara' ), size_format( $free ) );
 		if ( $free < 500 * MB_IN_BYTES ) {
-			return array( 'bad', $label, $detail . ' ' . __( 'Uploads, updates and backups may fail.', 'transara' ) );
+			return array( 'bad', $label, $detail . ' ' . __( 'Uploads, updates and backups may fail.', 'laghavi-transara' ) );
 		}
 		return array( $free < 2 * GB_IN_BYTES ? 'warn' : 'ok', $label, $detail );
 	}
@@ -186,19 +186,19 @@ class Transara_Health {
 	 * @return array
 	 */
 	private static function updates() {
-		$label   = __( 'Updates', 'transara' );
+		$label   = __( 'Updates', 'laghavi-transara' );
 		$plugins = get_site_transient( 'update_plugins' );
 		$themes  = get_site_transient( 'update_themes' );
 		$core    = get_site_transient( 'update_core' );
 		$n       = ( is_object( $plugins ) && ! empty( $plugins->response ) ? count( $plugins->response ) : 0 ) + ( is_object( $themes ) && ! empty( $themes->response ) ? count( $themes->response ) : 0 );
 		$wp      = is_object( $core ) && ! empty( $core->updates[0]->response ) && 'upgrade' === $core->updates[0]->response;
 		if ( ! $n && ! $wp ) {
-			return array( 'ok', $label, __( 'Everything is up to date.', 'transara' ) );
+			return array( 'ok', $label, __( 'Everything is up to date.', 'laghavi-transara' ) );
 		}
 		/* translators: %d: number of updates */
-		$detail = $n ? sprintf( _n( '%d plugin or theme update waiting.', '%d plugin or theme updates waiting.', $n, 'transara' ), $n ) : '';
+		$detail = $n ? sprintf( _n( '%d plugin or theme update waiting.', '%d plugin or theme updates waiting.', $n, 'laghavi-transara' ), $n ) : '';
 		if ( $wp ) {
-			$detail .= ( '' !== $detail ? ' ' : '' ) . __( 'A new WordPress version is available.', 'transara' );
+			$detail .= ( '' !== $detail ? ' ' : '' ) . __( 'A new WordPress version is available.', 'laghavi-transara' );
 		}
 		return array( 'warn', $label, $detail );
 	}
@@ -209,7 +209,7 @@ class Transara_Health {
 	 * @return array
 	 */
 	private static function rest() {
-		$label = __( 'REST API', 'transara' );
+		$label = __( 'REST API', 'laghavi-transara' );
 		$res   = wp_remote_get(
 			rest_url( 'wp/v2/types/post' ),
 			array(
@@ -219,14 +219,14 @@ class Transara_Health {
 		);
 		if ( is_wp_error( $res ) ) {
 			/* translators: %s: error */
-			return array( 'bad', $label, sprintf( __( 'Your site could not reach its own REST API: %s', 'transara' ), $res->get_error_message() ) );
+			return array( 'bad', $label, sprintf( __( 'Your site could not reach its own REST API: %s', 'laghavi-transara' ), $res->get_error_message() ) );
 		}
 		$code = (int) wp_remote_retrieve_response_code( $res );
 		if ( $code >= 400 ) {
 			/* translators: %d: status code */
-			return array( 'bad', $label, sprintf( __( 'The REST API answered with status %d. A security plugin or firewall may be blocking it.', 'transara' ), $code ) );
+			return array( 'bad', $label, sprintf( __( 'The REST API answered with status %d. A security plugin or firewall may be blocking it.', 'laghavi-transara' ), $code ) );
 		}
-		return array( 'ok', $label, __( 'Reachable.', 'transara' ) );
+		return array( 'ok', $label, __( 'Reachable.', 'laghavi-transara' ) );
 	}
 
 	/**
@@ -235,11 +235,11 @@ class Transara_Health {
 	 * @return array
 	 */
 	private static function https() {
-		$label = __( 'HTTPS', 'transara' );
+		$label = __( 'HTTPS', 'laghavi-transara' );
 		if ( 0 !== strpos( home_url(), 'https://' ) ) {
-			return array( 'warn', $label, __( 'Your site address starts with http://. Browsers mark it "Not secure"; most hosts give a free certificate.', 'transara' ) );
+			return array( 'warn', $label, __( 'Your site address starts with http://. Browsers mark it "Not secure"; most hosts give a free certificate.', 'laghavi-transara' ) );
 		}
-		return array( 'ok', $label, __( 'The site uses HTTPS.', 'transara' ) );
+		return array( 'ok', $label, __( 'The site uses HTTPS.', 'laghavi-transara' ) );
 	}
 
 	/**
@@ -248,11 +248,11 @@ class Transara_Health {
 	 * @return array
 	 */
 	private static function display() {
-		$label = __( 'Error display', 'transara' );
+		$label = __( 'Error display', 'laghavi-transara' );
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG && ( ! defined( 'WP_DEBUG_DISPLAY' ) || WP_DEBUG_DISPLAY ) ) {
-			return array( 'warn', $label, __( 'PHP errors are shown on your pages (WP_DEBUG_DISPLAY). Visitors can see file paths; set it to false on a live site.', 'transara' ) );
+			return array( 'warn', $label, __( 'PHP errors are shown on your pages (WP_DEBUG_DISPLAY). Visitors can see file paths; set it to false on a live site.', 'laghavi-transara' ) );
 		}
-		return array( 'ok', $label, __( 'Errors are not shown to visitors.', 'transara' ) );
+		return array( 'ok', $label, __( 'Errors are not shown to visitors.', 'laghavi-transara' ) );
 	}
 
 	/**
@@ -261,13 +261,13 @@ class Transara_Health {
 	 * @return array
 	 */
 	private static function php_version() {
-		$label = __( 'PHP version', 'transara' );
+		$label = __( 'PHP version', 'laghavi-transara' );
 		if ( version_compare( PHP_VERSION, '8.1', '<' ) ) {
 			/* translators: %s: version */
-			return array( 'warn', $label, sprintf( __( 'PHP %s no longer gets security fixes. Ask your host for PHP 8.2 or newer.', 'transara' ), PHP_VERSION ) );
+			return array( 'warn', $label, sprintf( __( 'PHP %s no longer gets security fixes. Ask your host for PHP 8.2 or newer.', 'laghavi-transara' ), PHP_VERSION ) );
 		}
 		/* translators: %s: version */
-		return array( 'ok', $label, sprintf( __( 'PHP %s.', 'transara' ), PHP_VERSION ) );
+		return array( 'ok', $label, sprintf( __( 'PHP %s.', 'laghavi-transara' ), PHP_VERSION ) );
 	}
 
 	/**
@@ -276,10 +276,10 @@ class Transara_Health {
 	public static function handle_run() {
 		check_admin_referer( 'transara_health' );
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'transara' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
 		self::run();
-		Transara_Admin::flash( __( 'Health checks done.', 'transara' ) );
+		Transara_Admin::flash( __( 'Health checks done.', 'laghavi-transara' ) );
 		Transara_Admin::back();
 	}
 }

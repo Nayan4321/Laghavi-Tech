@@ -48,8 +48,8 @@ class Transara_Admin {
 	 */
 	public static function pages() {
 		$pages = array(
-			self::SLUG            => array( __( 'Dashboard', 'transara' ), array( __CLASS__, 'page_dashboard' ) ),
-			self::SLUG . '-speed' => array( __( 'Speed', 'transara' ), array( __CLASS__, 'page_speed' ) ),
+			self::SLUG            => array( __( 'Dashboard', 'laghavi-transara' ), array( __CLASS__, 'page_dashboard' ) ),
+			self::SLUG . '-speed' => array( __( 'Speed', 'laghavi-transara' ), array( __CLASS__, 'page_speed' ) ),
 		);
 		/**
 		 * Admin pages (monitoring, security…).
@@ -57,7 +57,7 @@ class Transara_Admin {
 		 * @param array $pages slug => [ title, callback ].
 		 */
 		$pages                          = (array) apply_filters( 'transara_admin_pages', $pages );
-		$pages[ self::SLUG . '-tools' ] = array( __( 'Tools', 'transara' ), array( __CLASS__, 'page_tools' ) );
+		$pages[ self::SLUG . '-tools' ] = array( __( 'Tools', 'laghavi-transara' ), array( __CLASS__, 'page_tools' ) );
 		return $pages;
 	}
 
@@ -65,9 +65,9 @@ class Transara_Admin {
 	 * Menu.
 	 */
 	public static function menu() {
-		add_menu_page( __( 'Transara', 'transara' ), __( 'Transara', 'transara' ), self::cap(), self::SLUG, array( __CLASS__, 'page_dashboard' ), 'dashicons-performance', 81 );
+		add_menu_page( __( 'Transara', 'laghavi-transara' ), __( 'Transara', 'laghavi-transara' ), self::cap(), self::SLUG, array( __CLASS__, 'page_dashboard' ), 'dashicons-performance', 81 );
 		foreach ( self::pages() as $slug => $page ) {
-			add_submenu_page( self::SLUG, $page[0] . ' ‹ ' . __( 'Transara', 'transara' ), $page[0], self::cap(), $slug, $page[1] );
+			add_submenu_page( self::SLUG, $page[0] . ' ‹ ' . __( 'Transara', 'laghavi-transara' ), $page[0], self::cap(), $slug, $page[1] );
 		}
 	}
 
@@ -91,7 +91,7 @@ class Transara_Admin {
 	 * @return array
 	 */
 	public static function action_links( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ) . '">' . esc_html__( 'Dashboard', 'transara' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ) . '">' . esc_html__( 'Dashboard', 'laghavi-transara' ) . '</a>' );
 		return $links;
 	}
 
@@ -116,6 +116,10 @@ class Transara_Admin {
 	 * Show kept messages.
 	 */
 	public static function notices() {
+		$screen = get_current_screen();
+		if ( ! $screen || false === strpos( (string) $screen->id, self::SLUG ) ) {
+			return;
+		}
 		$all = get_transient( 'transara_notice_' . get_current_user_id() );
 		if ( ! is_array( $all ) ) {
 			return;
@@ -149,7 +153,7 @@ class Transara_Admin {
 	 */
 	public static function header( $current ) {
 		$pages = self::pages();
-		echo '<div class="wrap transara"><div class="transara-head"><h1 class="transara-logo"><span class="dashicons dashicons-performance" aria-hidden="true"></span> ' . esc_html__( 'Transara', 'transara' ) . '</h1>';
+		echo '<div class="wrap transara"><div class="transara-head"><h1 class="transara-logo"><span class="dashicons dashicons-performance" aria-hidden="true"></span> ' . esc_html__( 'Transara', 'laghavi-transara' ) . '</h1>';
 		echo '<span class="transara-ver">' . esc_html( TRANSARA_VERSION ) . '</span></div>';
 		echo '<nav class="nav-tab-wrapper transara-tabs">';
 		foreach ( $pages as $slug => $page ) {
@@ -220,7 +224,7 @@ class Transara_Admin {
 			return;
 		}
 		$sections = $schema[ $tab ]['sections'];
-		echo '<div class="transara-layout"><nav class="transara-side" aria-label="' . esc_attr__( 'Sections', 'transara' ) . '">';
+		echo '<div class="transara-layout"><nav class="transara-side" aria-label="' . esc_attr__( 'Sections', 'laghavi-transara' ) . '">';
 		foreach ( $sections as $id => $section ) {
 			echo '<a href="#transara-' . esc_attr( $id ) . '">' . esc_html( $section['title'] ) . '</a>';
 		}
@@ -245,7 +249,7 @@ class Transara_Admin {
 			echo '</section>';
 		}
 		echo '<div class="transara-savebar">';
-		submit_button( __( 'Save changes', 'transara' ), 'primary', 'submit', false );
+		submit_button( __( 'Save changes', 'laghavi-transara' ), 'primary', 'submit', false );
 		echo '</div></form></div>';
 	}
 
@@ -275,7 +279,7 @@ class Transara_Admin {
 	public static function save() {
 		check_admin_referer( 'transara_save' );
 		if ( ! current_user_can( self::cap() ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'transara' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
 		$tab    = isset( $_POST['tab'] ) ? sanitize_key( wp_unslash( $_POST['tab'] ) ) : '';
 		$schema = Transara_Settings::schema();
@@ -292,7 +296,7 @@ class Transara_Admin {
 			}
 		}
 		Transara_Settings::update( $values );
-		self::flash( __( 'Saved. The cache was cleared so visitors get the new settings.', 'transara' ) );
+		self::flash( __( 'Saved. The cache was cleared so visitors get the new settings.', 'laghavi-transara' ) );
 		Transara_Cache::purge_all();
 		self::back();
 	}
@@ -309,20 +313,20 @@ class Transara_Admin {
 		$stats = Transara_Cache::stats();
 		$queue = Transara_Preload::progress();
 		echo '<div class="transara-grid">';
-		echo '<section class="transara-card transara-stat"><h2>' . esc_html__( 'Page cache', 'transara' ) . '</h2>';
+		echo '<section class="transara-card transara-stat"><h2>' . esc_html__( 'Page cache', 'laghavi-transara' ) . '</h2>';
 		if ( Transara_Cache::active() ) {
-			echo '<p class="transara-big">' . esc_html( number_format_i18n( $stats['files'] ) ) . '</p><p>' . esc_html( sprintf( /* translators: %s: size */ __( 'cached pages · %s', 'transara' ), size_format( $stats['bytes'] ) ) ) . '</p>';
+			echo '<p class="transara-big">' . esc_html( number_format_i18n( $stats['files'] ) ) . '</p><p>' . esc_html( sprintf( /* translators: %s: size */ __( 'cached pages · %s', 'laghavi-transara' ), size_format( $stats['bytes'] ) ) ) . '</p>';
 		} else {
 			echo '<p class="transara-warn">' . esc_html( Transara_Cache::problem() ) . '</p>';
 		}
-		echo '<p>' . self::action_button( 'transara_purge_all', __( 'Clear the cache', 'transara' ) ) . '</p></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
-		echo '<section class="transara-card transara-stat"><h2>' . esc_html__( 'Preload', 'transara' ) . '</h2>';
+		echo '<p>' . self::action_button( 'transara_purge_all', __( 'Clear the cache', 'laghavi-transara' ) ) . '</p></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
+		echo '<section class="transara-card transara-stat"><h2>' . esc_html__( 'Preload', 'laghavi-transara' ) . '</h2>';
 		if ( Transara_Settings::on( 'preload_enabled' ) ) {
-			echo '<p class="transara-big">' . esc_html( $queue['left'] ? number_format_i18n( $queue['left'] ) : '✓' ) . '</p><p>' . esc_html( $queue['left'] ? __( 'pages waiting to be cached', 'transara' ) : __( 'All pages from the sitemap are cached', 'transara' ) ) . '</p>';
+			echo '<p class="transara-big">' . esc_html( $queue['left'] ? number_format_i18n( $queue['left'] ) : '✓' ) . '</p><p>' . esc_html( $queue['left'] ? __( 'pages waiting to be cached', 'laghavi-transara' ) : __( 'All pages from the sitemap are cached', 'laghavi-transara' ) ) . '</p>';
 		} else {
-			echo '<p>' . esc_html__( 'Preload is off.', 'transara' ) . '</p>';
+			echo '<p>' . esc_html__( 'Preload is off.', 'laghavi-transara' ) . '</p>';
 		}
-		echo '<p>' . self::action_button( 'transara_preload', __( 'Preload now', 'transara' ), 'secondary' ) . '</p></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
+		echo '<p>' . self::action_button( 'transara_preload', __( 'Preload now', 'laghavi-transara' ), 'secondary' ) . '</p></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
 		/**
 		 * More dashboard cards (monitoring, security…).
 		 */
@@ -364,7 +368,7 @@ class Transara_Admin {
 		 * Tools cards.
 		 */
 		do_action( 'transara_tools_cards' );
-		echo '<section class="transara-card"><h2>' . esc_html__( 'Rules for Nginx', 'transara' ) . '</h2><p>' . esc_html__( 'Nginx doesn\'t read .htaccess. Ask your host to add these lines to your site\'s server block for browser caching and compression.', 'transara' ) . '</p><textarea class="large-text code" rows="14" readonly>' . esc_textarea( Transara_Server_Rules::nginx() ) . '</textarea></section>';
+		echo '<section class="transara-card"><h2>' . esc_html__( 'Rules for Nginx', 'laghavi-transara' ) . '</h2><p>' . esc_html__( 'Nginx doesn\'t read .htaccess. Ask your host to add these lines to your site\'s server block for browser caching and compression.', 'laghavi-transara' ) . '</p><textarea class="large-text code" rows="14" readonly>' . esc_textarea( Transara_Server_Rules::nginx() ) . '</textarea></section>';
 		echo '</div>';
 		self::footer();
 	}
@@ -381,7 +385,7 @@ class Transara_Admin {
 		$bar->add_node(
 			array(
 				'id'    => 'transara',
-				'title' => '<span class="ab-icon dashicons dashicons-performance" aria-hidden="true"></span><span class="ab-label">' . esc_html__( 'Transara', 'transara' ) . '</span>',
+				'title' => '<span class="ab-icon dashicons dashicons-performance" aria-hidden="true"></span><span class="ab-label">' . esc_html__( 'Transara', 'laghavi-transara' ) . '</span>',
 				'href'  => admin_url( 'admin.php?page=' . self::SLUG ),
 			)
 		);
@@ -389,7 +393,7 @@ class Transara_Admin {
 			array(
 				'parent' => 'transara',
 				'id'     => 'transara-purge-all',
-				'title'  => esc_html__( 'Clear all cache', 'transara' ),
+				'title'  => esc_html__( 'Clear all cache', 'laghavi-transara' ),
 				'href'   => wp_nonce_url( admin_url( 'admin-post.php?action=transara_purge_all' ), 'transara_purge_all' ),
 			)
 		);
@@ -399,7 +403,7 @@ class Transara_Admin {
 				array(
 					'parent' => 'transara',
 					'id'     => 'transara-purge-page',
-					'title'  => esc_html__( 'Clear this page', 'transara' ),
+					'title'  => esc_html__( 'Clear this page', 'laghavi-transara' ),
 					'href'   => wp_nonce_url( add_query_arg( 'url', rawurlencode( $url ), admin_url( 'admin-post.php?action=transara_purge_url' ) ), 'transara_purge_url' ),
 				)
 			);
@@ -408,7 +412,7 @@ class Transara_Admin {
 			array(
 				'parent' => 'transara',
 				'id'     => 'transara-preload',
-				'title'  => esc_html__( 'Preload the cache', 'transara' ),
+				'title'  => esc_html__( 'Preload the cache', 'laghavi-transara' ),
 				'href'   => wp_nonce_url( admin_url( 'admin-post.php?action=transara_preload' ), 'transara_preload' ),
 			)
 		);

@@ -70,28 +70,28 @@ class Transara_Hardening {
 			);
 		};
 		$schema['security'] = array(
-			'title'    => __( 'Security', 'transara' ),
+			'title'    => __( 'Security', 'laghavi-transara' ),
 			'sections' => array(
 				'hardening' => array(
-					'title'       => __( 'Hardening', 'transara' ),
-					'description' => __( 'Each switch closes a door that attackers try first. Every change can be undone here.', 'transara' ),
+					'title'       => __( 'Hardening', 'laghavi-transara' ),
+					'description' => __( 'Each switch closes a door that attackers try first. Every change can be undone here.', 'laghavi-transara' ),
 					'fields'      => array(
-						'hide_version'        => $f( __( 'Hide the WordPress version', 'transara' ), __( 'Removes the version from the page source, feeds and file addresses.', 'transara' ), 1 ),
-						'disable_file_edit'   => $f( __( 'Turn off the theme and plugin file editor', 'transara' ), __( 'Code can no longer be changed from the dashboard, even with a stolen admin password.', 'transara' ) ),
-						'hide_users'          => $f( __( 'Hide the user list from the REST API', 'transara' ), __( 'Visitors can no longer read usernames at /wp-json/wp/v2/users.', 'transara' ), 1 ),
-						'block_author_scan'   => $f( __( 'Stop username discovery through ?author=1', 'transara' ), __( 'Visitors who try author numbers are sent to the home page.', 'transara' ), 1 ),
-						'generic_login_error' => $f( __( 'One login error message', 'transara' ), __( 'Says "wrong username or password" instead of telling which one was wrong.', 'transara' ), 1 ),
-						'block_php_uploads'   => $f( __( 'Block PHP files in the uploads folder', 'transara' ), __( 'A planted script in wp-content/uploads can\'t run (Apache and LiteSpeed).', 'transara' ) ),
-						'protect_files'       => $f( __( 'Block access to sensitive files', 'transara' ), __( 'wp-config.php, .htaccess, debug.log, readme.html, license.txt, backups and logs can\'t be downloaded (Apache and LiteSpeed).', 'transara' ) ),
-						'no_directory_list'   => $f( __( 'Turn off folder listings', 'transara' ), __( 'Folders without an index file show an error instead of their files (Apache and LiteSpeed).', 'transara' ) ),
+						'hide_version'        => $f( __( 'Hide the WordPress version', 'laghavi-transara' ), __( 'Removes the version from the page source, feeds and file addresses.', 'laghavi-transara' ), 1 ),
+						'disable_file_edit'   => $f( __( 'Turn off the theme and plugin file editor', 'laghavi-transara' ), __( 'Code can no longer be changed from the dashboard, even with a stolen admin password.', 'laghavi-transara' ) ),
+						'hide_users'          => $f( __( 'Hide the user list from the REST API', 'laghavi-transara' ), __( 'Visitors can no longer read usernames at /wp-json/wp/v2/users.', 'laghavi-transara' ), 1 ),
+						'block_author_scan'   => $f( __( 'Stop username discovery through ?author=1', 'laghavi-transara' ), __( 'Visitors who try author numbers are sent to the home page.', 'laghavi-transara' ), 1 ),
+						'generic_login_error' => $f( __( 'One login error message', 'laghavi-transara' ), __( 'Says "wrong username or password" instead of telling which one was wrong.', 'laghavi-transara' ), 1 ),
+						'block_php_uploads'   => $f( __( 'Block PHP files in the uploads folder', 'laghavi-transara' ), __( 'A planted script in wp-content/uploads can\'t run (Apache and LiteSpeed).', 'laghavi-transara' ) ),
+						'protect_files'       => $f( __( 'Block access to sensitive files', 'laghavi-transara' ), __( 'wp-config.php, .htaccess, debug.log, readme.html, license.txt, backups and logs can\'t be downloaded (Apache and LiteSpeed).', 'laghavi-transara' ) ),
+						'no_directory_list'   => $f( __( 'Turn off folder listings', 'laghavi-transara' ), __( 'Folders without an index file show an error instead of their files (Apache and LiteSpeed).', 'laghavi-transara' ) ),
 					),
 				),
 				'headers'   => array(
-					'title'       => __( 'Security headers', 'transara' ),
-					'description' => __( 'Instructions your site sends to browsers with every page.', 'transara' ),
+					'title'       => __( 'Security headers', 'laghavi-transara' ),
+					'description' => __( 'Instructions your site sends to browsers with every page.', 'laghavi-transara' ),
 					'fields'      => array(
-						'headers_basic' => $f( __( 'Basic security headers', 'transara' ), __( 'Stops other sites from showing your pages in a frame (clickjacking), stops browsers from guessing file types, sends less data in the referrer, and turns off camera, microphone and location for embedded content.', 'transara' ), 1 ),
-						'headers_hsts'  => $f( __( 'Always use HTTPS (HSTS)', 'transara' ), __( 'Browsers remember to use HTTPS for a year. Turn on only when HTTPS works on every page and subdomain: it is hard to undo.', 'transara' ) ),
+						'headers_basic' => $f( __( 'Basic security headers', 'laghavi-transara' ), __( 'Stops other sites from showing your pages in a frame (clickjacking), stops browsers from guessing file types, sends less data in the referrer, and turns off camera, microphone and location for embedded content.', 'laghavi-transara' ), 1 ),
+						'headers_hsts'  => $f( __( 'Always use HTTPS (HSTS)', 'laghavi-transara' ), __( 'Browsers remember to use HTTPS for a year. Turn on only when HTTPS works on every page and subdomain: it is hard to undo.', 'laghavi-transara' ) ),
 					),
 				),
 			),
@@ -196,7 +196,7 @@ class Transara_Hardening {
 			return $error;
 		}
 		if ( false !== stripos( (string) $error, 'password' ) || false !== stripos( (string) $error, 'username' ) || false !== stripos( (string) $error, 'email' ) ) {
-			return __( '<strong>Error:</strong> The username or password is not correct.', 'transara' );
+			return __( '<strong>Error:</strong> The username or password is not correct.', 'laghavi-transara' );
 		}
 		return $error;
 	}

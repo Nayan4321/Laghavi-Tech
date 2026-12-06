@@ -158,9 +158,28 @@ class Transara_Html {
 			if ( '' !== $prefix && 0 === strpos( $path, $prefix ) ) {
 				$file = trailingslashit( $dir ) . ltrim( rawurldecode( substr( $path, strlen( $prefix ) ) ), '/' );
 				$real = realpath( $file );
-				return ( $real && 0 === strpos( $real, realpath( ABSPATH ) ? realpath( ABSPATH ) : ABSPATH ) && is_file( $real ) ) || ( $real && 0 === strpos( $real, realpath( WP_CONTENT_DIR ) ) && is_file( $real ) ) ? $real : '';
+				if ( ! $real || ! is_file( $real ) ) {
+					return '';
+				}
+				return self::inside( $real, ABSPATH ) || self::inside( $real, WP_CONTENT_DIR ) ? $real : '';
 			}
 		}
 		return '';
+	}
+
+	/**
+	 * Whether a file is inside a folder (compared on whole folder names, so "/site-old" is not inside "/site").
+	 *
+	 * @param string $file Resolved file path.
+	 * @param string $dir  Folder.
+	 * @return bool
+	 */
+	public static function inside( $file, $dir ) {
+		$root = realpath( $dir );
+		if ( ! $root ) {
+			return false;
+		}
+		$root = trailingslashit( wp_normalize_path( $root ) );
+		return 0 === strpos( wp_normalize_path( $file ), $root );
 	}
 }

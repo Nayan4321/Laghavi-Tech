@@ -34,44 +34,44 @@ class Transara_Media {
 			'speed',
 			array(
 				'media' => array(
-					'title'       => __( 'Images and videos', 'transara' ),
-					'description' => __( 'Load images and videos only when they come into view, keep the layout from jumping, and show the main image first.', 'transara' ),
+					'title'       => __( 'Images and videos', 'laghavi-transara' ),
+					'description' => __( 'Load images and videos only when they come into view, keep the layout from jumping, and show the main image first.', 'laghavi-transara' ),
 					'fields'      => array(
 						'lazy_images'      => array(
 							'type'    => 'checkbox',
-							'label'   => __( 'Lazy load images', 'transara' ),
+							'label'   => __( 'Lazy load images', 'laghavi-transara' ),
 							'default' => 1,
 						),
 						'lazy_skip'        => array(
 							'type'    => 'number',
-							'label'   => __( 'Load the first images at once', 'transara' ),
-							'unit'    => __( 'images (the top of the page)', 'transara' ),
+							'label'   => __( 'Load the first images at once', 'laghavi-transara' ),
+							'unit'    => __( 'images (the top of the page)', 'laghavi-transara' ),
 							'min'     => 0,
 							'max'     => 20,
 							'default' => 2,
 						),
 						'youtube_preview'  => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Show a YouTube preview image until the visitor clicks play', 'transara' ),
-							'description' => __( 'The YouTube player (about 1 MB) loads only when a visitor wants to watch.', 'transara' ),
+							'label'       => __( 'Show a YouTube preview image until the visitor clicks play', 'laghavi-transara' ),
+							'description' => __( 'The YouTube player (about 1 MB) loads only when a visitor wants to watch.', 'laghavi-transara' ),
 							'default'     => 0,
 						),
 						'lazy_exclude'     => array(
 							'type'        => 'lines',
-							'label'       => __( 'Never lazy load', 'transara' ),
-							'description' => __( 'Part of an image address or class name, one per line, for example logo or hero.', 'transara' ),
+							'label'       => __( 'Never lazy load', 'laghavi-transara' ),
+							'description' => __( 'Part of an image address or class name, one per line, for example logo or hero.', 'laghavi-transara' ),
 							'default'     => array(),
 						),
 						'image_dimensions' => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Add missing image width and height', 'transara' ),
-							'description' => __( 'Stops the page from jumping while images load (better CLS).', 'transara' ),
+							'label'       => __( 'Add missing image width and height', 'laghavi-transara' ),
+							'description' => __( 'Stops the page from jumping while images load (better CLS).', 'laghavi-transara' ),
 							'default'     => 1,
 						),
 						'lcp_preload'      => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Load the main image first', 'transara' ),
-							'description' => __( 'The first large image of the page is preloaded with high priority (better LCP).', 'transara' ),
+							'label'       => __( 'Load the main image first', 'laghavi-transara' ),
+							'description' => __( 'The first large image of the page is preloaded with high priority (better LCP).', 'laghavi-transara' ),
 							'default'     => 1,
 						),
 					),
@@ -251,8 +251,8 @@ class Transara_Media {
 		$ratio = $w && $h ? $w . ' / ' . $h : '16 / 9';
 		$play  = add_query_arg( 'autoplay', '1', html_entity_decode( $src, ENT_QUOTES ) );
 		return '<div class="transara-yt" data-src="' . esc_url( $play ) . '" data-title="' . esc_attr( $title ) . '" style="aspect-ratio:' . esc_attr( $ratio ) . ( $w ? ';max-width:' . (int) $w . 'px' : '' ) . '">'
-			. '<img src="' . esc_url( 'https://i.ytimg.com/vi/' . $id . '/hqdefault.jpg' ) . '" alt="' . esc_attr( '' !== $title ? $title : __( 'Video', 'transara' ) ) . '" loading="lazy" decoding="async" width="480" height="360" />'
-			. '<button type="button" class="transara-yt__play" aria-label="' . esc_attr__( 'Play video', 'transara' ) . '"></button>'
+			. '<img src="' . esc_url( 'https://i.ytimg.com/vi/' . $id . '/hqdefault.jpg' ) . '" alt="' . esc_attr( '' !== $title ? $title : __( 'Video', 'laghavi-transara' ) ) . '" loading="lazy" decoding="async" width="480" height="360" />'
+			. '<button type="button" class="transara-yt__play" aria-label="' . esc_attr__( 'Play video', 'laghavi-transara' ) . '"></button>'
 			. '<noscript>' . $tag . '</noscript></div>';
 	}
 }

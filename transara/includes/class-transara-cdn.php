@@ -44,50 +44,50 @@ class Transara_Cdn {
 			'speed',
 			array(
 				'cdn' => array(
-					'title'       => __( 'CDN, Cloudflare and Varnish', 'transara' ),
-					'description' => __( 'Serve files from a CDN, and clear Cloudflare and Varnish together with Transara\'s cache.', 'transara' ),
+					'title'       => __( 'CDN, Cloudflare and Varnish', 'laghavi-transara' ),
+					'description' => __( 'Serve files from a CDN, and clear Cloudflare and Varnish together with Transara\'s cache.', 'laghavi-transara' ),
 					'fields'      => array(
 						'cdn_enabled'   => array(
 							'type'    => 'checkbox',
-							'label'   => __( 'Serve files from a CDN', 'transara' ),
+							'label'   => __( 'Serve files from a CDN', 'laghavi-transara' ),
 							'default' => 0,
 						),
 						'cdn_url'       => array(
 							'type'        => 'text',
-							'label'       => __( 'CDN address', 'transara' ),
-							'description' => __( 'For example https://cdn.example.com (a pull zone pointing to this site).', 'transara' ),
+							'label'       => __( 'CDN address', 'laghavi-transara' ),
+							'description' => __( 'For example https://cdn.example.com (a pull zone pointing to this site).', 'laghavi-transara' ),
 							'default'     => '',
 						),
 						'cdn_types'     => array(
 							'type'    => 'select',
-							'label'   => __( 'Files to serve from the CDN', 'transara' ),
+							'label'   => __( 'Files to serve from the CDN', 'laghavi-transara' ),
 							'options' => array(
-								'all'    => __( 'Images, CSS, JavaScript and fonts', 'transara' ),
-								'images' => __( 'Images only', 'transara' ),
+								'all'    => __( 'Images, CSS, JavaScript and fonts', 'laghavi-transara' ),
+								'images' => __( 'Images only', 'laghavi-transara' ),
 							),
 							'default' => 'all',
 						),
 						'cdn_exclude'   => array(
 							'type'    => 'lines',
-							'label'   => __( 'Files not to serve from the CDN', 'transara' ),
+							'label'   => __( 'Files not to serve from the CDN', 'laghavi-transara' ),
 							'default' => array(),
 						),
 						'cf_token'      => array(
 							'type'        => 'secret',
-							'label'       => __( 'Cloudflare API token', 'transara' ),
-							'description' => __( 'Cloudflare > My Profile > API Tokens > Create token, with the permission Zone > Cache Purge > Purge. Leave empty if you don\'t use Cloudflare.', 'transara' ),
+							'label'       => __( 'Cloudflare API token', 'laghavi-transara' ),
+							'description' => __( 'Cloudflare > My Profile > API Tokens > Create token, with the permission Zone > Cache Purge > Purge. Leave empty if you don\'t use Cloudflare.', 'laghavi-transara' ),
 							'default'     => '',
 						),
 						'cf_zone'       => array(
 							'type'        => 'text',
-							'label'       => __( 'Cloudflare zone ID', 'transara' ),
-							'description' => __( 'On the Overview page of your domain in Cloudflare.', 'transara' ),
+							'label'       => __( 'Cloudflare zone ID', 'laghavi-transara' ),
+							'description' => __( 'On the Overview page of your domain in Cloudflare.', 'laghavi-transara' ),
 							'default'     => '',
 						),
 						'varnish_purge' => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Clear Varnish too', 'transara' ),
-							'description' => __( 'Only if your host uses Varnish. Transara sends PURGE requests to your own server.', 'transara' ),
+							'label'       => __( 'Clear Varnish too', 'laghavi-transara' ),
+							'description' => __( 'Only if your host uses Varnish. Transara sends PURGE requests to your own server.', 'laghavi-transara' ),
 							'default'     => 0,
 						),
 					),
@@ -162,7 +162,7 @@ class Transara_Cdn {
 		}
 		$data = json_decode( (string) wp_remote_retrieve_body( $res ), true );
 		if ( empty( $data['success'] ) ) {
-			$msg = isset( $data['errors'][0]['message'] ) ? (string) $data['errors'][0]['message'] : __( 'Cloudflare refused the request.', 'transara' );
+			$msg = isset( $data['errors'][0]['message'] ) ? (string) $data['errors'][0]['message'] : __( 'Cloudflare refused the request.', 'laghavi-transara' );
 			update_option( 'transara_cf_error', $msg, false );
 			return new WP_Error( 'transara_cf', $msg );
 		}
@@ -222,9 +222,9 @@ class Transara_Cdn {
 		$err  = (string) get_option( 'transara_cf_error' );
 		$last = (int) get_option( 'transara_cf_last' );
 		if ( '' !== $err ) {
-			echo '<p class="transara-warn">' . esc_html( sprintf( /* translators: %s: error */ __( 'Cloudflare: %s', 'transara' ), $err ) ) . '</p>';
+			echo '<p class="transara-warn">' . esc_html( sprintf( /* translators: %s: error */ __( 'Cloudflare: %s', 'laghavi-transara' ), $err ) ) . '</p>';
 		} elseif ( $last ) {
-			echo '<p class="description">' . esc_html( sprintf( /* translators: %s: time ago */ __( 'Cloudflare was last cleared %s ago.', 'transara' ), human_time_diff( $last ) ) ) . '</p>';
+			echo '<p class="description">' . esc_html( sprintf( /* translators: %s: time ago */ __( 'Cloudflare was last cleared %s ago.', 'laghavi-transara' ), human_time_diff( $last ) ) ) . '</p>';
 		}
 	}
 

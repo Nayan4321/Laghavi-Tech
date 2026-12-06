@@ -34,8 +34,13 @@ class Transara_Scanner {
 	 * Background events.
 	 */
 	public static function schedule_events() {
-		if ( ! wp_next_scheduled( 'transara_scan_daily' ) ) {
+		// Automatic scans contact WordPress.org, so they only run once the site owner turns them on.
+		$on   = 'off' !== (string) Transara_Settings::get( 'scan_schedule' );
+		$next = wp_next_scheduled( 'transara_scan_daily' );
+		if ( $on && ! $next ) {
 			wp_schedule_event( time() + 3 * HOUR_IN_SECONDS, 'daily', 'transara_scan_daily' );
+		} elseif ( ! $on && $next ) {
+			wp_clear_scheduled_hook( 'transara_scan_daily' );
 		}
 	}
 
@@ -51,28 +56,29 @@ class Transara_Scanner {
 			'security',
 			array(
 				'scan' => array(
-					'title'       => __( 'Security scan', 'transara' ),
-					'description' => __( 'Compares WordPress and plugin files with the originals on WordPress.org, looks for known malware, and checks your versions against a public list of known vulnerabilities.', 'transara' ),
+					'title'       => __( 'Security scan', 'laghavi-transara' ),
+					'description' => __( 'Compares WordPress and plugin files with the originals on WordPress.org, looks for known malware, and checks your versions against a public list of known vulnerabilities.', 'laghavi-transara' ),
 					'fields'      => array(
 						'scan_schedule' => array(
 							'type'    => 'select',
-							'label'   => __( 'Scan automatically', 'transara' ),
-							'options' => array(
-								'off'    => __( 'No', 'transara' ),
-								'daily'  => __( 'Every day', 'transara' ),
-								'weekly' => __( 'Every week', 'transara' ),
+							'label'       => __( 'Scan automatically', 'laghavi-transara' ),
+							'description' => __( 'The scan downloads the checksums of the original files from WordPress.org. For this it sends your WordPress version, locale, and the names and versions of your plugins. Nothing else is sent. A scan you start yourself does the same.', 'laghavi-transara' ),
+							'options'     => array(
+								'off'    => __( 'No', 'laghavi-transara' ),
+								'daily'  => __( 'Every day', 'laghavi-transara' ),
+								'weekly' => __( 'Every week', 'laghavi-transara' ),
 							),
-							'default' => 'daily',
+							'default'     => 'off',
 						),
 						'scan_vulns'    => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Check for known vulnerabilities', 'transara' ),
-							'description' => __( 'Sends the names and versions of WordPress, your plugins and themes to wpvulnerability.net (a free public database). Nothing else is sent.', 'transara' ),
+							'label'       => __( 'Check for known vulnerabilities', 'laghavi-transara' ),
+							'description' => __( 'Sends the names and versions of WordPress, your plugins and themes to wpvulnerability.net (a free public database). Nothing else is sent.', 'laghavi-transara' ),
 							'default'     => 0,
 						),
 						'alert_scan'    => array(
 							'type'    => 'checkbox',
-							'label'   => __( 'Alert on new findings', 'transara' ),
+							'label'   => __( 'Alert on new findings', 'laghavi-transara' ),
 							'default' => 1,
 						),
 					),
@@ -133,7 +139,7 @@ class Transara_Scanner {
 			)
 		);
 		wp_delete_file( self::snapshot_file( 'new' ) );
-		Transara_Activity::log( 'scan', __( 'Started', 'transara' ) );
+		Transara_Activity::log( 'scan', __( 'Started', 'laghavi-transara' ) );
 	}
 
 	/**
@@ -304,7 +310,7 @@ class Transara_Scanner {
 			$have = md5_file( $path );
 			if ( $have !== $md5 ) {
 				/* translators: %s: file */
-				$s = self::add( $s, 'core_modified', 'high', $file, __( 'This WordPress file is different from the original.', 'transara' ), (string) $have );
+				$s = self::add( $s, 'core_modified', 'high', $file, __( 'This WordPress file is different from the original.', 'laghavi-transara' ), (string) $have );
 			}
 		}
 		// Files in wp-admin and wp-includes that WordPress doesn't ship.
@@ -316,7 +322,7 @@ class Transara_Scanner {
 				}
 				$rel = $dir . '/' . str_replace( '\\', '/', substr( $f->getPathname(), strlen( ABSPATH . $dir ) + 1 ) );
 				if ( ! isset( $sums[ $rel ] ) && preg_match( '/\.(php|phtml|js|html?|ico)$/i', $rel ) ) {
-					$s = self::add( $s, 'core_unknown', 'medium', $rel, __( 'This file is not part of WordPress. Files added to wp-admin or wp-includes are often left by attackers.', 'transara' ), (string) md5_file( $f->getPathname() ) );
+					$s = self::add( $s, 'core_unknown', 'medium', $rel, __( 'This file is not part of WordPress. Files added to wp-admin or wp-includes are often left by attackers.', 'laghavi-transara' ), (string) md5_file( $f->getPathname() ) );
 				}
 			}
 		}
@@ -387,7 +393,7 @@ class Transara_Scanner {
 				$want = isset( $hash['md5'] ) ? (array) $hash['md5'] : array();
 				if ( $want && ! in_array( $have, $want, true ) ) {
 					/* translators: %s: plugin */
-					$s = self::add( $s, 'plugin_modified', 'high', $slug . '/' . $file, sprintf( __( 'This file of %s is different from the version on WordPress.org.', 'transara' ), $slug ), (string) $have );
+					$s = self::add( $s, 'plugin_modified', 'high', $slug . '/' . $file, sprintf( __( 'This file of %s is different from the version on WordPress.org.', 'laghavi-transara' ), $slug ), (string) $have );
 				}
 			}
 			$s = self::extra_files( $s, $p[2], $data['files'], 'plugin_unknown', $slug );
@@ -422,7 +428,7 @@ class Transara_Scanner {
 				continue;
 			}
 			/* translators: %s: plugin or theme */
-			$s = self::add( $s, $type, 'medium', $name . '/' . $rel, sprintf( __( 'This PHP file is not part of the original %s from WordPress.org. Added files are often left by attackers.', 'transara' ), $name ), (string) md5_file( $f->getPathname() ) );
+			$s = self::add( $s, $type, 'medium', $name . '/' . $rel, sprintf( __( 'This PHP file is not part of the original %s from WordPress.org. Added files are often left by attackers.', 'laghavi-transara' ), $name ), (string) md5_file( $f->getPathname() ) );
 			if ( ++$n >= 50 ) {
 				break;
 			}
@@ -561,7 +567,7 @@ class Transara_Scanner {
 				$have = md5( self::theme_header_free( $file, (string) file_get_contents( $path ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading a local file to compare it.
 				if ( $have !== $md5 ) {
 					/* translators: %s: theme */
-					$s = self::add( $s, 'theme_modified', 'high', $slug . '/' . $file, sprintf( __( 'This file of the %s theme is different from the version on WordPress.org.', 'transara' ), $slug ), (string) $have );
+					$s = self::add( $s, 'theme_modified', 'high', $slug . '/' . $file, sprintf( __( 'This file of the %s theme is different from the version on WordPress.org.', 'laghavi-transara' ), $slug ), (string) $have );
 				}
 			}
 			$s = self::extra_files( $s, $t[1], $sums, 'theme_unknown', $slug );
@@ -632,16 +638,16 @@ class Transara_Scanner {
 	 */
 	public static function signatures() {
 		$sigs = array(
-			__( 'Hidden code runs (eval of encoded text)', 'transara' ) => array( '/\b(eval|assert)\s*\(\s*(@?\s*(base64_decode|gzinflate|gzuncompress|gzdecode|str_rot13|strrev|hex2bin|convert_uudecode)\s*\()/i', 'high' ),
-			__( 'Runs code sent by visitors', 'transara' ) => array( '/\b(eval|assert|create_function)\s*\(\s*(@?\s*stripslashes\s*\(\s*)?\$_(POST|GET|REQUEST|COOKIE|SERVER)/i', 'high' ),
-			__( 'Runs server commands sent by visitors', 'transara' ) => array( '/\b(system|exec|shell_exec|passthru|popen|proc_open|pcntl_exec)\s*\(\s*(@?\s*(base64_decode|stripslashes)\s*\(\s*)?\$_(POST|GET|REQUEST|COOKIE)/i', 'high' ),
-			__( 'Calls a function named by visitors', 'transara' ) => array( '/\$_(POST|GET|REQUEST|COOKIE)\s*\[[^\]]{1,40}\]\s*\(\s*\$_(POST|GET|REQUEST|COOKIE)/i', 'high' ),
-			__( 'Code execution through preg_replace /e', 'transara' ) => array( '/preg_replace\s*\(\s*(["\']).{1,80}\/[a-z]*e[a-z]*\1\s*,/i', 'high' ),
-			__( 'Known web shell', 'transara' )            => array( '/(FilesMan|WSOsetcookie|c99shell|r57shell|b374k|IndoXploit|Shell by|uname -a.{0,40}passthru)/i', 'high' ),
-			__( 'Large encoded block run as code', 'transara' ) => array( '/(base64_decode|gzinflate|str_rot13)\s*\(\s*["\'][A-Za-z0-9+\/=\\\\]{2000,}["\']/', 'medium' ),
-			__( 'Heavily hex-encoded code', 'transara' )   => array( '/(\\\\x[0-9a-f]{2}){80,}/i', 'medium' ),
-			__( 'Hidden iframe', 'transara' )              => array( '/<iframe[^>]+(width|height)\s*=\s*["\']?0["\'\s>][^>]*>/i', 'medium' ),
-			__( 'Obfuscated JavaScript writing to the page', 'transara' ) => array( '/document\.write\s*\(\s*(unescape|atob|String\.fromCharCode)\s*\(/i', 'medium' ),
+			__( 'Hidden code runs (eval of encoded text)', 'laghavi-transara' ) => array( '/\b(eval|assert)\s*\(\s*(@?\s*(base64_decode|gzinflate|gzuncompress|gzdecode|str_rot13|strrev|hex2bin|convert_uudecode)\s*\()/i', 'high' ),
+			__( 'Runs code sent by visitors', 'laghavi-transara' ) => array( '/\b(eval|assert|create_function)\s*\(\s*(@?\s*stripslashes\s*\(\s*)?\$_(POST|GET|REQUEST|COOKIE|SERVER)/i', 'high' ),
+			__( 'Runs server commands sent by visitors', 'laghavi-transara' ) => array( '/\b(system|exec|shell_exec|passthru|popen|proc_open|pcntl_exec)\s*\(\s*(@?\s*(base64_decode|stripslashes)\s*\(\s*)?\$_(POST|GET|REQUEST|COOKIE)/i', 'high' ),
+			__( 'Calls a function named by visitors', 'laghavi-transara' ) => array( '/\$_(POST|GET|REQUEST|COOKIE)\s*\[[^\]]{1,40}\]\s*\(\s*\$_(POST|GET|REQUEST|COOKIE)/i', 'high' ),
+			__( 'Code execution through preg_replace /e', 'laghavi-transara' ) => array( '/preg_replace\s*\(\s*(["\']).{1,80}\/[a-z]*e[a-z]*\1\s*,/i', 'high' ),
+			__( 'Known web shell', 'laghavi-transara' )            => array( '/(FilesMan|WSOsetcookie|c99shell|r57shell|b374k|IndoXploit|Shell by|uname -a.{0,40}passthru)/i', 'high' ),
+			__( 'Large encoded block run as code', 'laghavi-transara' ) => array( '/(base64_decode|gzinflate|str_rot13)\s*\(\s*["\'][A-Za-z0-9+\/=\\\\]{2000,}["\']/', 'medium' ),
+			__( 'Heavily hex-encoded code', 'laghavi-transara' )   => array( '/(\\\\x[0-9a-f]{2}){80,}/i', 'medium' ),
+			__( 'Hidden iframe', 'laghavi-transara' )              => array( '/<iframe[^>]+(width|height)\s*=\s*["\']?0["\'\s>][^>]*>/i', 'medium' ),
+			__( 'Obfuscated JavaScript writing to the page', 'laghavi-transara' ) => array( '/document\.write\s*\(\s*(unescape|atob|String\.fromCharCode)\s*\(/i', 'medium' ),
 		);
 		/**
 		 * More malware patterns (Transara Pro adds its own).
@@ -676,7 +682,7 @@ class Transara_Scanner {
 			$code   = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading local files to scan them.
 			$hash[] = md5( $code ) . ' ' . $rel;
 			if ( 0 === strpos( $path, $up ) && preg_match( '/\.(php\d?|phtml|phar)$/i', $path ) && ! preg_match( '#^<\?php\s*(//[^\n]*\s*)?$#', trim( $code ) ) ) {
-				$s = self::add( $s, 'upload_php', 'high', $rel, __( 'A PHP file in the uploads folder. Uploads should only hold images and documents.', 'transara' ), md5( $code ) );
+				$s = self::add( $s, 'upload_php', 'high', $rel, __( 'A PHP file in the uploads folder. Uploads should only hold images and documents.', 'laghavi-transara' ), md5( $code ) );
 			}
 			foreach ( $sigs as $name => $sig ) {
 				if ( preg_match( $sig[0], $code ) ) {
@@ -788,10 +794,10 @@ class Transara_Scanner {
 				}
 				if ( isset( $old[ $rel ] ) ) {
 					if ( ++$changed <= 50 ) {
-						$s = self::add( $s, 'file_changed', 'low', $rel, __( 'This file changed since the last scan, and no update explains it. Check that you or someone you trust changed it.', 'transara' ), $md5 );
+						$s = self::add( $s, 'file_changed', 'low', $rel, __( 'This file changed since the last scan, and no update explains it. Check that you or someone you trust changed it.', 'laghavi-transara' ), $md5 );
 					}
 				} elseif ( preg_match( '/\.(php\d?|phtml|phar)$/i', $rel ) && ++$added <= 50 ) {
-					$s = self::add( $s, 'file_added', 'medium', $rel, __( 'A new PHP file appeared since the last scan, and no install or update explains it.', 'transara' ), $md5 );
+					$s = self::add( $s, 'file_added', 'medium', $rel, __( 'A new PHP file appeared since the last scan, and no install or update explains it.', 'laghavi-transara' ), $md5 );
 				}
 			}
 			$s['counts']['changed'] = $changed + $added;
@@ -880,10 +886,10 @@ class Transara_Scanner {
 					continue;
 				}
 				$level = isset( $v['impact']['cvss']['severity'] ) && isset( $sev[ $v['impact']['cvss']['severity'] ] ) ? $sev[ $v['impact']['cvss']['severity'] ] : 'medium';
-				$name  = isset( $v['name'] ) ? (string) $v['name'] : __( 'Known vulnerability', 'transara' );
+				$name  = isset( $v['name'] ) ? (string) $v['name'] : __( 'Known vulnerability', 'laghavi-transara' );
 				$fix   = isset( $v['operator']['max_version'] ) ? (string) $v['operator']['max_version'] : '';
 				/* translators: 1: vulnerability, 2: version */
-				$msg = $fix ? sprintf( __( '%1$s. Update to a version newer than %2$s.', 'transara' ), $name, $fix ) : $name;
+				$msg = $fix ? sprintf( __( '%1$s. Update to a version newer than %2$s.', 'laghavi-transara' ), $name, $fix ) : $name;
 				$s   = self::add( $s, 'vuln', $level, $it[2] . ' ' . $it[3], $msg, $name );
 			}
 		}
@@ -897,7 +903,7 @@ class Transara_Scanner {
 	 * @param array $s State.
 	 */
 	private static function finish( $s ) {
-		Transara_Activity::log( 'scan', __( 'Finished', 'transara' ), sprintf( /* translators: %d: number */ _n( '%d finding', '%d findings', count( $s['findings'] ), 'transara' ), count( $s['findings'] ) ) );
+		Transara_Activity::log( 'scan', __( 'Finished', 'laghavi-transara' ), sprintf( /* translators: %d: number */ _n( '%d finding', '%d findings', count( $s['findings'] ), 'laghavi-transara' ), count( $s['findings'] ) ) );
 		/**
 		 * Fires when a security scan has finished.
 		 *
@@ -911,14 +917,14 @@ class Transara_Scanner {
 		if ( ! $new ) {
 			return;
 		}
-		$lines = array( __( 'The security scan found something new on your site.', 'transara' ) );
+		$lines = array( __( 'The security scan found something new on your site.', 'laghavi-transara' ) );
 		foreach ( array_slice( $new, 0, 15 ) as $f ) {
 			$lines[] = '- ' . $f['item'] . ': ' . $f['message'];
 		}
 		Transara_Alerts::send(
 			'scan',
 			/* translators: %d: number */
-			sprintf( _n( 'Security scan: %d new finding', 'Security scan: %d new findings', count( $new ), 'transara' ), count( $new ) ),
+			sprintf( _n( 'Security scan: %d new finding', 'Security scan: %d new findings', count( $new ), 'laghavi-transara' ), count( $new ) ),
 			$lines,
 			array( 'findings' => array_values( $new ) )
 		);
@@ -934,12 +940,12 @@ class Transara_Scanner {
 	public static function handle_scan() {
 		check_admin_referer( 'transara_scan' );
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'transara' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
 		self::start();
 		self::work();
 		$s = self::state();
-		Transara_Admin::flash( 'done' === $s['status'] ? __( 'Scan finished.', 'transara' ) : __( 'The scan continues in the background. Reload this screen in a minute to see the results.', 'transara' ) );
+		Transara_Admin::flash( 'done' === $s['status'] ? __( 'Scan finished.', 'laghavi-transara' ) : __( 'The scan continues in the background. Reload this screen in a minute to see the results.', 'laghavi-transara' ) );
 		Transara_Admin::back();
 	}
 
@@ -949,7 +955,7 @@ class Transara_Scanner {
 	public static function handle_ignore() {
 		check_admin_referer( 'transara_scan_ignore' );
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'transara' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
 		$key = isset( $_GET['key'] ) ? preg_replace( '/[^a-f0-9]/', '', sanitize_key( wp_unslash( $_GET['key'] ) ) ) : '';
 		if ( '' !== $key ) {
@@ -967,7 +973,7 @@ class Transara_Scanner {
 			);
 			self::save( $s );
 		}
-		Transara_Admin::flash( __( 'Marked as safe. It is not reported again unless the file changes.', 'transara' ) );
+		Transara_Admin::flash( __( 'Marked as safe. It is not reported again unless the file changes.', 'laghavi-transara' ) );
 		Transara_Admin::back();
 	}
 }

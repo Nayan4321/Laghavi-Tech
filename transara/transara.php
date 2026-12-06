@@ -1,23 +1,23 @@
 <?php
 /**
- * Plugin Name:       Transara – Speed, Uptime & Security
- * Plugin URI:        https://laghavi.site/transara/
+ * Plugin Name:       Laghavi Transara – Speed, Uptime & Security
+ * Plugin URI:        https://laghavi.site/transara-speed-monitor/
  * Description:       Make your site fast and keep it that way: page cache, CSS and JavaScript optimisation, lazy loading, database cleanup and CDN support, plus uptime and SSL monitoring, a status page, Core Web Vitals reports and security hardening with file scans and an activity log.
- * Version:           1.1.1
- * Requires at least: 6.3
+ * Version:           1.2.0
+ * Requires at least: 6.9
  * Requires PHP:      7.4
  * Author:            Laghavi Digital
  * Author URI:        https://laghavi.site/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       transara
+ * Text Domain:       laghavi-transara
  *
  * @package Transara
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TRANSARA_VERSION', '1.1.1' );
+define( 'TRANSARA_VERSION', '1.2.0' );
 define( 'TRANSARA_FILE', __FILE__ );
 define( 'TRANSARA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TRANSARA_URL', plugin_dir_url( __FILE__ ) );

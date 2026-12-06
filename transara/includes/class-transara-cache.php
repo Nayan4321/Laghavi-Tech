@@ -100,6 +100,28 @@ class Transara_Cache {
 	}
 
 	/**
+	 * Web address of the cache folder (for the minified files and the used CSS it holds).
+	 *
+	 * @return string
+	 */
+	public static function url() {
+		$dir     = wp_normalize_path( untrailingslashit( self::dir() ) );
+		$content = wp_normalize_path( untrailingslashit( WP_CONTENT_DIR ) );
+		$url     = '';
+		if ( 0 === strpos( $dir . '/', $content . '/' ) ) {
+			$url = content_url( substr( $dir, strlen( $content ) ) );
+		}
+		/**
+		 * Web address of the cache folder. Needed when the "transara_cache_dir" filter moves the
+		 * folder outside wp-content; files are then only served from it when this returns its address.
+		 *
+		 * @param string $url Address ('' = the folder is not reachable on the web).
+		 * @param string $dir Folder.
+		 */
+		return untrailingslashit( (string) apply_filters( 'transara_cache_url', $url, $dir ) );
+	}
+
+	/**
 	 * Direct file access (cache files are written on every cache miss, so FTP is not an option).
 	 *
 	 * @return WP_Filesystem_Direct
@@ -150,10 +172,25 @@ class Transara_Cache {
 				'query_strings'  => Transara_Settings::lines( 'cache_query_strings' ),
 				'ignore_params'  => self::IGNORE,
 				'dir'            => self::dir(),
-				'salt'           => wp_salt( 'logged_in' ),
+				'key'            => self::cache_key(),
 				'key_file'       => TRANSARA_DIR . 'includes/cache-key.php',
 			)
 		);
+	}
+
+	/**
+	 * A random key of the plugin's own (not one of WordPress's keys or salts) that gives each logged-in
+	 * user a separate cache copy, so the copy's file name cannot be guessed from the log-in cookie.
+	 *
+	 * @return string
+	 */
+	private static function cache_key() {
+		$key = (string) get_option( 'transara_cache_key', '' );
+		if ( strlen( $key ) < 32 ) {
+			$key = wp_generate_password( 40, false, false );
+			update_option( 'transara_cache_key', $key, true );
+		}
+		return $key;
 	}
 
 	/**
@@ -390,16 +427,16 @@ class Transara_Cache {
 	 */
 	public static function problem() {
 		if ( ! Transara_Settings::on( 'cache_enabled' ) ) {
-			return __( 'The page cache is off.', 'transara' );
+			return __( 'The page cache is off.', 'laghavi-transara' );
 		}
 		if ( ! self::dropin_is_ours() ) {
-			return __( 'Another caching plugin is using wp-content/advanced-cache.php. Deactivate it (and delete that file) to use Transara\'s page cache.', 'transara' );
+			return __( 'Another caching plugin is using wp-content/advanced-cache.php. Deactivate it (and delete that file) to use Transara\'s page cache.', 'laghavi-transara' );
 		}
 		if ( ! file_exists( self::dropin_path() ) ) {
-			return __( 'Transara could not write wp-content/advanced-cache.php. Make the wp-content folder writable, then save Transara\'s settings again.', 'transara' );
+			return __( 'Transara could not write wp-content/advanced-cache.php. Make the wp-content folder writable, then save Transara\'s settings again.', 'laghavi-transara' );
 		}
 		if ( ! defined( 'WP_CACHE' ) || ! WP_CACHE ) {
-			return __( 'Add define( \'WP_CACHE\', true ); near the top of wp-config.php (Transara could not change the file itself).', 'transara' );
+			return __( 'Add define( \'WP_CACHE\', true ); near the top of wp-config.php (Transara could not change the file itself).', 'laghavi-transara' );
 		}
 		return '';
 	}
@@ -414,7 +451,7 @@ class Transara_Cache {
 		}
 		$problem = self::problem();
 		if ( '' !== $problem ) {
-			echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Transara:', 'transara' ) . '</strong> ' . esc_html( $problem ) . '</p></div>';
+			echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Transara:', 'laghavi-transara' ) . '</strong> ' . esc_html( $problem ) . '</p></div>';
 		}
 	}
 
@@ -423,13 +460,14 @@ class Transara_Cache {
 	 */
 
 	/**
-	 * Start the output buffer on front-end pages.
+	 * Front-end pages: optimise and save the page through WordPress's own template output buffer
+	 * (WordPress 6.9+), which WordPress opens and closes itself.
 	 */
 	public static function start_buffer() {
 		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_feed() || is_robots() || is_trackback() || is_embed() ) {
 			return;
 		}
-		ob_start( array( __CLASS__, 'end_buffer' ) );
+		add_filter( 'wp_template_enhancement_output_buffer', array( __CLASS__, 'end_buffer' ), 20 );
 	}
 
 	/**
@@ -796,11 +834,11 @@ class Transara_Cache {
 	public static function handle_purge_all() {
 		check_admin_referer( 'transara_purge_all' );
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'transara' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
 		self::purge_all();
 		Transara_Preload::start();
-		Transara_Admin::flash( __( 'The cache was cleared. Pages are cached again as visitors open them, and the preload refills it in the background.', 'transara' ) );
+		Transara_Admin::flash( __( 'The cache was cleared. Pages are cached again as visitors open them, and the preload refills it in the background.', 'laghavi-transara' ) );
 		Transara_Admin::back();
 	}
 
@@ -810,7 +848,7 @@ class Transara_Cache {
 	public static function handle_purge_url() {
 		check_admin_referer( 'transara_purge_url' );
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'transara' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
 		$url = isset( $_GET['url'] ) ? esc_url_raw( rawurldecode( sanitize_text_field( wp_unslash( $_GET['url'] ) ) ) ) : '';
 		if ( '' !== $url && wp_parse_url( $url, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) ) {

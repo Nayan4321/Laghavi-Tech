@@ -32,32 +32,32 @@ class Transara_Alerts {
 	 */
 	public static function schema( $schema ) {
 		$schema['monitoring'] = array(
-			'title'    => __( 'Monitoring', 'transara' ),
+			'title'    => __( 'Monitoring', 'laghavi-transara' ),
 			'sections' => array(
 				'alerts' => array(
-					'title'       => __( 'Alerts', 'transara' ),
-					'description' => __( 'Who hears about it when a monitor goes down, comes back up or a health check finds a problem.', 'transara' ),
+					'title'       => __( 'Alerts', 'laghavi-transara' ),
+					'description' => __( 'Who hears about it when a monitor goes down, comes back up or a health check finds a problem.', 'laghavi-transara' ),
 					'fields'      => array(
 						'alert_emails'  => array(
 							'type'        => 'lines',
-							'label'       => __( 'Email addresses', 'transara' ),
-							'description' => __( 'One per line. Empty = the site\'s admin email.', 'transara' ),
+							'label'       => __( 'Email addresses', 'laghavi-transara' ),
+							'description' => __( 'One per line. Empty = the site\'s admin email.', 'laghavi-transara' ),
 							'default'     => array(),
 						),
 						'alert_webhook' => array(
 							'type'        => 'text',
-							'label'       => __( 'Webhook address', 'transara' ),
-							'description' => __( 'A Slack, Discord or Microsoft Teams incoming webhook, or any address that accepts JSON.', 'transara' ),
+							'label'       => __( 'Webhook address', 'laghavi-transara' ),
+							'description' => __( 'A Slack, Discord or Microsoft Teams incoming webhook, or any address that accepts JSON.', 'laghavi-transara' ),
 							'default'     => '',
 						),
 						'alert_up'      => array(
 							'type'    => 'checkbox',
-							'label'   => __( 'Also tell me when a monitor is back up', 'transara' ),
+							'label'   => __( 'Also tell me when a monitor is back up', 'laghavi-transara' ),
 							'default' => 1,
 						),
 						'alert_health'  => array(
 							'type'    => 'checkbox',
-							'label'   => __( 'Alert on new WordPress health problems', 'transara' ),
+							'label'   => __( 'Alert on new WordPress health problems', 'laghavi-transara' ),
 							'default' => 1,
 						),
 					),
@@ -88,23 +88,23 @@ class Transara_Alerts {
 			return;
 		}
 		$down  = 'down' === $status;
-		$where = '' !== $m->target ? $m->target : __( 'heartbeat', 'transara' );
+		$where = '' !== $m->target ? $m->target : __( 'heartbeat', 'laghavi-transara' );
 		/* translators: 1: monitor name, 2: site name */
-		$subject = sprintf( $down ? __( 'DOWN: %1$s (%2$s)', 'transara' ) : __( 'UP again: %1$s (%2$s)', 'transara' ), $m->name, wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
+		$subject = sprintf( $down ? __( 'DOWN: %1$s (%2$s)', 'laghavi-transara' ) : __( 'UP again: %1$s (%2$s)', 'laghavi-transara' ), $m->name, wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
 		$lines   = array(
-			$down ? __( 'A monitor is down.', 'transara' ) : __( 'A monitor is back up.', 'transara' ),
+			$down ? __( 'A monitor is down.', 'laghavi-transara' ) : __( 'A monitor is back up.', 'laghavi-transara' ),
 			/* translators: %s: monitor name */
-			sprintf( __( 'Monitor: %s', 'transara' ), $m->name ),
+			sprintf( __( 'Monitor: %s', 'laghavi-transara' ), $m->name ),
 			/* translators: %s: address */
-			sprintf( __( 'Address: %s', 'transara' ), $where ),
+			sprintf( __( 'Address: %s', 'laghavi-transara' ), $where ),
 		);
 		if ( '' !== (string) $msg ) {
 			/* translators: %s: reason */
-			$lines[] = sprintf( __( 'Reason: %s', 'transara' ), $msg );
+			$lines[] = sprintf( __( 'Reason: %s', 'laghavi-transara' ), $msg );
 		}
 		if ( ! $down && $m->last_change ) {
 			/* translators: %s: duration */
-			$lines[] = sprintf( __( 'It was down for %s.', 'transara' ), human_time_diff( $m->last_change ) );
+			$lines[] = sprintf( __( 'It was down for %s.', 'laghavi-transara' ), human_time_diff( $m->last_change ) );
 		}
 		self::send(
 			$down ? 'monitor_down' : 'monitor_up',
@@ -151,7 +151,7 @@ class Transara_Alerts {
 		if ( ! $emails ) {
 			$emails = array( get_option( 'admin_email' ) );
 		}
-		$body = implode( "\n", $alert['lines'] ) . "\n\n" . sprintf( /* translators: %s: link */ __( 'Monitoring: %s', 'transara' ), admin_url( 'admin.php?page=transara-monitoring' ) ) . "\n-- \n" . __( 'Sent by Transara', 'transara' );
+		$body = implode( "\n", $alert['lines'] ) . "\n\n" . sprintf( /* translators: %s: link */ __( 'Monitoring: %s', 'laghavi-transara' ), admin_url( 'admin.php?page=transara-monitoring' ) ) . "\n-- \n" . __( 'Sent by Transara', 'laghavi-transara' );
 		$sent = wp_mail( $emails, '[Transara] ' . $alert['subject'], $body ) || $sent;
 		$hook = esc_url_raw( (string) Transara_Settings::get( 'alert_webhook' ) );
 		if ( '' !== $hook ) {
@@ -202,11 +202,11 @@ class Transara_Alerts {
 		if ( 'alerts' !== $section ) {
 			return;
 		}
-		echo '<p>' . Transara_Admin::action_button( 'transara_test_alert', __( 'Send a test alert', 'transara' ), 'secondary' ) . ' '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
+		echo '<p>' . Transara_Admin::action_button( 'transara_test_alert', __( 'Send a test alert', 'laghavi-transara' ), 'secondary' ) . ' '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
 		if ( self::in_maintenance() ) {
-			echo '<span class="transara-pill is-warn">' . esc_html( sprintf( /* translators: %s: time left */ __( 'Alerts paused for %s', 'transara' ), human_time_diff( (int) get_option( 'transara_maintenance_until' ) ) ) ) . '</span> ' . Transara_Admin::action_button( 'transara_maintenance', __( 'Resume alerts', 'transara' ), 'secondary', array( 'hours' => 0 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
+			echo '<span class="transara-pill is-warn">' . esc_html( sprintf( /* translators: %s: time left */ __( 'Alerts paused for %s', 'laghavi-transara' ), human_time_diff( (int) get_option( 'transara_maintenance_until' ) ) ) ) . '</span> ' . Transara_Admin::action_button( 'transara_maintenance', __( 'Resume alerts', 'laghavi-transara' ), 'secondary', array( 'hours' => 0 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
 		} else {
-			echo Transara_Admin::action_button( 'transara_maintenance', __( 'Pause alerts for 1 hour (maintenance)', 'transara' ), 'secondary', array( 'hours' => 1 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
+			echo Transara_Admin::action_button( 'transara_maintenance', __( 'Pause alerts for 1 hour (maintenance)', 'laghavi-transara' ), 'secondary', array( 'hours' => 1 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
 		}
 		echo '</p>';
 	}
@@ -217,10 +217,10 @@ class Transara_Alerts {
 	public static function handle_test() {
 		check_admin_referer( 'transara_test_alert' );
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'transara' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
-		$ok = self::send( 'test', __( 'Test alert', 'transara' ), array( __( 'This is a test alert from Transara. Alerts reach you here.', 'transara' ) ), array(), true );
-		Transara_Admin::flash( $ok ? __( 'Test alert sent. Check your email and webhook.', 'transara' ) : __( 'The test alert could not be sent. Check that your site can send email, and the webhook address.', 'transara' ), $ok ? 'success' : 'error' );
+		$ok = self::send( 'test', __( 'Test alert', 'laghavi-transara' ), array( __( 'This is a test alert from Transara. Alerts reach you here.', 'laghavi-transara' ) ), array(), true );
+		Transara_Admin::flash( $ok ? __( 'Test alert sent. Check your email and webhook.', 'laghavi-transara' ) : __( 'The test alert could not be sent. Check that your site can send email, and the webhook address.', 'laghavi-transara' ), $ok ? 'success' : 'error' );
 		Transara_Admin::back();
 	}
 
@@ -230,7 +230,7 @@ class Transara_Alerts {
 	public static function handle_maintenance() {
 		check_admin_referer( 'transara_maintenance' );
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'transara' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
 		$hours = isset( $_GET['hours'] ) ? absint( $_GET['hours'] ) : 0;
 		if ( $hours ) {

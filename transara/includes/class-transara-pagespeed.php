@@ -47,30 +47,30 @@ class Transara_Pagespeed {
 			'monitoring',
 			array(
 				'speed_reports' => array(
-					'title'       => __( 'Speed reports', 'transara' ),
-					'description' => __( 'Scores and Core Web Vitals from Google PageSpeed Insights, kept as history so you see the effect of every change.', 'transara' ),
+					'title'       => __( 'Speed reports', 'laghavi-transara' ),
+					'description' => __( 'Scores and Core Web Vitals from Google PageSpeed Insights, kept as history so you see the effect of every change.', 'laghavi-transara' ),
 					'fields'      => array(
 						'psi_schedule' => array(
 							'type'        => 'select',
-							'label'       => __( 'Test automatically', 'transara' ),
+							'label'       => __( 'Test automatically', 'laghavi-transara' ),
 							'options'     => array(
-								'off'    => __( 'No', 'transara' ),
-								'daily'  => __( 'Every day', 'transara' ),
-								'weekly' => __( 'Every week', 'transara' ),
+								'off'    => __( 'No', 'laghavi-transara' ),
+								'daily'  => __( 'Every day', 'laghavi-transara' ),
+								'weekly' => __( 'Every week', 'laghavi-transara' ),
 							),
-							'description' => __( 'Tests send the addresses of the pages below to Google PageSpeed Insights.', 'transara' ),
+							'description' => __( 'Tests send the addresses of the pages below to Google PageSpeed Insights.', 'laghavi-transara' ),
 							'default'     => 'off',
 						),
 						'psi_urls'     => array(
 							'type'        => 'lines',
-							'label'       => __( 'Pages to test', 'transara' ),
-							'description' => __( 'Full addresses, one per line (up to 10). Empty = your home page.', 'transara' ),
+							'label'       => __( 'Pages to test', 'laghavi-transara' ),
+							'description' => __( 'Full addresses, one per line (up to 10). Empty = your home page.', 'laghavi-transara' ),
 							'default'     => array(),
 						),
 						'psi_key'      => array(
 							'type'        => 'secret',
-							'label'       => __( 'Google API key (optional)', 'transara' ),
-							'description' => __( 'Without a key Google allows a few tests a day. A free key from Google Cloud (PageSpeed Insights API) allows many more.', 'transara' ),
+							'label'       => __( 'Google API key (optional)', 'laghavi-transara' ),
+							'description' => __( 'Without a key Google allows a few tests a day. A free key from Google Cloud (PageSpeed Insights API) allows many more.', 'laghavi-transara' ),
 							'default'     => '',
 						),
 					),
@@ -112,7 +112,7 @@ class Transara_Pagespeed {
 		}
 		$data = json_decode( (string) wp_remote_retrieve_body( $res ), true );
 		if ( ! is_array( $data ) || empty( $data['lighthouseResult']['categories']['performance'] ) ) {
-			$msg = isset( $data['error']['message'] ) ? (string) $data['error']['message'] : __( 'PageSpeed Insights gave no result.', 'transara' );
+			$msg = isset( $data['error']['message'] ) ? (string) $data['error']['message'] : __( 'PageSpeed Insights gave no result.', 'laghavi-transara' );
 			return new WP_Error( 'transara_psi', $msg );
 		}
 		$a   = $data['lighthouseResult']['audits'];
@@ -201,11 +201,11 @@ class Transara_Pagespeed {
 	public static function handle_test() {
 		check_admin_referer( 'transara_speed_test' );
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'transara' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
 		wp_schedule_single_event( time(), 'transara_speed_run' );
 		spawn_cron();
-		Transara_Admin::flash( __( 'Speed test started. Each page takes about half a minute on Google\'s side; reload this screen in a few minutes.', 'transara' ) );
+		Transara_Admin::flash( __( 'Speed test started. Each page takes about half a minute on Google\'s side; reload this screen in a few minutes.', 'laghavi-transara' ) );
 		Transara_Admin::back();
 	}
 

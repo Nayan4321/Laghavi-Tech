@@ -85,31 +85,31 @@ class Transara_Ucss {
 			'speed',
 			array(
 				'ucss' => array(
-					'title'       => __( 'Unused CSS and critical CSS', 'transara' ),
-					'description' => __( 'Pages show sooner when the browser does not have to download all your CSS first. The styles a page needs are put into the page, and the full CSS files load right after. Check your pages after turning this on.', 'transara' ),
+					'title'       => __( 'Unused CSS and critical CSS', 'laghavi-transara' ),
+					'description' => __( 'Pages show sooner when the browser does not have to download all your CSS first. The styles a page needs are put into the page, and the full CSS files load right after. Check your pages after turning this on.', 'laghavi-transara' ),
 					'fields'      => array(
 						'ucss_on'       => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Remove unused CSS', 'transara' ),
-							'description' => __( 'Each page gets only the styles it uses. Works with your theme and plugin CSS files on this site.', 'transara' ),
+							'label'       => __( 'Remove unused CSS', 'laghavi-transara' ),
+							'description' => __( 'Each page gets only the styles it uses. Works with your theme and plugin CSS files on this site.', 'laghavi-transara' ),
 							'default'     => 0,
 						),
 						'ucss_safelist' => array(
 							'type'        => 'lines',
-							'label'       => __( 'Styles to always keep', 'transara' ),
-							'description' => __( 'A class name, part of a class name or a CSS selector, one per line, for example .popup or slider-. Add styles for things that appear after a click if they look wrong at first.', 'transara' ),
+							'label'       => __( 'Styles to always keep', 'laghavi-transara' ),
+							'description' => __( 'A class name, part of a class name or a CSS selector, one per line, for example .popup or slider-. Add styles for things that appear after a click if they look wrong at first.', 'laghavi-transara' ),
 							'default'     => array(),
 						),
 						'ucss_exclude'  => array(
 							'type'        => 'lines',
-							'label'       => __( 'Pages and CSS files to leave alone', 'transara' ),
-							'description' => __( 'Part of a page address (for example /contact/) or of a CSS file address (for example /plugins/some-plugin/), one per line.', 'transara' ),
+							'label'       => __( 'Pages and CSS files to leave alone', 'laghavi-transara' ),
+							'description' => __( 'Part of a page address (for example /contact/) or of a CSS file address (for example /plugins/some-plugin/), one per line.', 'laghavi-transara' ),
 							'default'     => array(),
 						),
 						'critical_on'   => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Critical CSS', 'transara' ),
-							'description' => __( 'Used when "Remove unused CSS" is off: only the styles for the top of the page are put into the page. Lower parts of the page may look plain for a moment while the CSS files load.', 'transara' ),
+							'label'       => __( 'Critical CSS', 'laghavi-transara' ),
+							'description' => __( 'Used when "Remove unused CSS" is off: only the styles for the top of the page are put into the page. Lower parts of the page may look plain for a moment while the CSS files load.', 'laghavi-transara' ),
 							'default'     => 0,
 						),
 					),
@@ -235,22 +235,24 @@ class Transara_Ucss {
 			$css = self::build( $sheets );
 			self::write_cache( $key, $css );
 		}
-		if ( '' === trim( $css ) ) {
+		// The used CSS is served as a stylesheet file from the cache folder.
+		$base = Transara_Cache::url();
+		if ( '' === trim( $css ) || '' === $base || ! is_file( self::dir() . '/' . $key . '.css' ) ) {
 			Transara_Html::restore( $work );
 			return '';
 		}
 
-		$css  = str_ireplace( '</style', '<\/style', $css );
+		$href = $base . '/ucss/' . $key . '.css';
 		$done = false;
 		$work = (string) preg_replace_callback(
 			'#<link\b[^>]*>#i',
-			static function ( $m ) use ( $links, $css, &$done ) {
+			static function ( $m ) use ( $links, $href, &$done ) {
 				if ( ! isset( $links[ $m[0] ] ) ) {
 					return $m[0];
 				}
 				$out = '';
 				if ( ! $done ) {
-					$out  = '<style id="transara-ucss">' . $css . '</style>';
+					$out  = '<link rel="stylesheet" id="transara-ucss-css" href="' . esc_url( $href ) . '" media="all" />';
 					$done = true;
 				}
 				return $out . self::async_tag( $m[0], $links[ $m[0] ]['media'] );
@@ -929,16 +931,16 @@ class Transara_Ucss {
 	 */
 	public static function tools_card() {
 		$stats = self::stats();
-		echo '<section class="transara-card"><h2>' . esc_html__( 'Used CSS', 'transara' ) . '</h2><p>' . esc_html__( 'The styles each page uses are saved, so they are worked out only once. Clear them after you change your theme\'s CSS if a page looks wrong. Cached pages are cleared too.', 'transara' ) . '</p>';
+		echo '<section class="transara-card"><h2>' . esc_html__( 'Used CSS', 'laghavi-transara' ) . '</h2><p>' . esc_html__( 'The styles each page uses are saved, so they are worked out only once. Clear them after you change your theme\'s CSS if a page looks wrong. Cached pages are cleared too.', 'laghavi-transara' ) . '</p>';
 		echo '<p>' . esc_html(
 			sprintf(
 				/* translators: 1: number of files, 2: size such as 2 MB */
-				_n( '%1$s saved file, %2$s.', '%1$s saved files, %2$s.', $stats['files'], 'transara' ),
+				_n( '%1$s saved file, %2$s.', '%1$s saved files, %2$s.', $stats['files'], 'laghavi-transara' ),
 				number_format_i18n( $stats['files'] ),
 				size_format( $stats['bytes'] ? $stats['bytes'] : 0 )
 			)
 		) . '</p>';
-		echo '<p>' . Transara_Admin::action_button( 'transara_ucss_clear', __( 'Clear used-CSS files', 'transara' ), 'secondary' ) . '</p></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
+		echo '<p>' . Transara_Admin::action_button( 'transara_ucss_clear', __( 'Clear used-CSS files', 'laghavi-transara' ), 'secondary' ) . '</p></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
 	}
 
 	/**
@@ -947,14 +949,14 @@ class Transara_Ucss {
 	public static function handle_clear() {
 		check_admin_referer( 'transara_ucss_clear' );
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'transara' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
 		self::clear();
 		Transara_Cache::purge_all();
 		if ( class_exists( 'Transara_Preload' ) ) {
 			Transara_Preload::start();
 		}
-		Transara_Admin::flash( __( 'The used-CSS files and the cached pages were cleared. They are made again as pages are visited.', 'transara' ) );
+		Transara_Admin::flash( __( 'The used-CSS files and the cached pages were cleared. They are made again as pages are visited.', 'laghavi-transara' ) );
 		Transara_Admin::back();
 	}
 }

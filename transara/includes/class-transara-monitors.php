@@ -119,7 +119,7 @@ class Transara_Monitors {
 		if ( ! self::all() ) {
 			self::save(
 				array(
-					'name'   => __( 'This website', 'transara' ),
+					'name'   => __( 'This website', 'laghavi-transara' ),
 					'type'   => 'http',
 					'target' => home_url( '/' ),
 					'public' => 1,
@@ -128,7 +128,7 @@ class Transara_Monitors {
 			if ( 0 === strpos( home_url(), 'https://' ) ) {
 				self::save(
 					array(
-						'name'   => __( 'SSL certificate', 'transara' ),
+						'name'   => __( 'SSL certificate', 'laghavi-transara' ),
 						'type'   => 'ssl',
 						'target' => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
 					)
@@ -148,11 +148,11 @@ class Transara_Monitors {
 	 */
 	public static function types() {
 		return array(
-			'http'      => __( 'Website (HTTP status)', 'transara' ),
-			'keyword'   => __( 'Website contains a word', 'transara' ),
-			'tcp'       => __( 'Port (server, database, mail)', 'transara' ),
-			'ssl'       => __( 'SSL certificate', 'transara' ),
-			'heartbeat' => __( 'Heartbeat (your cron job calls Transara)', 'transara' ),
+			'http'      => __( 'Website (HTTP status)', 'laghavi-transara' ),
+			'keyword'   => __( 'Website contains a word', 'laghavi-transara' ),
+			'tcp'       => __( 'Port (server, database, mail)', 'laghavi-transara' ),
+			'ssl'       => __( 'SSL certificate', 'laghavi-transara' ),
+			'heartbeat' => __( 'Heartbeat (your cron job calls Transara)', 'laghavi-transara' ),
 		);
 	}
 
@@ -391,7 +391,7 @@ class Transara_Monitors {
 		foreach ( $monitors as $id => $m ) {
 			$r = isset( $responses[ $id ] ) ? $responses[ $id ] : null;
 			if ( ! $r instanceof \WpOrg\Requests\Response ) {
-				$msg        = $r instanceof \Exception ? $r->getMessage() : __( 'No answer', 'transara' );
+				$msg        = $r instanceof \Exception ? $r->getMessage() : __( 'No answer', 'laghavi-transara' );
 				$out[ $id ] = array( false, 0, (int) round( ( microtime( true ) - $start ) * 1000 ), self::short_error( $msg ) );
 				continue;
 			}
@@ -399,14 +399,14 @@ class Transara_Monitors {
 			$code = (int) $r->status_code;
 			if ( ! self::code_ok( $code, $m->options['codes'] ) ) {
 				/* translators: %d: HTTP status code */
-				$out[ $id ] = array( false, $code, $ms, sprintf( __( 'Status %d', 'transara' ), $code ) );
+				$out[ $id ] = array( false, $code, $ms, sprintf( __( 'Status %d', 'laghavi-transara' ), $code ) );
 				continue;
 			}
 			if ( 'keyword' === $m->type && '' !== $m->options['keyword'] ) {
 				$found = false !== stripos( (string) $r->body, $m->options['keyword'] );
 				if ( $found === (bool) $m->options['keyword_absent'] ) {
 					/* translators: %s: keyword */
-					$out[ $id ] = array( false, $code, $ms, sprintf( $m->options['keyword_absent'] ? __( '"%s" found on the page', 'transara' ) : __( '"%s" not found on the page', 'transara' ), $m->options['keyword'] ) );
+					$out[ $id ] = array( false, $code, $ms, sprintf( $m->options['keyword_absent'] ? __( '"%s" found on the page', 'laghavi-transara' ) : __( '"%s" not found on the page', 'laghavi-transara' ), $m->options['keyword'] ) );
 					continue;
 				}
 			}
@@ -423,16 +423,16 @@ class Transara_Monitors {
 	 */
 	private static function short_error( $msg ) {
 		if ( preg_match( '/timed? ?out/i', $msg ) ) {
-			return __( 'Timed out', 'transara' );
+			return __( 'Timed out', 'laghavi-transara' );
 		}
 		if ( preg_match( '/resolve host|getaddrinfo|Could not resolve/i', $msg ) ) {
-			return __( 'Domain not found (DNS)', 'transara' );
+			return __( 'Domain not found (DNS)', 'laghavi-transara' );
 		}
 		if ( preg_match( '/SSL|certificate/i', $msg ) ) {
-			return __( 'SSL error', 'transara' );
+			return __( 'SSL error', 'laghavi-transara' );
 		}
 		if ( preg_match( '/refused/i', $msg ) ) {
-			return __( 'Connection refused', 'transara' );
+			return __( 'Connection refused', 'laghavi-transara' );
 		}
 		return substr( wp_strip_all_tags( $msg ), 0, 200 );
 	}
@@ -485,21 +485,21 @@ class Transara_Monitors {
 		$sock  = @stream_socket_client( 'ssl://' . $host . ':' . $port, $errno, $errstr, (int) $m->options['timeout'], STREAM_CLIENT_CONNECT, $ctx ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- The error is reported in the check result.
 		$ms    = (int) round( ( microtime( true ) - $start ) * 1000 );
 		if ( ! $sock ) {
-			return array( false, 0, $ms, __( 'Certificate is not valid or could not be read', 'transara' ) );
+			return array( false, 0, $ms, __( 'Certificate is not valid or could not be read', 'laghavi-transara' ) );
 		}
 		$params = stream_context_get_params( $sock );
 		fclose( $sock ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Socket, not a file.
 		$cert = isset( $params['options']['ssl']['peer_certificate'] ) && function_exists( 'openssl_x509_parse' ) ? openssl_x509_parse( $params['options']['ssl']['peer_certificate'] ) : false;
 		if ( ! $cert || empty( $cert['validTo_time_t'] ) ) {
-			return array( false, 0, $ms, __( 'Certificate could not be read', 'transara' ) );
+			return array( false, 0, $ms, __( 'Certificate could not be read', 'laghavi-transara' ) );
 		}
 		$days = (int) floor( ( (int) $cert['validTo_time_t'] - time() ) / DAY_IN_SECONDS );
 		if ( $days < (int) $m->options['ssl_days'] ) {
 			/* translators: %d: days */
-			return array( false, $days, $ms, sprintf( _n( 'Certificate expires in %d day', 'Certificate expires in %d days', $days, 'transara' ), $days ) );
+			return array( false, $days, $ms, sprintf( _n( 'Certificate expires in %d day', 'Certificate expires in %d days', $days, 'laghavi-transara' ), $days ) );
 		}
 		/* translators: %d: days */
-		return array( true, $days, $ms, sprintf( __( 'Valid for %d more days', 'transara' ), $days ) );
+		return array( true, $days, $ms, sprintf( __( 'Valid for %d more days', 'laghavi-transara' ), $days ) );
 	}
 
 	/**
@@ -516,10 +516,10 @@ class Transara_Monitors {
 		}
 		if ( time() - $last > $grace ) {
 			/* translators: %s: time */
-			return array( false, 0, 0, sprintf( __( 'No ping for %s', 'transara' ), human_time_diff( $last ) ) );
+			return array( false, 0, 0, sprintf( __( 'No ping for %s', 'laghavi-transara' ), human_time_diff( $last ) ) );
 		}
 		/* translators: %s: time */
-		return array( true, 0, 0, sprintf( __( 'Last ping %s ago', 'transara' ), human_time_diff( $last ) ) );
+		return array( true, 0, 0, sprintf( __( 'Last ping %s ago', 'laghavi-transara' ), human_time_diff( $last ) ) );
 	}
 
 	/**
@@ -711,7 +711,7 @@ class Transara_Monitors {
 		update_option( 'transara_hb_' . $id, time(), false );
 		$m = self::get( $id );
 		if ( $m && 'up' !== $m->status ) {
-			self::record( $m, array( true, 0, 0, __( 'Ping received', 'transara' ) ) );
+			self::record( $m, array( true, 0, 0, __( 'Ping received', 'laghavi-transara' ) ) );
 		}
 		return new WP_REST_Response( array( 'ok' => true ) );
 	}

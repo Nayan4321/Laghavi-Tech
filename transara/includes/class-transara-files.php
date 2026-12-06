@@ -35,71 +35,71 @@ class Transara_Files {
 			'speed',
 			array(
 				'files' => array(
-					'title'       => __( 'CSS and JavaScript', 'transara' ),
-					'description' => __( 'Smaller files and scripts that wait, so the page shows sooner. Test your site after each change; add a file to the exclusions if something stops working.', 'transara' ),
+					'title'       => __( 'CSS and JavaScript', 'laghavi-transara' ),
+					'description' => __( 'Smaller files and scripts that wait, so the page shows sooner. Test your site after each change; add a file to the exclusions if something stops working.', 'laghavi-transara' ),
 					'fields'      => array(
 						'minify_css'    => array(
 							'type'    => 'checkbox',
-							'label'   => __( 'Minify CSS files', 'transara' ),
+							'label'   => __( 'Minify CSS files', 'laghavi-transara' ),
 							'default' => 0,
 						),
 						'exclude_css'   => array(
 							'type'        => 'lines',
-							'label'       => __( 'CSS files not to minify', 'transara' ),
-							'description' => __( 'Part of the file address, one per line, for example /plugins/some-plugin/.', 'transara' ),
+							'label'       => __( 'CSS files not to minify', 'laghavi-transara' ),
+							'description' => __( 'Part of the file address, one per line, for example /plugins/some-plugin/.', 'laghavi-transara' ),
 							'default'     => array(),
 						),
 						'minify_js'     => array(
 							'type'    => 'checkbox',
-							'label'   => __( 'Minify JavaScript files', 'transara' ),
+							'label'   => __( 'Minify JavaScript files', 'laghavi-transara' ),
 							'default' => 0,
 						),
 						'exclude_js'    => array(
 							'type'    => 'lines',
-							'label'   => __( 'JavaScript files not to minify', 'transara' ),
+							'label'   => __( 'JavaScript files not to minify', 'laghavi-transara' ),
 							'default' => array(),
 						),
 						'defer_js'      => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Load JavaScript deferred', 'transara' ),
-							'description' => __( 'Scripts download in parallel and run after the page is read, instead of blocking it.', 'transara' ),
+							'label'       => __( 'Load JavaScript deferred', 'laghavi-transara' ),
+							'description' => __( 'Scripts download in parallel and run after the page is read, instead of blocking it.', 'laghavi-transara' ),
 							'default'     => 0,
 						),
 						'defer_exclude' => array(
 							'type'        => 'lines',
-							'label'       => __( 'Scripts not to defer', 'transara' ),
-							'description' => __( 'jQuery is not deferred by default, because many inline scripts need it right away.', 'transara' ),
+							'label'       => __( 'Scripts not to defer', 'laghavi-transara' ),
+							'description' => __( 'jQuery is not deferred by default, because many inline scripts need it right away.', 'laghavi-transara' ),
 							'default'     => array( '/jquery.min.js', '/jquery.js', '/jquery-migrate' ),
 						),
 						'delay_js'      => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Delay JavaScript until the visitor interacts', 'transara' ),
-							'description' => __( 'Scripts start when the visitor moves the mouse, scrolls, taps or presses a key. The biggest speed gain, especially for chat widgets, trackers and ads.', 'transara' ),
+							'label'       => __( 'Delay JavaScript until the visitor interacts', 'laghavi-transara' ),
+							'description' => __( 'Scripts start when the visitor moves the mouse, scrolls, taps or presses a key. The biggest speed gain, especially for chat widgets, trackers and ads.', 'laghavi-transara' ),
 							'default'     => 0,
 						),
 						'delay_exclude' => array(
 							'type'        => 'lines',
-							'label'       => __( 'Scripts not to delay', 'transara' ),
-							'description' => __( 'Part of the script address or code, one per line. Add sliders or menus at the top of the page that must work at once.', 'transara' ),
+							'label'       => __( 'Scripts not to delay', 'laghavi-transara' ),
+							'description' => __( 'Part of the script address or code, one per line. Add sliders or menus at the top of the page that must work at once.', 'laghavi-transara' ),
 							'default'     => array(),
 						),
 						'delay_timeout' => array(
 							'type'    => 'number',
-							'label'   => __( 'Start delayed scripts anyway after', 'transara' ),
-							'unit'    => __( 'seconds (0 = only when the visitor interacts)', 'transara' ),
+							'label'   => __( 'Start delayed scripts anyway after', 'laghavi-transara' ),
+							'unit'    => __( 'seconds (0 = only when the visitor interacts)', 'laghavi-transara' ),
 							'min'     => 0,
 							'max'     => 60,
 							'default' => 0,
 						),
 						'minify_html'   => array(
 							'type'    => 'checkbox',
-							'label'   => __( 'Minify HTML', 'transara' ),
+							'label'   => __( 'Minify HTML', 'laghavi-transara' ),
 							'default' => 0,
 						),
 						'remove_emoji'  => array(
 							'type'        => 'checkbox',
-							'label'       => __( 'Remove WordPress\'s emoji script', 'transara' ),
-							'description' => __( 'Browsers show emoji themselves; the extra script is rarely needed.', 'transara' ),
+							'label'       => __( 'Remove WordPress\'s emoji script', 'laghavi-transara' ),
+							'description' => __( 'Browsers show emoji themselves; the extra script is rarely needed.', 'laghavi-transara' ),
 							'default'     => 1,
 						),
 					),
@@ -144,9 +144,8 @@ class Transara_Files {
 	 * @return array dir, url.
 	 */
 	private static function min_location() {
-		$dir = Transara_Cache::dir() . '/min';
-		$url = content_url( substr( $dir, strlen( WP_CONTENT_DIR ) ) );
-		return array( $dir, $url );
+		$base = Transara_Cache::url();
+		return array( Transara_Cache::dir() . '/min', '' === $base ? '' : $base . '/min' );
 	}
 
 	/**
@@ -158,6 +157,9 @@ class Transara_Files {
 	 */
 	public static function minified_url( $path, $type ) {
 		list( $dir, $url ) = self::min_location();
+		if ( '' === $url ) {
+			return '';
+		}
 		$name              = substr( md5( $path . '|' . filemtime( $path ) . '|' . TRANSARA_VERSION ), 0, 16 ) . '-' . sanitize_file_name( basename( $path, '.' . $type ) ) . '.' . $type;
 		if ( ! is_file( $dir . '/' . $name ) ) {
 			if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
