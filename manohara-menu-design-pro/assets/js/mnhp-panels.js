@@ -5,6 +5,11 @@
 	var root = document.documentElement;
 	var mq = window.matchMedia( '(max-width: ' + ( parseInt( cfg.mobile, 10 ) || 1024 ) + 'px)' );
 	var canHover = window.matchMedia( '(hover: hover)' ).matches;
+	// Whether the last press was a finger (laptops with a touch screen have both).
+	var lastTouch = ! canHover;
+	document.addEventListener( 'pointerdown', function ( e ) {
+		lastTouch = 'touch' === e.pointerType;
+	}, { passive: true, capture: true } );
 	var timers = new WeakMap();
 	var openLi = null;
 	root.classList.add( 'mnhp-js' );
@@ -141,6 +146,42 @@
 			openLi = null;
 		}
 	}
+	// The item, its panel and the space between them: the pointer may cross that space on its way
+	// into the panel, so the panel only closes once the pointer has been outside all of it for a moment.
+	function inZone( li, x, y ) {
+		var a = li.getBoundingClientRect();
+		var panel = panelOf( li );
+		var b = panel ? panel.getBoundingClientRect() : a;
+		var pad = 6;
+		var inA = x >= a.left - pad && x <= a.right + pad && y >= a.top - pad && y <= a.bottom + pad;
+		var inB = b.height > 0 && x >= b.left - pad && x <= b.right + pad && y >= b.top - pad && y <= b.bottom + pad;
+		var gap = b.height > 0 && b.top >= a.bottom - pad && y >= a.bottom - pad && y <= b.top + pad && x >= Math.min( a.left, b.left ) && x <= Math.max( a.right, b.right );
+		return inA || inB || gap;
+	}
+	var away = null;
+	function closeWhenAway( li ) {
+		away = li;
+		later( li, function () {
+			if ( away === li ) {
+				away = null;
+				close( li );
+			}
+		}, 400 );
+	}
+	document.addEventListener( 'pointermove', function ( e ) {
+		if ( ! openLi || isMobile() || 'touch' === e.pointerType ) {
+			return;
+		}
+		if ( inZone( openLi, e.clientX, e.clientY ) ) {
+			if ( away === openLi ) {
+				away = null;
+				clearTimeout( timers.get( openLi ) );
+			}
+		} else if ( away !== openLi ) {
+			closeWhenAway( openLi );
+		}
+	}, { passive: true } );
+
 	function later( li, fn, ms ) {
 		clearTimeout( timers.get( li ) );
 		timers.set( li, setTimeout( fn, ms ) );
@@ -156,18 +197,21 @@
 			a.setAttribute( 'aria-haspopup', 'true' );
 			a.setAttribute( 'aria-expanded', 'false' );
 		}
-		li.addEventListener( 'mouseenter', function () {
-			if ( canHover && ! isMobile() ) {
+		// A mouse or pen (also on laptops with a touch screen, which can report "no hover"). Touches
+		// open the panel with a tap instead.
+		function byMouse( e ) {
+			return e.pointerType ? 'touch' !== e.pointerType : canHover;
+		}
+		li.addEventListener( 'pointerenter', function ( e ) {
+			if ( byMouse( e ) && ! isMobile() ) {
 				later( li, function () {
 					open( li );
 				}, 70 );
 			}
 		} );
-		li.addEventListener( 'mouseleave', function () {
-			if ( canHover && ! isMobile() ) {
-				later( li, function () {
-					close( li );
-				}, 350 );
+		li.addEventListener( 'pointerleave', function ( e ) {
+			if ( byMouse( e ) && ! isMobile() && li.classList.contains( 'mnhp-open' ) ) {
+				closeWhenAway( li );
 			}
 		} );
 		li.addEventListener( 'focusin', function () {
@@ -191,7 +235,7 @@
 				var href = a.getAttribute( 'href' );
 				var empty = ! href || '#' === href;
 				// A link with nowhere to go, or the first tap on a touch screen, opens the panel.
-				if ( empty || ( ! canHover && ! li.classList.contains( 'mnhp-open' ) ) ) {
+				if ( empty || ( lastTouch && ! li.classList.contains( 'mnhp-open' ) ) ) {
 					e.preventDefault();
 					e.stopPropagation();
 					if ( li.classList.contains( 'mnhp-open' ) ) {
