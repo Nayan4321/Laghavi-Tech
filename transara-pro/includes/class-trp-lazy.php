@@ -1,7 +1,6 @@
 <?php
 /**
- * Lazy loading of iframes and videos: iframes get loading="lazy" (the free plugin asks through the
- * transara_lazy_iframes filter), <video> files download only when the video comes near the screen,
+ * Lazy loading of iframes and videos: iframes get loading="lazy", <video> files download only when the video comes near the screen,
  * and Vimeo players can be swapped for a light preview that loads the player on click.
  *
  * @package TransaraPro
@@ -19,7 +18,6 @@ class TRP_Lazy {
 	 */
 	public static function init() {
 		add_filter( 'transara_schema', array( __CLASS__, 'schema' ) );
-		add_filter( 'transara_lazy_iframes', array( __CLASS__, 'iframes' ) );
 		add_filter( 'transara_buffer', array( __CLASS__, 'process' ), 35 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		// Settings read before every Pro module added its fields would miss their defaults: read them again.
@@ -77,16 +75,6 @@ class TRP_Lazy {
 	}
 
 	/**
-	 * Tell the free plugin whether to lazy load iframes.
-	 *
-	 * @param bool $on Current value.
-	 * @return bool
-	 */
-	public static function iframes( $on ) {
-		return Transara_Settings::on( 'trp_lazy_iframes' ) ? true : (bool) $on;
-	}
-
-	/**
 	 * The free plugin's preview style and click script are reused for Vimeo previews.
 	 */
 	public static function assets() {
@@ -114,9 +102,10 @@ class TRP_Lazy {
 	 * @return string
 	 */
 	public static function process( $html ) {
-		$videos = Transara_Settings::on( 'trp_lazy_videos' ) && false !== stripos( $html, '<video' );
-		$vimeo  = Transara_Settings::on( 'trp_vimeo_preview' ) && false !== stripos( $html, 'player.vimeo.com' );
-		if ( ! $videos && ! $vimeo ) {
+		$videos  = Transara_Settings::on( 'trp_lazy_videos' ) && false !== stripos( $html, '<video' );
+		$vimeo   = Transara_Settings::on( 'trp_vimeo_preview' ) && false !== stripos( $html, 'player.vimeo.com' );
+		$iframes = Transara_Settings::on( 'trp_lazy_iframes' ) && false !== stripos( $html, '<iframe' );
+		if ( ! $videos && ! $vimeo && ! $iframes ) {
 			return $html;
 		}
 		$body = stripos( $html, '<body' );
@@ -140,15 +129,21 @@ class TRP_Lazy {
 				$content
 			);
 		}
-		if ( $vimeo ) {
+		if ( $vimeo || $iframes ) {
 			$content = (string) preg_replace_callback(
 				'#<iframe\b[^>]*>\s*</iframe>#i',
-				static function ( $m ) {
+				static function ( $m ) use ( $vimeo, $iframes ) {
 					$src = (string) Transara_Html::attr( $m[0], 'src' );
-					if ( ! preg_match( '#player\.vimeo\.com/video/(\d+)#', $src, $v ) || self::excluded( $m[0] ) ) {
+					if ( '' === $src || self::excluded( $m[0] ) ) {
 						return $m[0];
 					}
-					return self::vimeo( $m[0], $src, $v[1] );
+					if ( $vimeo && preg_match( '#player\.vimeo\.com/video/(\d+)#', $src, $v ) ) {
+						return self::vimeo( $m[0], $src, $v[1] );
+					}
+					if ( $iframes && ! Transara_Html::has( $m[0], 'loading' ) ) {
+						return Transara_Html::set( $m[0], 'loading', 'lazy' );
+					}
+					return $m[0];
 				},
 				$content
 			);

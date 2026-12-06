@@ -2,9 +2,9 @@
 Contributors: nayan4321
 Tags: cache, performance, uptime monitor, security, optimization
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,14 +96,27 @@ Transara only contacts the services below, and only when the feature that needs 
 * The activity log stores the user name and IP address of each logged event in your database. It is kept for the number of days you choose and can be turned off.
 * Transara adds no cookies and no tracking.
 
+== Screenshots ==
+
+1. Dashboard: the page cache, preload, monitoring and security at a glance.
+2. Speed settings: page cache, CSS and JavaScript, images, fonts, database, CDN and more.
+3. Monitoring: uptime monitors with 24-hour, 7-day and 30-day uptime, WordPress health and speed reports.
+4. Security: security score, login protection, file scan and activity log.
+5. Tools: development mode, settings export and import, and rules for Nginx.
+
 == Changelog ==
+
+= 1.1.1 =
+* The security score no longer counts login protection as off when another plugin already protects the log-in page (Wordfence, Limit Login Attempts Reloaded, Loginizer, Solid Security and others).
+* The settings form is sanitized as soon as it is read, before each value is checked against its field.
+* The page cache cleans the request (address, cookies, browser) as soon as it reads it.
+* Tested with WordPress 7.2.
 
 = 1.1.0 =
 * New: remove unused CSS and critical CSS.
 * New: theme files are compared with the WordPress.org originals in the security scan.
 * New: extra PHP files inside plugins and themes are reported.
 * New: modified file detection: files changed since the last scan that no update explains.
-* Lazy loading of iframes and videos, and turning off XML-RPC, moved to Transara Pro.
 * Fix: page builders (Elementor, Beaver Builder, Divi, Bricks, Oxygen and others) are never optimised or cached while you edit.
 * Fix: the "one login error message" option no longer changes messages on the password reset screen.
 

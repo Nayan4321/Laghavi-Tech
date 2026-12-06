@@ -257,11 +257,29 @@ class Transara_Scanner {
 		global $wp_version, $wp_local_package;
 		$sums = get_transient( 'transara_core_sums_' . $wp_version );
 		if ( ! is_array( $sums ) ) {
-			$res  = wp_remote_get( add_query_arg( array( 'version' => $wp_version, 'locale' => $wp_local_package ? $wp_local_package : 'en_US' ), 'https://api.wordpress.org/core/checksums/1.0/' ), array( 'timeout' => 20 ) );
+			$res  = wp_remote_get(
+				add_query_arg(
+					array(
+						'version' => $wp_version,
+						'locale'  => $wp_local_package ? $wp_local_package : 'en_US',
+					),
+					'https://api.wordpress.org/core/checksums/1.0/'
+				),
+				array( 'timeout' => 20 )
+			);
 			$data = is_wp_error( $res ) ? null : json_decode( (string) wp_remote_retrieve_body( $res ), true );
 			$sums = isset( $data['checksums'] ) && is_array( $data['checksums'] ) ? $data['checksums'] : array();
 			if ( ! $sums && $wp_local_package ) {
-				$res  = wp_remote_get( add_query_arg( array( 'version' => $wp_version, 'locale' => 'en_US' ), 'https://api.wordpress.org/core/checksums/1.0/' ), array( 'timeout' => 20 ) );
+				$res  = wp_remote_get(
+					add_query_arg(
+						array(
+							'version' => $wp_version,
+							'locale'  => 'en_US',
+						),
+						'https://api.wordpress.org/core/checksums/1.0/'
+					),
+					array( 'timeout' => 20 )
+				);
 				$data = is_wp_error( $res ) ? null : json_decode( (string) wp_remote_retrieve_body( $res ), true );
 				$sums = isset( $data['checksums'] ) && is_array( $data['checksums'] ) ? $data['checksums'] : array();
 			}
@@ -614,16 +632,16 @@ class Transara_Scanner {
 	 */
 	public static function signatures() {
 		$sigs = array(
-			__( 'Hidden code runs (eval of encoded text)', 'transara' )          => array( '/\b(eval|assert)\s*\(\s*(@?\s*(base64_decode|gzinflate|gzuncompress|gzdecode|str_rot13|strrev|hex2bin|convert_uudecode)\s*\()/i', 'high' ),
-			__( 'Runs code sent by visitors', 'transara' )                       => array( '/\b(eval|assert|create_function)\s*\(\s*(@?\s*stripslashes\s*\(\s*)?\$_(POST|GET|REQUEST|COOKIE|SERVER)/i', 'high' ),
-			__( 'Runs server commands sent by visitors', 'transara' )            => array( '/\b(system|exec|shell_exec|passthru|popen|proc_open|pcntl_exec)\s*\(\s*(@?\s*(base64_decode|stripslashes)\s*\(\s*)?\$_(POST|GET|REQUEST|COOKIE)/i', 'high' ),
-			__( 'Calls a function named by visitors', 'transara' )               => array( '/\$_(POST|GET|REQUEST|COOKIE)\s*\[[^\]]{1,40}\]\s*\(\s*\$_(POST|GET|REQUEST|COOKIE)/i', 'high' ),
-			__( 'Code execution through preg_replace /e', 'transara' )           => array( '/preg_replace\s*\(\s*(["\']).{1,80}\/[a-z]*e[a-z]*\1\s*,/i', 'high' ),
-			__( 'Known web shell', 'transara' )                                  => array( '/(FilesMan|WSOsetcookie|c99shell|r57shell|b374k|IndoXploit|Shell by|uname -a.{0,40}passthru)/i', 'high' ),
-			__( 'Large encoded block run as code', 'transara' )                  => array( '/(base64_decode|gzinflate|str_rot13)\s*\(\s*["\'][A-Za-z0-9+\/=\\\\]{2000,}["\']/', 'medium' ),
-			__( 'Heavily hex-encoded code', 'transara' )                         => array( '/(\\\\x[0-9a-f]{2}){80,}/i', 'medium' ),
-			__( 'Hidden iframe', 'transara' )                                    => array( '/<iframe[^>]+(width|height)\s*=\s*["\']?0["\'\s>][^>]*>/i', 'medium' ),
-			__( 'Obfuscated JavaScript writing to the page', 'transara' )        => array( '/document\.write\s*\(\s*(unescape|atob|String\.fromCharCode)\s*\(/i', 'medium' ),
+			__( 'Hidden code runs (eval of encoded text)', 'transara' ) => array( '/\b(eval|assert)\s*\(\s*(@?\s*(base64_decode|gzinflate|gzuncompress|gzdecode|str_rot13|strrev|hex2bin|convert_uudecode)\s*\()/i', 'high' ),
+			__( 'Runs code sent by visitors', 'transara' ) => array( '/\b(eval|assert|create_function)\s*\(\s*(@?\s*stripslashes\s*\(\s*)?\$_(POST|GET|REQUEST|COOKIE|SERVER)/i', 'high' ),
+			__( 'Runs server commands sent by visitors', 'transara' ) => array( '/\b(system|exec|shell_exec|passthru|popen|proc_open|pcntl_exec)\s*\(\s*(@?\s*(base64_decode|stripslashes)\s*\(\s*)?\$_(POST|GET|REQUEST|COOKIE)/i', 'high' ),
+			__( 'Calls a function named by visitors', 'transara' ) => array( '/\$_(POST|GET|REQUEST|COOKIE)\s*\[[^\]]{1,40}\]\s*\(\s*\$_(POST|GET|REQUEST|COOKIE)/i', 'high' ),
+			__( 'Code execution through preg_replace /e', 'transara' ) => array( '/preg_replace\s*\(\s*(["\']).{1,80}\/[a-z]*e[a-z]*\1\s*,/i', 'high' ),
+			__( 'Known web shell', 'transara' )            => array( '/(FilesMan|WSOsetcookie|c99shell|r57shell|b374k|IndoXploit|Shell by|uname -a.{0,40}passthru)/i', 'high' ),
+			__( 'Large encoded block run as code', 'transara' ) => array( '/(base64_decode|gzinflate|str_rot13)\s*\(\s*["\'][A-Za-z0-9+\/=\\\\]{2000,}["\']/', 'medium' ),
+			__( 'Heavily hex-encoded code', 'transara' )   => array( '/(\\\\x[0-9a-f]{2}){80,}/i', 'medium' ),
+			__( 'Hidden iframe', 'transara' )              => array( '/<iframe[^>]+(width|height)\s*=\s*["\']?0["\'\s>][^>]*>/i', 'medium' ),
+			__( 'Obfuscated JavaScript writing to the page', 'transara' ) => array( '/document\.write\s*\(\s*(unescape|atob|String\.fromCharCode)\s*\(/i', 'medium' ),
 		);
 		/**
 		 * More malware patterns (Transara Pro adds its own).
@@ -654,8 +672,8 @@ class Transara_Scanner {
 			if ( ! is_readable( $path ) ) {
 				continue;
 			}
-			$rel  = ltrim( substr( $path, strlen( wp_normalize_path( ABSPATH ) ) ), '/' );
-			$code = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading local files to scan them.
+			$rel    = ltrim( substr( $path, strlen( wp_normalize_path( ABSPATH ) ) ), '/' );
+			$code   = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading local files to scan them.
 			$hash[] = md5( $code ) . ' ' . $rel;
 			if ( 0 === strpos( $path, $up ) && preg_match( '/\.(php\d?|phtml|phar)$/i', $path ) && ! preg_match( '#^<\?php\s*(//[^\n]*\s*)?$#', trim( $code ) ) ) {
 				$s = self::add( $s, 'upload_php', 'high', $rel, __( 'A PHP file in the uploads folder. Uploads should only hold images and documents.', 'transara' ), md5( $code ) );

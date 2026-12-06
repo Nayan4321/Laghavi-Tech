@@ -61,7 +61,7 @@ class Transara_Hardening {
 	 * @return array
 	 */
 	public static function schema( $schema ) {
-		$f = static function ( $label, $desc, $default = 0 ) {
+		$f                  = static function ( $label, $desc, $default = 0 ) {
 			return array(
 				'type'        => 'checkbox',
 				'label'       => $label,
@@ -76,14 +76,14 @@ class Transara_Hardening {
 					'title'       => __( 'Hardening', 'transara' ),
 					'description' => __( 'Each switch closes a door that attackers try first. Every change can be undone here.', 'transara' ),
 					'fields'      => array(
-						'hide_version'       => $f( __( 'Hide the WordPress version', 'transara' ), __( 'Removes the version from the page source, feeds and file addresses.', 'transara' ), 1 ),
-						'disable_file_edit'  => $f( __( 'Turn off the theme and plugin file editor', 'transara' ), __( 'Code can no longer be changed from the dashboard, even with a stolen admin password.', 'transara' ) ),
-						'hide_users'         => $f( __( 'Hide the user list from the REST API', 'transara' ), __( 'Visitors can no longer read usernames at /wp-json/wp/v2/users.', 'transara' ), 1 ),
-						'block_author_scan'  => $f( __( 'Stop username discovery through ?author=1', 'transara' ), __( 'Visitors who try author numbers are sent to the home page.', 'transara' ), 1 ),
+						'hide_version'        => $f( __( 'Hide the WordPress version', 'transara' ), __( 'Removes the version from the page source, feeds and file addresses.', 'transara' ), 1 ),
+						'disable_file_edit'   => $f( __( 'Turn off the theme and plugin file editor', 'transara' ), __( 'Code can no longer be changed from the dashboard, even with a stolen admin password.', 'transara' ) ),
+						'hide_users'          => $f( __( 'Hide the user list from the REST API', 'transara' ), __( 'Visitors can no longer read usernames at /wp-json/wp/v2/users.', 'transara' ), 1 ),
+						'block_author_scan'   => $f( __( 'Stop username discovery through ?author=1', 'transara' ), __( 'Visitors who try author numbers are sent to the home page.', 'transara' ), 1 ),
 						'generic_login_error' => $f( __( 'One login error message', 'transara' ), __( 'Says "wrong username or password" instead of telling which one was wrong.', 'transara' ), 1 ),
-						'block_php_uploads'  => $f( __( 'Block PHP files in the uploads folder', 'transara' ), __( 'A planted script in wp-content/uploads can\'t run (Apache and LiteSpeed).', 'transara' ) ),
-						'protect_files'      => $f( __( 'Block access to sensitive files', 'transara' ), __( 'wp-config.php, .htaccess, debug.log, readme.html, license.txt, backups and logs can\'t be downloaded (Apache and LiteSpeed).', 'transara' ) ),
-						'no_directory_list'  => $f( __( 'Turn off folder listings', 'transara' ), __( 'Folders without an index file show an error instead of their files (Apache and LiteSpeed).', 'transara' ) ),
+						'block_php_uploads'   => $f( __( 'Block PHP files in the uploads folder', 'transara' ), __( 'A planted script in wp-content/uploads can\'t run (Apache and LiteSpeed).', 'transara' ) ),
+						'protect_files'       => $f( __( 'Block access to sensitive files', 'transara' ), __( 'wp-config.php, .htaccess, debug.log, readme.html, license.txt, backups and logs can\'t be downloaded (Apache and LiteSpeed).', 'transara' ) ),
+						'no_directory_list'   => $f( __( 'Turn off folder listings', 'transara' ), __( 'Folders without an index file show an error instead of their files (Apache and LiteSpeed).', 'transara' ) ),
 					),
 				),
 				'headers'   => array(
@@ -111,13 +111,6 @@ class Transara_Hardening {
 		}
 		if ( Transara_Settings::on( 'disable_file_edit' ) ) {
 			add_filter( 'map_meta_cap', array( __CLASS__, 'no_file_edit' ), 10, 2 );
-		}
-		// Turning off XML-RPC is a Transara Pro switch; Pro turns it on with this filter.
-		if ( apply_filters( 'transara_disable_xmlrpc', false ) ) {
-			add_filter( 'xmlrpc_enabled', '__return_false' );
-			add_filter( 'xmlrpc_methods', '__return_empty_array' );
-			add_filter( 'wp_headers', array( __CLASS__, 'no_pingback_header' ) );
-			remove_action( 'wp_head', 'rsd_link' );
 		}
 		if ( Transara_Settings::on( 'hide_users' ) ) {
 			add_filter( 'rest_endpoints', array( __CLASS__, 'hide_user_endpoints' ) );
@@ -161,17 +154,6 @@ class Transara_Hardening {
 			$caps[] = 'do_not_allow';
 		}
 		return $caps;
-	}
-
-	/**
-	 * No X-Pingback header.
-	 *
-	 * @param array $headers Headers.
-	 * @return array
-	 */
-	public static function no_pingback_header( $headers ) {
-		unset( $headers['X-Pingback'] );
-		return $headers;
 	}
 
 	/**

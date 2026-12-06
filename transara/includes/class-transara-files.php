@@ -55,9 +55,9 @@ class Transara_Files {
 							'default' => 0,
 						),
 						'exclude_js'    => array(
-							'type'        => 'lines',
-							'label'       => __( 'JavaScript files not to minify', 'transara' ),
-							'default'     => array(),
+							'type'    => 'lines',
+							'label'   => __( 'JavaScript files not to minify', 'transara' ),
+							'default' => array(),
 						),
 						'defer_js'      => array(
 							'type'        => 'checkbox',
@@ -223,7 +223,7 @@ class Transara_Files {
 				},
 				$html
 			);
-			$html = (string) preg_replace_callback(
+			$html    = (string) preg_replace_callback(
 				'#(<style\b[^>]*>)(.*?)(</style>)#is',
 				static function ( $m ) {
 					if ( strlen( $m[2] ) < 200 ) {

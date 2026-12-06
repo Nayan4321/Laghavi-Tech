@@ -107,15 +107,38 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 	 * @return array
 	 */
 	function transara_cache_current_request() {
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput -- Only used to build a cleaned file name above; never printed.
-		return array(
-			'host'    => isset( $_SERVER['HTTP_HOST'] ) ? (string) $_SERVER['HTTP_HOST'] : '',
-			'uri'     => isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/',
-			'https'   => ( isset( $_SERVER['HTTPS'] ) && 'off' !== strtolower( (string) $_SERVER['HTTPS'] ) ) || ( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && 'https' === strtolower( (string) $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ) || ( isset( $_SERVER['SERVER_PORT'] ) && 443 === (int) $_SERVER['SERVER_PORT'] ),
-			'method'  => isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET',
-			'cookies' => is_array( $_COOKIE ) ? $_COOKIE : array(),
-			'ua'      => isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '',
+		/*
+		 * This runs in advanced-cache.php, before WordPress (and its sanitize_* functions) is loaded,
+		 * so every value is cleaned here with plain PHP as soon as it is read. The values only decide
+		 * whether a cached file is served and build its (further cleaned) file name; nothing is printed.
+		 */
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput -- Sanitized below with plain PHP (WordPress is not loaded yet).
+		$text = static function ( $v, $max = 2048 ) {
+			$v = preg_replace( '/[\x00-\x1F\x7F]/', '', is_scalar( $v ) ? (string) $v : '' );
+			return substr( (string) $v, 0, $max );
+		};
+		$cookies = array();
+		if ( is_array( $_COOKIE ) ) {
+			foreach ( $_COOKIE as $name => $value ) {
+				$name = preg_replace( '/[^A-Za-z0-9_\-.]/', '', (string) $name );
+				if ( '' === $name ) {
+					continue;
+				}
+				// Only the log-in cookie's value is used (hashed, to give each user their own cache copy).
+				$cookies[ $name ] = 0 === strpos( $name, 'wordpress_logged_in_' ) ? $text( $value, 1024 ) : '';
+			}
+		}
+		$https = isset( $_SERVER['HTTPS'] ) ? strtolower( $text( $_SERVER['HTTPS'], 10 ) ) : '';
+		$proto = isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ? strtolower( $text( $_SERVER['HTTP_X_FORWARDED_PROTO'], 10 ) ) : '';
+		$req   = array(
+			'host'    => isset( $_SERVER['HTTP_HOST'] ) ? preg_replace( '/[^A-Za-z0-9.\-:]/', '', $text( $_SERVER['HTTP_HOST'], 255 ) ) : '',
+			'uri'     => isset( $_SERVER['REQUEST_URI'] ) ? $text( $_SERVER['REQUEST_URI'] ) : '/',
+			'https'   => ( '' !== $https && 'off' !== $https ) || 'https' === $proto || ( isset( $_SERVER['SERVER_PORT'] ) && 443 === (int) $_SERVER['SERVER_PORT'] ),
+			'method'  => isset( $_SERVER['REQUEST_METHOD'] ) ? preg_replace( '/[^A-Z]/', '', strtoupper( $text( $_SERVER['REQUEST_METHOD'], 10 ) ) ) : 'GET',
+			'cookies' => $cookies,
+			'ua'      => isset( $_SERVER['HTTP_USER_AGENT'] ) ? $text( $_SERVER['HTTP_USER_AGENT'], 512 ) : '',
 		);
 		// phpcs:enable
+		return $req;
 	}
 }

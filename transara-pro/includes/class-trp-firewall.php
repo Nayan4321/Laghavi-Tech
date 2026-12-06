@@ -253,7 +253,32 @@ class TRP_Firewall {
 	}
 
 	/**
-	 * Whether XML-RPC is turned off. Requests to xmlrpc.php are then refused before WordPress answers them.
+	 * Turn XML-RPC off when the switch is on: requests to xmlrpc.php are refused before WordPress
+	 * answers them, and the pingback header and RSD link are removed.
+	 */
+	public static function xmlrpc_setup() {
+		if ( ! self::xmlrpc_off() ) {
+			return;
+		}
+		add_filter( 'xmlrpc_enabled', '__return_false' );
+		add_filter( 'xmlrpc_methods', '__return_empty_array' );
+		add_filter( 'wp_headers', array( __CLASS__, 'no_pingback_header' ) );
+		remove_action( 'wp_head', 'rsd_link' );
+	}
+
+	/**
+	 * No X-Pingback header while XML-RPC is off.
+	 *
+	 * @param array $headers Headers.
+	 * @return array
+	 */
+	public static function no_pingback_header( $headers ) {
+		unset( $headers['X-Pingback'] );
+		return $headers;
+	}
+
+	/**
+	 * Whether XML-RPC is turned off (answers XML-RPC requests with 403 when it is).
 	 *
 	 * @return bool
 	 */
@@ -534,7 +559,7 @@ class TRP_Firewall {
 	 */
 	public static function init() {
 		add_filter( 'transara_schema', array( __CLASS__, 'xmlrpc_field' ) );
-		add_filter( 'transara_disable_xmlrpc', array( __CLASS__, 'xmlrpc_off' ) );
+		add_action( 'init', array( __CLASS__, 'xmlrpc_setup' ), 1 );
 		// Settings are read on init, after every Pro module has added its fields (before sitemaps start at init 10).
 		add_action( 'init', array( __CLASS__, 'author_archives' ), 1 );
 		add_action( 'template_redirect', array( __CLASS__, 'not_found' ), 1 );

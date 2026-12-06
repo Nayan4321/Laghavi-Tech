@@ -51,9 +51,9 @@ class Transara_Pagespeed {
 					'description' => __( 'Scores and Core Web Vitals from Google PageSpeed Insights, kept as history so you see the effect of every change.', 'transara' ),
 					'fields'      => array(
 						'psi_schedule' => array(
-							'type'    => 'select',
-							'label'   => __( 'Test automatically', 'transara' ),
-							'options' => array(
+							'type'        => 'select',
+							'label'       => __( 'Test automatically', 'transara' ),
+							'options'     => array(
 								'off'    => __( 'No', 'transara' ),
 								'daily'  => __( 'Every day', 'transara' ),
 								'weekly' => __( 'Every week', 'transara' ),

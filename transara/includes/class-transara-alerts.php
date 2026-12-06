@@ -151,9 +151,9 @@ class Transara_Alerts {
 		if ( ! $emails ) {
 			$emails = array( get_option( 'admin_email' ) );
 		}
-		$body  = implode( "\n", $alert['lines'] ) . "\n\n" . sprintf( /* translators: %s: link */ __( 'Monitoring: %s', 'transara' ), admin_url( 'admin.php?page=transara-monitoring' ) ) . "\n-- \n" . __( 'Sent by Transara', 'transara' );
-		$sent  = wp_mail( $emails, '[Transara] ' . $alert['subject'], $body ) || $sent;
-		$hook  = esc_url_raw( (string) Transara_Settings::get( 'alert_webhook' ) );
+		$body = implode( "\n", $alert['lines'] ) . "\n\n" . sprintf( /* translators: %s: link */ __( 'Monitoring: %s', 'transara' ), admin_url( 'admin.php?page=transara-monitoring' ) ) . "\n-- \n" . __( 'Sent by Transara', 'transara' );
+		$sent = wp_mail( $emails, '[Transara] ' . $alert['subject'], $body ) || $sent;
+		$hook = esc_url_raw( (string) Transara_Settings::get( 'alert_webhook' ) );
 		if ( '' !== $hook ) {
 			$text = $alert['subject'] . "\n" . implode( "\n", array_slice( $alert['lines'], 1 ) );
 			if ( false !== strpos( $hook, 'hooks.slack.com' ) ) {

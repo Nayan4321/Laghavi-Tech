@@ -46,7 +46,19 @@ class Transara_Monitoring_Admin {
 	 * @return string
 	 */
 	public static function view_url( $view, $id = 0 ) {
-		return wp_nonce_url( add_query_arg( array_filter( array( 'page' => self::PAGE, 'view' => $view, 'id' => $id ) ), admin_url( 'admin.php' ) ), 'transara_view' );
+		return wp_nonce_url(
+			add_query_arg(
+				array_filter(
+					array(
+						'page' => self::PAGE,
+						'view' => $view,
+						'id'   => $id,
+					)
+				),
+				admin_url( 'admin.php' )
+			),
+			'transara_view'
+		);
 	}
 
 	/**
@@ -279,7 +291,12 @@ class Transara_Monitoring_Admin {
 		echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=' . self::PAGE ) ) . '">← ' . esc_html__( 'All monitors', 'transara' ) . '</a></p>';
 		echo '<section class="transara-card"><h2>' . esc_html( $m->name ) . ' ' . self::pill( $m ) . ' <a class="page-title-action" href="' . esc_url( self::view_url( 'edit', $m->id ) ) . '">' . esc_html__( 'Edit', 'transara' ) . '</a></h2><p class="transara-card__lead">' . esc_html( Transara_Monitors::types()[ $m->type ] . ( '' !== $m->target ? ' · ' . $m->target : '' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in pill().
 		echo '<div class="transara-grid">';
-		foreach ( array( __( 'Last 24 hours', 'transara' ) => DAY_IN_SECONDS, __( 'Last 7 days', 'transara' ) => 7 * DAY_IN_SECONDS, __( 'Last 30 days', 'transara' ) => 30 * DAY_IN_SECONDS, __( 'Last 90 days', 'transara' ) => 90 * DAY_IN_SECONDS ) as $label => $secs ) {
+		foreach ( array(
+			__( 'Last 24 hours', 'transara' ) => DAY_IN_SECONDS,
+			__( 'Last 7 days', 'transara' )   => 7 * DAY_IN_SECONDS,
+			__( 'Last 30 days', 'transara' )  => 30 * DAY_IN_SECONDS,
+			__( 'Last 90 days', 'transara' )  => 90 * DAY_IN_SECONDS,
+		) as $label => $secs ) {
 			$u = Transara_Monitors::uptime( $m->id, time() - $secs );
 			echo '<div class="transara-stat"><p class="description">' . esc_html( $label ) . '</p><p class="transara-big">' . esc_html( self::pct( $u['uptime'] ) ) . '</p><p class="description">' . esc_html( $u['avg_ms'] ? sprintf( /* translators: %s: milliseconds */ __( '%s ms average', 'transara' ), number_format_i18n( $u['avg_ms'] ) ) : '' ) . '</p></div>';
 		}
@@ -303,9 +320,17 @@ class Transara_Monitoring_Admin {
 		}
 		$w    = 900;
 		$h    = 160;
-		$max  = max( 100, max( array_map( static function ( $r ) {
-			return (int) $r->ms;
-		}, $rows ) ) );
+		$max  = max(
+			100,
+			max(
+				array_map(
+					static function ( $r ) {
+						return (int) $r->ms;
+					},
+					$rows
+				)
+			)
+		);
 		$t0   = (int) $rows[0]->time;
 		$span = max( 1, (int) end( $rows )->time - $t0 );
 		$pts  = array();
@@ -361,8 +386,8 @@ class Transara_Monitoring_Admin {
 		} else {
 			echo '<p class="transara-big ' . ( $down ? 'is-bad' : 'is-ok' ) . '">' . esc_html( $down ? sprintf( /* translators: %d: number */ _n( '%d down', '%d down', $down, 'transara' ), $down ) : __( 'All up', 'transara' ) ) . '</p><p>' . esc_html( sprintf( /* translators: %d: number */ _n( '%d monitor', '%d monitors', count( $monitors ), 'transara' ), count( $monitors ) ) ) . '</p>';
 		}
-		$h    = Transara_Health::results();
-		$bad  = 0;
+		$h   = Transara_Health::results();
+		$bad = 0;
 		foreach ( $h['results'] as $r ) {
 			$bad += 'bad' === $r[0] ? 1 : 0;
 		}

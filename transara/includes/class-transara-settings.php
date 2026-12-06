@@ -59,9 +59,9 @@ class Transara_Settings {
 						'description' => __( 'Pages are saved as ready HTML files and sent without running WordPress again. Pages change automatically when you edit content.', 'transara' ),
 						'fields'      => array(
 							'cache_enabled'        => array(
-								'type'        => 'checkbox',
-								'label'       => __( 'Turn on the page cache', 'transara' ),
-								'default'     => 1,
+								'type'    => 'checkbox',
+								'label'   => __( 'Turn on the page cache', 'transara' ),
+								'default' => 1,
 							),
 							'cache_mobile'         => array(
 								'type'        => 'checkbox',
@@ -76,12 +76,12 @@ class Transara_Settings {
 								'default'     => 0,
 							),
 							'cache_lifespan'       => array(
-								'type'        => 'number',
-								'label'       => __( 'Clear cached pages after', 'transara' ),
-								'unit'        => __( 'hours (0 = never)', 'transara' ),
-								'min'         => 0,
-								'max'         => 8760,
-								'default'     => 10,
+								'type'    => 'number',
+								'label'   => __( 'Clear cached pages after', 'transara' ),
+								'unit'    => __( 'hours (0 = never)', 'transara' ),
+								'min'     => 0,
+								'max'     => 8760,
+								'default' => 10,
 							),
 							'cache_reject_uri'     => array(
 								'type'        => 'lines',
@@ -126,24 +126,24 @@ class Transara_Settings {
 								'default'     => 1,
 							),
 							'preload_sitemaps' => array(
-								'type'        => 'lines',
-								'label'       => __( 'Other sitemaps', 'transara' ),
-								'default'     => array(),
+								'type'    => 'lines',
+								'label'   => __( 'Other sitemaps', 'transara' ),
+								'default' => array(),
 							),
 							'preload_exclude'  => array(
-								'type'        => 'lines',
-								'label'       => __( 'Don\'t preload these pages', 'transara' ),
-								'default'     => array(),
+								'type'    => 'lines',
+								'label'   => __( 'Don\'t preload these pages', 'transara' ),
+								'default' => array(),
 							),
 							'link_preload'     => array(
-								'type'        => 'select',
-								'label'       => __( 'Load the next page early', 'transara' ),
-								'options'     => array(
+								'type'    => 'select',
+								'label'   => __( 'Load the next page early', 'transara' ),
+								'options' => array(
 									'off'       => __( 'Off', 'transara' ),
 									'prefetch'  => __( 'Download it when a visitor points at a link', 'transara' ),
 									'prerender' => __( 'Fully prepare it when a visitor points at a link (fastest)', 'transara' ),
 								),
-								'default'     => 'prefetch',
+								'default' => 'prefetch',
 							),
 						),
 					),
@@ -298,9 +298,17 @@ class Transara_Settings {
 				return isset( $field['options'][ $raw ] ) ? $raw : $field['default'];
 			case 'lines':
 				$lines = preg_split( '/\r\n|\r|\n/', is_string( $raw ) ? $raw : '' );
-				return array_values( array_filter( array_map( static function ( $l ) {
-					return trim( sanitize_text_field( $l ) );
-				}, $lines ), 'strlen' ) );
+				return array_values(
+					array_filter(
+						array_map(
+							static function ( $l ) {
+								return trim( sanitize_text_field( $l ) );
+							},
+							$lines
+						),
+						'strlen'
+					)
+				);
 			case 'secret':
 			case 'text':
 			default:

@@ -4,7 +4,7 @@ Tags: firewall, malware, backups, monitoring, performance
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,9 @@ Added to Transara's hourly health checks and alerted like them:
 * Real visitor speed, the slow plugin finder and the object cache send nothing outside your own server.
 
 == Changelog ==
+
+= 1.1.1 =
+* Lazy loading of iframes and turning off XML-RPC now run fully inside Transara Pro (needs Transara 1.1.1 or later; update both).
 
 = 1.1.0 =
 * New: script manager, real visitor speed, slow plugin finder, AVIF images and compression, Redis and Memcached object cache, tracking scripts hosted locally, lazy loading of iframes and videos.

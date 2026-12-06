@@ -58,11 +58,46 @@ class Transara_Security_Admin {
 		}
 		$slug = (string) SARALOPA_Settings::get( 'login_slug' );
 		return array(
-			__( 'Limit login attempts', 'transara' )    => (bool) SARALOPA_Settings::get( 'limit_logins' ),
+			__( 'Limit login attempts', 'transara' )       => (bool) SARALOPA_Settings::get( 'limit_logins' ),
 			__( 'Security question on login', 'transara' ) => (bool) SARALOPA_Settings::get( 'captcha_login' ),
 			/* translators: %s: login address */
 			( '' !== $slug ? sprintf( __( 'Custom login address: /%s', 'transara' ), $slug ) : __( 'Custom login address', 'transara' ) ) => '' !== $slug,
 		);
+	}
+
+	/**
+	 * Another active plugin that protects the log-in page, if any (its name).
+	 *
+	 * @return string
+	 */
+	public static function other_login_protection() {
+		$known  = array(
+			'wordfence/wordfence.php'                                         => 'Wordfence',
+			'limit-login-attempts-reloaded/limit-login-attempts-reloaded.php' => 'Limit Login Attempts Reloaded',
+			'loginizer/loginizer.php'                                         => 'Loginizer',
+			'better-wp-security/better-wp-security.php'                       => 'Solid Security',
+			'all-in-one-wp-security-and-firewall/wp-security.php'             => 'All-In-One Security',
+			'wp-simple-firewall/icwp-wpsf.php'                                => 'Shield Security',
+			'wp-cerber/wp-cerber.php'                                         => 'WP Cerber',
+			'wps-limit-login/wps-limit-login.php'                             => 'WPS Limit Login',
+			'login-lockdown/loginlockdown.php'                                => 'Login Lockdown',
+			'jetpack-protect/jetpack-protect.php'                             => 'Jetpack Protect',
+		);
+		$active = (array) get_option( 'active_plugins', array() );
+		if ( is_multisite() ) {
+			$active = array_merge( $active, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+		}
+		foreach ( $known as $file => $name ) {
+			if ( in_array( $file, $active, true ) ) {
+				return $name;
+			}
+		}
+		/**
+		 * Name of another plugin that protects the log-in page ('' = none).
+		 *
+		 * @param string $name Plugin name.
+		 */
+		return (string) apply_filters( 'transara_login_protection', '' );
 	}
 
 	/**
@@ -76,6 +111,12 @@ class Transara_Security_Admin {
 				echo '<tr><td>' . esc_html( $label ) . '</td><td><span class="transara-pill ' . ( $on ? 'is-ok' : 'is-warn' ) . '">' . esc_html( $on ? __( 'On', 'transara' ) : __( 'Off', 'transara' ) ) . '</span></td></tr>';
 			}
 			echo '</tbody></table><p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=sarala-login-page' ) ) . '">' . esc_html__( 'Change in Sarala', 'transara' ) . '</a> <span class="description">' . esc_html__( 'Sarala Login Page Pro adds CAPTCHA (Turnstile, reCAPTCHA, hCaptcha), a login page designer and more sign-in providers.', 'transara' ) . '</span></p></section>';
+			return;
+		}
+		$other = self::other_login_protection();
+		if ( '' !== $other ) {
+			/* translators: %s: plugin name */
+			echo '<p class="transara-card__lead">' . esc_html( sprintf( __( 'Handled by %s.', 'transara' ), $other ) ) . '</p></section>';
 			return;
 		}
 		echo '<p class="transara-card__lead">' . esc_html__( 'Login protection is off. Sarala Login Page (free, by the makers of Transara) limits login attempts, adds a security question, moves the login page to your own address, adds social log-ins and can make passwords expire. Transara then shows its status here and logs its lockouts.', 'transara' ) . '</p><p>';
@@ -109,9 +150,9 @@ class Transara_Security_Admin {
 			$score    -= $points;
 			$reasons[] = array( $points, $why );
 		};
-		$scan = Transara_Scanner::state();
-		$high = 0;
-		$vuln = 0;
+		$scan    = Transara_Scanner::state();
+		$high    = 0;
+		$vuln    = 0;
 		foreach ( $scan['findings'] as $f ) {
 			if ( 'vuln' === $f['type'] ) {
 				++$vuln;
@@ -130,8 +171,8 @@ class Transara_Security_Admin {
 			/* translators: %d: number */
 			$take( min( 30, 10 * $vuln ), sprintf( _n( '%d known vulnerability in your versions.', '%d known vulnerabilities in your versions.', $vuln, 'transara' ), $vuln ) );
 		}
-		if ( ! self::sarala_active() ) {
-			$take( 15, __( 'Login protection is off (install Sarala Login Page).', 'transara' ) );
+		if ( ! self::sarala_active() && '' === self::other_login_protection() ) {
+			$take( 15, __( 'Login protection is off (no plugin limits login attempts).', 'transara' ) );
 		} elseif ( ! SARALOPA_Settings::get( 'limit_logins' ) ) {
 			$take( 10, __( 'Limit login attempts is off in Sarala.', 'transara' ) );
 		}
@@ -295,11 +336,25 @@ class Transara_Security_Admin {
 		if ( $pages > 1 ) {
 			echo '<p>';
 			if ( $page > 1 ) {
-				echo '<a class="button" href="' . esc_url( $link( array( 'log' => $page - 1, 'event' => $event ) ) ) . '">← ' . esc_html__( 'Newer', 'transara' ) . '</a> ';
+				echo '<a class="button" href="' . esc_url(
+					$link(
+						array(
+							'log'   => $page - 1,
+							'event' => $event,
+						)
+					)
+				) . '">← ' . esc_html__( 'Newer', 'transara' ) . '</a> ';
 			}
 			echo '<span class="description">' . esc_html( sprintf( /* translators: 1: page, 2: pages */ __( 'Page %1$d of %2$d', 'transara' ), $page, $pages ) ) . '</span>';
 			if ( $page < $pages ) {
-				echo ' <a class="button" href="' . esc_url( $link( array( 'log' => $page + 1, 'event' => $event ) ) ) . '">' . esc_html__( 'Older', 'transara' ) . ' →</a>';
+				echo ' <a class="button" href="' . esc_url(
+					$link(
+						array(
+							'log'   => $page + 1,
+							'event' => $event,
+						)
+					)
+				) . '">' . esc_html__( 'Older', 'transara' ) . ' →</a>';
 			}
 			echo '</p>';
 		}

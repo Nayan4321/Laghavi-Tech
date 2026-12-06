@@ -1,6 +1,6 @@
 <?php
 /**
- * Images and videos: lazy loading for images and iframes, YouTube previews that load the player on
+ * Images and videos: lazy loading for images, YouTube previews that load the player on
  * click, missing width and height added, and the main image of the page loaded first.
  *
  * @package Transara
@@ -37,26 +37,26 @@ class Transara_Media {
 					'title'       => __( 'Images and videos', 'transara' ),
 					'description' => __( 'Load images and videos only when they come into view, keep the layout from jumping, and show the main image first.', 'transara' ),
 					'fields'      => array(
-						'lazy_images'     => array(
+						'lazy_images'      => array(
 							'type'    => 'checkbox',
 							'label'   => __( 'Lazy load images', 'transara' ),
 							'default' => 1,
 						),
-						'lazy_skip'       => array(
-							'type'        => 'number',
-							'label'       => __( 'Load the first images at once', 'transara' ),
-							'unit'        => __( 'images (the top of the page)', 'transara' ),
-							'min'         => 0,
-							'max'         => 20,
-							'default'     => 2,
+						'lazy_skip'        => array(
+							'type'    => 'number',
+							'label'   => __( 'Load the first images at once', 'transara' ),
+							'unit'    => __( 'images (the top of the page)', 'transara' ),
+							'min'     => 0,
+							'max'     => 20,
+							'default' => 2,
 						),
-						'youtube_preview' => array(
+						'youtube_preview'  => array(
 							'type'        => 'checkbox',
 							'label'       => __( 'Show a YouTube preview image until the visitor clicks play', 'transara' ),
 							'description' => __( 'The YouTube player (about 1 MB) loads only when a visitor wants to watch.', 'transara' ),
 							'default'     => 0,
 						),
-						'lazy_exclude'    => array(
+						'lazy_exclude'     => array(
 							'type'        => 'lines',
 							'label'       => __( 'Never lazy load', 'transara' ),
 							'description' => __( 'Part of an image address or class name, one per line, for example logo or hero.', 'transara' ),
@@ -68,7 +68,7 @@ class Transara_Media {
 							'description' => __( 'Stops the page from jumping while images load (better CLS).', 'transara' ),
 							'default'     => 1,
 						),
-						'lcp_preload'     => array(
+						'lcp_preload'      => array(
 							'type'        => 'checkbox',
 							'label'       => __( 'Load the main image first', 'transara' ),
 							'description' => __( 'The first large image of the page is preloaded with high priority (better LCP).', 'transara' ),
@@ -107,13 +107,11 @@ class Transara_Media {
 	 * @return string
 	 */
 	public static function process( $html ) {
-		$lazy    = Transara_Settings::on( 'lazy_images' );
-		// Lazy loading of iframes and videos is a Transara Pro feature; Pro turns it on with this filter.
-		$iframes = (bool) apply_filters( 'transara_lazy_iframes', false );
+		$lazy = Transara_Settings::on( 'lazy_images' );
 		$yt      = Transara_Settings::on( 'youtube_preview' );
 		$dims    = Transara_Settings::on( 'image_dimensions' );
 		$lcp     = Transara_Settings::on( 'lcp_preload' );
-		if ( ! $lazy && ! $iframes && ! $yt && ! $dims && ! $lcp ) {
+		if ( ! $lazy && ! $yt && ! $dims && ! $lcp ) {
 			return $html;
 		}
 		$body = stripos( $html, '<body' );
@@ -173,20 +171,17 @@ class Transara_Media {
 			$content
 		);
 
-		if ( $iframes || $yt ) {
+		if ( $yt ) {
 			$content = (string) preg_replace_callback(
 				'#<iframe\b[^>]*>\s*</iframe>#i',
-				static function ( $m ) use ( $iframes, $yt, $exclude ) {
+				static function ( $m ) use ( $exclude ) {
 					$tag = $m[0];
 					$src = (string) Transara_Html::attr( $tag, 'src' );
 					if ( '' === $src || Transara_Html::matches( $tag, array_merge( array( 'no-lazy', 'skip-lazy' ), $exclude ) ) ) {
 						return $tag;
 					}
-					if ( $yt && preg_match( '#(?:youtube(?:-nocookie)?\.com/embed/)([A-Za-z0-9_\-]{11})#', $src, $v ) ) {
+					if ( preg_match( '#(?:youtube(?:-nocookie)?\.com/embed/)([A-Za-z0-9_\-]{11})#', $src, $v ) ) {
 						return self::youtube( $tag, $src, $v[1] );
-					}
-					if ( $iframes && ! Transara_Html::has( $tag, 'loading' ) ) {
-						$tag = Transara_Html::set( $tag, 'loading', 'lazy' );
 					}
 					return $tag;
 				},

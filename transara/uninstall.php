@@ -34,8 +34,8 @@ function transara_uninstall_site() {
 	foreach ( array( 'monitors', 'checks', 'incidents', 'activity' ) as $table ) {
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'transara_' . $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Removing our own tables.
 	}
-	$like = $wpdb->esc_like( 'transara_' ) . '%';
-	$tlike = $wpdb->esc_like( '_transient_transara_' ) . '%';
+	$like   = $wpdb->esc_like( 'transara_' ) . '%';
+	$tlike  = $wpdb->esc_like( '_transient_transara_' ) . '%';
 	$tolike = $wpdb->esc_like( '_transient_timeout_transara_' ) . '%';
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s", $like, $tlike, $tolike ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Removing our own options and transients.
 	wp_cache_flush();

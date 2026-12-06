@@ -207,7 +207,7 @@ class Transara_Fonts {
 			$fs->move( $tmp, $dir . '/' . $key . '/' . $name, true );
 			$css = str_replace( $remote, $name, $css );
 		}
-		$fs->put_contents( $dir . '/' . $key . '/fonts.css', "/* Google Fonts copied by Transara from " . esc_url_raw( $href ) . " */\n" . $css );
+		$fs->put_contents( $dir . '/' . $key . '/fonts.css', '/* Google Fonts copied by Transara from ' . esc_url_raw( $href ) . " */\n" . $css );
 		$map[ $key ] = $href;
 		update_option( self::MAP, $map, false );
 		return $url . '/' . $key . '/fonts.css';

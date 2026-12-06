@@ -303,8 +303,8 @@ class Transara_Monitors {
 			return;
 		}
 		set_transient( $lock, 1, 55 );
-		$now  = time();
-		$due  = array();
+		$now = time();
+		$due = array();
 		foreach ( self::all() as $m ) {
 			if ( ! $m->paused && ( $force || $m->last_check + $m->check_every * MINUTE_IN_SECONDS - 20 <= $now ) ) {
 				$due[] = $m;
@@ -467,9 +467,9 @@ class Transara_Monitors {
 	 * @return array ok, code (days left), ms, message.
 	 */
 	private static function check_ssl( $m ) {
-		$host = preg_replace( '/:\d+$/', '', $m->target );
-		$port = preg_match( '/:(\d+)$/', $m->target, $p ) ? (int) $p[1] : 443;
-		$ctx  = stream_context_create(
+		$host  = preg_replace( '/:\d+$/', '', $m->target );
+		$port  = preg_match( '/:(\d+)$/', $m->target, $p ) ? (int) $p[1] : 443;
+		$ctx   = stream_context_create(
 			array(
 				'ssl' => array(
 					'capture_peer_cert' => true,

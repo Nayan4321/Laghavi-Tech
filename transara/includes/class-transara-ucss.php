@@ -436,7 +436,11 @@ class Transara_Ucss {
 	 * @return string
 	 */
 	private static function family( $name ) {
-		foreach ( array( 'wp-block-' => 1, 'elementor-widget-' => 1, 'elementor-' => 1 ) as $prefix => $words ) {
+		foreach ( array(
+			'wp-block-'         => 1,
+			'elementor-widget-' => 1,
+			'elementor-'        => 1,
+		) as $prefix => $words ) {
 			if ( 0 === strpos( $name, $prefix ) ) {
 				$rest = explode( '__', substr( $name, strlen( $prefix ) ) );
 				$rest = explode( '-', $rest[0] );
@@ -462,7 +466,7 @@ class Transara_Ucss {
 		$out           = '';
 		$total         = 0;
 		foreach ( $sheets as $info ) {
-			$css = (string) $fs->get_contents( $info['path'] );
+			$css    = (string) $fs->get_contents( $info['path'] );
 			$total += strlen( $css );
 			if ( $total > 5 * MB_IN_BYTES ) {
 				throw new Exception( 'Too much CSS.' );
@@ -703,7 +707,7 @@ class Transara_Ucss {
 		if ( isset( self::$memo[ $selector ] ) ) {
 			return self::$memo[ $selector ];
 		}
-		$result                    = self::check( $selector );
+		$result                  = self::check( $selector );
 		self::$memo[ $selector ] = $result;
 		return $result;
 	}
@@ -732,8 +736,8 @@ class Transara_Ucss {
 		if ( '' === trim( $s ) ) {
 			return true;
 		}
-		$names   = 0;
-		$found   = 0;
+		$names = 0;
+		$found = 0;
 		if ( preg_match_all( '/([.#])(-?[_a-zA-Z\x80-\xff][\w\x80-\xff\-]*)/', $s, $m, PREG_SET_ORDER ) ) {
 			foreach ( $m as $part ) {
 				++$names;

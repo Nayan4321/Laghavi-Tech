@@ -68,9 +68,9 @@ class Transara_Cdn {
 							'default' => 'all',
 						),
 						'cdn_exclude'   => array(
-							'type'        => 'lines',
-							'label'       => __( 'Files not to serve from the CDN', 'transara' ),
-							'default'     => array(),
+							'type'    => 'lines',
+							'label'   => __( 'Files not to serve from the CDN', 'transara' ),
+							'default' => array(),
 						),
 						'cf_token'      => array(
 							'type'        => 'secret',

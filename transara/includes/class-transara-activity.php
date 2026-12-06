@@ -59,12 +59,12 @@ class Transara_Activity {
 				'activity' => array(
 					'title'  => __( 'Activity log', 'transara' ),
 					'fields' => array(
-						'activity_on'   => array(
+						'activity_on'     => array(
 							'type'    => 'checkbox',
 							'label'   => __( 'Keep an activity log', 'transara' ),
 							'default' => 1,
 						),
-						'activity_days' => array(
+						'activity_days'   => array(
 							'type'    => 'number',
 							'label'   => __( 'Keep entries for', 'transara' ),
 							'unit'    => __( 'days', 'transara' ),

@@ -48,15 +48,15 @@ class Transara_Admin {
 	 */
 	public static function pages() {
 		$pages = array(
-			self::SLUG               => array( __( 'Dashboard', 'transara' ), array( __CLASS__, 'page_dashboard' ) ),
-			self::SLUG . '-speed'    => array( __( 'Speed', 'transara' ), array( __CLASS__, 'page_speed' ) ),
+			self::SLUG            => array( __( 'Dashboard', 'transara' ), array( __CLASS__, 'page_dashboard' ) ),
+			self::SLUG . '-speed' => array( __( 'Speed', 'transara' ), array( __CLASS__, 'page_speed' ) ),
 		);
 		/**
 		 * Admin pages (monitoring, security…).
 		 *
 		 * @param array $pages slug => [ title, callback ].
 		 */
-		$pages                        = (array) apply_filters( 'transara_admin_pages', $pages );
+		$pages                          = (array) apply_filters( 'transara_admin_pages', $pages );
 		$pages[ self::SLUG . '-tools' ] = array( __( 'Tools', 'transara' ), array( __CLASS__, 'page_tools' ) );
 		return $pages;
 	}
@@ -250,6 +250,26 @@ class Transara_Admin {
 	}
 
 	/**
+	 * Sanitize the posted settings form as soon as it is read: keys with sanitize_key(), values with
+	 * invalid UTF-8 and all tags removed (line breaks kept for list fields). Nested arrays are dropped,
+	 * no setting takes one. Each value is then validated against its field type in save().
+	 *
+	 * @param array $raw Unslashed form values.
+	 * @return array
+	 */
+	private static function read_form( $raw ) {
+		$out = array();
+		foreach ( (array) $raw as $key => $value ) {
+			$key = sanitize_key( $key );
+			if ( '' === $key || is_array( $value ) || is_object( $value ) ) {
+				continue;
+			}
+			$out[ $key ] = wp_strip_all_tags( wp_check_invalid_utf8( (string) $value ) );
+		}
+		return $out;
+	}
+
+	/**
 	 * Save a settings tab.
 	 */
 	public static function save() {
@@ -259,7 +279,7 @@ class Transara_Admin {
 		}
 		$tab    = isset( $_POST['tab'] ) ? sanitize_key( wp_unslash( $_POST['tab'] ) ) : '';
 		$schema = Transara_Settings::schema();
-		$posted = isset( $_POST['transara'] ) && is_array( $_POST['transara'] ) ? wp_unslash( $_POST['transara'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value cleaned by its field type below.
+		$posted = isset( $_POST['transara'] ) && is_array( $_POST['transara'] ) ? self::read_form( wp_unslash( $_POST['transara'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in read_form(), then validated per field type below.
 		if ( empty( $schema[ $tab ] ) ) {
 			self::back();
 		}
