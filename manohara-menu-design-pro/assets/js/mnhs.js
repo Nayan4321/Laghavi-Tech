@@ -54,6 +54,22 @@
 					var open = li.classList.toggle( 'is-sub-open' );
 					b.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
 				} );
+				// In the phone menu the whole item opens and closes its sub-menu; the arrow only shows
+				// there is one. An item that links to a page opens on the first tap, the next tap follows it.
+				if ( a ) {
+					a.addEventListener( 'click', function ( e ) {
+						if ( ! nav.classList.contains( 'is-panel' ) && ! header.classList.contains( 'mnhs-compact' ) ) {
+							return;
+						}
+						var href = a.getAttribute( 'href' ) || '';
+						if ( '' !== href && '#' !== href && li.classList.contains( 'is-sub-open' ) ) {
+							return;
+						}
+						e.preventDefault();
+						e.stopImmediatePropagation();
+						b.click();
+					}, true );
+				}
 			} );
 		}
 

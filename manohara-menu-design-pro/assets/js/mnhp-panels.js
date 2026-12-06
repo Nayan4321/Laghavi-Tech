@@ -40,10 +40,16 @@
 		return mq.matches;
 	}
 
+	function bodyOf( panel ) {
+		return panel.querySelector( ':scope > .mnhp-panel-body' ) || panel;
+	}
 	function reset( panel ) {
 		[ 'position', 'top', 'left', 'width', 'maxHeight', 'overflowY' ].forEach( function ( k ) {
 			panel.style[ k ] = '';
 		} );
+		var body = bodyOf( panel );
+		body.style.maxHeight = '';
+		body.style.overflowY = '';
 	}
 
 	// Desktop: fixed under the header, as wide as the mega menu's setting, inside the screen.
@@ -84,8 +90,11 @@
 		panel.style.top = top + 'px';
 		panel.style.left = left + 'px';
 		panel.style.width = width + 'px';
-		panel.style.maxHeight = Math.max( 200, window.innerHeight - top - 12 ) + 'px';
-		panel.style.overflowY = 'auto';
+		// The scroll sits on the panel's body: on the panel itself it would cut off the hover bridge
+		// above it, and the panel would close while the pointer crosses the gap under the header.
+		var body = bodyOf( panel );
+		body.style.maxHeight = Math.max( 200, window.innerHeight - top - 12 ) + 'px';
+		body.style.overflowY = 'auto';
 		panel.style.setProperty( '--mnhp-bridge', Math.max( 0, top - item.bottom ) + 2 + 'px' );
 		// A transformed header makes "fixed" relative to it: correct by the difference.
 		var anim = panel.style.animation;
@@ -158,7 +167,7 @@
 			if ( canHover && ! isMobile() ) {
 				later( li, function () {
 					close( li );
-				}, 260 );
+				}, 350 );
 			}
 		} );
 		li.addEventListener( 'focusin', function () {

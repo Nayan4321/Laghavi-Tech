@@ -4,7 +4,7 @@ Tags: mega menu, header footer, navigation, sticky header, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,10 @@ Works with Vacanam Language Switcher, Polylang, WPML and TranslatePress, and wit
 The license key is checked with Laghavi Digital's license server at laghavi.site, when you activate it and once a day, to switch Pro features on and to offer updates. Sent: the license key, this site's address and the plugin name. Nothing about your visitors is sent. You can remove sites from My Account › Licenses on laghavi.site.
 
 == Changelog ==
+
+= 1.2.5 =
+* Fix: Desktop mega menus no longer close while the pointer moves from the menu item down to the panel across the gap under the header, so links in the panel can be clicked.
+* Change: In the header sets' phone menu, tapping an item opens and closes its sub-menu or mega menu; the arrow only shows that there is one. An item that links to a page opens on the first tap and goes to the page on the next.
 
 = 1.2.4 =
 * New: Header & Footer › 5. Header › "Menu text and spacing": menu text size, weight, capitals, space between items and header height. No more custom CSS to resize the menu.
