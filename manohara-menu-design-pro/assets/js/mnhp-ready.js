@@ -92,7 +92,9 @@
 		}
 		veil.classList.toggle( 'is-blur', open.classList.contains( 'mnhr-minimal' ) );
 		veil.classList.toggle( 'is-dim', open.classList.contains( 'mnhr-editorial' ) );
-		veil.style.top = Math.max( 0, open.getBoundingClientRect().top ) + 'px';
+		// The veil starts under the open menu: on top of it, it would blur and block the menu itself.
+		var box = ( open.closest( '.mnhp-panel' ) || open ).getBoundingClientRect();
+		veil.style.top = Math.max( 0, Math.round( box.bottom ) ) + 'px';
 		veil.classList.add( 'is-on' );
 		// Menus close on a timer: look again while it is shown.
 		setTimeout( queue, 300 );

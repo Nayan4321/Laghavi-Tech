@@ -4,7 +4,7 @@ Tags: mega menu, header footer, navigation, sticky header, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.6
+Stable tag: 1.2.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,9 @@ Works with Vacanam Language Switcher, Polylang, WPML and TranslatePress, and wit
 The license key is checked with Laghavi Digital's license server at laghavi.site, when you activate it and once a day, to switch Pro features on and to offer updates. Sent: the license key, this site's address and the plugin name. Nothing about your visitors is sent. You can remove sites from My Account › Licenses on laghavi.site.
 
 == Changelog ==
+
+= 1.2.7 =
+* Fix: with the Minimal list design, the blur behind the menu covered the menu itself, so it looked gone and could not be clicked. The blur now starts under the menu.
 
 = 1.2.6 =
 * Fix: Desktop mega menus stay open while the pointer moves, at any speed or angle, from the menu item into the panel; they close once it has left both. Works on laptops with a touch screen, where a mouse click on an item now follows its link instead of only opening the panel.
