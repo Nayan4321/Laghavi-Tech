@@ -13,3 +13,8 @@ if ( is_array( $manohara_settings ) && ! empty( $manohara_settings['delete_data'
 	delete_option( 'manohara_settings' );
 }
 unset( $manohara_settings );
+
+// The review request and plugin suggestions: always removed.
+delete_option( 'manohara_installed' );
+delete_metadata( 'user', 0, 'manohara_review', '', true );
+delete_metadata( 'user', 0, 'manohara_dismissed_recommendations', '', true );

@@ -480,7 +480,14 @@ class Manohara_Admin {
 						</label>
 					<?php endforeach; ?>
 				</div>
-				<p class="mnh-more"><?php esc_html_e( 'More templates, icons and mega menus are coming in Manohara Menu Design Pro.', 'manohara-menu-design' ); ?></p>
+				<p class="mnh-more">
+					<?php if ( Manohara_Upgrade::has_pro() ) : ?>
+						<?php esc_html_e( 'Mega menus, icons and header sets are in Appearance › Mega Menus and Header & Footer.', 'manohara-menu-design' ); ?>
+					<?php else : ?>
+						<?php esc_html_e( 'Want animated mega menus, icons, badges and complete header and footer designs?', 'manohara-menu-design' ); ?>
+						<a href="<?php echo esc_url( admin_url( 'themes.php?page=' . Manohara_Upgrade::PAGE ) ); ?>"><?php esc_html_e( 'See Manohara Pro', 'manohara-menu-design' ); ?></a>
+					<?php endif; ?>
+				</p>
 
 				<h3><?php esc_html_e( 'Menu', 'manohara-menu-design' ); ?></h3>
 				<div class="mnh-field">

@@ -4,7 +4,7 @@ Tags: mobile menu, menu design, responsive menu, elementor menu, hamburger menu
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,11 @@ No. The plugin does not connect to any external service and does not load fonts 
 5. The list of designs, each with its design per device.
 
 == Changelog ==
+
+= 1.4.0 =
+* New: Appearance › Manohara Pro shows what Manohara Menu Design Pro adds, with a "Get Pro" link on the Plugins screen. Both are hidden when Pro is active.
+* New: a "More free plugins from Laghavi" box on the list of menu designs; each suggestion can be hidden.
+* New: after 3 days, a small card asks for a review on WordPress.org. "Maybe later" brings it back after 7 days; "I already did" hides it for good.
 
 = 1.3.0 =
 * New: Sticky header. Keep your theme's or page builder's header (or the Manohara header bar) at the top of the screen while visitors scroll, separately for desktop, tablet and phone (Appearance > Manohara Menu > Sticky header). Boxed and transparent headers stay in place, get a background while stuck and an optional soft shadow; headers your theme already keeps at the top are left alone.

@@ -1,0 +1,29 @@
+/* Manohara Menu Design – Upgrade to Pro screen */
+.manohara-pro { --manohara-line: #e2e4e9; --manohara-muted: #646970; --manohara-brand: #6d28d9; }
+.manohara-pro__hero { background: linear-gradient(135deg, #1a0b3b, #6d28d9); color: #fff; border-radius: 14px; padding: 32px 36px; margin: 16px 0 20px; }
+.manohara-pro__hero .manohara-pro__title { color: #fff; font-size: 30px; line-height: 1.2; margin: 10px 0 8px; padding: 0; font-weight: 700; }
+.manohara-pro__hero p { color: #e4dcfb; font-size: 15px; max-width: 760px; margin: 0 0 6px; }
+.manohara-pro__pill { display: inline-block; background: #f59e0b; color: #1b1203; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 4px 12px; }
+.manohara-pro__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px !important; }
+.manohara-pro__hero .button:not(.button-primary) { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
+.manohara-pro__features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.manohara-pro__feature, .manohara-pro__card { background: #fff; border: 1px solid var(--manohara-line); border-radius: 12px; padding: 18px; }
+.manohara-pro__card { margin-top: 20px; }
+.manohara-pro__card h2 { margin-top: 0; }
+.manohara-pro__feature .dashicons { width: 36px; height: 36px; font-size: 20px; line-height: 36px; text-align: center; border-radius: 9px; background: #f3e8ff; color: var(--manohara-brand); }
+.manohara-pro__feature h2 { font-size: 14px; margin: 12px 0 6px; }
+.manohara-pro__feature p, .manohara-pro__muted { margin: 0; color: var(--manohara-muted); }
+.manohara-pro__table td:first-child { width: 60%; }
+.manohara-pro__mark { text-align: center; color: var(--manohara-muted); }
+.manohara-pro__mark--pro { color: #16a34a; font-weight: 600; }
+.manohara-pro__h { font-size: 18px; margin: 26px 0 12px; }
+.manohara-pro__plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 960px; }
+.manohara-pro__plan { position: relative; background: #fff; border: 1px solid var(--manohara-line); border-radius: 12px; padding: 22px; text-align: center; }
+.manohara-pro__plan h3 { margin: 0 0 4px; font-size: 16px; }
+.manohara-pro__plan--pop { border: 2px solid var(--manohara-brand); }
+.manohara-pro__tag { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--manohara-brand); color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.manohara-pro__price { font-size: 32px; font-weight: 700; margin: 12px 0 14px; }
+.manohara-pro__price span { font-size: 14px; font-weight: 400; color: var(--manohara-muted); }
+.manohara-pro__fine { max-width: 960px; margin-top: 12px; }
+@media (max-width: 1200px) { .manohara-pro__features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 782px) { .manohara-pro__features, .manohara-pro__plans { grid-template-columns: 1fr; } .manohara-pro__hero { padding: 24px; } }
