@@ -125,3 +125,9 @@
 	.mtbp-rec-table tr:has(.matam-empty){padding-left:12px}
 	.mtbp-rec-actions{text-align:left;white-space:normal;padding-top:6px!important}
 }
+/* Authors screen on phones */
+.mtbp-assign,.mtbp-authors-wrap .matam-card--flush{overflow-x:auto}
+@media (max-width:600px){
+	.mtbp-assign .matam-table th:nth-child(5),.mtbp-assign .matam-table td:nth-child(5){display:none}
+	.mtbp-assign .matam-table td,.mtbp-assign .matam-table th{padding-left:6px;padding-right:6px}
+}
