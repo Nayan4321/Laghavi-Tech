@@ -16,7 +16,7 @@
  *   do_action( 'mtdp_comment_edited', $comment_id, $old_content )
  *   do_action( 'mtdp_user_blocked', $blocker_key, $blocked_key, $on )
  *   apply_filters( 'mtdp_discussion_enabled', $on, $post )   apply_filters( 'mtdp_comment_badges', $badges, $comment )
- *   apply_filters( 'mtdp_comment_actions', $actions, $comment )
+ *   apply_filters( 'mtdp_template', $file, $name )   apply_filters( 'mtdp_reaction_library', $reactions )   apply_filters( 'mtdp_profile_data', $data, $key )
  *   MTDP_Discussion::settings(), ::viewer_key(), ::author_key( $comment ), ::render_section( $post ), ::profile_url( $key )
  *
  * @package MatamDiscussionPro
