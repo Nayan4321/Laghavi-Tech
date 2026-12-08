@@ -79,8 +79,8 @@ class Matam_Activity {
 				'page'        => 1,
 			)
 		);
-		$where = array( '1=1' );
-		$vals  = array();
+		$where = array( 'id > %d' );
+		$vals  = array( 0 );
 		if ( '' !== $args['object_type'] ) {
 			$where[] = 'object_type = %s';
 			$vals[]  = $args['object_type'];
@@ -110,8 +110,8 @@ class Matam_Activity {
 		$sql   = implode( ' AND ', $where );
 		$per   = max( 1, min( 500, (int) $args['per_page'] ) );
 		$off   = ( max( 1, (int) $args['page'] ) - 1 ) * $per;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Own table; the WHERE parts are fixed strings with placeholders.
-		$total = (int) $wpdb->get_var( $vals ? $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE {$sql}", $vals ) : "SELECT COUNT(*) FROM {$table} WHERE {$sql}" );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Own table; the WHERE parts are fixed strings with placeholders.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE {$sql}", $vals ) );
 		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$sql} ORDER BY id DESC LIMIT %d OFFSET %d", array_merge( $vals, array( $per, $off ) ) ) );
 		// phpcs:enable
 		foreach ( (array) $rows as $r ) {
