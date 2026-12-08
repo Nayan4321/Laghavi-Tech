@@ -1,0 +1,158 @@
+/* Lekhana Blog Manager – article health: score rings, editor box, Dashboard, Health screen. */
+
+/* Score ring (works without admin.css, e.g. in the post editor). */
+.lekhana-ring{--v:0;--c:#12b76a;--s:42px;display:inline-grid;place-items:center;flex:none;width:var(--s);height:var(--s);border-radius:50%;background:conic-gradient(var(--c) calc(var(--v)*1%),#eaecf0 0);position:relative;font-weight:750;font-size:13px;color:#101828;font-variant-numeric:tabular-nums;vertical-align:middle}
+.lekhana-ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}
+.lekhana-ring>span{position:relative;line-height:1}
+.lekhana-ring--sm{--s:30px;font-size:11px}.lekhana-ring--sm::before{inset:3px}
+.lekhana-ring--lg{--s:58px;font-size:17px}.lekhana-ring--lg::before{inset:5px}
+.lekhana-ring--xl{--s:112px;font-size:32px}.lekhana-ring--xl::before{inset:9px}
+.lekhana-ring--none{background:#f2f4f7;color:#98a2b3}
+.lekhana-hcol{text-decoration:none;display:inline-block}
+.column-lekhana_health{width:64px}
+
+.lekhana-hbar{height:6px;border-radius:99px;background:#eaecf0;overflow:hidden}
+.lekhana-hbar>span{display:block;height:100%;border-radius:inherit;background:#4f46e5;transition:width .3s}
+
+/* Editor box. */
+.lekhana-hbox__top{display:flex;gap:12px;align-items:center;margin:4px 0 12px}
+.lekhana-hbox__band{display:block;font-size:14px}
+.lekhana-hbox__checked{color:#667085;font-size:12px;margin-top:2px}
+.lekhana-hbox__factors{margin:0 0 12px;padding:0;list-style:none}
+.lekhana-hbox__factors li{margin:0 0 9px}
+.lekhana-hbox__row{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;margin-bottom:3px}
+.lekhana-hbox__pts{color:#667085;font-variant-numeric:tabular-nums;font-weight:500}
+.lekhana-hbox__note{font-size:11.5px;color:#667085;margin-top:3px;line-height:1.35}
+.lekhana-hbox__actions{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.is-busy{opacity:.6;cursor:progress}
+.lekhana-htoast{position:fixed;right:24px;bottom:24px;z-index:1000001;background:#101828;color:#fff;padding:12px 16px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}
+.lekhana-htoast.is-on{opacity:1;transform:none}.lekhana-htoast.is-bad{background:#b42318}
+
+/* Shared bits on the Lekhana screens. */
+.lekhana-card__head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px 12px;border-bottom:1px solid #f2f4f7}
+.lekhana-card__head .lekhana-card__title{margin:0}
+.lekhana-card__head a{font-size:12.5px;text-decoration:none;font-weight:600}
+.lekhana-card__head--plain{padding:0 0 12px;border:0}
+.lekhana-card--flush .lekhana-empty{padding:28px 20px;margin:0}
+.lekhana-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#98a2b3;margin-right:7px;flex:none}
+.lekhana-dot--bad{background:#f04438}.lekhana-dot--warn{background:#f79009}.lekhana-dot--info{background:#4f46e5}
+.lekhana-stat__value.is-bad{color:#d92d20}.lekhana-stat__value.is-warn{color:#dc6803}
+a.lekhana-stat{display:block;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
+a.lekhana-stat:hover,a.lekhana-stat:focus{border-color:#c7d2fe;box-shadow:0 4px 14px rgba(79,70,229,.08)}
+a.lekhana-badge{text-decoration:none}
+a.lekhana-badge:hover{filter:brightness(.96)}
+.lekhana-url{word-break:break-all;text-decoration:none}
+.lekhana-recalc-progress{display:flex;gap:10px;align-items:center;margin:8px 0 14px;max-width:520px}
+.lekhana-recalc-progress .lekhana-bar{flex:1}
+
+/* Dashboard. */
+.lekhana-dash__hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;background:linear-gradient(135deg,#fff 55%,#f5f3ff);padding:24px 26px}
+.lekhana-dash__score{display:flex;gap:22px;align-items:center}
+.lekhana-dash__headline{font-size:20px;font-weight:700;margin:6px 0 6px;line-height:1.3}
+.lekhana-dash__bands .lekhana-seg{display:flex;gap:2px;height:14px;border-radius:99px;overflow:hidden;background:#fff}
+.lekhana-dash__bands .lekhana-seg>*{display:block;min-width:6px}
+.lekhana-legend{display:flex;flex-direction:column;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.lekhana-legend a{display:flex;gap:8px;align-items:center;text-decoration:none;color:inherit}
+.lekhana-legend a:hover strong{color:#4f46e5}
+.lekhana-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.lekhana-legend strong{margin-left:auto;font-variant-numeric:tabular-nums}
+.lekhana-legend .lekhana-muted{width:40px;text-align:right;font-variant-numeric:tabular-nums}
+.lekhana-dash__stats{margin:0 0 16px}
+.lekhana-dash__cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.lekhana-dash__cols .lekhana-grid{margin-bottom:16px}
+.lekhana-dash__cols .lekhana-grid>.lekhana-card{margin:0}
+@media (max-width:1280px){.lekhana-dash__cols{grid-template-columns:minmax(0,1fr) 300px}}
+@media (max-width:1100px){.lekhana-dash__cols{grid-template-columns:minmax(0,1fr)}.lekhana-dash__hero{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.lekhana-dash__score{flex-direction:column;align-items:flex-start}.lekhana-ring--xl{--s:88px;font-size:26px}}
+
+.lekhana-plist{margin:0;padding:0;list-style:none}
+.lekhana-plist li{display:flex;gap:12px;align-items:center;padding:11px 20px;border-bottom:1px solid #f2f4f7;margin:0}
+.lekhana-plist li:last-child{border-bottom:0}
+.lekhana-plist__main{flex:1;min-width:0}
+.lekhana-plist__title{font-weight:600;text-decoration:none;color:#101828;display:inline-block;margin-bottom:4px}
+.lekhana-plist__title:hover{color:#4f46e5}
+.lekhana-plist__badges{display:flex;flex-wrap:wrap;gap:4px}
+
+.lekhana-mini{margin:0;padding:4px 0;list-style:none}
+.lekhana-mini li{display:flex;flex-direction:column;gap:3px;padding:9px 20px;margin:0;border-bottom:1px solid #f2f4f7}
+.lekhana-mini li:last-child{border-bottom:0}
+.lekhana-mini li>a{font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lekhana-mini__meta{font-size:12px;color:#667085;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+.lekhana-issues{margin:0;padding:0;list-style:none}
+.lekhana-issues li{margin:0 0 11px}
+.lekhana-issues a{display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;color:#101828;font-size:13px;margin-bottom:4px}
+.lekhana-issues a:hover .lekhana-issues__name{color:#4f46e5}
+.lekhana-issues__name{display:flex;align-items:center}
+.lekhana-issues .lekhana-hbar>span{background:#a5b4fc}
+
+.lekhana-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lekhana-quick a{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:12px;border:1px solid #e4e7ec;border-radius:10px;text-decoration:none;color:#101828;font-weight:600;font-size:12.5px;transition:.15s}
+.lekhana-quick a:hover,.lekhana-quick a:focus{border-color:#c7d2fe;background:#f5f7ff;color:#3730a3}
+.lekhana-quick .dashicons{color:#4f46e5}
+.lekhana-dash__links p{margin:0 0 8px}
+
+.lekhana-wchart__svg{width:100%;height:auto;display:block;overflow:visible}
+.lekhana-wchart__bar{fill:#6366f1}
+.lekhana-wchart__col:hover .lekhana-wchart__bar{fill:#4338ca}
+.lekhana-wchart__col:hover .lekhana-wchart__hit{fill:rgba(99,102,241,.06)}
+.lekhana-wchart__axis{font-size:10px;fill:#667085}
+.lekhana-wchart__val{font-size:11px;fill:#344054;font-weight:600}
+.lekhana-wchart__sum{margin:8px 0 0}
+
+/* Health list. */
+.lekhana-hfilters select{max-width:220px}
+.lekhana-hcount{margin-left:auto}
+.lekhana-hint{background:#eef2ff;border:1px solid #e0e7ff;border-radius:10px;padding:10px 14px;margin:0 0 12px;color:#312e81}
+.lekhana-hint .dashicons{color:#4f46e5}
+.lekhana-bulkbar{margin:0 0 10px}
+.lekhana-htable__cb{width:28px}
+.lekhana-htable__score{width:56px}
+.lekhana-htable__issues{max-width:340px}
+.lekhana-htable__issues .lekhana-badge{margin:0 2px 3px 0}
+.lekhana-htable__checked{white-space:nowrap}
+.lekhana-htable__checked .button{margin-left:6px}
+.lekhana-htable tr.is-updated td{animation:lekhana-flash 1.2s}
+@keyframes lekhana-flash{from{background:#ecfdf3}to{background:transparent}}
+.lekhana-rowacts{font-size:12px;color:#98a2b3;margin-top:2px}
+.lekhana-rowacts a,.lekhana-rowacts .button-link{font-size:12px;text-decoration:none}
+.lekhana-htable__details td{background:#fcfcfd}
+.lekhana-details{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;padding:6px 0}
+.lekhana-details__factors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}
+.lekhana-details__fixes{margin:0;padding:0;list-style:none}
+.lekhana-details__fixes li{display:flex;gap:4px;align-items:baseline;flex-wrap:wrap;margin:0 0 8px;font-size:12.5px}
+.lekhana-pages{margin:14px 0;display:flex;gap:4px;flex-wrap:wrap}
+.lekhana-pages .page-numbers{display:inline-block;min-width:32px;padding:6px 10px;text-align:center;border:1px solid #e4e7ec;border-radius:8px;text-decoration:none;background:#fff}
+.lekhana-pages .page-numbers.current{background:#4f46e5;border-color:#4f46e5;color:#fff}
+
+/* Broken links. */
+.lekhana-lstats{margin-bottom:16px}
+.lekhana-lstats .lekhana-stat__value .button{font-size:13px}
+.lekhana-ltable__url{max-width:440px}
+.lekhana-ltable__url>div{margin-top:4px;display:flex;gap:6px;align-items:center}
+.lekhana-ltable__acts{white-space:nowrap}
+.lekhana-ltable__acts .button{margin:0 2px 2px 0}
+.lekhana-ltable tr.is-gone td{opacity:0;transition:opacity .3s}
+
+@media (max-width:900px){
+	.lekhana-details{grid-template-columns:1fr}
+	.lekhana-htable thead{display:none}
+	.lekhana-htable tr{display:grid;grid-template-columns:28px 52px 1fr;gap:4px 8px;padding:10px 6px;border-bottom:1px solid #f2f4f7}
+	.lekhana-htable td{border:0;padding:4px}
+	.lekhana-htable__issues,.lekhana-htable__date,.lekhana-htable__checked{grid-column:3}
+	.lekhana-htable__details{display:block}
+	.lekhana-htable__details[hidden]{display:none}
+	.lekhana-details__factors{grid-template-columns:1fr}
+	.lekhana-ltable thead{display:none}
+	.lekhana-ltable tr{display:block;padding:10px 6px;border-bottom:1px solid #f2f4f7}
+	.lekhana-ltable td{display:block;border:0;padding:3px 8px}
+	.lekhana-ltable__acts{white-space:normal}
+	.lekhana-hcount{margin-left:0}
+}
+.lekhana-recalc-progress[hidden]{display:none}
+@media (max-width:600px){
+	.lekhana-plist li{flex-wrap:wrap;padding:11px 14px}
+	.lekhana-plist li .button{margin-left:42px}
+	.lekhana-mini li,.lekhana-card__head{padding-left:14px;padding-right:14px}
+	.lekhana-dash__hero{padding:18px}
+}

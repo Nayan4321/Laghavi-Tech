@@ -1,0 +1,43 @@
+/* Lekhana Blog Manager – Move posts screen. */
+.lekhana-transfer .lekhana-card>h2{font-size:15px}
+.lekhana-checks--col{flex-direction:column;gap:8px}
+.lekhana-seg-pick{display:inline-flex;gap:4px;background:#f2f4f7;border-radius:10px;padding:4px;margin:0 0 12px;flex-wrap:wrap}
+.lekhana-seg-pick label{position:relative;cursor:pointer}
+.lekhana-seg-pick input{position:absolute;opacity:0}
+.lekhana-seg-pick span{display:block;padding:7px 14px;border-radius:8px;font-weight:600;color:#475467}
+.lekhana-seg-pick input:checked+span{background:#fff;color:#3730a3;box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.lekhana-seg-pick input:focus-visible+span{outline:2px solid #4f46e5}
+.lekhana-excount{font-weight:600;color:#3730a3!important;margin:12px 0 0}
+.lekhana-pick-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.lekhana-pick-cols h3{font-size:13px;margin:0 0 8px}
+.lekhana-pick-results,.lekhana-pick-chosen{margin:0;padding:0;list-style:none;border:1px solid #e4e7ec;border-radius:10px;max-height:320px;overflow:auto;min-height:60px}
+.lekhana-pick-results li,.lekhana-pick-chosen li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;margin:0;border-bottom:1px solid #f2f4f7}
+.lekhana-pick-results small{display:block}
+.lekhana-actions{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.lekhana-actions .button-hero{display:inline-flex;align-items:center;gap:6px}
+.lekhana-progress{display:flex;gap:12px;align-items:center;width:100%;max-width:640px}
+.lekhana-progress .lekhana-bar{flex:1}
+.lekhana-dropzone{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 20px;border:2px dashed #c7d2fe;border-radius:14px;background:#f8f9ff;cursor:pointer;text-align:center;transition:.15s}
+.lekhana-dropzone:hover,.lekhana-dropzone.is-over{background:#eef2ff;border-color:#6366f1}
+.lekhana-dropzone .dashicons{font-size:36px;width:36px;height:36px;color:#6366f1}
+.lekhana-dropzone input{margin-top:8px}
+.lekhana-im-summary{margin:12px 0 0}
+.lekhana-im-tablewrap{max-height:460px;overflow:auto}
+.lekhana-im-table td:first-child,.lekhana-im-table th:first-child{width:28px}
+.lekhana-reps{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.lekhana-rep{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.lekhana-rep input{width:100%}
+.lekhana-rep-arrow{color:#667085;font-size:16px}
+.lekhana-rep-del{font-size:20px;color:#b42318!important;text-decoration:none;padding:0 6px}
+.lekhana-im-authors select{max-width:280px}
+.lekhana-im-report td{vertical-align:top}
+.lekhana-transfer .lekhana-rowacts{display:block;font-size:12px;margin-top:2px}
+.lekhana-card__head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px 12px;border-bottom:1px solid #f2f4f7}
+.lekhana-card__head .lekhana-card__title{margin:0}
+@media (max-width:782px){
+	.lekhana-pick-cols{grid-template-columns:1fr}
+	.lekhana-rep{grid-template-columns:1fr auto}
+	.lekhana-rep-arrow{display:none}
+	.lekhana-im-table th:nth-child(3),.lekhana-im-table td:nth-child(3),.lekhana-im-table th:nth-child(5),.lekhana-im-table td:nth-child(5),.lekhana-im-table th:nth-child(7),.lekhana-im-table td:nth-child(7){display:none}
+}
+.lekhana-progress[hidden]{display:none}

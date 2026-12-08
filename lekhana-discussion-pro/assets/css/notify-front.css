@@ -1,0 +1,18 @@
+/* Lekhana Discussion Pro – email settings page on the site (inherits the theme's fonts and colours). */
+.lkdp-np{max-width:640px;margin:48px auto;padding:0 20px;box-sizing:border-box}
+.lkdp-np *{box-sizing:border-box}
+.lkdp-np__title{margin:0 0 16px;font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.2}
+.lkdp-np__msg{padding:12px 16px;border-radius:10px;background:#ecfdf3;color:#05603a;border:1px solid #abefc6}
+.lkdp-np__msg--bad{background:#fef3f2;color:#912018;border-color:#fecdca}
+.lkdp-np__muted{opacity:.75;font-size:.9em}
+.lkdp-np__form fieldset{border:1px solid rgba(127,127,127,.3);border-radius:12px;padding:12px 16px 14px;margin:0 0 16px}
+.lkdp-np__form legend{font-weight:600;padding:0 6px}
+.lkdp-np__check{display:flex;gap:10px;align-items:flex-start;margin:8px 0;line-height:1.4;cursor:pointer}
+.lkdp-np__check input{margin-top:.2em;flex:none;width:18px;height:18px}
+.lkdp-np__label{font-weight:600;margin:12px 0 0}
+.lkdp-np__form label[for]{display:block;font-weight:600;margin:0 0 6px}
+.lkdp-np__form input[type=email]{width:100%;max-width:420px;padding:10px 12px;border:1px solid rgba(127,127,127,.5);border-radius:8px;font:inherit;margin:0 0 12px;display:block}
+.lkdp-np__form button{font:inherit;font-weight:600;padding:11px 22px;border-radius:8px;border:0;background:#4f46e5;color:#fff;cursor:pointer;min-height:44px}
+.lkdp-np__form button:hover{filter:brightness(1.1)}
+.lkdp-np__form button:focus-visible,.lkdp-np__check input:focus-visible{outline:2px solid #4f46e5;outline-offset:2px}
+.lkdp-np__form + p{margin-top:16px}

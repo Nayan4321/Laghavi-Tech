@@ -1,0 +1,23 @@
+/* Lekhana Blogger Pro – series box and author profiles on the site (small, loaded only where used). */
+/* Series box on the site. */
+.lkbp-series{border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:16px 18px;margin:0 0 1.6em;background:rgba(127,127,127,.05);font-size:.95em}
+.lkbp-series__head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.lkbp-series__label{font-size:.8em;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.lkbp-series__name{font-weight:700;margin:0;font-size:1.05em}
+.lkbp-series__part{font-weight:600;white-space:nowrap}
+.lkbp-series ol{margin:6px 0 0 1.3em;padding:0}
+.lkbp-series li{margin:3px 0}
+.lkbp-series li.is-current{font-weight:700}
+.lkbp-series__nav{display:flex;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
+.lkbp-series details summary{cursor:pointer;font-size:.9em;opacity:.85}
+
+/* Author profile box on the site. */
+.lkbp-author-box{display:flex;gap:16px;align-items:flex-start;border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:18px;margin:1.6em 0}
+.lkbp-author-box img{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none}
+.lkbp-author-box__name{font-weight:700;margin:0;font-size:1.1em}
+.lkbp-author-box__job{opacity:.75;font-size:.9em;margin:2px 0 6px}
+.lkbp-author-box__bio{margin:0 0 8px}
+.lkbp-author-box+.lkbp-author-box{margin-top:-.6em}
+.lkbp-social{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0;padding:0;list-style:none;font-size:.9em}
+.lkbp-byline-sep{opacity:.8}
+@media (max-width:600px){.lkbp-author-box{flex-direction:column}}

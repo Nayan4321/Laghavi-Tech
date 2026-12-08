@@ -1,0 +1,66 @@
+/* Lekhana Discussion Pro – Discussion insights (and quick reply tools on the Comments screen). */
+.lkdp-in{--an-approved:#4f46e5;--an-grid:#eaecf0;--an-text:#667085;--in-pos:#12b76a;--in-neg:#f04438}
+.lkdp-in__bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px}
+.lkdp-in__bar .lekhana-toolbar{margin:0}
+.lkdp-in__bar>p{margin:0;flex:1 1 320px}
+.lkdp-in__scan{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.lkdp-in__scan p{margin:0}
+.lkdp-in__progress{width:220px}
+.lkdp-in__lead{font-size:16px;font-weight:600;margin:0 0 4px}
+.lkdp-in__topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+@media (max-width:782px){.lkdp-in__topics{grid-template-columns:1fr}}
+.lkdp-in__topics .lekhana-card{margin:0}
+.lkdp-in__topichead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.lkdp-in__topichead h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}
+.lkdp-in__topichead p{flex-basis:100%;margin:0}
+.lkdp-in__topic details{margin:6px 0 10px}
+.lkdp-in__topic summary,.lkdp-in__table summary{cursor:pointer;color:var(--m-brand);font-weight:600}
+.lkdp-in__qs{margin:8px 0 0 18px;list-style:disc}
+.lkdp-in__qs li{margin:4px 0}
+.lkdp-in__titles{min-width:0;border:1px solid var(--m-line);border-radius:10px;padding:8px 12px 10px;margin:0 0 12px}
+.lkdp-in__titles legend{font-weight:600;padding:0 4px}
+.lkdp-in__titles label{display:flex;gap:8px;align-items:center;margin:6px 0}
+.lkdp-in__own input[type=text]{flex:1;min-width:0;width:auto;max-width:100%;box-sizing:border-box}
+.lkdp-in__q .lkdp-in__qhead{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.lkdp-in__q .lkdp-in__qhead img{border-radius:50%}
+.lkdp-in__q .lkdp-in__qhead div{flex:1;display:flex;flex-direction:column}
+.lkdp-in__qtext{font-size:14px;margin:4px 0 8px}
+.lkdp-in__arts{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12.5px}
+.lkdp-in__reply{margin:4px 0 8px}
+.lkdp-in__label{font-weight:600;margin:10px 0 4px;display:block}
+.lkdp-in__points{margin:6px 0 6px 18px;list-style:disc}
+.lkdp-in__points li{margin:4px 0}
+.lkdp-in__sumbody ul{margin-left:18px;list-style:disc}
+.lkdp-in__faqitem{position:relative}
+.lkdp-in__faqitem .lkdp-in__label:first-of-type{margin-top:0}
+.lkdp-in__use{position:absolute;right:20px;top:18px}
+.lkdp-in__out{margin-top:12px}
+.lkdp-in__dupgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:782px){.lkdp-in__dupgrid{grid-template-columns:1fr}}
+.lkdp-in__dupgrid p{margin:0 0 6px}
+.lkdp-in__answer{background:#f6fef9;border-left:3px solid var(--in-pos);padding:6px 10px;border-radius:6px}
+.lkdp-in__bars{list-style:none;margin:0;padding:0}
+.lkdp-in__bars li{margin:0 0 12px}
+.lkdp-in__barhead{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.lkdp-in__plain{margin:0 0 0 18px}
+.lkdp-in__plain li{margin:6px 0}
+.lkdp-in__quotes{margin:0 0 8px 18px;list-style:disc}
+.lkdp-in__h{padding:16px 20px 4px!important;margin:0!important}
+.lkdp-in__scroll{overflow-x:auto}
+.lkdp-in__heat td{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lkdp-in__heat td small{opacity:.85}
+.lkdp-in__dbar{position:relative;height:8px;border-radius:99px;background:#eaecf0}
+.lkdp-in__dbar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#98a2b3}
+.lkdp-in__dbar span{position:absolute;top:0;bottom:0;border-radius:99px}
+.lkdp-in__dbar .is-pos{left:50%;background:var(--in-pos)}
+.lkdp-in__dbar .is-neg{right:50%;background:var(--in-neg)}
+.lkdp-in__svg{display:block;width:100%;height:200px;overflow:visible}
+.lkdp-in__pos{fill:var(--in-pos)}.lkdp-in__neg{fill:var(--in-neg)}
+.lkdp-in__person{display:flex;gap:8px;align-items:center}
+.lkdp-in__person img{border-radius:50%;flex:none}
+.lkdp-in__person .lekhana-help{display:block;margin:0}
+.lkdp-in .lekhana-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.lkdp-in .is-done{opacity:.55}
+.lkdp-qr-tools{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lkdp-qr-out{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.lkdp-insight-detail h3{margin:16px 0 6px;font-size:13px}

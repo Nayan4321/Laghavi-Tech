@@ -1,0 +1,37 @@
+/* Lekhana Blog Manager – Upgrade to Pro screen */
+.lekhana-pro { --lekhana-line: #e2e4e9; --lekhana-muted: #646970; --lekhana-brand: #4f46e5; }
+.lekhana-pro__hero { background: linear-gradient(135deg, #111539, #4f46e5); color: #fff; border-radius: 14px; padding: 32px 36px; margin: 16px 0 20px; }
+.lekhana-pro__hero .lekhana-pro__title { color: #fff; font-size: 30px; line-height: 1.2; margin: 10px 0 8px; padding: 0; font-weight: 700; }
+.lekhana-pro__hero p { color: #e4dcfb; font-size: 15px; max-width: 760px; margin: 0 0 6px; }
+.lekhana-pro__pill { display: inline-block; background: #f59e0b; color: #1b1203; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 4px 12px; }
+.lekhana-pro__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px !important; }
+.lekhana-pro__hero .button:not(.button-primary) { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
+.lekhana-pro__features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.lekhana-pro__feature, .lekhana-pro__card { background: #fff; border: 1px solid var(--lekhana-line); border-radius: 12px; padding: 18px; }
+.lekhana-pro__card { margin-top: 20px; }
+.lekhana-pro__card h2 { margin-top: 0; }
+.lekhana-pro__feature .dashicons { width: 36px; height: 36px; font-size: 20px; line-height: 36px; text-align: center; border-radius: 9px; background: #f3e8ff; color: var(--lekhana-brand); }
+.lekhana-pro__feature h2 { font-size: 14px; margin: 12px 0 6px; }
+.lekhana-pro__feature p, .lekhana-pro__muted { margin: 0; color: var(--lekhana-muted); }
+.lekhana-pro__table td:first-child { width: 60%; }
+.lekhana-pro__mark { text-align: center; color: var(--lekhana-muted); }
+.lekhana-pro__mark--pro { color: #16a34a; font-weight: 600; }
+.lekhana-pro__h { font-size: 18px; margin: 26px 0 12px; }
+.lekhana-pro__plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 960px; }
+.lekhana-pro__plan { position: relative; background: #fff; border: 1px solid var(--lekhana-line); border-radius: 12px; padding: 22px; text-align: center; }
+.lekhana-pro__plan h3 { margin: 0 0 4px; font-size: 16px; }
+.lekhana-pro__plan--pop { border: 2px solid var(--lekhana-brand); }
+.lekhana-pro__tag { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--lekhana-brand); color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.lekhana-pro__price { font-size: 32px; font-weight: 700; margin: 12px 0 14px; }
+.lekhana-pro__price span { font-size: 14px; font-weight: 400; color: var(--lekhana-muted); }
+.lekhana-pro__fine { max-width: 960px; margin-top: 12px; }
+@media (max-width: 1200px) { .lekhana-pro__features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 782px) { .lekhana-pro__features, .lekhana-pro__plans { grid-template-columns: 1fr; } .lekhana-pro__hero { padding: 24px; } }
+.lekhana-pro__products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0 0 20px; }
+.lekhana-pro__product { background: #fff; border: 1px solid var(--lekhana-line); border-radius: 14px; padding: 22px 24px; }
+.lekhana-pro__product h2 { margin: 6px 0 6px; font-size: 19px; }
+.lekhana-pro__product ul { margin: 12px 0 16px; padding: 0; list-style: none; }
+.lekhana-pro__product li { padding: 5px 0 5px 24px; position: relative; color: #344054; }
+.lekhana-pro__product li::before { content: "\2713"; position: absolute; left: 0; color: #16a34a; font-weight: 700; }
+.lekhana-pro__active { display: inline-block; background: #ecfdf3; color: #027a48; border-radius: 999px; padding: 4px 12px; font-weight: 600; }
+@media (max-width: 960px) { .lekhana-pro__products { grid-template-columns: 1fr; } }

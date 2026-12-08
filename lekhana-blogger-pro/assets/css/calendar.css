@@ -1,0 +1,63 @@
+/* Lekhana Blogger Pro – editorial calendar. */
+.lkbp-cal-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.lkbp-cal-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lkbp-cal-nav .button{min-width:36px}
+.lkbp-cal-title{font-size:18px;margin:0 8px;font-weight:700;padding:0}
+.lkbp-cal-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.lkbp-cal-main{min-width:0}
+.lkbp-cal-grid{background:#fff;border:1px solid var(--m-line);border-radius:12px;overflow:hidden}
+.lkbp-cal-head,.lkbp-cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.lkbp-cal-dow{padding:8px 10px;font-size:12px;font-weight:600;color:var(--m-muted);text-transform:uppercase;letter-spacing:.04em;background:#fcfcfd;border-bottom:1px solid var(--m-line)}
+.lkbp-cal-week+.lkbp-cal-week{border-top:1px solid var(--m-line)}
+.lkbp-cal-day{min-height:128px;padding:6px;border-left:1px solid var(--m-line);display:flex;flex-direction:column;gap:4px;min-width:0;transition:background .12s}
+.lkbp-cal-day:first-child{border-left:0}
+.lkbp-cal-day.is-other{background:#fafafa}
+.lkbp-cal-day.is-other .lkbp-cal-num{color:#98a2b3}
+.lkbp-cal-day.is-past:not(.is-today){background-image:linear-gradient(rgba(249,250,251,.6),rgba(249,250,251,.6))}
+.lkbp-cal-day__head{display:flex;justify-content:space-between;align-items:center}
+.lkbp-cal-num{border:0;background:none;font-weight:650;font-size:13px;padding:2px 6px;border-radius:6px;cursor:pointer;color:var(--m-ink)}
+.lkbp-cal-num:hover{background:#f2f4f7}
+.lkbp-cal-day.is-today .lkbp-cal-num{background:var(--m-brand);color:#fff}
+.lkbp-cal-add{border:0;background:none;color:var(--m-muted);font-size:18px;line-height:1;width:24px;height:24px;border-radius:6px;cursor:pointer;opacity:0;transition:opacity .12s}
+.lkbp-cal-day:hover .lkbp-cal-add,.lkbp-cal-add:focus{opacity:1}
+.lkbp-cal-add:hover{background:#eef2ff;color:var(--m-brand)}
+@media (hover:none){.lkbp-cal-add{opacity:1}}
+.lkbp-cal-list{display:flex;flex-direction:column;gap:3px;min-width:0}
+.lkbp-cal-item{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;padding:4px 7px;border-radius:7px;background:color-mix(in srgb,var(--c) 13%,#fff);border-left:3px solid var(--c);font-size:12px;line-height:1.35;cursor:grab;min-width:0;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.lkbp-cal-item:hover{background:color-mix(in srgb,var(--c) 22%,#fff)}
+.lkbp-cal-item:focus-visible{outline:2px solid var(--m-brand);outline-offset:1px}
+.lkbp-cal-item.is-locked{cursor:pointer;opacity:.85}
+.lkbp-cal-item__time{color:#475467;font-variant-numeric:tabular-nums;font-size:11px}
+.lkbp-cal-item__title{flex:1 1 60px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#101828}
+.lkbp-cal-item__meta{flex-basis:100%;color:#667085;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lkbp-cal-more{border:0;background:none;color:var(--m-brand);font-size:12px;font-weight:600;cursor:pointer;text-align:left;padding:2px 4px}
+.lkbp-cal-grid.is-week .lkbp-cal-day{min-height:420px}
+.lkbp-cal-grid.is-week .lkbp-cal-item__title{white-space:normal}
+.lkbp-cal-legend{margin-top:10px}
+.lkbp-cal-side{position:sticky;top:46px;max-height:calc(100vh - 70px);display:flex;flex-direction:column;padding:16px}
+.lkbp-cal-side h2{display:flex;align-items:center;gap:8px}
+.lkbp-cal-side .lkbp-side-search{width:100%;margin:6px 0 10px}
+.lkbp-cal-side__drop{flex:1;overflow:auto;min-height:120px;border-radius:10px;padding:2px}
+.lkbp-side-list{display:flex;flex-direction:column;gap:6px}
+.lkbp-side-list .lkbp-cal-item{padding:7px 9px}
+.lkbp-side-list .lkbp-cal-item__title{white-space:normal}
+.lkbp-side-more{margin-top:8px;width:100%}
+.lkbp-side-empty{margin:20px 0;text-align:center}
+
+@media (max-width:1100px){
+	.lkbp-cal-layout{grid-template-columns:1fr}
+	.lkbp-cal-side{position:static;max-height:none}
+	.lkbp-cal-side__drop{max-height:320px}
+}
+@media (max-width:700px){
+	.lkbp-cal-day{min-height:76px;padding:3px}
+	.lkbp-cal-dow{padding:6px 2px;text-align:center;font-size:10px}
+	.lkbp-cal-grid.is-month .lkbp-cal-item{padding:3px 4px;font-size:10px}
+	.lkbp-cal-grid.is-month .lkbp-cal-item__time{display:none}
+	.lkbp-cal-add{display:none}
+	/* Week view: one day per row on phones. */
+	.lkbp-cal-grid.is-week .lkbp-cal-head{display:none}
+	.lkbp-cal-grid.is-week .lkbp-cal-week{grid-template-columns:1fr}
+	.lkbp-cal-grid.is-week .lkbp-cal-day{min-height:64px;border-left:0;border-top:1px solid var(--m-line)}
+	.lkbp-cal-grid.is-week .lkbp-cal-add{display:inline-block}
+}

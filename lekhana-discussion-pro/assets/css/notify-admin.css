@@ -1,0 +1,22 @@
+/* Lekhana Discussion Pro – Notifications screen. */
+.lkdp-notify__type{padding:0}
+.lkdp-notify__type>summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 20px;cursor:pointer;list-style:none}
+.lkdp-notify__type>summary::-webkit-details-marker{display:none}
+.lkdp-notify__type>summary::before{content:"";width:8px;height:8px;border-right:2px solid #98a2b3;border-bottom:2px solid #98a2b3;transform:rotate(-45deg);transition:transform .15s;margin-right:4px}
+.lkdp-notify__type[open]>summary::before{transform:rotate(45deg)}
+.lkdp-notify__type>summary:focus-visible{outline:2px solid var(--m-brand);outline-offset:-2px;border-radius:12px}
+.lkdp-notify__type[open]>summary{border-bottom:1px solid var(--m-line)}
+.lkdp-notify__type>.lekhana-field{padding:12px 20px}
+.lkdp-notify__name{font-weight:650;font-size:14px}
+.lkdp-notify__desc{flex-basis:100%;color:var(--m-muted);font-size:12.5px;padding-left:18px}
+.lkdp-notify__chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lkdp-chip{border:1px solid var(--m-line);background:#f8f9fc;border-radius:999px;padding:3px 10px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;color:#344054}
+.lkdp-chip:hover,.lkdp-chip:focus-visible{border-color:var(--m-brand);color:var(--m-brand)}
+.lkdp-notify__actions{margin-top:6px}
+.lkdp-notify__frame{width:100%;height:60vh;border:1px solid var(--m-line);border-radius:10px;background:#f2f4f7}
+.lkdp-notify__subject{margin:0 0 10px}
+.lkdp-notify__logo img{display:block;max-height:60px;max-width:220px;margin:0 0 8px;border-radius:6px}
+.lkdp-notify__logo img[hidden]{display:none}
+.lkdp-notify__stats{margin-bottom:16px}
+.lkdp-notify__scroll{overflow-x:auto}
+.lkdp-notify .lekhana-modal__box{max-width:820px}

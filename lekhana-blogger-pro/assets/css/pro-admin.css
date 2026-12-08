@@ -1,0 +1,77 @@
+/* Lekhana Blogger Pro – admin screens of the layouts module: conditional layouts, category/tag/author
+ * pages, the term and profile fields, and the Pro controls on the Layouts screen. */
+
+/* Conditional layouts. */
+.lkbp-cond-grid{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+@media (max-width:1100px){.lkbp-cond-grid{grid-template-columns:minmax(0,1fr)}}
+.lkbp-cond-test{position:sticky;top:46px}
+.lkbp-cond-test .lekhana-field{grid-template-columns:1fr;gap:6px;border:0;padding:6px 0}
+.lkbp-cond-test select,.lkbp-cond-test input[type=search]{width:100%;max-width:none}
+.lkbp-test-out:not(:empty){margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--m-bg,#f8f9fc);border:1px solid var(--m-line,#e4e7ec)}
+.lkbp-test-out dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0}
+.lkbp-test-out dt{font-weight:600;color:var(--m-muted,#667085)}
+.lkbp-test-out dd{margin:0}
+.lkbp-rule{position:relative;padding:16px 18px;border-left:4px solid var(--m-brand,#4f46e5)}
+.lkbp-rule.is-off{border-left-color:var(--m-line,#e4e7ec);opacity:.75}
+.lkbp-rule__head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.lkbp-rule__num{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--m-muted,#667085);white-space:nowrap}
+.lkbp-rule__name{flex:1 1 200px;min-width:0;font-weight:600}
+.lkbp-rule__tools{display:flex;gap:4px;margin-left:auto}
+.lkbp-switch{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lkbp-danger{color:var(--m-bad,#d92d20)!important;border-color:currentColor!important}
+.lkbp-rule__on{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-bottom:10px}
+.lkbp-rule__on .lekhana-label{padding:0}
+.lkbp-rule__if,.lkbp-rule__then{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;padding:10px 0;border-top:1px solid #f2f4f7}
+.lkbp-rule__then{align-items:center}
+.lkbp-rule__kw{flex:0 0 52px;padding-top:5px;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--m-brand,#4f46e5)}
+.lkbp-rule__then .lkbp-rule__kw{padding-top:0}
+.lkbp-rule__conds{flex:1 1 420px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.lkbp-rule__conds>.button{align-self:flex-start}
+.lkbp-rule__and{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--m-muted,#667085);padding-left:4px}
+.lkbp-cond-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lkbp-cond-row select{max-width:220px}
+.lkbp-cond-x{font-size:20px;line-height:1;text-decoration:none;color:var(--m-muted,#667085);padding:0 6px}
+.lkbp-cond-x:hover{color:var(--m-bad,#d92d20)}
+.lkbp-rule__opts{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid #f2f4f7}
+
+/* Category pages screen and term/profile fields. */
+.lkbp-ar-tablewrap{overflow-x:auto}
+.lkbp-ar-table-list td,.lkbp-ar-table-list th{vertical-align:middle}
+.lkbp-ar-table-list select{max-width:180px}
+.lkbp-ar-table-list select:disabled{opacity:.6}
+.lkbp-swatch{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.lkbp-ar-avatar{border-radius:50%;vertical-align:middle;margin-right:6px}
+.lkbp-ar-actions{white-space:nowrap}
+.lkbp-pager{display:flex;gap:6px;flex-wrap:wrap}
+.lkbp-checks-scroll{max-height:220px;overflow:auto;padding:8px 10px;border:1px solid var(--m-line,#e4e7ec);border-radius:8px;background:#fff}
+.lkbp-ar-head h2{margin:24px 0 0;padding-top:16px;border-top:1px solid #dcdcde}
+.lkbp-media{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lkbp-media__img{max-width:220px;max-height:120px;border-radius:8px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.lkbp-media__img[hidden],.lkbp-media__clear[hidden]{display:none}
+.lkbp-color{display:inline-flex;align-items:center;gap:8px}
+.lkbp-color input[type=color]{width:40px;height:30px;padding:0 2px;border:1px solid #8c8f94;border-radius:4px;background:#fff;cursor:pointer}
+.lkbp-pin{position:relative;max-width:480px}
+.lkbp-pin__list{margin:0 0 8px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.lkbp-pin__list:empty{display:none}
+.lkbp-pin__list li{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:7px 10px;background:#f6f7f7;border:1px solid #dcdcde;border-radius:6px}
+.lkbp-pin__list li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lkbp-pin__rm{font-size:18px;line-height:1;text-decoration:none}
+.lkbp-pin__search{width:100%}
+.lkbp-pin__results{position:absolute;z-index:20;left:0;right:0;margin:2px 0 0;padding:0;list-style:none;background:#fff;border:1px solid #c3c4c7;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:260px;overflow:auto}
+.lkbp-pin__results:empty{display:none}
+.lkbp-pin__results li{margin:0;padding:8px 10px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.lkbp-pin__results li span{color:#646970;white-space:nowrap}
+.lkbp-pin__results li:hover,.lkbp-pin__results li.is-active{background:#f0f0f1}
+.lkbp-pin__results li.is-empty{cursor:default;color:#646970}
+
+/* Pro controls on the Layouts screen. */
+.lkbp-ctl summary .lekhana-badge{margin-left:6px;vertical-align:middle}
+.lkbp-ctl__fields input[type=text]{display:block;width:100%;margin:0 0 6px}
+.lkbp-designs__new{display:flex;gap:8px;flex-wrap:wrap}
+.lkbp-designs__new input{flex:1 1 180px;min-width:0}
+.lkbp-designs__list{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.lkbp-designs__item{margin:0;padding:10px 12px;border:1px solid var(--m-line,#e4e7ec);border-radius:10px;background:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.lkbp-designs__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lkbp-designs__acts{display:flex;gap:4px;align-items:center}
+.lkbp-designs__map{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--m-muted,#667085)}
+.lkbp-designs__map select{flex:1;min-width:0;max-width:none}
