@@ -1369,7 +1369,7 @@ class MTBP_Monitor {
 	 * @return array
 	 */
 	public static function health_keys() {
-		return array( 'heading', 'duplicate_title', 'no_author_info', 'broken_external' );
+		return array( 'heading', 'duplicate_title', 'no_author_info' );
 	}
 
 	/**
