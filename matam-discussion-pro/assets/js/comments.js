@@ -107,6 +107,7 @@
 		this.form = this.respond ? $( 'form', this.respond ) : null;
 		this.state = { me: {}, votes: {}, blocked: [], follows: { article: false, roots: [] }, editable: {}, reported: [] };
 		this.shownBlocked = {};
+		this.own = {};
 		if ( this.respond ) {
 			this.home = document.createComment( 'mtdp-respond' );
 			this.respond.parentNode.insertBefore( this.home, this.respond );
@@ -195,7 +196,7 @@
 				var on = v.r.indexOf( b.getAttribute( 'data-reaction' ) ) > -1;
 				b.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
 			} );
-			var mine = me.key && li.getAttribute( 'data-key' ) === me.key;
+			var mine = ( me.key && li.getAttribute( 'data-key' ) === me.key ) || self.own[ id ] || ( s.editable && s.editable[ id ] );
 			li.classList.toggle( 'is-mine', !! mine );
 			if ( mine ) {
 				$$( ':scope > .mtdp-c__body .mtdp-vote button, :scope > .mtdp-c__body .mtdp-react, :scope > .mtdp-c__body .mtdp-picker__btn', li ).forEach( function ( b ) {
@@ -375,7 +376,7 @@
 	Section.prototype.menuItems = function ( li ) {
 		var s = this.state, me = s.me || {}, c = this.conf, id = li.getAttribute( 'data-id' );
 		var key = li.getAttribute( 'data-key' ) || '';
-		var mine = !! me.key && key === me.key;
+		var mine = ( !! me.key && key === me.key ) || !! this.own[ id ] || !! ( s.editable && s.editable[ id ] );
 		var items = [ [ 'copy', 'link', T.copy ] ];
 		if ( s.editable && s.editable[ id ] ) {
 			items.push( [ 'edit', 'edit', T.edit ] );
@@ -795,6 +796,7 @@
 			name.setAttribute( 'tabindex', '-1' );
 		}
 		this.conf.shown.push( j.id );
+		this.own[ j.id ] = true;
 	};
 
 	/* ---------- Loading ---------- */
@@ -805,7 +807,7 @@
 		} );
 		this.list.setAttribute( 'aria-busy', 'true' );
 		this.cancelReply();
-		return api( 'comments', { post: this.conf.post, sort: this.conf.sort, page: this.conf.page, topic: this.conf.topic || '', featured: this.conf.featured ? 1 : 0 }, 'GET' ).then( function ( r ) {
+		return api( 'thread', { post: this.conf.post, sort: this.conf.sort, page: this.conf.page, topic: this.conf.topic || '', featured: this.conf.featured ? 1 : 0 }, 'GET' ).then( function ( r ) {
 			self.list.innerHTML = r.html;
 			self.conf.pages = r.pages;
 			self.list.removeAttribute( 'aria-busy' );
@@ -861,7 +863,7 @@
 			btn.setAttribute( 'aria-busy', 'true' );
 		}
 		var page = this.conf.page + 1;
-		api( 'comments', { post: this.conf.post, sort: this.conf.sort, page: page, topic: this.conf.topic || '', featured: this.conf.featured ? 1 : 0 }, 'GET' ).then( function ( r ) {
+		api( 'thread', { post: this.conf.post, sort: this.conf.sort, page: page, topic: this.conf.topic || '', featured: this.conf.featured ? 1 : 0 }, 'GET' ).then( function ( r ) {
 			self.conf.page = page;
 			var tmp = document.createElement( 'ol' );
 			tmp.innerHTML = r.html;

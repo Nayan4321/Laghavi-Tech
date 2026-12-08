@@ -2403,6 +2403,7 @@ class MTDP_Intelligence {
 			$id = isset( $it['id'] ) ? (int) $it['id'] : 0;
 			if ( isset( $valid[ $id ] ) && isset( $it['sentiment'] ) && is_numeric( $it['sentiment'] ) ) {
 				update_comment_meta( $id, '_mtdp_sentiment_ai', round( max( -1, min( 1, (float) $it['sentiment'] ) ), 3 ) );
+				unset( $valid[ $id ] ); // Each comment once; a repeated id is ignored.
 				++$n;
 			}
 		}

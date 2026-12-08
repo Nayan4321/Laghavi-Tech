@@ -1631,7 +1631,7 @@ class MTDP_Discussion {
 		$public = '__return_true';
 		register_rest_route(
 			'mtdp/v1',
-			'/comments',
+			'/thread',
 			array(
 				'methods'             => 'GET',
 				'callback'            => array( __CLASS__, 'rest_list' ),

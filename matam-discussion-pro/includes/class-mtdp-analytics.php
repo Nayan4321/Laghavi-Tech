@@ -175,8 +175,7 @@ class MTDP_Analytics {
 	 */
 	public static function totals( $start, $end, $light = false ) {
 		global $wpdb;
-		$c    = $wpdb->comments;
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT comment_approved AS s, comment_parent > 0 AS reply, COUNT(*) AS n FROM {$c} WHERE comment_date_gmt BETWEEN %s AND %s AND comment_type IN ('', 'comment') GROUP BY comment_approved, comment_parent > 0", $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregates, cached by the caller.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT comment_approved AS s, comment_parent > 0 AS reply, COUNT(*) AS n FROM {$wpdb->comments} WHERE comment_date_gmt BETWEEN %s AND %s AND comment_type IN ('', 'comment') GROUP BY comment_approved, comment_parent > 0", $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregates, cached by the caller.
 		$t    = array(
 			'received' => 0,
 			'approved' => 0,
@@ -200,26 +199,26 @@ class MTDP_Analytics {
 				$t['trash'] += $n;
 			}
 		}
-		$t['active'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT comment_post_ID) FROM {$c} WHERE comment_date_gmt BETWEEN %s AND %s AND comment_approved = '1' AND comment_type IN ('', 'comment')", $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregates, cached by the caller.
-		$t['people'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT comment_author_email) FROM {$c} WHERE comment_date_gmt BETWEEN %s AND %s AND comment_approved = '1' AND comment_type IN ('', 'comment')", $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregates, cached by the caller.
+		$t['active'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT comment_post_ID) FROM {$wpdb->comments} WHERE comment_date_gmt BETWEEN %s AND %s AND comment_approved = '1' AND comment_type IN ('', 'comment')", $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregates, cached by the caller.
+		$t['people'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT comment_author_email) FROM {$wpdb->comments} WHERE comment_date_gmt BETWEEN %s AND %s AND comment_approved = '1' AND comment_type IN ('', 'comment')", $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregates, cached by the caller.
 		$t['spam_rate'] = $t['received'] ? round( 100 * $t['spam'] / $t['received'], 1 ) : 0;
 		$t['per_disc']  = $t['top'] ? round( $t['replies'] / $t['top'], 2 ) : 0;
 		if ( $light ) {
 			return $t;
 		}
 		// Threads started in the period that got at least one approved reply (from anyone / from the team).
-		$answered       = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(DISTINCT p.comment_ID) AS any_reply FROM {$c} p INNER JOIN {$c} r ON r.comment_parent = p.comment_ID AND r.comment_approved = '1' WHERE p.comment_parent = 0 AND p.comment_approved = '1' AND p.comment_type IN ('', 'comment') AND p.comment_date_gmt BETWEEN %s AND %s", $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregates, cached by the caller.
+		$answered       = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(DISTINCT p.comment_ID) AS any_reply FROM {$wpdb->comments} p INNER JOIN {$wpdb->comments} r ON r.comment_parent = p.comment_ID AND r.comment_approved = '1' WHERE p.comment_parent = 0 AND p.comment_approved = '1' AND p.comment_type IN ('', 'comment') AND p.comment_date_gmt BETWEEN %s AND %s", $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregates, cached by the caller.
 		$staff          = self::staff_ids();
 		$staff_replied  = 0;
 		if ( $staff ) {
 			$in            = implode( ',', array_map( 'intval', $staff ) );
-			$staff_replied = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT p.comment_ID) FROM {$c} p INNER JOIN {$c} r ON r.comment_parent = p.comment_ID AND r.comment_approved = '1' AND r.user_id IN ({$in}) WHERE p.comment_parent = 0 AND p.comment_approved = '1' AND p.comment_type IN ('', 'comment') AND p.comment_date_gmt BETWEEN %s AND %s", $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Integer list; aggregates, cached by the caller.
+			$staff_replied = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT p.comment_ID) FROM {$wpdb->comments} p INNER JOIN {$wpdb->comments} r ON r.comment_parent = p.comment_ID AND r.comment_approved = '1' AND r.user_id IN ({$in}) WHERE p.comment_parent = 0 AND p.comment_approved = '1' AND p.comment_type IN ('', 'comment') AND p.comment_date_gmt BETWEEN %s AND %s", $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Integer list; aggregates, cached by the caller.
 		}
 		$t['reply_rate']      = $t['top'] ? round( 100 * (int) $answered->any_reply / $t['top'], 1 ) : 0;
 		$t['team_reply_rate'] = $t['top'] ? round( 100 * $staff_replied / $t['top'], 1 ) : 0;
 		$t['mod_time']        = self::moderation_time( $start, $end );
 		$t['pending_now']     = (int) wp_count_comments()->moderated;
-		$t['pending_old']     = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$c} WHERE comment_approved = '0' AND comment_type IN ('', 'comment') AND comment_date_gmt < %s", gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregates, cached by the caller.
+		$t['pending_old']     = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->comments} WHERE comment_approved = '0' AND comment_type IN ('', 'comment') AND comment_date_gmt < %s", gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregates, cached by the caller.
 		return $t;
 	}
 
@@ -232,18 +231,17 @@ class MTDP_Analytics {
 	 */
 	public static function moderation_time( $start, $end ) {
 		global $wpdb;
-		$c       = $wpdb->comments;
 		$secs    = array();
 		$source  = 'log';
 		$log     = $wpdb->prefix . 'mtdp_log';
 		$has_log = $log === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $log ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One check per request.
 		if ( $has_log ) {
 			// Comments held at submission, and the first status change or team reply made by a person.
-			$secs = $wpdb->get_col( $wpdb->prepare( "SELECT TIMESTAMPDIFF(SECOND, c.comment_date_gmt, MIN(l.created)) FROM %i s INNER JOIN {$c} c ON c.comment_ID = s.comment_id INNER JOIN %i l ON l.comment_id = s.comment_id AND l.action IN ('status', 'replied') AND l.user_id > 0 WHERE s.action = 'submitted' AND s.details LIKE %s AND c.comment_date_gmt BETWEEN %s AND %s GROUP BY c.comment_ID", $log, $log, '%"status":"0"%', $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregates, cached by the caller.
+			$secs = $wpdb->get_col( $wpdb->prepare( "SELECT TIMESTAMPDIFF(SECOND, c.comment_date_gmt, MIN(l.created)) FROM %i s INNER JOIN {$wpdb->comments} c ON c.comment_ID = s.comment_id INNER JOIN %i l ON l.comment_id = s.comment_id AND l.action IN ('status', 'replied') AND l.user_id > 0 WHERE s.action = 'submitted' AND s.details LIKE %s AND c.comment_date_gmt BETWEEN %s AND %s GROUP BY c.comment_ID", $log, $log, '%"status":"0"%', $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregates, cached by the caller.
 		}
 		if ( ! $secs ) {
 			$source = 'meta';
-			$secs   = $wpdb->get_col( $wpdb->prepare( "SELECT CAST(m.meta_value AS SIGNED) - UNIX_TIMESTAMP(c.comment_date_gmt) FROM {$wpdb->commentmeta} m INNER JOIN {$c} c ON c.comment_ID = m.comment_id WHERE m.meta_key = '_mtdp_moderated' AND c.comment_date_gmt BETWEEN %s AND %s", $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Aggregates, cached by the caller.
+			$secs   = $wpdb->get_col( $wpdb->prepare( "SELECT CAST(m.meta_value AS SIGNED) - UNIX_TIMESTAMP(c.comment_date_gmt) FROM {$wpdb->commentmeta} m INNER JOIN {$wpdb->comments} c ON c.comment_ID = m.comment_id WHERE m.meta_key = '_mtdp_moderated' AND c.comment_date_gmt BETWEEN %s AND %s", $start, $end ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Aggregates, cached by the caller.
 		}
 		$secs = array_values( array_filter( array_map( 'intval', (array) $secs ), static function ( $s ) {
 			return $s >= 0;
