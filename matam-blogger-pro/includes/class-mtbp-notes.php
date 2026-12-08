@@ -461,7 +461,7 @@ class MTBP_Notes {
 	public static function manager_column( $cols ) {
 		$cols['mtbp_notes'] = array(
 			'label'    => __( 'Notes', 'matam-blogger-pro' ),
-			'callback' => static function ( $post ) {
+			'render'   => static function ( $post ) {
 				$post = get_post( $post );
 				$n    = $post ? self::count( $post->ID ) : 0;
 				return $n ? '<span class="matam-badge matam-badge--warn" title="' . esc_attr__( 'Open editorial notes', 'matam-blogger-pro' ) . '">' . (int) $n . '</span>' : '<span class="matam-muted">–</span>';

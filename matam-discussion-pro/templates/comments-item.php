@@ -46,7 +46,7 @@ $mtdp_profile = $mtdp_s['profiles'] && MTDP_Discussion::valid_key( $info['key'] 
 /* translators: %s: commenter name. */
 $mtdp_of = sprintf( __( 'comment by %s', 'matam-discussion-pro' ), $info['name'] );
 ?>
-<li id="comment-<?php echo (int) $mtdp_id; ?>" class="<?php echo esc_attr( implode( ' ', $mtdp_cls ) ); ?>" data-id="<?php echo (int) $mtdp_id; ?>" data-parent="<?php echo (int) $comment->comment_parent; ?>" data-key="<?php echo esc_attr( $info['key'] ); ?>" data-name="<?php echo esc_attr( $info['name'] ); ?>" data-depth="<?php echo (int) $depth; ?>" data-topic="<?php echo esc_attr( $info['topic'] ); ?>">
+<li id="comment-<?php echo (int) $mtdp_id; ?>" class="<?php echo esc_attr( implode( ' ', $mtdp_cls ) ); ?>" data-id="<?php echo (int) $mtdp_id; ?>" data-parent="<?php echo (int) $comment->comment_parent; ?>" data-key="<?php echo esc_attr( $info['key'] ); ?>" data-name="<?php echo esc_attr( $info['name'] ); ?>" data-depth="<?php echo (int) $depth; ?>"<?php echo $info['pinned'] ? ' data-pinned="1"' : ''; ?> data-topic="<?php echo esc_attr( $info['topic'] ); ?>">
 	<article class="mtdp-c__body" aria-labelledby="<?php echo esc_attr( $mtdp_name_id ); ?>">
 		<div class="mtdp-c__side">
 			<?php if ( $mtdp_profile ) : ?>
@@ -155,8 +155,13 @@ $mtdp_of = sprintf( __( 'comment by %s', 'matam-discussion-pro' ), $info['name']
 				<?php if ( $ctx['reactions'] && ! $info['pending'] ) : ?>
 					<span class="mtdp-reacts">
 						<?php foreach ( $ctx['reactions'] as $mtdp_k => $mtdp_r ) : ?>
-							<?php $mtdp_n = isset( $info['reactions'][ $mtdp_k ] ) ? (int) $info['reactions'][ $mtdp_k ] : 0; ?>
-							<button type="button" class="mtdp-react<?php echo $mtdp_n ? '' : ' is-zero'; ?>" data-reaction="<?php echo esc_attr( $mtdp_k ); ?>" aria-pressed="false" aria-label="<?php echo esc_attr( $mtdp_r[1] . ', ' . $mtdp_n ); ?>" title="<?php echo esc_attr( $mtdp_r[1] ); ?>"><span class="mtdp-react__e" aria-hidden="true"><?php echo esc_html( $mtdp_r[0] ); ?></span><span class="mtdp-react__n" aria-hidden="true"><?php echo $mtdp_n ? esc_html( number_format_i18n( $mtdp_n ) ) : ''; ?></span></button>
+							<?php
+							$mtdp_n = isset( $info['reactions'][ $mtdp_k ] ) ? (int) $info['reactions'][ $mtdp_k ] : 0;
+							if ( ! $mtdp_n ) {
+								continue;
+							}
+							?>
+							<button type="button" class="mtdp-react" data-reaction="<?php echo esc_attr( $mtdp_k ); ?>" aria-pressed="false" aria-label="<?php echo esc_attr( $mtdp_r[1] . ', ' . $mtdp_n ); ?>" title="<?php echo esc_attr( $mtdp_r[1] ); ?>"><span class="mtdp-react__e" aria-hidden="true"><?php echo esc_html( $mtdp_r[0] ); ?></span><span class="mtdp-react__n" aria-hidden="true"><?php echo esc_html( number_format_i18n( $mtdp_n ) ); ?></span></button>
 						<?php endforeach; ?>
 						<span class="mtdp-picker">
 							<button type="button" class="mtdp-act mtdp-picker__btn" aria-haspopup="true" aria-expanded="false" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: comment by …. */ __( 'React to %s', 'matam-discussion-pro' ), $mtdp_of ) ); ?>"><?php echo MTDP_Discussion::icon( 'smile' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?><span class="mtdp-plus" aria-hidden="true">+</span></button>
@@ -171,29 +176,7 @@ $mtdp_of = sprintf( __( 'comment by %s', 'matam-discussion-pro' ), $info['name']
 					<?php endif; ?>
 				<?php endif; ?>
 
-				<span class="mtdp-menu">
-					<button type="button" class="mtdp-act mtdp-menu__btn" aria-haspopup="true" aria-expanded="false" aria-controls="mtdp-m-<?php echo (int) $mtdp_id; ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: comment by …. */ __( 'More actions for %s', 'matam-discussion-pro' ), $mtdp_of ) ); ?>"><?php echo MTDP_Discussion::icon( 'more' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?></button>
-					<span class="mtdp-menu__list" id="mtdp-m-<?php echo (int) $mtdp_id; ?>" role="menu" hidden>
-						<button type="button" role="menuitem" data-do="copy"><?php echo MTDP_Discussion::icon( 'link' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?><?php esc_html_e( 'Copy link', 'matam-discussion-pro' ); ?></button>
-						<button type="button" role="menuitem" data-do="edit" hidden><?php echo MTDP_Discussion::icon( 'edit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?><?php esc_html_e( 'Edit', 'matam-discussion-pro' ); ?></button>
-						<?php if ( $mtdp_s['follow'] && $ctx['open'] ) : ?>
-							<button type="button" role="menuitem" data-do="follow"><?php echo MTDP_Discussion::icon( 'bell' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?><span><?php esc_html_e( 'Follow this discussion', 'matam-discussion-pro' ); ?></span></button>
-						<?php endif; ?>
-						<button type="button" role="menuitem" data-do="pin" class="mtdp-mod" hidden><?php echo MTDP_Discussion::icon( 'pin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?><span><?php echo $info['pinned'] ? esc_html__( 'Unpin', 'matam-discussion-pro' ) : esc_html__( 'Pin to top', 'matam-discussion-pro' ); ?></span></button>
-						<button type="button" role="menuitem" data-do="feature" class="mtdp-mod" hidden><?php echo MTDP_Discussion::icon( 'star' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?><span><?php echo $info['featured'] ? esc_html__( 'Remove from featured', 'matam-discussion-pro' ) : esc_html__( 'Feature', 'matam-discussion-pro' ); ?></span></button>
-						<?php if ( $mtdp_s['reports'] ) : ?>
-							<button type="button" role="menuitem" data-do="report" class="mtdp-not-mine"><?php echo MTDP_Discussion::icon( 'flag' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?><span><?php esc_html_e( 'Report', 'matam-discussion-pro' ); ?></span></button>
-						<?php endif; ?>
-						<?php if ( $mtdp_s['blocking'] && MTDP_Discussion::valid_key( $info['key'] ) ) : ?>
-							<button type="button" role="menuitem" data-do="block" class="mtdp-not-mine"><?php echo MTDP_Discussion::icon( 'block' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?><span>
-							<?php
-							/* translators: %s: name. */
-							echo esc_html( sprintf( __( 'Hide comments from %s', 'matam-discussion-pro' ), $info['name'] ) );
-							?>
-							</span></button>
-						<?php endif; ?>
-					</span>
-				</span>
+				<span class="mtdp-menu"><button type="button" class="mtdp-act mtdp-menu__btn" aria-haspopup="menu" aria-expanded="false" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: comment by …. */ __( 'More actions for %s', 'matam-discussion-pro' ), $mtdp_of ) ); ?>"><?php echo MTDP_Discussion::icon( 'more' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?></button></span>
 			</footer>
 		</div>
 	</article>

@@ -194,7 +194,7 @@ class MTDP_Notify {
 				'label'    => __( 'Team digest', 'matam-discussion-pro' ),
 				'desc'     => __( 'A daily or weekly summary for your team: new comments, reviews waiting, reports and open questions.', 'matam-discussion-pro' ),
 				'audience' => 'team',
-				'subject'  => __( 'Comments on {site}: your {period} summary', 'matam-discussion-pro' ),
+				'subject'  => __( 'Comments on {site}: the summary for {period}', 'matam-discussion-pro' ),
 				'body'     => $open . '<p>' . __( 'Here is how the discussions on {site} went ({period}).', 'matam-discussion-pro' ) . '</p>{digest}<p><a class="mtdp-button" href="{moderation_link}">' . __( 'Open the comments dashboard', 'matam-discussion-pro' ) . '</a></p>',
 			),
 		);
@@ -796,10 +796,10 @@ class MTDP_Notify {
 		$state = is_array( $state ) ? $state : array();
 		$last  = isset( $state['report_id'] ) ? (int) $state['report_id'] : -1;
 		if ( $last < 0 ) {
-			// First run: start from now, don't email old reports.
-			$state['report_id'] = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i', self::table( 'reports' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Our own table.
+			// First run: skip reports older than an hour so we don't email the whole history.
+			$last               = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i WHERE created < %s', self::table( 'reports' ), gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Our own table.
+			$state['report_id'] = $last;
 			update_option( self::STATE, $state, false );
-			return;
 		}
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, comment_id, reason, note FROM %i WHERE id > %d ORDER BY id ASC LIMIT 50', self::table( 'reports' ), $last ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Our own table.
 		if ( ! $rows ) {
@@ -1458,10 +1458,10 @@ class MTDP_Notify {
 	 * Render a template part into a string.
 	 *
 	 * @param string $file Template file in templates/.
-	 * @param array  $data Variables.
+	 * @param array  $vars Variables.
 	 * @return string
 	 */
-	public static function partial( $file, $data ) {
+	public static function partial( $file, $vars ) {
 		$s      = self::settings();
 		$accent = sanitize_hex_color( $s['accent'] );
 		$accent = $accent ? $accent : '#4f46e5';
@@ -1470,7 +1470,8 @@ class MTDP_Notify {
 		if ( ! file_exists( $path ) ) {
 			return '';
 		}
-		extract( $data, EXTR_SKIP ); // phpcs:ignore WordPress.PHP.DontExtract.extract_extract -- Template variables.
+		unset( $s, $file );
+		extract( $vars, EXTR_SKIP ); // phpcs:ignore WordPress.PHP.DontExtract.extract_extract -- Template variables.
 		ob_start();
 		include $path;
 		return (string) ob_get_clean();

@@ -2014,7 +2014,13 @@ class MTDP_Guard {
 							<td data-label="<?php esc_attr_e( 'Spam', 'matam-discussion-pro' ); ?>"><?php echo (int) $r['spam']; ?></td>
 							<td data-label="<?php esc_attr_e( 'Pending', 'matam-discussion-pro' ); ?>"><?php echo (int) $r['pending']; ?></td>
 							<td data-label="<?php esc_attr_e( 'Refused', 'matam-discussion-pro' ); ?>"><?php echo (int) $r['refused']; ?></td>
-							<td><?php if ( ! $rule ) : ?><button type="button" class="button button-small" data-protection-block="<?php echo esc_attr( $ip ); ?>"><?php esc_html_e( 'Block IP', 'matam-discussion-pro' ); ?></button><?php endif; ?></td>
+							<td>
+								<?php if ( ! self::ip_checks( $ip ) ) : ?>
+									<span class="matam-badge" title="<?php esc_attr_e( 'A private or local address (your server or a proxy). Many visitors may share it, so it is not limited or blocked by IP.', 'matam-discussion-pro' ); ?>"><?php esc_html_e( 'Local / shared', 'matam-discussion-pro' ); ?></span>
+								<?php elseif ( ! $rule ) : ?>
+									<button type="button" class="button button-small" data-protection-block="<?php echo esc_attr( $ip ); ?>"><?php esc_html_e( 'Block IP', 'matam-discussion-pro' ); ?></button>
+								<?php endif; ?>
+							</td>
 						</tr>
 					<?php endforeach; ?>
 					</tbody>

@@ -44,7 +44,9 @@ body.matam-layout{overflow-x:clip}
 .matam-card-item__meta,.matam-byline__meta{display:flex;flex-wrap:wrap;align-items:center;row-gap:2px;color:var(--matam-meta-color);font-size:var(--matam-meta-size);line-height:1.5}
 .matam-title-center .matam-card-item__meta,.matam-title-center .matam-card-item__cats,.matam-title-center .matam-card-item__more,.matam-title-center .matam-card-item__tags{justify-content:center}
 .matam-title-right .matam-card-item__meta,.matam-title-right .matam-card-item__cats,.matam-title-right .matam-card-item__more,.matam-title-right .matam-card-item__tags{justify-content:flex-end}
-.matam-meta+.matam-meta::before{content:"";display:inline-block;width:3px;height:3px;margin:0 9px;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
+.matam-card-item__meta,.matam-byline__meta{margin-left:-14px;clip-path:inset(-4px -4px -4px 14px)}
+.matam-meta{position:relative;padding-left:14px;white-space:nowrap}
+.matam-meta::before{content:"";position:absolute;left:5px;top:50%;width:3px;height:3px;margin-top:-1px;border-radius:50%;background:currentColor;opacity:.55}
 .matam-meta a:hover{color:var(--matam-accent)}
 .matam-meta--author a{font-weight:600;color:var(--matam-title-color)}
 .matam-card-item__cats,.matam-article__cats{display:flex;flex-wrap:wrap;gap:6px}
@@ -138,6 +140,7 @@ body.matam-layout{overflow-x:clip}
 .matam-article__figure img{display:block;width:100%;height:auto;aspect-ratio:var(--matam-ratio);object-fit:cover;border-radius:var(--matam-img-radius)}
 .matam-article__figure figcaption{margin-top:10px;font-size:var(--matam-meta-size);color:var(--matam-meta-color);text-align:center}
 .matam-a-centered .matam-article__media{max-width:calc(var(--matam-content) + 240px);margin:0 auto clamp(28px,4vw,44px)}
+.matam-a-centered.has-sidebar .matam-article__media{max-width:calc(var(--matam-content) + var(--matam-sidebar) + 56px)}
 .matam-a-centered.matam-hero-beside .matam-article__hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-bottom:clamp(32px,5vw,56px)}
 .matam-a-centered.matam-hero-beside .matam-article__header{margin:0;text-align:left}
 .matam-a-centered.matam-hero-beside .matam-article__header .matam-article__cats,.matam-a-centered.matam-hero-beside .matam-byline,.matam-a-centered.matam-hero-beside .matam-byline__meta,.matam-a-centered.matam-hero-beside .matam-crumbs ol{justify-content:flex-start}
@@ -166,8 +169,16 @@ body.matam-layout{overflow-x:clip}
 .matam-article__layout.has-rail{grid-template-columns:minmax(0,1fr) minmax(0,var(--matam-content)) minmax(0,1fr)}
 .matam-article__rail{justify-self:end;width:min(250px,100%);position:sticky;top:calc(var(--wp-admin--admin-bar--height,0px) + 28px)}
 .matam-article__main{min-width:0}
-.matam-article__sidebar{min-width:0}
-.matam-article__sidebar.is-sticky .matam-article__sidebar-inner{position:sticky;top:calc(var(--wp-admin--admin-bar--height,0px) + 28px)}
+.matam-article__sidebar{min-width:0;align-self:stretch;display:flex;flex-direction:column;gap:32px}
+.matam-article__sidebar.is-sticky .matam-article__sidebar-inner{position:sticky;top:calc(var(--wp-admin--admin-bar--height,0px) + 28px);max-height:calc(100vh - var(--wp-admin--admin-bar--height,0px) - 56px);overflow:auto;scrollbar-width:thin}
+.matam-toc-stick{position:sticky;top:calc(var(--wp-admin--admin-bar--height,0px) + 28px);padding-top:24px;border-top:1px solid rgba(17,24,39,.08)}
+.matam-article__sidebar.is-sticky .matam-toc-stick{position:static}
+.matam-article__sidebar :is(h2,h3,.widget-title,.widgettitle,.wp-block-heading){font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--matam-meta-color);margin:0 0 12px;line-height:1.4}
+.matam-article__sidebar ul{list-style:none;margin:0;padding:0}
+.matam-article__sidebar li{padding:6px 0;border-bottom:1px solid rgba(17,24,39,.06)}
+.matam-article__sidebar a{color:var(--matam-title-color)}
+.matam-article__sidebar a:hover{color:var(--matam-accent)}
+.matam-article__sidebar .widget,.matam-article__sidebar .matam-widget{margin:0}
 .matam-article__sidebar-inner>*+*{margin-top:28px}
 .matam-toc-inline{display:none}
 @media (max-width:1199px){.matam-article__layout.has-rail{grid-template-columns:minmax(0,var(--matam-content))}.matam-article__rail{display:none}.has-rail .matam-toc-inline{display:block}}

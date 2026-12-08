@@ -159,6 +159,8 @@ a.moderation-author__line:hover{color:var(--m-brand)}
 	.moderation-detail__grid{grid-template-columns:1fr}
 	.moderation-drawer .matam-modal__box{max-width:100%}
 	.moderation-tabs__spacer{display:none}
+	.moderation-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+	.moderation-tabs a{white-space:nowrap;flex:none}
 	.matam-table td[data-label]::before{content:none}
 	.matam-field{grid-template-columns:1fr}
 }

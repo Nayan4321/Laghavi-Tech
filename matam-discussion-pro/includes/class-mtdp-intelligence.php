@@ -100,7 +100,7 @@ class MTDP_Intelligence {
 		if ( null !== $list ) {
 			return $list;
 		}
-		$words = 'a about above after again against all almost also although always am among an and another any anybody anyone anything anyway anywhere are aren around as ask asked asking at away back be became because become been before being below best better between both but by can cannot could couldn did didn do does doesn doing don done down during each either else enough even ever every everyone everything except few find first for found from further get gets getting give given go goes going gone got great had hadn has hasn have haven having he her here hers herself hi hello hey him himself his how however i if im in into is isn it its itself just keep kind know known last least less let like likely little lot lots made make makes making many may maybe me might mine more most much must my myself need needed needs never new next nice no nobody none nor not nothing now of off often oh ok okay on once one only or other others otherwise our ours ourselves out over own per perhaps please post posts article articles blog put quite rather re really right said same say says see seem seems seen several shall she should shouldn show since so some somebody someone something sometimes still such sure take tell than thank thanks thx that the their theirs them themselves then there these they thing things think this those though thought through thus to today together too took toward try trying two under until up upon us use used uses using very via want wanted wants was wasn way ways we well went were weren what whatever when whenever where whether which while who whole whom whose why will with within without won would wouldn yes yet you your yours yourself yourselves great good awesome question questions answer help helpful wonder wondering anyone someone also actually already etc vs via site sites website websites page pages people time times year years day days work works worked working tip tips guide info information read reading wrote write writing comment comments reply hope tried dear sir madam everyone guys folks lol btw imo yeah yep nope wow mean means sort fine bit able recommend recommended recommendation small big large apply applies applied free tool tools enough worth necessary possible often usually normal idea ideas advice suggestion suggestions option options own anymore currently whole simple easy hard safe safely instead exactly basically guess else wordpress article post el la los las de del y que en un una por para con es lo como pero mas le les des et est une pour pas qui dans sur au du der die das und ist nicht ein eine zu mit den von auf für sich dem auch es o os as um uma não com para por mais';
+		$words = 'a about above after again against all almost also although always am among an and another any anybody anyone anything anyway anywhere are aren around as ask asked asking at away back be became because become been before being below best better between both but by can cannot could couldn did didn do does doesn doing don done down during each either else enough even ever every everyone everything except few find first for found from further get gets getting give given go goes going gone got great had hadn has hasn have haven having he her here hers herself hi hello hey him himself his how however i if im in into is isn it its itself just keep kind know known last least less let like likely little lot lots made make makes making many may maybe me might mine more most much must my myself need needed needs never new next nice no nobody none nor not nothing now of off often oh ok okay on once one only or other others otherwise our ours ourselves out over own per perhaps please post posts article articles blog put quite rather re really right said same say says see seem seems seen several shall she should shouldn show since so some somebody someone something sometimes still such sure take tell than thank thanks thx that the their theirs them themselves then there these they thing things think this those though thought through thus to today together too took toward try trying two under until up upon us use used uses using very via want wanted wants was wasn way ways we well went were weren what whatever when whenever where whether which while who whole whom whose why will with within without won would wouldn yes yet you your yours yourself yourselves great good awesome question questions answer help helpful wonder wondering anyone someone also actually already etc vs via site sites website websites page pages people time times year years day days work works worked working tip tips guide info information read reading wrote write writing comment comments reply hope tried dear sir madam everyone guys folks lol btw imo yeah yep nope wow mean means sort fine bit able explain explained explanation recommend recommended recommendation small big large apply applies applied free tool tools enough worth necessary possible often usually normal idea ideas advice suggestion suggestions option options own anymore currently whole simple easy hard safe safely instead exactly basically guess else wordpress article post el la los las de del y que en un una por para con es lo como pero mas le les des et est une pour pas qui dans sur au du der die das und ist nicht ein eine zu mit den von auf für sich dem auch es o os as um uma não com para por mais';
 		$list  = array_fill_keys( explode( ' ', $words ), true );
 		/**
 		 * Words ignored when finding topics.
@@ -969,6 +969,17 @@ class MTDP_Intelligence {
 	}
 
 	/**
+	 * A topic word for display: "2fa" and "ssl" in capitals, other words with a capital first letter.
+	 *
+	 * @param string $label Topic word.
+	 * @return string
+	 */
+	public static function label_text( $label ) {
+		$label = (string) $label;
+		return ( strlen( $label ) <= 3 || preg_match( '/\d/', $label ) ) ? strtoupper( $label ) : ucfirst( $label );
+	}
+
+	/**
 	 * Suggested titles for a topic.
 	 *
 	 * @param array $topic Topic.
@@ -977,10 +988,20 @@ class MTDP_Intelligence {
 	public static function titles( $topic ) {
 		$label  = $topic['label'];
 		$n      = count( $topic['ids'] );
+		$shown  = self::label_text( $label );
 		$titles = array();
-		foreach ( array_slice( $topic['ids'], 0, 3 ) as $id ) {
+		$need   = self::stem( strtolower( (string) $label ) );
+		foreach ( array_slice( $topic['ids'], 0, 8 ) as $id ) {
 			$t = self::question_to_title( $topic['texts'][ $id ] );
-			if ( '' !== $t && ! in_array( $t, $titles, true ) ) {
+			// A title must name the topic and must not end on a vague word ("...do this?").
+			if ( '' === $t || preg_match( '/\b(this|that|it|these|those|them|one)\??$/i', $t ) ) {
+				continue;
+			}
+			$surface = array();
+			if ( ! in_array( $need, self::terms( $t, $surface ), true ) && false === stripos( $t, (string) $label ) ) {
+				continue;
+			}
+			if ( ! in_array( $t, $titles, true ) ) {
 				$titles[] = $t;
 			}
 			if ( count( $titles ) >= 2 ) {
@@ -988,10 +1009,10 @@ class MTDP_Intelligence {
 			}
 		}
 		/* translators: 1: topic word, 2: number of questions. */
-		$titles[] = self::title_case( sprintf( __( '%1$s: Answers to Your %2$d Most Asked Questions', 'matam-discussion-pro' ), ucfirst( $label ), $n ) );
+		$titles[] = self::title_case( sprintf( __( '%1$s: Answers to Your %2$d Most Asked Questions', 'matam-discussion-pro' ), $shown, $n ) );
 		if ( isset( $topic['words'][1] ) ) {
 			/* translators: 1: topic word, 2: related word. */
-			$titles[] = self::title_case( sprintf( __( 'A Complete Guide to %1$s and %2$s', 'matam-discussion-pro' ), ucfirst( $label ), $topic['words'][1] ) );
+			$titles[] = self::title_case( sprintf( __( 'A Complete Guide to %1$s and %2$s', 'matam-discussion-pro' ), $shown, $topic['words'][1] ) );
 		}
 		return array_values( array_unique( $titles ) );
 	}
@@ -2836,7 +2857,7 @@ class MTDP_Intelligence {
 			<?php $draft = isset( $drafts[ $t['key'] ] ) ? get_post( (int) $drafts[ $t['key'] ] ) : null; ?>
 			<section class="matam-card mtdp-in__topic" data-topic="<?php echo esc_attr( $t['key'] ); ?>" data-post="<?php echo esc_attr( $data['post_id'] ); ?>">
 				<header class="mtdp-in__topichead">
-					<h3><?php echo esc_html( ucfirst( $t['label'] ) ); ?> <span class="matam-badge matam-badge--brand">
+					<h3><?php echo esc_html( self::label_text( $t['label'] ) ); ?> <span class="matam-badge matam-badge--brand">
 						<?php
 						/* translators: %d: number of questions. */
 						echo esc_html( sprintf( _n( '%d question', '%d questions', count( $t['ids'] ), 'matam-discussion-pro' ), count( $t['ids'] ) ) );

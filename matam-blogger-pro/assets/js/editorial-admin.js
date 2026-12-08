@@ -349,4 +349,31 @@
 		} );
 		load();
 	}
+	// Posts manager: "Add a co-author" / "Remove a co-author" bulk actions ask for a person first.
+	document.addEventListener( 'matam:bulk', function ( e ) {
+		var d = e.detail || {};
+		if ( 'mtbp_coauthor_add' !== d.action && 'mtbp_coauthor_remove' !== d.action ) {
+			return;
+		}
+		var box = document.getElementById( 'mtbp-bulk-coauthor' );
+		if ( ! box || ! window.matam || ! window.matam.modal ) {
+			return;
+		}
+		e.preventDefault();
+		var form = box.querySelector( 'form' );
+		box.querySelector( '.mtbp-bc-title' ).textContent = d.label;
+		box.querySelector( '.mtbp-bc-count' ).textContent = sprintf( 1 === d.count ? __( '%d post selected', 'matam-blogger-pro' ) : __( '%d posts selected', 'matam-blogger-pro' ), d.count );
+		form.onsubmit = function ( ev ) {
+			ev.preventDefault();
+			var user = parseInt( form.user.value, 10 );
+			if ( ! user ) {
+				form.user.focus();
+				return;
+			}
+			window.matam.modal( 'mtbp-bulk-coauthor', false );
+			d.run( { user: user } );
+		};
+		window.matam.modal( 'mtbp-bulk-coauthor' );
+		form.user.focus();
+	} );
 }() );

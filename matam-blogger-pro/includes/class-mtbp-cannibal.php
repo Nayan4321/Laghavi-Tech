@@ -147,17 +147,22 @@ class MTBP_Cannibal {
 		$tb    = array_unique( (array) $ib['t'] );
 		$title = MTBP_Topics::jaccard( $ta, $tb );
 		$same  = array_intersect( $ta, $tb );
-		if ( strtolower( trim( $pa->post_title ) ) === strtolower( trim( $pb->post_title ) ) ) {
+		$equal = strtolower( trim( $pa->post_title ) ) === strtolower( trim( $pb->post_title ) );
+		if ( $equal ) {
 			$title = 1.0;
 		}
 		$signals['title'] = array( 0.25, $title );
 		if ( $title >= 0.3 ) {
+			$words = array();
+			foreach ( array_slice( $same, 0, 5 ) as $w ) {
+				$words[] = '“' . ( isset( $ia['disp'][ $w ] ) ? $ia['disp'][ $w ] : $w ) . '”';
+			}
 			$reasons[] = array(
 				'title',
-				1.0 === $title
+				$equal
 					? __( 'The titles are the same.', 'matam-blogger-pro' )
-					/* translators: 1: shared words, 2: words in the shorter title. */
-					: sprintf( __( 'The titles share %1$d of %2$d key words.', 'matam-blogger-pro' ), count( $same ), min( count( $ta ), count( $tb ) ) ),
+					/* translators: 1: list of shared words, 2: number of shared words, 3: words in the shorter title. */
+					: sprintf( __( 'The titles share the key words %1$s (%2$d of %3$d).', 'matam-blogger-pro' ), implode( ', ', $words ), count( $same ), min( count( $ta ), count( $tb ) ) ),
 				round( $title, 2 ),
 			);
 		}
@@ -966,17 +971,6 @@ class MTBP_Cannibal {
 		self::$merging = true;
 		$main          = get_post( (int) $merge['main'] );
 		$other         = get_post( (int) $merge['other'] );
-		if ( $other ) {
-			self::add_redirect( $other->ID, $post->ID );
-			if ( 'publish' === $other->post_status ) {
-				wp_update_post(
-					array(
-						'ID'          => $other->ID,
-						'post_status' => 'draft',
-					)
-				);
-			}
-		}
 		if ( $main && 'publish' === $main->post_status ) {
 			$slug = $main->post_name;
 			wp_update_post(
@@ -992,6 +986,18 @@ class MTBP_Cannibal {
 					'post_name' => $slug,
 				)
 			);
+		}
+		// Redirect after the slug swap, so the stored address is the final one.
+		if ( $other ) {
+			self::add_redirect( $other->ID, $post->ID );
+			if ( 'publish' === $other->post_status ) {
+				wp_update_post(
+					array(
+						'ID'          => $other->ID,
+						'post_status' => 'draft',
+					)
+				);
+			}
 		}
 		$merge['done'] = time();
 		update_post_meta( $post->ID, '_mtbp_merge', $merge );
@@ -1328,7 +1334,7 @@ class MTBP_Cannibal {
 				foreach ( array( array( $a, $b ), array( $b, $a ) ) as $pair ) {
 					$from = get_post( $pair[0] );
 					if ( $from && ! MTBP_Topics::links_to( $from, $pair[1] ) ) {
-						$new = MTBP_Monitor::insert_link( (string) $from->post_content, $pair[1] );
+						$new = MTBP_Monitor::insert_link( (string) $from->post_content, $pair[1], $from->ID );
 						wp_update_post(
 							array(
 								'ID'           => $from->ID,

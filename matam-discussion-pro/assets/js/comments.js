@@ -172,7 +172,7 @@
 		if ( this.conf.preview ) {
 			return;
 		}
-		api( 'state', { post: this.conf.post, ids: this.ids().slice( 0, 200 ).join( ',' ) } ).then( function ( s ) {
+		api( 'state', { post: this.conf.post, ids: this.ids().slice( 0, 200 ).join( ',' ) }, 'GET' ).then( function ( s ) {
 			self.state = s;
 			self.applyState( self.el );
 		} ).catch( function () {} );
@@ -197,29 +197,10 @@
 			} );
 			var mine = me.key && li.getAttribute( 'data-key' ) === me.key;
 			li.classList.toggle( 'is-mine', !! mine );
-			$$( ':scope > .mtdp-c__body .mtdp-not-mine', li ).forEach( function ( b ) {
-				b.hidden = !! mine;
-			} );
-			$$( ':scope > .mtdp-c__body .mtdp-mod', li ).forEach( function ( b ) {
-				b.hidden = ! me.moderator || ( 'pin' === b.getAttribute( 'data-do' ) && '0' !== li.getAttribute( 'data-parent' ) );
-			} );
-			var ed = $( ':scope > .mtdp-c__body [data-do=edit]', li );
-			if ( ed ) {
-				ed.hidden = ! ( s.editable && s.editable[ id ] );
-			}
 			if ( mine ) {
 				$$( ':scope > .mtdp-c__body .mtdp-vote button, :scope > .mtdp-c__body .mtdp-react, :scope > .mtdp-c__body .mtdp-picker__btn', li ).forEach( function ( b ) {
 					b.disabled = true;
 				} );
-			}
-			var rep = $( ':scope > .mtdp-c__body [data-do=report]', li );
-			if ( rep && s.reported && s.reported.indexOf( parseInt( id, 10 ) ) > -1 ) {
-				rep.disabled = true;
-			}
-			var fol = $( ':scope > .mtdp-c__body [data-do=follow] span', li );
-			if ( fol ) {
-				var root = self.rootOf( li );
-				fol.textContent = s.follows && s.follows.roots && s.follows.roots.indexOf( parseInt( root, 10 ) ) > -1 ? T.unfollow : T.followThis;
 			}
 		} );
 		var fa = $( '.mtdp-follow-article', this.el );
@@ -288,8 +269,12 @@
 				self.quote( li );
 			} else if ( t.matches( '.mtdp-menu__btn' ) ) {
 				self.toggleMenu( t );
-			} else if ( t.matches( '[role=menuitem]' ) ) {
+			} else if ( t.matches( '.mtdp-menu__list [role=menuitem]' ) ) {
+				var mb = $( ':scope > .mtdp-c__body .mtdp-menu__btn', li );
 				self.closeMenus();
+				if ( mb && 'report' !== t.getAttribute( 'data-do' ) && 'edit' !== t.getAttribute( 'data-do' ) ) {
+					mb.focus();
+				}
 				self.action( li, t.getAttribute( 'data-do' ), t );
 			} else if ( t.matches( '[data-blocked]' ) ) {
 				if ( 'show' === t.getAttribute( 'data-blocked' ) ) {
@@ -342,7 +327,7 @@
 			var item = e.target.closest( '[role=menuitem]' );
 			if ( item && ( 'ArrowDown' === e.key || 'ArrowUp' === e.key ) ) {
 				e.preventDefault();
-				var items = $$( '[role=menuitem]:not([hidden])', item.parentNode );
+				var items = $$( '[role=menuitem]:not([disabled])', item.parentNode );
 				var i = items.indexOf( item ) + ( 'ArrowDown' === e.key ? 1 : -1 );
 				items[ ( i + items.length ) % items.length ].focus();
 			}
@@ -375,11 +360,45 @@
 			b.setAttribute( 'aria-expanded', 'false' );
 		} );
 		$$( '.mtdp-menu__list', this.el ).forEach( function ( m ) {
-			m.hidden = true;
+			m.parentNode.removeChild( m );
 		} );
 		$$( '.mtdp-picker__pop', this.el ).forEach( function ( m ) {
 			m.remove();
 		} );
+	};
+
+	function icon( name ) {
+		return '<svg class="mtdp-i" width="16" height="16" aria-hidden="true" focusable="false" fill="currentColor"><use href="#mtdp-i-' + name + '"></use></svg>';
+	}
+
+	/* Menu entries are built on demand so the page HTML stays small and cacheable. */
+	Section.prototype.menuItems = function ( li ) {
+		var s = this.state, me = s.me || {}, c = this.conf, id = li.getAttribute( 'data-id' );
+		var key = li.getAttribute( 'data-key' ) || '';
+		var mine = !! me.key && key === me.key;
+		var items = [ [ 'copy', 'link', T.copy ] ];
+		if ( s.editable && s.editable[ id ] ) {
+			items.push( [ 'edit', 'edit', T.edit ] );
+		}
+		if ( c.follow && c.open ) {
+			var r = parseInt( this.rootOf( li ), 10 );
+			var fr = ( s.follows && s.follows.roots ) || [];
+			items.push( [ 'follow', 'bell', fr.indexOf( r ) > -1 ? T.unfollow : T.followThis ] );
+		}
+		if ( me.moderator ) {
+			if ( '0' === li.getAttribute( 'data-parent' ) ) {
+				items.push( [ 'pin', 'pin', li.getAttribute( 'data-pinned' ) ? T.unpin : T.pinTop ] );
+			}
+			items.push( [ 'feature', 'star', li.classList.contains( 'is-featured' ) ? T.unfeature : T.feature ] );
+		}
+		if ( c.reports && ! mine ) {
+			var done = !! s.reported && s.reported.indexOf( parseInt( id, 10 ) ) > -1;
+			items.push( [ 'report', 'flag', done ? T.reportedOne : T.report, done, 'danger' ] );
+		}
+		if ( c.blocking && ! mine && /^(u:\d+|e:[a-f0-9]+)$/.test( key ) ) {
+			items.push( [ 'block', 'block', fmt( T.hideFrom, li.getAttribute( 'data-name' ) ), false, 'danger' ] );
+		}
+		return items;
 	};
 
 	Section.prototype.toggleMenu = function ( btn ) {
@@ -388,12 +407,31 @@
 		if ( open ) {
 			return;
 		}
-		var list = document.getElementById( btn.getAttribute( 'aria-controls' ) );
+		var li = btn.closest( '.mtdp-c' );
+		var list = document.createElement( 'span' );
+		list.className = 'mtdp-menu__list';
+		list.id = 'mtdp-m-' + li.getAttribute( 'data-id' );
+		list.setAttribute( 'role', 'menu' );
+		list.setAttribute( 'aria-label', btn.getAttribute( 'aria-label' ) );
+		this.menuItems( li ).forEach( function ( it ) {
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.setAttribute( 'role', 'menuitem' );
+			b.setAttribute( 'data-do', it[ 0 ] );
+			b.disabled = !! it[ 3 ];
+			if ( it[ 4 ] ) {
+				b.className = 'is-' + it[ 4 ];
+			}
+			b.innerHTML = icon( it[ 1 ] ) + '<span></span>';
+			b.lastChild.textContent = it[ 2 ];
+			list.appendChild( b );
+		} );
+		btn.parentNode.appendChild( list );
+		btn.setAttribute( 'aria-controls', list.id );
 		btn.setAttribute( 'aria-expanded', 'true' );
-		list.hidden = false;
 		var r = btn.getBoundingClientRect();
-		list.classList.toggle( 'is-up', window.innerHeight - r.bottom < 260 );
-		var first = $( '[role=menuitem]:not([hidden])', list );
+		list.classList.toggle( 'is-up', window.innerHeight - r.bottom < 280 );
+		var first = $( '[role=menuitem]:not([disabled])', list );
 		if ( first ) {
 			first.focus();
 		}
@@ -443,7 +481,7 @@
 			return k !== key;
 		} );
 		this.state.votes[ id ] = cur;
-		var b = $( ':scope > .mtdp-c__body .mtdp-react[data-reaction="' + key + '"]', li );
+		var b = this.reactBtn( li, key );
 		var n = $( '.mtdp-react__n', b );
 		var count = ( parseInt( n.textContent, 10 ) || 0 ) + ( on ? 1 : -1 );
 		this.setReact( b, count );
@@ -456,8 +494,37 @@
 		} );
 	};
 
+	/* Reaction chips with no count are not printed, so create one when needed. */
+	Section.prototype.reactBtn = function ( li, key ) {
+		var b = $( ':scope > .mtdp-c__body .mtdp-react[data-reaction="' + key + '"]', li );
+		if ( b ) {
+			return b;
+		}
+		var wrap = $( ':scope > .mtdp-c__body .mtdp-reacts', li );
+		var keys = Object.keys( reactions ), before = $( '.mtdp-picker', wrap );
+		$$( '.mtdp-react', wrap ).reverse().forEach( function ( x ) {
+			if ( keys.indexOf( x.getAttribute( 'data-reaction' ) ) > keys.indexOf( key ) ) {
+				before = x;
+			}
+		} );
+		b = document.createElement( 'button' );
+		b.type = 'button';
+		b.className = 'mtdp-react';
+		b.setAttribute( 'data-reaction', key );
+		b.setAttribute( 'aria-pressed', 'false' );
+		b.title = reactions[ key ][ 1 ];
+		b.innerHTML = '<span class="mtdp-react__e" aria-hidden="true"></span><span class="mtdp-react__n" aria-hidden="true"></span>';
+		b.firstChild.textContent = reactions[ key ][ 0 ];
+		wrap.insertBefore( b, before );
+		return b;
+	};
+
 	Section.prototype.setReact = function ( b, count ) {
 		count = Math.max( 0, count );
+		if ( ! count && document.activeElement !== b && b.parentNode ) {
+			b.parentNode.removeChild( b );
+			return;
+		}
 		$( '.mtdp-react__n', b ).textContent = count ? count : '';
 		b.classList.toggle( 'is-zero', ! count );
 		b.setAttribute( 'aria-label', reactions[ b.getAttribute( 'data-reaction' ) ][ 1 ] + ', ' + count );
@@ -738,7 +805,7 @@
 		} );
 		this.list.setAttribute( 'aria-busy', 'true' );
 		this.cancelReply();
-		return api( 'comments', { post: this.conf.post, sort: this.conf.sort, page: this.conf.page, topic: this.conf.topic || '', featured: this.conf.featured ? 1 : 0 } ).then( function ( r ) {
+		return api( 'comments', { post: this.conf.post, sort: this.conf.sort, page: this.conf.page, topic: this.conf.topic || '', featured: this.conf.featured ? 1 : 0 }, 'GET' ).then( function ( r ) {
 			self.list.innerHTML = r.html;
 			self.conf.pages = r.pages;
 			self.list.removeAttribute( 'aria-busy' );
@@ -794,7 +861,7 @@
 			btn.setAttribute( 'aria-busy', 'true' );
 		}
 		var page = this.conf.page + 1;
-		api( 'comments', { post: this.conf.post, sort: this.conf.sort, page: page, topic: this.conf.topic || '', featured: this.conf.featured ? 1 : 0 } ).then( function ( r ) {
+		api( 'comments', { post: this.conf.post, sort: this.conf.sort, page: page, topic: this.conf.topic || '', featured: this.conf.featured ? 1 : 0 }, 'GET' ).then( function ( r ) {
 			self.conf.page = page;
 			var tmp = document.createElement( 'ol' );
 			tmp.innerHTML = r.html;
@@ -875,12 +942,13 @@
 			var on = ! ( this.state.follows.roots || [] ).length || this.state.follows.roots.indexOf( root ) === -1;
 			this.follow( root, on );
 		} else if ( 'pin' === what || 'feature' === what ) {
-			var flag = 'pin' === what ? li.classList.contains( 'is-pinned' ) : li.classList.contains( 'is-featured' );
+			var flag = 'pin' === what ? !! li.getAttribute( 'data-pinned' ) : li.classList.contains( 'is-featured' );
 			var act = ( flag ? 'un' : '' ) + what;
 			api( 'moderate', { id: id, action: act } ).then( function () {
 				if ( 'feature' === what ) {
 					li.classList.toggle( 'is-featured', ! flag );
-					$( 'span', item ).textContent = flag ? T.feature : T.unfeature;
+					self.say( flag ? T.unfeature : T.feature );
+					return;
 				}
 				self.reload( { page: 1 } );
 			} ).catch( function ( e ) {
@@ -902,7 +970,6 @@
 		var self = this;
 		api( 'report', { id: li.getAttribute( 'data-id' ), reason: reason, note: note } ).then( function ( r ) {
 			self.state.reported.push( parseInt( li.getAttribute( 'data-id' ), 10 ) );
-			self.applyState( li );
 			self.say( T.reported );
 			if ( r.held ) {
 				li.classList.add( 'is-held' );
@@ -1054,7 +1121,7 @@
 		var left = Math.min( r.left - host.left, host.width - 300 );
 		pop.style.left = Math.max( 0, left ) + 'px';
 		pop.style.top = ( r.bottom - host.top + 8 ) + 'px';
-		api( 'profile', { key: key } ).then( function ( p ) {
+		api( 'profile', { key: key }, 'GET' ).then( function ( p ) {
 			var badges = ( p.badges || [] ).map( function ( b ) {
 				return '<span class="mtdp-badge" title="' + esc( b.desc ) + '"><span aria-hidden="true">' + esc( b.icon ) + '</span> ' + esc( b.label ) + '</span>';
 			} ).join( ' ' );
@@ -1162,7 +1229,7 @@
 				show( m[ 2 ] );
 				return;
 			}
-			api( 'participants', { post: self.conf.post } ).then( function ( list ) {
+			api( 'participants', { post: self.conf.post }, 'GET' ).then( function ( list ) {
 				people = list;
 				if ( token ) {
 					show( m[ 2 ] );

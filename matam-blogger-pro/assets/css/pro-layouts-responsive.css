@@ -39,7 +39,7 @@
 	.mtbp-bpd.mtbp-news .mtbp-news__latest{grid-template-columns:minmax(0,1fr)}
 	.mtbp-bpd.mtbp-news .mtbp-news__latest .matam-card-item+.matam-card-item{border-top:var(--mtbp-rule)}
 	.mtbp-bpd.mtbp-news .mtbp-news__grid>.matam-card-item{padding-inline:0;border-left:0;padding-top:20px;border-top:var(--mtbp-rule)}
-	.mtbp-bpd.mtbp-news .mtbp-news__grid{row-gap:20px}
+	.mtbp-bpd.mtbp-news .mtbp-news__grid{row-gap:20px;margin-inline:0;clip-path:none}
 	.mtbp-bpd.mtbp-fg .mtbp-fg__hero>.matam-card-item{min-height:clamp(340px,100vw,460px);padding:20px}
 	.mtbp-bpd.mtbp-fg .mtbp-fg__hero .matam-card-item__excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 	.mtbp-bpd.mtbp-car .mtbp-car__track{grid-auto-columns:calc((100% - (var(--matam-c) - 1) * var(--matam-gap)) / var(--matam-c) * .86)}

@@ -185,6 +185,8 @@ class MTDP_Comment_Log {
 			'deleted',
 			array(
 				'author' => $comment ? $comment->comment_author : '',
+				'email'  => $comment ? strtolower( $comment->comment_author_email ) : '',
+				'from'   => $comment ? (string) $comment->comment_approved : '',
 				'post'   => $comment ? (int) $comment->comment_post_ID : 0,
 			)
 		);

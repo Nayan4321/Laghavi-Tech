@@ -78,6 +78,7 @@ class MTDP_Discussion {
 		add_action( 'template_redirect', array( __CLASS__, 'profile_page' ), 5 );
 		add_action( 'admin_post_mtdp_discussion', array( __CLASS__, 'save' ) );
 		add_action( 'mtdp_hourly', array( __CLASS__, 'backfill_keys' ) );
+		add_action( 'wp_footer', array( __CLASS__, 'footer_sprite' ), 5 );
 	}
 
 	/* ---------------------------------------------------------------------------------------------
@@ -534,12 +535,14 @@ class MTDP_Discussion {
 	 */
 	public static function block( $html, $block ) {
 		unset( $block );
+		if ( false !== strpos( $html, 'mtdp-section' ) ) {
+			return $html; // Nested render: already ours.
+		}
 		$post = get_post();
 		if ( ! $post || ! is_singular() || ! self::enabled_for( $post ) ) {
 			return $html;
 		}
 		$out = self::render_section( $post );
-		error_log( 'MTDPDBG block printed=' . (int) self::$printed . ' len=' . strlen( $out ) . ' ' . wp_debug_backtrace_summary() );
 		return '' === $out ? '' : '<div class="wp-block-comments mtdp-block-wrap">' . $out . '</div>';
 	}
 
@@ -651,6 +654,11 @@ class MTDP_Discussion {
 					'close'       => __( 'Close', 'matam-discussion-pro' ),
 					'empty'       => __( 'Please write a comment first.', 'matam-discussion-pro' ),
 					'loginVote'   => __( 'Please log in to vote.', 'matam-discussion-pro' ),
+					'copy'        => __( 'Copy link', 'matam-discussion-pro' ),
+					'pinTop'      => __( 'Pin to top', 'matam-discussion-pro' ),
+					'report'      => __( 'Report', 'matam-discussion-pro' ),
+					'reportedOne' => __( 'Reported', 'matam-discussion-pro' ),
+					'hideFrom'    => __( 'Hide comments from %s', 'matam-discussion-pro' ),
 				),
 			)
 		);
@@ -802,10 +810,40 @@ class MTDP_Discussion {
 			'check'  => '<path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>',
 			'write'  => '<path d="M3 17.2V21h3.8l11-11-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4L18.4 3.3a1 1 0 0 0-1.4 0l-1.8 1.8L19 8.8z"/>',
 		);
+		if ( 'sprite' === $name ) {
+			$out = '<svg xmlns="http://www.w3.org/2000/svg" class="mtdp-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">';
+			foreach ( $p as $k => $path ) {
+				$out .= '<symbol id="mtdp-i-' . $k . '" viewBox="0 0 24 24">' . $path . '</symbol>';
+			}
+			return $out . '</svg>';
+		}
 		if ( ! isset( $p[ $name ] ) ) {
 			return '';
 		}
-		return '<svg class="mtdp-i" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="currentColor">' . $p[ $name ] . '</svg>';
+		self::$cache['icons'] = true;
+		return '<svg class="mtdp-i" width="16" height="16" aria-hidden="true" focusable="false" fill="currentColor"><use href="#mtdp-i-' . $name . '"></use></svg>';
+	}
+
+	/**
+	 * Print the icon sprite once (in the comment area, or in the footer for other places).
+	 *
+	 * @return string
+	 */
+	public static function sprite() {
+		if ( ! empty( self::$cache['sprite'] ) ) {
+			return '';
+		}
+		self::$cache['sprite'] = true;
+		return self::icon( 'sprite' );
+	}
+
+	/**
+	 * Footer: sprite for icons used outside a comment area (profile page, boxes).
+	 */
+	public static function footer_sprite() {
+		if ( ! empty( self::$cache['icons'] ) ) {
+			echo self::sprite(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG.
+		}
 	}
 
 	/**

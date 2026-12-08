@@ -897,7 +897,10 @@ class Matam_Migrate_Layouts {
 								<label class="matam-sr" for="matam-mig-search"><?php esc_html_e( 'Search posts', 'matam-blog-manager' ); ?></label>
 								<input type="search" id="matam-mig-search" placeholder="<?php esc_attr_e( 'Search posts by title…', 'matam-blog-manager' ); ?>" autocomplete="off" />
 								<ul id="matam-mig-results" class="matam-mig__results" aria-live="polite"></ul>
-								<button type="button" class="button" id="matam-mig-more" hidden><?php esc_html_e( 'Show more', 'matam-blog-manager' ); ?></button>
+								<p class="matam-mig__resacts">
+									<button type="button" class="button" id="matam-mig-all"><?php esc_html_e( 'Choose all shown', 'matam-blog-manager' ); ?></button>
+									<button type="button" class="button" id="matam-mig-more" hidden><?php esc_html_e( 'Show more', 'matam-blog-manager' ); ?></button>
+								</p>
 							</div>
 							<div class="matam-mig__chosen">
 								<p class="matam-label"><?php esc_html_e( 'Chosen', 'matam-blog-manager' ); ?> <span id="matam-mig-chosen-n" class="matam-badge">0</span></p>

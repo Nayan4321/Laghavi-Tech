@@ -95,3 +95,11 @@
 .matam-mig__tablewrap{overflow-x:auto}
 .matam-mig__acts{white-space:nowrap;text-align:right}
 @media (max-width:782px){.matam-mig__picker{grid-template-columns:1fr}.matam-mig__frame{height:440px}}
+.matam-mig__resacts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+@media (max-width:600px){
+#matam-mig-jobs thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#matam-mig-jobs,#matam-mig-jobs tbody,#matam-mig-jobs tr,#matam-mig-jobs td{display:block;width:auto}
+#matam-mig-jobs tr{padding:12px 16px;border-bottom:1px solid #e5e7eb}
+#matam-mig-jobs td{padding:2px 0;border:0}
+#matam-mig-jobs td:empty{display:none}
+}

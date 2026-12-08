@@ -72,6 +72,7 @@ $mtdp_form = (string) ob_get_clean();
 ?>
 <section id="comments" class="<?php echo esc_attr( $mtdp_attr['class'] ); ?> mtdp-section" style="<?php echo esc_attr( $mtdp_attr['style'] ); ?>" data-mtdp="<?php echo esc_attr( wp_json_encode( $mtdp_conf ) ); ?>" aria-labelledby="mtdp-title">
 	<span id="mtdp-comments" class="mtdp-anchor"></span>
+	<?php echo MTDP_Discussion::sprite(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?>
 	<header class="mtdp-head">
 		<h2 id="mtdp-title" class="mtdp-title<?php echo 'hidden' === $mtdp_d['heading'] ? ' screen-reader-text' : ''; ?>">
 			<?php

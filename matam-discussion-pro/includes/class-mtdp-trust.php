@@ -220,10 +220,14 @@ class MTDP_Trust {
 					$stats['trash'] += (int) $r->n;
 				}
 			}
-			// Comments that went to spam or trash earlier but were restored still count once: read the log.
+			// Spam comments that were later deleted for good still count (a moderator's "Not spam" does not).
 			$log = MTDP_Install::table( 'log' );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Our log table joined with the commenter's comments; $where_c is prepared above.
-			$past_spam = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT l.comment_id) FROM {$log} l INNER JOIN {$wpdb->comments} c ON c.comment_ID = l.comment_id WHERE {$where_c} AND l.action = 'status' AND l.details LIKE '%\"to\":\"spam\"%' AND c.comment_approved <> 'spam'" );
+			if ( '' !== $email ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Our own log table.
+				$past_spam = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$log} WHERE action = 'deleted' AND details LIKE %s AND details LIKE %s", '%' . $wpdb->esc_like( '"email":' . wp_json_encode( $email ) ) . '%', '%' . $wpdb->esc_like( '"from":"spam"' ) . '%' ) );
+			} else {
+				$past_spam = 0;
+			}
 			$stats['spam'] += $past_spam;
 		}
 

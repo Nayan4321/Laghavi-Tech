@@ -62,12 +62,12 @@ $matam_p     = static function ( $name ) use ( $post, $design ) {
 		<aside class="matam-article__sidebar<?php echo ! empty( $design['sticky_sidebar'] ) ? ' is-sticky' : ''; ?>" aria-label="<?php esc_attr_e( 'Sidebar', 'matam-blog-manager' ); ?>">
 			<div class="matam-article__sidebar-inner">
 				<?php
-				if ( 'sticky' === $design['toc'] ) {
-					echo $matam_toc; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped part.
-				}
 				$matam_p( 'sidebar' );
 				?>
 			</div>
+			<?php if ( 'sticky' === $design['toc'] && '' !== $matam_toc ) : ?>
+				<div class="matam-toc-stick"><?php echo $matam_toc; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped part. ?></div>
+			<?php endif; ?>
 		</aside>
 	<?php endif; ?>
 </div>

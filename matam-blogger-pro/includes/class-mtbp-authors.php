@@ -50,6 +50,8 @@ class MTBP_Authors {
 		add_action( 'bulk_edit_custom_box', array( __CLASS__, 'bulk_box' ), 10, 2 );
 		add_action( 'bulk_edit_posts', array( __CLASS__, 'bulk_save' ), 10, 2 );
 		add_filter( 'matam_manager_bulk_actions', array( __CLASS__, 'manager_bulk' ) );
+		add_filter( 'matam_bulk_apply', array( __CLASS__, 'manager_apply' ), 10, 4 );
+		add_action( 'admin_footer', array( __CLASS__, 'manager_modal' ) );
 		// Profiles.
 		add_action( 'show_user_profile', array( __CLASS__, 'profile_fields' ) );
 		add_action( 'edit_user_profile', array( __CLASS__, 'profile_fields' ) );
@@ -420,6 +422,62 @@ class MTBP_Authors {
 		$actions['mtbp_coauthor_add']    = __( 'Add a co-author', 'matam-blogger-pro' );
 		$actions['mtbp_coauthor_remove'] = __( 'Remove a co-author', 'matam-blogger-pro' );
 		return $actions;
+	}
+
+	/**
+	 * Run the co-author bulk actions of the Posts manager (one post per call).
+	 *
+	 * @param null|true|WP_Error $result Result.
+	 * @param string             $action Action key.
+	 * @param WP_Post            $post   Post.
+	 * @param array              $args   Arguments from editorial-admin.js.
+	 * @return null|true|WP_Error
+	 */
+	public static function manager_apply( $result, $action, $post, $args ) {
+		if ( ! in_array( $action, array( 'mtbp_coauthor_add', 'mtbp_coauthor_remove' ), true ) ) {
+			return $result;
+		}
+		$user = isset( $args['user'] ) ? absint( $args['user'] ) : 0;
+		if ( ! $user || ! user_can( $user, 'edit_posts' ) ) {
+			return new WP_Error( 'mtbp_user', __( 'Please choose a person who can write posts.', 'matam-blogger-pro' ) );
+		}
+		self::apply( array( $post->ID ), 'mtbp_coauthor_add' === $action ? 'add' : 'remove', $user );
+		return true;
+	}
+
+	/**
+	 * Person picker used by the co-author bulk actions on the Posts manager.
+	 */
+	public static function manager_modal() {
+		if ( ! class_exists( 'Matam_Admin' ) || ! Matam_Admin::is_screen( array( 'matam-posts' ) ) ) {
+			return;
+		}
+		$users = get_users(
+			array(
+				'capability' => array( 'edit_posts' ),
+				'number'     => 300,
+				'orderby'    => 'display_name',
+				'fields'     => array( 'ID', 'display_name' ),
+			)
+		);
+		?>
+		<div class="matam-modal" id="mtbp-bulk-coauthor" aria-hidden="true">
+			<form class="matam-modal__box">
+				<div class="matam-modal__head"><h2 class="mtbp-bc-title"><?php esc_html_e( 'Co-author', 'matam-blogger-pro' ); ?></h2><button type="button" class="matam-close" data-matam-close aria-label="<?php esc_attr_e( 'Close', 'matam-blogger-pro' ); ?>">&times;</button></div>
+				<div class="matam-modal__body">
+					<p class="mtbp-bc-count matam-muted"></p>
+					<p><label class="matam-label" for="mtbp-bc-user"><?php esc_html_e( 'Person', 'matam-blogger-pro' ); ?></label><br />
+					<select id="mtbp-bc-user" name="user" class="widefat" required>
+						<option value=""><?php esc_html_e( 'Choose a person…', 'matam-blogger-pro' ); ?></option>
+						<?php foreach ( $users as $u ) : ?>
+							<option value="<?php echo (int) $u->ID; ?>"><?php echo esc_html( $u->display_name ); ?></option>
+						<?php endforeach; ?>
+					</select></p>
+				</div>
+				<div class="matam-modal__foot"><button type="button" class="button" data-matam-close><?php esc_html_e( 'Cancel', 'matam-blogger-pro' ); ?></button><button type="submit" class="button button-primary"><?php esc_html_e( 'Apply', 'matam-blogger-pro' ); ?></button></div>
+			</form>
+		</div>
+		<?php
 	}
 
 	// ---------------------------------------------------------------------------------------------
@@ -896,9 +954,10 @@ class MTBP_Authors {
 	 * @param string $hook Hook.
 	 */
 	public static function assets( $hook ) {
-		$editor = in_array( $hook, array( 'post.php', 'post-new.php' ), true );
-		$screen = class_exists( 'Matam_Admin' ) && Matam_Admin::is_screen( self::SLUG );
-		if ( ! $editor && ! $screen ) {
+		$editor  = in_array( $hook, array( 'post.php', 'post-new.php' ), true );
+		$screen  = class_exists( 'Matam_Admin' ) && Matam_Admin::is_screen( self::SLUG );
+		$manager = class_exists( 'Matam_Admin' ) && Matam_Admin::is_screen( array( 'matam-posts' ) );
+		if ( ! $editor && ! $screen && ! $manager ) {
 			return;
 		}
 		if ( $screen ) {

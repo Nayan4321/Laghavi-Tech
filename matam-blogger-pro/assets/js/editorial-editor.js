@@ -27,13 +27,21 @@
 			return el( 'div', { className: 'mtbp-status-info', style: { width: '100%', fontSize: '12px', color: '#667085' } },
 				cfg.title + ': ' + ( cfg.labels[ saved ] || saved ) );
 		}
+		// Show the post's real status; never change it unless the user picks another one.
 		var current = status === 'auto-draft' ? 'draft' : status;
 		var color = '#98a2b3';
+		var known = false;
 		cfg.stages.forEach( function ( s ) {
 			if ( s.value === current ) {
 				color = s.color;
+				known = true;
 			}
 		} );
+		var options = cfg.stages.slice();
+		if ( ! known && current ) {
+			color = ( cfg.colors && cfg.colors[ current ] ) || color;
+			options.unshift( { value: current, label: cfg.labels[ current ] || current, color: color } );
+		}
 		return el( 'div', { className: 'mtbp-status-info', style: { width: '100%' } },
 			el( 'label', { htmlFor: 'mtbp-status-select', style: { display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, marginBottom: '4px' } },
 				el( 'span', { 'aria-hidden': true, style: { width: '10px', height: '10px', borderRadius: '50%', background: color, display: 'inline-block' } } ),
@@ -43,9 +51,11 @@
 				value: current,
 				style: { width: '100%' },
 				onChange: function ( e ) {
-					editPost( { status: e.target.value } );
+					if ( e.target.value !== current ) {
+						editPost( { status: e.target.value } );
+					}
 				},
-			}, cfg.stages.map( function ( s ) {
+			}, options.map( function ( s ) {
 				return el( 'option', { key: s.value, value: s.value }, s.label );
 			} ) ),
 			el( 'p', { style: { fontSize: '12px', color: '#667085', margin: '4px 0 0' } }, cfg.help )

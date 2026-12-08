@@ -207,7 +207,12 @@ class MTBP_Views {
 		foreach ( $ids as $id ) {
 			$p = get_post( $id );
 			if ( $p && 'publish' === $p->post_status ) {
-				$out[ $id ] = self::get( $id );
+				$n          = class_exists( 'Matam_Cards' ) ? (int) Matam_Cards::views( $p ) : self::get( $id );
+				$out[ $id ] = array(
+					'n' => $n,
+					/* translators: %s: number of views */
+					't' => sprintf( _n( '%s view', '%s views', $n, 'matam-blogger-pro' ), number_format_i18n( $n ) ),
+				);
 			}
 		}
 		return $out;

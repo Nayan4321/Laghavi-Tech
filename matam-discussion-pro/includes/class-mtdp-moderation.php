@@ -1170,7 +1170,7 @@ class MTDP_Moderation {
 				<div class="moderation-author"><?php echo get_avatar( $c, 48 ); ?><div>
 					<strong><?php echo esc_html( $c->comment_author ); ?></strong>
 					<div class="matam-muted"><?php echo esc_html( $c->comment_author_email ); ?><?php echo '' !== $c->comment_author_url ? ' · ' . esc_html( $c->comment_author_url ) : ''; ?></div>
-					<div class="matam-muted"><?php echo esc_html( $c->comment_author_IP ); ?> · <?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $c->comment_date_gmt . ' UTC' ) ) ); ?></div>
+					<div class="matam-muted"><?php echo '' !== $c->comment_author_IP ? esc_html( $c->comment_author_IP ) . ' · ' : ''; ?><?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $c->comment_date_gmt . ' UTC' ) ) ); ?></div>
 				</div></div>
 				<?php if ( $post ) : ?>
 					<p class="matam-muted">
@@ -1231,7 +1231,7 @@ class MTDP_Moderation {
 							<button type="button" class="button button-small" data-rule="hold" data-type="email" data-value="<?php echo esc_attr( $c->comment_author_email ); ?>"><?php esc_html_e( 'Always hold', 'matam-discussion-pro' ); ?></button>
 							<button type="button" class="button button-small" data-rule="block" data-type="email" data-value="<?php echo esc_attr( $c->comment_author_email ); ?>"><?php esc_html_e( 'Block email', 'matam-discussion-pro' ); ?></button>
 						<?php endif; ?>
-						<?php if ( '' !== $c->comment_author_IP ) : ?>
+						<?php if ( MTDP_Guard::ip_checks( $c->comment_author_IP ) ) : ?>
 							<button type="button" class="button button-small" data-rule="block" data-type="ip" data-value="<?php echo esc_attr( $c->comment_author_IP ); ?>"><?php esc_html_e( 'Block IP address', 'matam-discussion-pro' ); ?></button>
 						<?php endif; ?>
 					</div>

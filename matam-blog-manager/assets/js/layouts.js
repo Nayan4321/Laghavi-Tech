@@ -327,6 +327,10 @@
 			root.querySelectorAll( '.matam-mig__opt' ).forEach( function ( o ) {
 				o.hidden = o.getAttribute( 'data-for' ).split( ' ' ).indexOf( type ) < 0;
 			} );
+			var allB = document.getElementById( 'matam-mig-all' );
+			if ( allB ) {
+				allB.hidden = 'post' === type;
+			}
 			if ( 'post' === type ) {
 				var ids = Object.keys( chosen );
 				ids.slice( 1 ).forEach( function ( id ) {
@@ -401,6 +405,21 @@
 			}
 			renderChosen();
 		} );
+		var allBtn = document.getElementById( 'matam-mig-all' );
+		if ( allBtn ) {
+			allBtn.addEventListener( 'click', function () {
+				var single = 'post' === val( 'matam_scope' );
+				results.querySelectorAll( '[data-add]' ).forEach( function ( b, i ) {
+					if ( ! single || 0 === i ) {
+						if ( single ) {
+							chosen = {};
+						}
+						chosen[ b.getAttribute( 'data-add' ) ] = b.getAttribute( 'data-title' );
+					}
+				} );
+				renderChosen();
+			} );
+		}
 		chosenEl.addEventListener( 'click', function ( e ) {
 			var b = e.target.closest( '[data-remove]' );
 			if ( b ) {
@@ -499,11 +518,18 @@
 			busy = true;
 			applyBtn.disabled = true;
 			var path = 'layout-jobs/' + id + ( rolling ? '/rollback' : '/run' );
+			var last = -1;
 			var step = function () {
 				return m.api( path, {} ).then( function ( job ) {
 					setProgress( job, rolling );
 					if ( ( ! rolling && ( 'running' === job.status || 'planned' === job.status ) ) || ( rolling && 'rolling_back' === job.status ) ) {
-						return step();
+						// Busy elsewhere (the background task holds the job): wait a little before asking again.
+						var now = rolling ? job.counts.rolled : job.counts.done + ( job.counts.skipped || 0 );
+						var wait = now === last ? 1500 : 0;
+						last = now;
+						return new Promise( function ( resolve ) {
+							setTimeout( resolve, wait );
+						} ).then( step );
 					}
 					return job;
 				} );

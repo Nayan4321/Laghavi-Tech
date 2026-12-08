@@ -170,13 +170,21 @@ class MTBP_Layouts {
 			'mtbp-pro-layouts',
 			'mtbpFront',
 			array(
-				'views' => esc_url_raw( rest_url( 'mtbp/v1/views' ) ),
-				'i18n'  => array(
-					'prev'   => __( 'Previous articles', 'matam-blogger-pro' ),
-					'next'   => __( 'Next articles', 'matam-blogger-pro' ),
+				'views'  => esc_url_raw( rest_url( 'mtbp/v1/views' ) ),
+				'filter' => esc_url_raw( rest_url( 'mtbp/v1/filter' ) ),
+				'posts'  => esc_url_raw( rest_url( 'matam/v1/posts' ) ),
+				'i18n'   => array(
+					'prev'    => __( 'Previous articles', 'matam-blogger-pro' ),
+					'next'    => __( 'Next articles', 'matam-blogger-pro' ),
 					/* translators: 1: first visible, 2: last visible, 3: total */
-					'pos'    => __( '%1$s–%2$s of %3$s', 'matam-blogger-pro' ),
-					'copied' => __( 'Link copied', 'matam-blogger-pro' ),
+					'pos'     => __( '%1$s–%2$s of %3$s', 'matam-blogger-pro' ),
+					'copied'  => __( 'Link copied', 'matam-blogger-pro' ),
+					'loading' => __( 'Loading articles…', 'matam-blogger-pro' ),
+					'error'   => __( 'The articles could not be loaded. Please try again.', 'matam-blogger-pro' ),
+					'more'    => __( 'Loading…', 'matam-blogger-pro' ),
+					/* translators: %d: number of articles added */
+					'added'   => __( '%d more articles shown.', 'matam-blogger-pro' ),
+					'end'     => __( 'You have seen all the articles.', 'matam-blogger-pro' ),
 				),
 			)
 		);

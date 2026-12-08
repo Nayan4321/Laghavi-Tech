@@ -22,7 +22,7 @@
 
 /* ---------- Section ---------- */
 .mtdp-section{margin-top:2.5rem;margin-bottom:2rem}
-.mtdp-block-wrap{max-width:var(--wp--style--global--content-size,760px);margin-inline:auto;padding-inline:var(--wp--style--root--padding-right,0)}
+.mtdp-block-wrap{max-width:var(--wp--style--global--content-size,760px);margin-inline:auto}
 .mtdp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;margin:0 0 18px}
 .mtdp .mtdp-title{margin:0;font-size:1.5em;line-height:1.2;font-weight:750;letter-spacing:-.01em;color:var(--text);font-family:inherit}
 .mtdp-h-small .mtdp-title{font-size:1.1em;font-weight:650}
@@ -195,8 +195,7 @@
 .mtdp-menu__list button:hover,.mtdp-menu__list button:focus-visible{background:var(--soft);outline:none}
 .mtdp-menu__list button[disabled]{opacity:.5;cursor:default}
 .mtdp-menu__list button .mtdp-i{color:var(--muted)}
-.mtdp-menu__list [data-do=report],.mtdp-menu__list [data-do=block]{color:var(--danger)}
-.mtdp-menu__list [data-do=report] .mtdp-i,.mtdp-menu__list [data-do=block] .mtdp-i{color:var(--danger)}
+.mtdp-menu__list .is-danger,.mtdp-menu__list .is-danger .mtdp-i{color:var(--danger)}
 
 /* Threads & connectors */
 .mtdp-children{padding-inline-start:var(--ind)}
@@ -285,7 +284,7 @@
 .mtdp-s-traditional .mtdp-c__text{margin-top:10px}
 .mtdp-s-traditional .mtdp-vote,.mtdp-s-traditional .mtdp-react{background:transparent}
 .mtdp-s-traditional.mtdp-rb-text .mtdp-reply{text-transform:uppercase;letter-spacing:.06em;font-size:.85em;font-weight:800}
-.mtdp-s-traditional .mtdp-c.is-pinned>.mtdp-c__body,.mtdp-s-traditional .mtdp-c.is-featured>.mtdp-c__body{padding:12px;margin:-12px;border-radius:10px;background:var(--soft)}
+.mtdp-s-traditional .mtdp-c.is-pinned>.mtdp-c__body,.mtdp-s-traditional .mtdp-c.is-featured>.mtdp-c__body{padding:12px;margin:0 -12px;border-radius:10px;background:var(--soft)}
 .mtdp-s-traditional .mtdp-c.is-author>.mtdp-c__body .mtdp-c__avatar img{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--a)}
 
 /* =================================================================================
@@ -385,7 +384,6 @@
 .mtdp-s-editorial .mtdp-form .submit,.mtdp-s-editorial .mtdp-btn{border-radius:0;text-transform:uppercase;letter-spacing:.1em;font-size:.75em;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
 .mtdp-s-editorial .mtdp-chip{border-radius:0;background:transparent}
 .mtdp-s-editorial.mtdp-con-line .mtdp-children{border-inline-start-width:1px}
-.mtdp-s-editorial .mtdp-c.is-featured>.mtdp-c__body .mtdp-c__text::first-letter{font-size:2.6em;float:left;line-height:.9;padding:4px 8px 0 0;font-weight:700}
 
 /* =================================================================================
  * 6. Social feed
@@ -514,3 +512,5 @@
 @media (prefers-reduced-motion:reduce){.mtdp *,.mtdp *::before,.mtdp *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (forced-colors:active){.mtdp-react[aria-pressed=true],.mtdp-vote [aria-pressed=true],.mtdp-sort__opt[aria-pressed=true],.mtdp-chip[aria-current=true]{outline:2px solid CanvasText}}
 @media print{.mtdp-c__actions,.mtdp-respond,.mtdp-head__tools,.mtdp-more-wrap,.mtdp-stickybar{display:none!important}}
+.mtdp .mtdp-notify-link{margin:10px 0 0;font-size:.85em;color:var(--muted)}.mtdp .mtdp-notify-link a{color:inherit}
+@media (max-width:480px){.mtdp .mtdp-quote .mtdp-act__t{display:none}.mtdp .mtdp-c__actions{gap:2px}}

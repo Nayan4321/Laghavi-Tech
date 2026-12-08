@@ -539,7 +539,7 @@ class MTBP_Monitor {
 		if ( isset( $issues['no_internal_links'] ) ) {
 			$sugs = array();
 			foreach ( MTBP_Topics::related( $post->ID, 5 ) as $id => $score ) {
-				$anchor = self::find_anchor( $post->post_content, $id );
+				$anchor = self::find_anchor( $post->post_content, $id, $post->ID );
 				$sugs[] = array(
 					'id'      => $id,
 					'title'   => get_the_title( $id ),
@@ -692,11 +692,17 @@ class MTBP_Monitor {
 	 * @param int    $target  Article to link to.
 	 * @return array|null phrase, context (sentence with the phrase), segment index, offset.
 	 */
-	public static function find_anchor( $content, $target ) {
+	public static function find_anchor( $content, $target, $source = 0 ) {
 		$title  = preg_replace( '/^\[[^\]]*\]\s*/', '', get_the_title( $target ) );
 		$title  = html_entity_decode( $title, ENT_QUOTES, 'UTF-8' );
 		$words  = preg_split( '/[^\p{L}\p{N}\'\-]+/u', $title, -1, PREG_SPLIT_NO_EMPTY );
 		$stop   = MTBP_Topics::stop_words();
+		// A single word that is also in this article's own title ("WordPress" in a WordPress post) says
+		// nothing about where the link goes, so only longer phrases may use it.
+		$own     = array();
+		foreach ( $source ? preg_split( '/[^\p{L}\p{N}\'\-]+/u', html_entity_decode( get_the_title( $source ), ENT_QUOTES, 'UTF-8' ), -1, PREG_SPLIT_NO_EMPTY ) : array() as $w ) {
+			$own[ strtolower( $w ) ] = true;
+		}
 		$phrases = array();
 		$focus  = trim( (string) get_post_meta( $target, '_yoast_wpseo_focuskw', true ) . ' ' );
 		$rank   = (string) get_post_meta( $target, 'rank_math_focus_keyword', true );
@@ -714,7 +720,7 @@ class MTBP_Monitor {
 				if ( isset( $stop[ $first ] ) || isset( $stop[ $last ] ) ) {
 					continue;
 				}
-				if ( 1 === $len && ( strlen( $first ) < 6 ) ) {
+				if ( 1 === $len && ( strlen( $first ) < 6 || isset( $own[ $first ] ) ) ) {
 					continue;
 				}
 				$phrases[] = implode( ' ', $part );
@@ -1058,14 +1064,14 @@ class MTBP_Monitor {
 
 			case 'heading':
 				$new = (string) preg_replace_callback(
-					'/<!-- wp:heading (\{[^}]*\}) -->/',
+					'/<!-- wp:heading (\{.*?\}) -->/s',
 					static function ( $m ) {
 						$attrs = json_decode( $m[1], true );
 						if ( ! is_array( $attrs ) || ! isset( $attrs['level'] ) || 1 !== (int) $attrs['level'] ) {
 							return $m[0];
 						}
 						unset( $attrs['level'] );
-						return $attrs ? '<!-- wp:heading ' . wp_json_encode( $attrs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ' -->' : '<!-- wp:heading -->';
+						return $attrs ? '<!-- wp:heading ' . serialize_block_attributes( $attrs ) . ' -->' : '<!-- wp:heading -->';
 					},
 					$content
 				);
@@ -1112,7 +1118,7 @@ class MTBP_Monitor {
 				if ( ! $target || 'publish' !== get_post_status( $target ) ) {
 					return new WP_Error( 'mtbp_target', __( 'Choose a published article to link to.', 'matam-blogger-pro' ) );
 				}
-				$new = self::insert_link( $content, $target );
+				$new = self::insert_link( $content, $target, $post_id );
 				$r   = self::save_content( $post_id, $new['content'] );
 				if ( is_wp_error( $r ) ) {
 					return $r;
@@ -1202,11 +1208,12 @@ class MTBP_Monitor {
 	 *
 	 * @param string $content Content.
 	 * @param int    $target  Target post.
+	 * @param int    $source  The post being edited (for better link words).
 	 * @return array content, how (anchor|appended), phrase.
 	 */
-	public static function insert_link( $content, $target ) {
+	public static function insert_link( $content, $target, $source = 0 ) {
 		$url    = get_permalink( $target );
-		$anchor = self::find_anchor( $content, $target );
+		$anchor = self::find_anchor( $content, $target, $source );
 		if ( $anchor ) {
 			$parts = preg_split( '/(<[^>]+>)/', $content, -1, PREG_SPLIT_DELIM_CAPTURE );
 			$seg   = $parts[ $anchor['segment'] ];

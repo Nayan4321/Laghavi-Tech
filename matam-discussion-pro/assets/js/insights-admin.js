@@ -219,6 +219,10 @@
 					out.value = r.text;
 					copy( r.text ).then( function () {
 						m.toast( t.copied );
+					}, function () {
+						// No clipboard access: the text is in the box, ready to copy by hand.
+						out.focus();
+						out.select();
 					} );
 				} else if ( r.edit ) {
 					m.toast( t.saved );

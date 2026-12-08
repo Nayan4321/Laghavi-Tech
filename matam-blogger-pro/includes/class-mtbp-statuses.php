@@ -183,6 +183,12 @@ class MTBP_Statuses {
 		if ( isset( $all[ $status ] ) ) {
 			return $all[ $status ]['label'];
 		}
+		if ( class_exists( 'Matam_Statuses' ) && method_exists( 'Matam_Statuses', 'all' ) ) {
+			$free = Matam_Statuses::all();
+			if ( isset( $free[ $status ]['label'] ) ) {
+				return (string) $free[ $status ]['label'];
+			}
+		}
 		$obj = get_post_status_object( $status );
 		return $obj ? (string) $obj->label : (string) $status;
 	}
@@ -198,7 +204,13 @@ class MTBP_Statuses {
 		if ( isset( $all[ $status ] ) ) {
 			return $all[ $status ]['color'];
 		}
-		return 'matam_archived' === $status ? '#475467' : '#98a2b3';
+		if ( class_exists( 'Matam_Statuses' ) && method_exists( 'Matam_Statuses', 'all' ) ) {
+			$free = Matam_Statuses::all();
+			if ( ! empty( $free[ $status ]['color'] ) ) {
+				return (string) $free[ $status ]['color'];
+			}
+		}
+		return '#98a2b3';
 	}
 
 	/**
@@ -407,11 +419,30 @@ class MTBP_Statuses {
 			'mtbpEditorStatuses',
 			array(
 				'stages' => $stages,
-				'labels' => wp_list_pluck( self::stages(), 'label' ),
+				'labels' => self::all_labels(),
+				'colors' => array_combine( array_keys( self::all_labels() ), array_map( array( __CLASS__, 'color' ), array_keys( self::all_labels() ) ) ),
 				'title'  => __( 'Editorial status', 'matam-blogger-pro' ),
 				'help'   => __( 'Where this article is in your workflow. Save to keep it.', 'matam-blogger-pro' ),
 			)
 		);
+	}
+
+	/**
+	 * Labels of every status a post can have: the free plugin's list (core, archived and ours), then our stages.
+	 *
+	 * @return array key => label
+	 */
+	public static function all_labels() {
+		$out = array();
+		if ( class_exists( 'Matam_Statuses' ) && method_exists( 'Matam_Statuses', 'all' ) ) {
+			foreach ( Matam_Statuses::all() as $key => $s ) {
+				$out[ $key ] = isset( $s['label'] ) ? (string) $s['label'] : (string) $key;
+			}
+		}
+		foreach ( self::stages() as $key => $s ) {
+			$out[ $key ] = $s['label'];
+		}
+		return $out;
 	}
 
 	/**
