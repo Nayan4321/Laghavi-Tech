@@ -285,6 +285,7 @@ class MTBP_Builder_Admin {
 			'section'     => self::js_tabs( array_merge( MTBP_Builder::section_controls(), array( 'advanced' => MTBP_Builder::advanced_controls( 'section' ) ) ) ),
 			'column'      => self::js_tabs( array_merge( MTBP_Builder::column_controls(), array( 'advanced' => MTBP_Builder::advanced_controls( 'column' ) ) ) ),
 			'page'        => self::js_tabs( MTBP_Builder::page_controls( $kind ) ),
+			'advWidget'   => self::js_tabs( array( 'advanced' => MTBP_Builder::advanced_controls( 'widget' ) ) ),
 			'globals'     => MTBP_Builder::globals(),
 			'fonts'       => MTBP_Builder::fonts(),
 			'icons'       => MTBP_Builder::icon_paths(),
@@ -337,6 +338,7 @@ class MTBP_Builder_Admin {
 			'previewError' => __( 'The preview could not be updated. Your changes are kept.', 'matam-blogger-pro' ),
 			'leave'        => __( 'You have unsaved changes. Leave anyway?', 'matam-blogger-pro' ),
 			'restoreTitle' => __( 'Unsaved work found', 'matam-blogger-pro' ),
+			/* translators: %s: date and time of the unsaved changes. */
 			'restoreText'  => __( 'This browser kept changes from %s that were not saved. Do you want them back?', 'matam-blogger-pro' ),
 			'restore'      => __( 'Restore my changes', 'matam-blogger-pro' ),
 			'discard'      => __( 'Discard', 'matam-blogger-pro' ),
@@ -431,6 +433,7 @@ class MTBP_Builder_Admin {
 			'loadingFrame' => __( 'Loading the preview…', 'matam-blogger-pro' ),
 			'publish'      => __( 'Publish', 'matam-blogger-pro' ),
 			'update'       => __( 'Update', 'matam-blogger-pro' ),
+			'move'         => __( 'Drag to move', 'matam-blogger-pro' ),
 		);
 	}
 
@@ -491,6 +494,15 @@ class MTBP_Builder_Admin {
 				'pickCat'     => __( 'Pick a category.', 'matam-blogger-pro' ),
 				'emptySection' => __( 'Empty', 'matam-blogger-pro' ),
 				'modified'    => __( 'Changed', 'matam-blogger-pro' ),
+				'asBlog'      => __( 'Blog page and all archives', 'matam-blogger-pro' ),
+				'asBlogHelp'  => __( 'The blog page, categories, tags, authors, dates and search results use this design.', 'matam-blogger-pro' ),
+				'asCategory'  => __( 'Only one category', 'matam-blogger-pro' ),
+				'asSingle'    => __( 'All articles', 'matam-blogger-pro' ),
+				'asSingleHelp' => __( 'Every article uses this design, except articles that chose their own layout.', 'matam-blogger-pro' ),
+				'asPosts'     => __( 'Only chosen articles', 'matam-blogger-pro' ),
+				'searchPosts' => __( 'Search articles…', 'matam-blogger-pro' ),
+				'asCard'      => __( 'Cards in blog lists', 'matam-blogger-pro' ),
+				'asCardHelp'  => __( 'Blog lists show each article with this card. You can still pick another card per layout in Design.', 'matam-blogger-pro' ),
 			),
 		);
 	}

@@ -541,3 +541,27 @@ form.mtbp-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 	.mtbp-split .matam-card-item:nth-child(even).has-media>.matam-card-item__media{order:0}
 	.mtbp-cov .mtbp-cov__grid>.matam-card-item,.mtbp-cov.is-first .mtbp-cov__grid>.matam-card-item:first-child{grid-column:auto}
 }
+
+/* Themes that underline links inside content (classic themes). */
+.mtbp-l .matam-card-item a,.mtbp-pinned .matam-card-item a,.mtbp-ah a,.mtbp-chip,.mtbp-share a{text-decoration:none}
+.mtbp-l .matam-card-item__title a:hover,.mtbp-l .matam-card-item__title a:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+/* Carousel in a narrow place: fewer cards per view. */
+@container mtbp-l (max-width:720px){
+	.mtbp-car .mtbp-car__track{grid-auto-columns:calc((100% - var(--matam-gap)) / 2)}
+}
+@container mtbp-l (max-width:480px){
+	.mtbp-car .mtbp-car__track{grid-auto-columns:86%}
+	.mtbp-car .mtbp-car__nav{display:none}
+}
+
+/* Two-column and image-beside articles inside a narrow theme column. */
+.mtbp-a-two-column,.mtbp-a-image-beside{container:mtbp-a/inline-size}
+@container mtbp-a (max-width:860px){
+	.mtbp-art .mtbp-two{grid-template-columns:minmax(0,1fr)}
+	.mtbp-art .mtbp-two__sticky{position:static;max-height:none;overflow:visible}
+}
+@container mtbp-a (max-width:640px){
+	.mtbp-art .mtbp-beside{grid-template-columns:minmax(0,1fr)}
+	.mtbp-art .mtbp-beside__media{order:-1}
+}

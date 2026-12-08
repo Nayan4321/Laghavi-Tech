@@ -104,6 +104,7 @@ class MTBP_Builder {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'frame_request' ), 1 );
 		add_filter( 'template_include', array( __CLASS__, 'template_fallback' ), 98 );
+		add_filter( 'matam_page_template', array( __CLASS__, 'page_template' ), 20, 2 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'front_assets' ), 20 );
 		add_action( 'pre_get_posts', array( __CLASS__, 'pre_get_posts' ) );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
@@ -3845,7 +3846,8 @@ class MTBP_Builder {
 	 * @return string
 	 */
 	public static function w_search_form( $s ) {
-		return '<form class="mtbp-search" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '"><label class="screen-reader-text" for="mtbp-s-' . esc_attr( wp_unique_id() ) . '">' . esc_html__( 'Search', 'matam-blogger-pro' ) . '</label><input type="search" name="s" value="' . esc_attr( get_search_query() ) . '" placeholder="' . esc_attr( (string) $s['placeholder'] ) . '" /><button type="submit">' . esc_html( (string) $s['button'] ) . '</button></form>';
+		$uid = 'mtbp-s-' . wp_unique_id();
+		return '<form class="mtbp-search" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '"><label class="screen-reader-text" for="' . esc_attr( $uid ) . '">' . esc_html__( 'Search', 'matam-blogger-pro' ) . '</label><input type="search" id="' . esc_attr( $uid ) . '" name="s" value="' . esc_attr( get_search_query() ) . '" placeholder="' . esc_attr( (string) $s['placeholder'] ) . '" /><button type="submit">' . esc_html( (string) $s['button'] ) . '</button></form>';
 	}
 
 	/**
@@ -4261,6 +4263,11 @@ class MTBP_Builder {
 				$layout,
 				$design,
 				array(
+					'main'     => null === $args && ! $ctx['editing'],
+					'query'    => null === $args ? null : $args,
+					'context'  => Matam_Layouts::context(),
+					'heading'  => isset( $s['card_heading'] ) && in_array( $s['card_heading'], array( 'h2', 'h3', 'h4' ), true ) ? $s['card_heading'] : ( 'single' === $ctx['kind'] ? 'h3' : 'h2' ),
+					'empty'    => isset( $s['empty'] ) ? (string) $s['empty'] : '',
 					'source'   => 'builder',
 					'template' => (int) $ctx['tid'],
 					'widget'   => isset( $node['id'] ) ? $node['id'] : '',
@@ -5949,6 +5956,31 @@ class MTBP_Builder {
 		self::$fallback_id = $id;
 		return MTBP_DIR . 'templates/builder-page.php';
 	}
+
+	/**
+	 * Pages in a builder layout: print the template as the whole page body (no list wrapper or
+	 * archive header from the free plugin, the template has its own).
+	 *
+	 * @param string $file  Page template file.
+	 * @param array  $state kind, layout, design.
+	 * @return string
+	 */
+	public static function page_template( $file, $state ) {
+		$id = is_array( $state ) && isset( $state['layout'] ) ? self::id_from_key( (string) $state['layout'] ) : 0;
+		if ( ! $id || self::kind( $id ) !== $state['kind'] ) {
+			return $file;
+		}
+		self::$fallback_id     = $id;
+		self::$fallback_design = isset( $state['design'] ) && is_array( $state['design'] ) ? $state['design'] : null;
+		return MTBP_DIR . 'templates/builder-page.php';
+	}
+
+	/**
+	 * Design of the page shown by builder-page.php.
+	 *
+	 * @var array|null
+	 */
+	public static $fallback_design = null;
 
 	/**
 	 * Template shown by the fallback page.

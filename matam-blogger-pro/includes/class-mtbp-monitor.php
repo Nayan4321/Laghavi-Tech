@@ -1445,7 +1445,7 @@ class MTBP_Monitor {
 		$open   = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Opens one post's details.
 		$seo    = self::seo_plugin();
 		?>
-		<div class="wrap matam-wrap mtbp-intel" data-mtbp-screen="monitor" data-issue="<?php echo esc_attr( $issue ); ?>" data-open="<?php echo esc_attr( (string) $open ); ?>">
+		<div class="wrap matam-wrap mtbp-intel" data-mtbp-screen="monitor" data-issue="<?php echo esc_attr( $issue ); ?>" data-open-post="<?php echo esc_attr( (string) $open ); ?>">
 			<?php
 			Matam_Admin::header(
 				__( 'Content monitor', 'matam-blogger-pro' ),

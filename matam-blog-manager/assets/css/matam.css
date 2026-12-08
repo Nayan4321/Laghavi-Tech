@@ -32,7 +32,7 @@ body.matam-layout{overflow-x:clip}
 .matam-card-item{position:relative;display:flex;flex-direction:column;gap:14px;min-width:0;padding:var(--matam-pad);background:var(--matam-card-bg);border:var(--matam-border);border-radius:var(--matam-radius);box-shadow:var(--matam-shadow);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
 .matam-card-item__media{position:relative;display:block;overflow:hidden;aspect-ratio:var(--matam-ratio);border-radius:var(--matam-img-radius);background:#eef0f4;flex:none;isolation:isolate}
 .matam-card-item__media img,.matam-card-item__img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.3,1)}
-.matam-card-item__ph{display:grid;place-items:center;width:100%;height:100%;min-height:150px;background:linear-gradient(135deg,var(--matam-accent),#8b5cf6);background:linear-gradient(135deg,color-mix(in srgb,var(--matam-accent) 90%,#000),color-mix(in srgb,var(--matam-accent) 45%,#fff))}
+.matam-card-item__ph{display:grid;place-items:center;width:100%;height:100%;aspect-ratio:4/3;overflow:hidden;background:linear-gradient(135deg,var(--matam-accent),#8b5cf6);background:linear-gradient(135deg,color-mix(in srgb,var(--matam-accent) 90%,#000),color-mix(in srgb,var(--matam-accent) 45%,#fff))}
 .matam-card-item__ph span{font-family:var(--matam-heading-font);font-size:56px;font-weight:800;color:rgba(255,255,255,.85);line-height:1;text-transform:uppercase}
 .matam-card-item__body{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-width:0}
 .matam-card-item__title{margin:0;padding:0;font-family:var(--matam-heading-font);font-size:var(--matam-title-size);font-weight:var(--matam-title-weight);line-height:1.28;letter-spacing:-.012em;text-align:var(--matam-title-align);color:var(--matam-title-color);overflow-wrap:anywhere}
@@ -326,3 +326,10 @@ body.matam-layout{overflow-x:clip}
 
 @media (prefers-reduced-motion:reduce){.matam-posts *,.matam-article *{transition:none!important;animation:none!important}.matam-card-item:hover{transform:none!important}}
 @media print{.matam-share,.matam-share-float,.matam-progress,.matam-related,.matam-comments,.matam-article__sidebar,.matam-article__rail,.matam-more-wrap{display:none!important}}
+/* Some themes (e.g. Twenty Twenty-One) put an inline width/height on attachment images. */
+.matam-card-item__media img[style],.matam-article__figure img[style]{width:100%!important;max-width:none!important}
+.matam-card-item__media img[style]{height:100%!important}
+.matam-article__figure img[style]{height:auto!important}
+.matam-article__cover .matam-article__figure img[style]{height:100%!important}
+/* Classic themes (e.g. Twenty Twenty-One) narrow and center every child of .entry-content: the article column already sets the measure. */
+.matam-article .matam-article__content.entry-content>:not(.alignleft):not(.alignright):not(.alignwide):not(.alignfull):not(.is-style-wide){max-width:none;margin-left:0;margin-right:0}

@@ -209,8 +209,9 @@ class MTBP_Snapshots {
 				return 0;
 			}
 			$recent = time() - strtotime( $last['created'] . ' UTC' ) < self::THROTTLE;
-			if ( $recent && (int) $last['user_id'] === $user && $last['kind'] === $kind && 'auto' !== $kind ) {
-				// Same editing session: keep one snapshot with the newest state.
+			if ( $recent && (int) $last['user_id'] === $user && $last['kind'] === $kind && 'auto' !== $kind && ! self::big_loss( $last['data'], $data ) ) {
+				// Same editing session: keep one snapshot with the newest state (but never overwrite
+				// the state before a big loss, so Recovery can bring it back).
 				$wpdb->update( self::table(), array( 'data' => $json, 'created' => current_time( 'mysql', true ) ), array( 'id' => (int) $last['id'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table.
 				return (int) $last['id'];
 			}
@@ -227,6 +228,26 @@ class MTBP_Snapshots {
 			array( '%d', '%s', '%d', '%s', '%s' )
 		);
 		return (int) $wpdb->insert_id;
+	}
+
+	/**
+	 * Did the post lose most of its text or its featured image?
+	 *
+	 * @param array $old Older data.
+	 * @param array $new Newer data.
+	 * @return bool
+	 */
+	private static function big_loss( $old, $new ) {
+		$count = static function ( $html ) {
+			$text = trim( wp_strip_all_tags( (string) $html ) );
+			return '' === $text ? 0 : count( preg_split( '/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY ) );
+		};
+		$before = $count( isset( $old['content'] ) ? $old['content'] : '' );
+		$after  = $count( isset( $new['content'] ) ? $new['content'] : '' );
+		if ( $before >= 20 && $after < $before / 2 ) {
+			return true;
+		}
+		return ! empty( $old['thumb']['id'] ) && empty( $new['thumb']['id'] );
 	}
 
 	/**

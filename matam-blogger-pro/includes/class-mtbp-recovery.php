@@ -313,12 +313,13 @@ class MTBP_Recovery {
 	}
 
 	/**
-	 * Earlier full versions of a post: revisions (not autosaves) and, if there are none, snapshots.
+	 * Earlier full versions of a post: revisions (not autosaves), then snapshots.
 	 *
-	 * @param WP_Post $post Post.
-	 * @return array List of [ source, id, content, time, user ], newest first.
+	 * @param WP_Post $post      Post.
+	 * @param bool    $snapshots Also look at snapshots (always when there are no revisions).
+	 * @return array List of [ source, id, content, time, user ]; revisions first, newest first.
 	 */
-	private static function earlier( $post ) {
+	private static function earlier( $post, $snapshots = false ) {
 		$out = array();
 		foreach ( wp_get_post_revisions(
 			$post->ID,
@@ -339,7 +340,7 @@ class MTBP_Recovery {
 				'user'    => (int) $rev->post_author,
 			);
 		}
-		if ( ! $out && class_exists( 'MTBP_Snapshots' ) && method_exists( 'MTBP_Snapshots', 'for_post' ) ) {
+		if ( ( $snapshots || ! $out ) && class_exists( 'MTBP_Snapshots' ) && method_exists( 'MTBP_Snapshots', 'for_post' ) ) {
 			foreach ( array_slice( MTBP_Snapshots::for_post( $post->ID ), 0, 8 ) as $row ) {
 				$snap = MTBP_Snapshots::get( (int) $row['id'] );
 				if ( $snap && isset( $snap['data']['content'] ) ) {
@@ -365,7 +366,7 @@ class MTBP_Recovery {
 	private static function check_shrunk( $post ) {
 		$now  = self::words( $post->post_content );
 		$best = null;
-		foreach ( self::earlier( $post ) as $v ) {
+		foreach ( self::earlier( $post, true ) as $v ) {
 			$w = self::words( $v['content'] );
 			if ( ! $best || $w > $best['words'] ) {
 				$best          = $v;
@@ -474,7 +475,7 @@ class MTBP_Recovery {
 	 * @return array|null
 	 */
 	private static function check_change( $post ) {
-		if ( strtotime( $post->post_modified_gmt . ' UTC' ) < time() - 30 * DAY_IN_SECONDS ) {
+		if ( (int) get_post_timestamp( $post, 'modified' ) < time() - 30 * DAY_IN_SECONDS ) {
 			return null;
 		}
 		$list = self::earlier( $post );
@@ -593,8 +594,9 @@ class MTBP_Recovery {
 					'perm'           => 'editable',
 					'date_query'     => array(
 						array(
-							'column' => 'post_modified_gmt',
-							'before' => gmdate( 'Y-m-d H:i:s', time() - $months * 30 * DAY_IN_SECONDS ),
+							// New drafts have no GMT modified date, so use the local one.
+							'column' => 'post_modified',
+							'before' => wp_date( 'Y-m-d H:i:s', time() - $months * 30 * DAY_IN_SECONDS ),
 						),
 					),
 				),
@@ -1042,7 +1044,7 @@ class MTBP_Recovery {
 						<?php self::check( (string) $p->ID ); ?>
 						<?php self::title_cell( $p ); ?>
 						<td data-label="<?php esc_attr_e( 'Status', 'matam-blogger-pro' ); ?>"><?php echo esc_html( isset( $labels[ $p->post_status ] ) ? $labels[ $p->post_status ] : $p->post_status ); ?></td>
-						<td data-label="<?php esc_attr_e( 'Last change', 'matam-blogger-pro' ); ?>"><?php echo esc_html( self::date( strtotime( $p->post_modified_gmt . ' UTC' ) ) ); ?></td>
+						<td data-label="<?php esc_attr_e( 'Last change', 'matam-blogger-pro' ); ?>"><?php echo esc_html( self::date( (int) get_post_timestamp( $p, 'modified' ) ) ); ?></td>
 						<td data-label="<?php esc_attr_e( 'Words', 'matam-blogger-pro' ); ?>"><?php echo esc_html( number_format_i18n( self::words( $p->post_content ) ) ); ?></td>
 						<td data-label="<?php esc_attr_e( 'Author', 'matam-blogger-pro' ); ?>"><?php echo esc_html( get_the_author_meta( 'display_name', (int) $p->post_author ) ); ?></td>
 					</tr>

@@ -463,7 +463,7 @@
 			} );
 		}
 		loadList();
-		var openId = root.getAttribute( 'data-open' );
+		var openId = root.getAttribute( 'data-open-post' );
 		if ( openId && '0' !== openId ) {
 			openPost( openId );
 		}

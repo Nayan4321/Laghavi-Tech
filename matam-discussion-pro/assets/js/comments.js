@@ -228,6 +228,7 @@
 			var body = $( ':scope > .mtdp-c__body', li );
 			var ph = $( ':scope > .mtdp-blocked', li );
 			body.hidden = on;
+			li.classList.toggle( 'is-blocked', on );
 			if ( on && ! ph ) {
 				ph = document.createElement( 'div' );
 				ph.className = 'mtdp-blocked';
