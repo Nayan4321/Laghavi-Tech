@@ -347,7 +347,7 @@ class MTBP_Cannibal {
 		foreach ( $slice as $pair ) {
 			list( $a, $b, $cos ) = $pair;
 			$res = self::score_pair( $a, $b, $cos );
-			if ( $res['score'] >= self::MIN_SCORE ) {
+			if ( self::worth_review( $res ) ) {
 				self::save_pair( $a, $b, $res );
 				$job['found'][] = $a . '-' . $b;
 			}
@@ -451,6 +451,21 @@ class MTBP_Cannibal {
 			}
 		);
 		return array_values( array_slice( $pairs, 0, $max ) );
+	}
+
+	/**
+	 * Is a scored pair worth the owner's time? Articles that merely share a subject are normal;
+	 * only real duplicates, same-search competitors and strong overlaps are listed.
+	 *
+	 * @param array $res From score_pair().
+	 * @return bool
+	 */
+	public static function worth_review( $res ) {
+		$min = (int) apply_filters( 'mtbp_cannibal_min_score', self::MIN_SCORE );
+		if ( 'related' === $res['kind'] ) {
+			return $res['score'] >= $min + 20;
+		}
+		return $res['score'] >= $min + 10;
 	}
 
 	/**

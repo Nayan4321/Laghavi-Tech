@@ -539,6 +539,7 @@ class MTDP_Discussion {
 			return $html;
 		}
 		$out = self::render_section( $post );
+		error_log( 'MTDPDBG block printed=' . (int) self::$printed . ' len=' . strlen( $out ) . ' ' . wp_debug_backtrace_summary() );
 		return '' === $out ? '' : '<div class="wp-block-comments mtdp-block-wrap">' . $out . '</div>';
 	}
 

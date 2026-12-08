@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class MTBP_Topics {
 
-	const INDEX_VERSION = 2;
+	const INDEX_VERSION = 4;
 	const JOB           = 'mtbp_topics_job';
 	const LAST          = 'mtbp_topics_last';
 	const BOXES         = 'mtbp_topic_boxes';
@@ -118,6 +118,7 @@ class MTBP_Topics {
 					'rest'  => esc_url_raw( rest_url( 'mtbp/v1/' ) ),
 					'nonce' => wp_create_nonce( 'wp_rest' ),
 					'ai'    => class_exists( 'MTBP_AI' ) && MTBP_AI::ready(),
+					'L'     => self::js_strings(),
 					'i18n'  => array(
 						'working'  => __( 'Working…', 'matam-blogger-pro' ),
 						'done'     => __( 'Done.', 'matam-blogger-pro' ),
@@ -133,6 +134,141 @@ class MTBP_Topics {
 				),
 				$data
 			)
+		);
+	}
+
+	/**
+	 * Texts used by intel.js (translatable).
+	 *
+	 * @return array
+	 */
+	public static function js_strings() {
+		return array(
+			'allGood' => __( 'No issues found. Click "Check all posts now" if you have not run a full check yet.', 'matam-blogger-pro' ),
+			'post' => __( 'Post', 'matam-blogger-pro' ),
+			'issues' => __( 'Issues', 'matam-blogger-pro' ),
+			'review' => __( 'Review & fix', 'matam-blogger-pro' ),
+			'fromContent' => __( 'Images used in this article:', 'matam-blogger-pro' ),
+			'noImages' => __( 'The article has no images of its own. Pick one from the media library.', 'matam-blogger-pro' ),
+			'library' => __( 'Choose from media library…', 'matam-blogger-pro' ),
+			'setImage' => __( 'Set as featured image', 'matam-blogger-pro' ),
+			'savedIn' => __( 'Saved in:', 'matam-blogger-pro' ),
+			'draft' => __( 'Draft from the first sentences', 'matam-blogger-pro' ),
+			'draftAi' => __( 'Draft with AI', 'matam-blogger-pro' ),
+			'save' => __( 'Save', 'matam-blogger-pro' ),
+			'words' => __( 'Words:', 'matam-blogger-pro' ),
+			'goal' => __( 'complete articles have', 'matam-blogger-pro' ),
+			'lastTouched' => __( 'Days since last update or fact-check:', 'matam-blogger-pro' ),
+			'oldYear' => __( 'old year in the title:', 'matam-blogger-pro' ),
+			'factcheck' => __( 'I reviewed it: mark as fact-checked today', 'matam-blogger-pro' ),
+			'noConnect' => __( 'no connection', 'matam-blogger-pro' ),
+			'probably' => __( 'Probably meant:', 'matam-blogger-pro' ),
+			'useThis' => __( 'Link here instead', 'matam-blogger-pro' ),
+			'findPost' => __( 'Search for the right article…', 'matam-blogger-pro' ),
+			'replace' => __( 'Replace address', 'matam-blogger-pro' ),
+			'unlink' => __( 'Remove the link, keep the text', 'matam-blogger-pro' ),
+			'h1count' => __( 'H1 headings inside the text:', 'matam-blogger-pro' ),
+			'toH2' => __( 'Change them to H2', 'matam-blogger-pro' ),
+			'noTitle' => __( 'The article has no title.', 'matam-blogger-pro' ),
+			'featured' => __( 'Featured image', 'matam-blogger-pro' ),
+			'describe' => __( 'Describe the image…', 'matam-blogger-pro' ),
+			'mediaToo' => __( 'Also save as the image\'s alt text in the media library (when it has none)', 'matam-blogger-pro' ),
+			'saveAlt' => __( 'Save alt texts', 'matam-blogger-pro' ),
+			'wouldLink' => __( 'We would link the words', 'matam-blogger-pro' ),
+			'inText' => __( 'in:', 'matam-blogger-pro' ),
+			'appendLine' => __( 'No matching words in the text: we would add a "Read also" line at the end.', 'matam-blogger-pro' ),
+			'similar' => __( 'similar', 'matam-blogger-pro' ),
+			'insertLink' => __( 'Insert link', 'matam-blogger-pro' ),
+			'noRelated' => __( 'No related articles found yet. Run "Find topics now" on the Topics screen first.', 'matam-blogger-pro' ),
+			'other' => __( 'Another category…', 'matam-blogger-pro' ),
+			'assign' => __( 'Assign', 'matam-blogger-pro' ),
+			'overlaps' => __( 'See overlapping articles', 'matam-blogger-pro' ),
+			'editProfile' => __( 'Edit the author profile', 'matam-blogger-pro' ),
+			'schemaOn' => __( 'Turn on Article schema', 'matam-blogger-pro' ),
+			'ignored' => __( 'Ignored', 'matam-blogger-pro' ),
+			'chooseImage' => __( 'Choose an image', 'matam-blogger-pro' ),
+			'problem' => __( 'Problem', 'matam-blogger-pro' ),
+			'impact' => __( 'Why it matters', 'matam-blogger-pro' ),
+			'fix' => __( 'Suggested fix', 'matam-blogger-pro' ),
+			'unignore' => __( 'Show this issue again', 'matam-blogger-pro' ),
+			'ignore' => __( 'Ignore for this post', 'matam-blogger-pro' ),
+			'wordsShort' => __( 'words', 'matam-blogger-pro' ),
+			'noIssues' => __( 'No issues left in this post.', 'matam-blogger-pro' ),
+			'chars' => __( 'characters', 'matam-blogger-pro' ),
+			'tooLong' => __( 'Google usually cuts after about 155.', 'matam-blogger-pro' ),
+			'pickImage' => __( 'Pick an image first.', 'matam-blogger-pro' ),
+			'typeAlt' => __( 'Type at least one description.', 'matam-blogger-pro' ),
+			'fit' => __( 'How well it fits the topic', 'matam-blogger-pro' ),
+			'linksIn' => __( 'links to the topic', 'matam-blogger-pro' ),
+			'noLinksIn' => __( 'no links to the topic', 'matam-blogger-pro' ),
+			'addRelated' => __( 'Add "Related reading"', 'matam-blogger-pro' ),
+			'rename' => __( 'Rename', 'matam-blogger-pro' ),
+			'articles' => __( 'articles', 'matam-blogger-pro' ),
+			'suggestions' => __( 'Suggestions', 'matam-blogger-pro' ),
+			'linkThem' => __( 'Link related articles', 'matam-blogger-pro' ),
+			'unlinkedText' => __( 'of these articles do not link to any other article of the topic. A "Related reading" list at the end of each helps readers and search engines.', 'matam-blogger-pro' ),
+			'linkAll' => __( 'Add to all articles of the topic', 'matam-blogger-pro' ),
+			'pillar' => __( 'Pillar article', 'matam-blogger-pro' ),
+			'createPillar' => __( 'Create a pillar article', 'matam-blogger-pro' ),
+			'pillarText' => __( 'One overview article that introduces the topic and links to every article in it. We create a draft outline for you to write.', 'matam-blogger-pro' ),
+			'createDraft' => __( 'Create draft', 'matam-blogger-pro' ),
+			'createDraftAi' => __( 'Create draft with AI outline', 'matam-blogger-pro' ),
+			'collection' => __( 'Create a topic collection', 'matam-blogger-pro' ),
+			'collectionText' => __( 'Group these articles so readers can browse them together.', 'matam-blogger-pro' ),
+			'createCollection' => __( 'Create collection', 'matam-blogger-pro' ),
+			'missing' => __( 'Missing supporting topics', 'matam-blogger-pro' ),
+			'missingText' => __( 'Subjects your articles mention but never cover in their own article.', 'matam-blogger-pro' ),
+			'findMissing' => __( 'Find them', 'matam-blogger-pro' ),
+			'findMissingAi' => __( 'Ask AI', 'matam-blogger-pro' ),
+			'boxLabel' => __( 'Add a related content section', 'matam-blogger-pro' ),
+			'boxText' => __( 'Show a "More on this topic" box under each of these articles.', 'matam-blogger-pro' ),
+			'newName' => __( 'New name for this topic:', 'matam-blogger-pro' ),
+			'confirmLinks' => __( 'Add or refresh a "Related reading" list at the end of every article in this topic?', 'matam-blogger-pro' ),
+			'pillarReady' => __( 'Pillar draft created', 'matam-blogger-pro' ),
+			'pillarReadyText' => __( 'A draft with an outline and links to every article of the topic is ready. Nothing is published.', 'matam-blogger-pro' ),
+			'openDraft' => __( 'Open the draft', 'matam-blogger-pro' ),
+			'collectionDone' => __( 'Collection created.', 'matam-blogger-pro' ),
+			'groupMade' => __( 'The articles were added to a new collection.', 'matam-blogger-pro' ),
+			'tagMade' => __( 'The articles got a new tag with the topic name.', 'matam-blogger-pro' ),
+			'open' => __( 'Open', 'matam-blogger-pro' ),
+			'draftIt' => __( 'Create draft', 'matam-blogger-pro' ),
+			'noMissing' => __( 'Nothing missing found: the subjects mentioned in these articles already have their own articles.', 'matam-blogger-pro' ),
+			'updated' => __( 'articles updated.', 'matam-blogger-pro' ),
+			'clicks' => __( 'clicks (28 days)', 'matam-blogger-pro' ),
+			'keyword' => __( 'focus keyword', 'matam-blogger-pro' ),
+			'suggestedMain' => __( 'Suggested main article', 'matam-blogger-pro' ),
+			'noPairs' => __( 'No overlapping articles to review. Good!', 'matam-blogger-pro' ),
+			'actLink' => __( 'Link them together', 'matam-blogger-pro' ),
+			'actMerge' => __( 'Merge…', 'matam-blogger-pro' ),
+			'actRedirect' => __( 'Redirect one…', 'matam-blogger-pro' ),
+			'actAngle' => __( 'Change the angle…', 'matam-blogger-pro' ),
+			'actKeep' => __( 'Keep both as they are', 'matam-blogger-pro' ),
+			'reopen' => __( 'Review again', 'matam-blogger-pro' ),
+			'whyFlagged' => __( 'Why we flagged them', 'matam-blogger-pro' ),
+			'mainWhy' => __( 'If you merge or redirect, we suggest keeping the highlighted article because', 'matam-blogger-pro' ),
+			'confirmLink' => __( 'Add a link from each article to the other? We link matching words in the text, or add a "Read also" line at the end.', 'matam-blogger-pro' ),
+			'keepNote' => __( 'Optional: why do both stay? (for example "different readers")', 'matam-blogger-pro' ),
+			'mergeTitle' => __( 'Merge into one article', 'matam-blogger-pro' ),
+			'mergeText' => __( 'We create a new DRAFT: the main article plus the sections of the other one that it does not have yet. Nothing changes on your site until you publish that draft. When you publish it, it takes over the main article\'s address, the other article\'s address redirects to it (301), and both old articles move to drafts.', 'matam-blogger-pro' ),
+			'whichMain' => __( 'Main article (its title and address are kept):', 'matam-blogger-pro' ),
+			'createMerged' => __( 'Create merged draft', 'matam-blogger-pro' ),
+			'redirectTitle' => __( 'Redirect one article to the other', 'matam-blogger-pro' ),
+			'redirectText' => __( 'Visitors and search engines that open the redirected article are sent to the one you keep (301 redirect).', 'matam-blogger-pro' ),
+			'whichKeep' => __( 'Article to keep:', 'matam-blogger-pro' ),
+			'toDraft' => __( 'Also move the redirected article to drafts', 'matam-blogger-pro' ),
+			'createRedirect' => __( 'Redirect', 'matam-blogger-pro' ),
+			'angleTitle' => __( 'Give one article a different angle', 'matam-blogger-pro' ),
+			'angleText' => __( 'Make the two articles serve different readers or questions, so they stop competing.', 'matam-blogger-pro' ),
+			'whichChange' => __( 'Article to change:', 'matam-blogger-pro' ),
+			'anglesAi' => __( 'Suggest angles with AI', 'matam-blogger-pro' ),
+			'angles' => __( 'Show ideas', 'matam-blogger-pro' ),
+			'yourPlan' => __( 'Your plan (saved as a note on the article):', 'matam-blogger-pro' ),
+			'saveAngle' => __( 'Save plan', 'matam-blogger-pro' ),
+			'mergedReady' => __( 'Merged draft created', 'matam-blogger-pro' ),
+			'mergedReadyText' => __( 'Review the draft, remove repeated parts, then publish it when you are happy.', 'matam-blogger-pro' ),
+			'redirDoneRed' => __( 'Redirect added in the Redirection plugin.', 'matam-blogger-pro' ),
+			'redirDone' => __( 'Redirect added.', 'matam-blogger-pro' ),
+			'useAngle' => __( 'Use this', 'matam-blogger-pro' ),
 		);
 	}
 
@@ -177,7 +313,8 @@ class MTBP_Topics {
 	}
 
 	/**
-	 * Words to leave out: English plus the most common words of other major languages.
+	 * Words to leave out: English plus the most common words of the site's language (Spanish, French,
+	 * German, Portuguese, Italian or Dutch); add more with the mtbp_stop_words filter.
 	 *
 	 * @return array word => true
 	 */
@@ -193,7 +330,17 @@ class MTBP_Topics {
 		$pt = 'o a os as um uma uns umas de do da dos das e ou em no na nos nas com por para que se seu sua seus suas é são foi ser mais mas não também como muito entre quando onde todo toda todos todas';
 		$it = 'il lo la i gli le un uno una di del della dei delle e o in nel nella con per su che non è sono era essere più ma anche come molto tra quando dove tutto tutti';
 		$nl = 'de het een en of in op met voor van te aan bij is zijn was waren wordt worden niet ook als dat die dit er zij wij ik je maar nog naar door over';
-		$all   = $en . ' ' . $es . ' ' . $fr . ' ' . $de . ' ' . $pt . ' ' . $it . ' ' . $nl;
+		// English always (technical words are often English), plus the site's own language.
+		$other = array(
+			'es' => $es,
+			'fr' => $fr,
+			'de' => $de,
+			'pt' => $pt,
+			'it' => $it,
+			'nl' => $nl,
+		);
+		$lang  = substr( get_locale(), 0, 2 );
+		$all   = $en . ( isset( $other[ $lang ] ) ? ' ' . $other[ $lang ] : '' );
 		$words = array_fill_keys( preg_split( '/\s+/', $all ), true );
 		/**
 		 * Words left out of topic discovery and duplicate detection.
@@ -279,7 +426,8 @@ class MTBP_Topics {
 			if ( isset( $stop[ $s ] ) ) {
 				continue;
 			}
-			if ( is_array( $disp ) && ! isset( $disp[ $s ] ) ) {
+			// Show the shortest spelling found (run, not running).
+			if ( is_array( $disp ) && ( ! isset( $disp[ $s ] ) || strlen( $w ) < strlen( $disp[ $s ] ) ) ) {
 				$disp[ $s ] = $w;
 			}
 			$out[] = $s;
@@ -900,53 +1048,107 @@ class MTBP_Topics {
 	 * @return array [label, keywords[]]
 	 */
 	private static function label( $cent, $members, $data ) {
-		// Prefer words that appear in most of the topic's articles.
-		$score = array();
-		$m     = count( $members );
-		foreach ( $cent as $t => $w ) {
-			$in = 0;
-			foreach ( $members as $id ) {
-				if ( isset( $data['index'][ $id ]['tf'][ $t ] ) ) {
-					++$in;
+		// Words shared by the titles of the topic's articles make the most natural name.
+		$m       = count( $members );
+		$count   = array();
+		$forms   = array();
+		$adj     = array();
+		$weights = array();
+		$titles  = array();
+		foreach ( $members as $id ) {
+			$title = strtolower( trim( get_the_title( $id ) ) );
+			if ( isset( $titles[ $title ] ) ) {
+				continue;
+			}
+			$titles[ $title ] = true;
+			$disp   = array();
+			$tokens = self::tokens( get_the_title( $id ), $disp );
+			$seen   = array();
+			foreach ( $tokens as $i => $tk ) {
+				// Group close forms (secure / security) by their first five letters.
+				$key = function_exists( 'mb_substr' ) ? mb_substr( $tk, 0, 5, 'UTF-8' ) : substr( $tk, 0, 5 );
+				if ( ! isset( $seen[ $key ] ) ) {
+					$seen[ $key ]  = true;
+					$count[ $key ] = ( isset( $count[ $key ] ) ? $count[ $key ] : 0 ) + 1;
+				}
+				$w                    = isset( $disp[ $tk ] ) ? $disp[ $tk ] : $tk;
+				$forms[ $key ][ $w ]  = ( isset( $forms[ $key ][ $w ] ) ? $forms[ $key ][ $w ] : 0 ) + 1;
+				$weights[ $key ]      = max( isset( $weights[ $key ] ) ? $weights[ $key ] : 0, isset( $cent[ $tk ] ) ? $cent[ $tk ] : 0 );
+				if ( isset( $tokens[ $i + 1 ] ) ) {
+					$next                 = function_exists( 'mb_substr' ) ? mb_substr( $tokens[ $i + 1 ], 0, 5, 'UTF-8' ) : substr( $tokens[ $i + 1 ], 0, 5 );
+					$adj[ $key . '|' . $next ] = true;
 				}
 			}
-			$score[ $t ] = $w * ( 0.5 + $in / $m );
 		}
-		arsort( $score );
-		$show = static function ( $t ) use ( $data ) {
+		uksort(
+			$count,
+			static function ( $a, $b ) use ( $count, $weights ) {
+				return $count[ $b ] <=> $count[ $a ] ?: $weights[ $b ] <=> $weights[ $a ];
+			}
+		);
+		$show = static function ( $key ) use ( $forms ) {
+			arsort( $forms[ $key ] );
+			return (string) key( $forms[ $key ] );
+		};
+		$keys  = array_keys( $count );
+		$label = '';
+		if ( $keys && $count[ $keys[0] ] >= 2 ) {
+			$first = $keys[0];
+			$label = $show( $first );
+			$min   = max( 2, (int) ceil( 0.5 * count( $titles ) ) );
+			if ( isset( $keys[1] ) && $count[ $keys[1] ] >= $min ) {
+				$second = $keys[1];
+				if ( isset( $adj[ $first . '|' . $second ] ) ) {
+					$label = $show( $first ) . ' ' . $show( $second );
+				} elseif ( isset( $adj[ $second . '|' . $first ] ) ) {
+					$label = $show( $second ) . ' ' . $show( $first );
+				} else {
+					$label = $show( $first ) . ' & ' . $show( $second );
+				}
+			}
+		}
+		// Keywords: the strongest words of the topic, as written.
+		arsort( $cent );
+		$keywords = array();
+		foreach ( array_slice( array_keys( $cent ), 0, 14 ) as $t ) {
 			$parts = array();
 			foreach ( explode( ' ', $t ) as $p ) {
 				$parts[] = isset( $data['disp'][ $p ] ) ? $data['disp'][ $p ] : $p;
 			}
-			return implode( ' ', $parts );
-		};
-		$label  = '';
-		$top    = array_slice( array_keys( $score ), 0, 12 );
-		$phrase = '';
-		foreach ( $top as $t ) {
-			if ( false !== strpos( $t, ' ' ) ) {
-				$phrase = $t;
-				break;
-			}
+			$keywords[] = implode( ' ', $parts );
 		}
-		$first = isset( $top[0] ) ? $top[0] : '';
-		if ( '' !== $phrase && ( $score[ $phrase ] >= 0.6 * $score[ $first ] || false !== strpos( $phrase, $first ) ) ) {
-			$label = $show( $phrase );
-		} elseif ( '' !== $first ) {
-			$label = $show( $first );
-			foreach ( $top as $t ) {
-				if ( $t !== $first && false === strpos( $t, ' ' ) && false === strpos( $first, $t ) ) {
-					$label .= ' & ' . $show( $t );
+		if ( '' === $label ) {
+			$label = isset( $keywords[0] ) ? $keywords[0] : __( 'Topic', 'matam-blogger-pro' );
+		}
+		// Keep brand-like capitals (WordPress) when the title writes them that way.
+		$label = self::title_case( $label, $members );
+		return array( $label, array_slice( array_unique( $keywords ), 0, 10 ) );
+	}
+
+	/**
+	 * Capitalise a label, using the spelling found in the titles when there is one (WordPress, iPhone).
+	 *
+	 * @param string $label   Lower-case label.
+	 * @param int[]  $members Posts.
+	 * @return string
+	 */
+	private static function title_case( $label, $members ) {
+		$out = array();
+		foreach ( explode( ' ', $label ) as $word ) {
+			$found = '';
+			foreach ( $members as $id ) {
+				if ( preg_match( '/(?<![\p{L}\p{N}])(' . preg_quote( $word, '/' ) . ')(?![\p{L}\p{N}])/iu', get_the_title( $id ), $mm ) ) {
+					$found = $mm[1];
 					break;
 				}
 			}
+			if ( '' !== $found && $found !== strtolower( $found ) ) {
+				$out[] = $found;
+			} else {
+				$out[] = function_exists( 'mb_convert_case' ) ? mb_convert_case( $word, MB_CASE_TITLE, 'UTF-8' ) : ucfirst( $word );
+			}
 		}
-		$keywords = array();
-		foreach ( $top as $t ) {
-			$keywords[] = $show( $t );
-		}
-		$label = function_exists( 'mb_convert_case' ) ? mb_convert_case( $label, MB_CASE_TITLE, 'UTF-8' ) : ucwords( $label );
-		return array( $label, array_slice( array_unique( $keywords ), 0, 10 ) );
+		return implode( ' ', $out );
 	}
 
 	/**

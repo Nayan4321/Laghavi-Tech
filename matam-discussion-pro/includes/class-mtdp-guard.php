@@ -231,6 +231,10 @@ class MTDP_Guard {
 		if ( current_user_can( 'moderate_comments' ) && ! did_action( 'pre_comment_on_post' ) ) {
 			return false;
 		}
+		// Pingbacks between your own articles.
+		if ( isset( $c['comment_type'] ) && in_array( $c['comment_type'], array( 'pingback', 'trackback' ), true ) && ! empty( $c['comment_author_url'] ) && self::host( $c['comment_author_url'] ) === self::host( home_url() ) ) {
+			return false;
+		}
 		/**
 		 * Skip protection for a comment.
 		 *
@@ -282,7 +286,7 @@ class MTDP_Guard {
 			case 'reject':
 				self::record_refusal( $c, $res );
 				self::$current = null;
-				return new WP_Error( 'mtdp_refused', $res['message'], array( 'status' => 403 ) );
+				return new WP_Error( 'mtdp_refused', $res['message'], 403 );
 			case 'approve':
 				self::$current['status'] = 1;
 				return 1;
@@ -515,9 +519,10 @@ class MTDP_Guard {
 		}
 
 		// 4. Speed limits and suspicious IP activity.
-		$ip_ok = self::ip_checks( $ip );
-		if ( $live ) {
-			$key   = $user_id ? 'u' . $user_id : ( $ip_ok ? 'ip' . $ip : 'e' . $email );
+		$ip_ok   = self::ip_checks( $ip );
+		$is_ping = in_array( $type, array( 'pingback', 'trackback' ), true );
+		$key     = $user_id ? 'u' . $user_id : ( $ip_ok ? 'ip' . $ip : ( '' !== $email ? 'e' . $email : '' ) );
+		if ( $live && ! $is_ping && '' !== $key ) {
 			$times = self::bump_rate( $key );
 			$now   = time();
 			$min   = count(
@@ -535,43 +540,51 @@ class MTDP_Guard {
 				$reasons[] = self::reason( 'rate', __( 'Too many comments in one hour', 'matam-discussion-pro' ), 'reject' );
 				$message   = __( 'You have sent a lot of comments in the last hour. Please try again later.', 'matam-discussion-pro' );
 			}
-			if ( $ip_ok ) {
-				$act = self::ip_activity( $ip, (int) $s['burst_minutes'] );
-				if ( (int) $s['burst_count'] > 0 && $act['recent'] >= (int) $s['burst_count'] ) {
-					$reasons[] = self::reason(
-						'burst',
-						sprintf(
-							/* translators: 1: number of comments, 2: minutes. */
-							__( '%1$d comments from this IP address in %2$d minutes', 'matam-discussion-pro' ),
-							$act['recent'],
-							(int) $s['burst_minutes']
-						),
-						'hold'
-					);
-				}
-				$emails = $act['emails'];
-				if ( '' !== $email && ! in_array( $email, $emails, true ) ) {
-					$emails[] = $email;
-				}
-				if ( (int) $s['ip_emails'] > 0 && count( $emails ) >= (int) $s['ip_emails'] ) {
-					$reasons[] = self::reason(
-						'ip_emails',
-						sprintf(
-							/* translators: %d: number of email addresses. */
-							__( '%d different email addresses from one IP address today', 'matam-discussion-pro' ),
-							count( $emails )
-						),
-						'hold'
-					);
-				}
+		}
+		if ( $live && $ip_ok ) {
+			$act = self::ip_activity( $ip, (int) $s['burst_minutes'] );
+			if ( (int) $s['burst_count'] > 0 && $act['recent'] >= (int) $s['burst_count'] ) {
+				$reasons[] = self::reason(
+					'burst',
+					sprintf(
+						/* translators: 1: number of comments, 2: minutes. */
+						__( '%1$d comments from this IP address in %2$d minutes', 'matam-discussion-pro' ),
+						$act['recent'],
+						(int) $s['burst_minutes']
+					),
+					'hold'
+				);
+			}
+			$emails = $act['emails'];
+			if ( '' !== $email && ! in_array( $email, $emails, true ) ) {
+				$emails[] = $email;
+			}
+			if ( (int) $s['ip_emails'] > 0 && count( $emails ) >= (int) $s['ip_emails'] ) {
+				$reasons[] = self::reason(
+					'ip_emails',
+					sprintf(
+						/* translators: %d: number of email addresses. */
+						__( '%d different email addresses from one IP address today', 'matam-discussion-pro' ),
+						count( $emails )
+					),
+					'hold'
+				);
 			}
 		}
 
 		// 5. Spam score.
 		$text  = $content . ' ' . $author;
-		$links = self::links( $content );
+		$home  = self::host( home_url() );
+		$links = array_values(
+			array_filter(
+				self::links( $content ),
+				static function ( $u ) use ( $home ) {
+					return self::host( $u ) !== $home;
+				}
+			)
+		);
 		if ( ! empty( $s['scoring'] ) ) {
-			$n = count( $links ) + substr_count( strtolower( $content ), '<a ' );
+			$n = max( count( $links ), substr_count( strtolower( $content ), '<a ' ) - substr_count( strtolower( $content ), '<a href="' . strtolower( home_url() ) ) );
 			if ( $n > 0 ) {
 				$p       = min( 30, 10 * $n );
 				$points += $p;

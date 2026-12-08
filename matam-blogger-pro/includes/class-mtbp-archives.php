@@ -63,7 +63,27 @@ class MTBP_Archives {
 				'exclude'     => array(),
 				'collections' => 1,
 				'subterms'    => 1,
+				'filters'     => 0,
+				'filter_on'   => array( 'home', 'category', 'tag', 'author' ),
+				'fields'      => array( 'search', 'category', 'tag', 'author', 'date', 'sort' ),
 			)
+		);
+	}
+
+	/**
+	 * Pages that can show the filter bar.
+	 *
+	 * @return array
+	 */
+	public static function filter_pages() {
+		return array(
+			'home'     => __( 'Blog page', 'matam-blogger-pro' ),
+			'category' => __( 'Category pages', 'matam-blogger-pro' ),
+			'tag'      => __( 'Tag pages', 'matam-blogger-pro' ),
+			'author'   => __( 'Author pages', 'matam-blogger-pro' ),
+			'taxonomy' => __( 'Other topic pages', 'matam-blogger-pro' ),
+			'date'     => __( 'Date pages', 'matam-blogger-pro' ),
+			'search'   => __( 'Search results', 'matam-blogger-pro' ),
 		);
 	}
 
@@ -213,10 +233,12 @@ class MTBP_Archives {
 		if ( $own['per_page'] > 0 ) {
 			$q->set( 'posts_per_page', $own['per_page'] );
 		}
-		// The visitor's own choice from the filter bar wins.
-		if ( ! isset( $_GET['mtbp_sort'] ) && ! $q->get( 'orderby' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list sorting.
+		// The visitor's own choice from the filter bar wins (MTBP_Filters sets it the same way).
+		if ( ! $q->get( 'mtbp_sort' ) && ! $q->get( 'orderby' ) ) {
 			$sort = '' !== $own['sort'] ? $own['sort'] : (string) self::settings()['sort'];
-			self::apply_sort( $q, $sort );
+			if ( 'date' !== $sort ) {
+				$q->set( 'mtbp_sort', $sort );
+			}
 		}
 		if ( $own['pinned'] && ( $obj instanceof WP_Term || $obj instanceof WP_User ) ) {
 			$q->set( 'post__not_in', array_merge( (array) $q->get( 'post__not_in' ), array_slice( $own['pinned'], 0, self::pinned_max() ) ) );
@@ -642,10 +664,10 @@ class MTBP_Archives {
 			return '';
 		}
 		$base    = get_author_posts_url( $user->ID );
-		$current = isset( $_GET['mtbp_cat'] ) ? absint( $_GET['mtbp_cat'] ) : ( isset( $_GET['mtbp_group'] ) ? absint( $_GET['mtbp_group'] ) : 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only filter.
+		$current = isset( $_GET['mf_cat'] ) ? absint( $_GET['mf_cat'] ) : ( isset( $_GET['mf_group'] ) ? absint( $_GET['mf_group'] ) : 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only filter.
 		$out     = '<nav class="mtbp-chips mtbp-ah__collections" aria-label="' . esc_attr__( 'Article collections', 'matam-blogger-pro' ) . '"><a class="mtbp-chip' . ( $current ? '' : ' is-active' ) . '" href="' . esc_url( $base ) . '"' . ( $current ? '' : ' aria-current="page"' ) . '>' . esc_html__( 'All articles', 'matam-blogger-pro' ) . '</a>';
 		foreach ( $data as $d ) {
-			$param  = 'matam_group' === $d[0] ? 'mtbp_group' : 'mtbp_cat';
+			$param  = 'matam_group' === $d[0] ? 'mf_group' : 'mf_cat';
 			$active = (int) $d[1] === $current;
 			$out   .= '<a class="mtbp-chip' . ( $active ? ' is-active' : '' ) . ( 'matam_group' === $d[0] ? ' mtbp-chip--series' : '' ) . '" href="' . esc_url( add_query_arg( $param, $d[1], $base ) ) . '"' . ( $active ? ' aria-current="page"' : '' ) . '>' . esc_html( $d[2] ) . ' <span class="mtbp-chip__n">' . esc_html( number_format_i18n( $d[3] ) ) . '</span></a>';
 		}
@@ -1273,6 +1295,29 @@ class MTBP_Archives {
 				</div>
 			</div>
 			<div class="matam-card">
+				<h2><?php esc_html_e( 'Filter bar', 'matam-blogger-pro' ); ?></h2>
+				<p class="matam-help"><?php esc_html_e( 'Lets visitors narrow the list by category, tag, author, month or words, without reloading the page. You can also place it anywhere with the [matam_filters] shortcode or the "Matam filters" block.', 'matam-blogger-pro' ); ?></p>
+				<div class="matam-field">
+					<label><input type="checkbox" name="mtbp[filters]" value="1" <?php checked( ! empty( $s['filters'] ) ); ?> /> <?php esc_html_e( 'Show the filter bar above lists that use a Matam layout', 'matam-blogger-pro' ); ?></label>
+				</div>
+				<div class="matam-field">
+					<span class="matam-label"><?php esc_html_e( 'On these pages', 'matam-blogger-pro' ); ?></span>
+					<div class="matam-checks">
+						<?php foreach ( self::filter_pages() as $k => $l ) : ?>
+							<label><input type="checkbox" name="mtbp[filter_on][]" value="<?php echo esc_attr( $k ); ?>" <?php checked( in_array( $k, (array) $s['filter_on'], true ) ); ?> /> <?php echo esc_html( $l ); ?></label>
+						<?php endforeach; ?>
+					</div>
+				</div>
+				<div class="matam-field">
+					<span class="matam-label"><?php esc_html_e( 'Filters', 'matam-blogger-pro' ); ?></span>
+					<div class="matam-checks">
+						<?php foreach ( class_exists( 'MTBP_Filters' ) ? MTBP_Filters::fields() : array() as $k => $l ) : ?>
+							<label><input type="checkbox" name="mtbp[fields][]" value="<?php echo esc_attr( $k ); ?>" <?php checked( in_array( $k, (array) $s['fields'], true ) ); ?> /> <?php echo esc_html( $l ); ?></label>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			</div>
+			<div class="matam-card">
 				<h2><?php esc_html_e( 'Category lists', 'matam-blogger-pro' ); ?></h2>
 				<p class="matam-help"><?php esc_html_e( 'For the Categories widget and block on your site, and the filter bar.', 'matam-blogger-pro' ); ?></p>
 				<div class="matam-field">
@@ -1312,6 +1357,9 @@ class MTBP_Archives {
 				'collections' => empty( $in['collections'] ) ? 0 : 1,
 				'hide_empty'  => empty( $in['hide_empty'] ) ? 0 : 1,
 				'exclude'     => isset( $in['exclude'] ) ? array_values( array_filter( array_map( 'absint', (array) $in['exclude'] ) ) ) : array(),
+				'filters'     => empty( $in['filters'] ) ? 0 : 1,
+				'filter_on'   => isset( $in['filter_on'] ) ? array_values( array_intersect( (array) $in['filter_on'], array_keys( self::filter_pages() ) ) ) : array(),
+				'fields'      => isset( $in['fields'] ) && class_exists( 'MTBP_Filters' ) ? array_values( array_intersect( (array) $in['fields'], array_keys( MTBP_Filters::fields() ) ) ) : array(),
 			),
 			false
 		);

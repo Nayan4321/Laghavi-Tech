@@ -373,7 +373,7 @@
 			var media = e.target.closest( '[data-media]' );
 			if ( media && window.wp && wp.media ) {
 				var sec = media.closest( '.mtbp-issue' );
-				var frame = wp.media( { title: L( 'library', 'Choose an image' ), library: { type: 'image' }, multiple: false } );
+				var frame = wp.media( { title: L( 'chooseImage', 'Choose an image' ), library: { type: 'image' }, multiple: false } );
 				frame.on( 'select', function () {
 					var att = frame.state().get( 'selection' ).first().toJSON();
 					sec.setAttribute( 'data-picked', att.id );

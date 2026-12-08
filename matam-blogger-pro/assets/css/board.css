@@ -38,3 +38,4 @@
 	.mtbp-col{flex-basis:84vw;max-height:none}
 	.mtbp-col__list{max-height:65vh}
 }
+.mtbp-is-dragging .mtbp-board{scroll-snap-type:none}
