@@ -362,6 +362,9 @@ class MTBP_AI {
 		foreach ( isset( $data['candidates'][0]['content']['parts'] ) ? (array) $data['candidates'][0]['content']['parts'] : array() as $part ) {
 			$text .= isset( $part['text'] ) ? $part['text'] : '';
 		}
+		if ( '' === $text && isset( $data['candidates'][0]['finishReason'] ) && in_array( $data['candidates'][0]['finishReason'], array( 'SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST' ), true ) ) {
+			return new WP_Error( 'matam_ai_refusal', __( 'The AI service declined this request.', 'matam-blogger-pro' ) );
+		}
 		return $text;
 	}
 
