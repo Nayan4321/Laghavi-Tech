@@ -1,0 +1,158 @@
+/* Matam Blog Manager – article health: score rings, editor box, Dashboard, Health screen. */
+
+/* Score ring (works without admin.css, e.g. in the post editor). */
+.matam-ring{--v:0;--c:#12b76a;--s:42px;display:inline-grid;place-items:center;flex:none;width:var(--s);height:var(--s);border-radius:50%;background:conic-gradient(var(--c) calc(var(--v)*1%),#eaecf0 0);position:relative;font-weight:750;font-size:13px;color:#101828;font-variant-numeric:tabular-nums;vertical-align:middle}
+.matam-ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}
+.matam-ring>span{position:relative;line-height:1}
+.matam-ring--sm{--s:30px;font-size:11px}.matam-ring--sm::before{inset:3px}
+.matam-ring--lg{--s:58px;font-size:17px}.matam-ring--lg::before{inset:5px}
+.matam-ring--xl{--s:112px;font-size:32px}.matam-ring--xl::before{inset:9px}
+.matam-ring--none{background:#f2f4f7;color:#98a2b3}
+.matam-hcol{text-decoration:none;display:inline-block}
+.column-matam_health{width:64px}
+
+.matam-hbar{height:6px;border-radius:99px;background:#eaecf0;overflow:hidden}
+.matam-hbar>span{display:block;height:100%;border-radius:inherit;background:#4f46e5;transition:width .3s}
+
+/* Editor box. */
+.matam-hbox__top{display:flex;gap:12px;align-items:center;margin:4px 0 12px}
+.matam-hbox__band{display:block;font-size:14px}
+.matam-hbox__checked{color:#667085;font-size:12px;margin-top:2px}
+.matam-hbox__factors{margin:0 0 12px;padding:0;list-style:none}
+.matam-hbox__factors li{margin:0 0 9px}
+.matam-hbox__row{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;margin-bottom:3px}
+.matam-hbox__pts{color:#667085;font-variant-numeric:tabular-nums;font-weight:500}
+.matam-hbox__note{font-size:11.5px;color:#667085;margin-top:3px;line-height:1.35}
+.matam-hbox__actions{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.is-busy{opacity:.6;cursor:progress}
+.matam-htoast{position:fixed;right:24px;bottom:24px;z-index:1000001;background:#101828;color:#fff;padding:12px 16px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}
+.matam-htoast.is-on{opacity:1;transform:none}.matam-htoast.is-bad{background:#b42318}
+
+/* Shared bits on the Matam screens. */
+.matam-card__head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px 12px;border-bottom:1px solid #f2f4f7}
+.matam-card__head .matam-card__title{margin:0}
+.matam-card__head a{font-size:12.5px;text-decoration:none;font-weight:600}
+.matam-card__head--plain{padding:0 0 12px;border:0}
+.matam-card--flush .matam-empty{padding:28px 20px;margin:0}
+.matam-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#98a2b3;margin-right:7px;flex:none}
+.matam-dot--bad{background:#f04438}.matam-dot--warn{background:#f79009}.matam-dot--info{background:#4f46e5}
+.matam-stat__value.is-bad{color:#d92d20}.matam-stat__value.is-warn{color:#dc6803}
+a.matam-stat{display:block;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
+a.matam-stat:hover,a.matam-stat:focus{border-color:#c7d2fe;box-shadow:0 4px 14px rgba(79,70,229,.08)}
+a.matam-badge{text-decoration:none}
+a.matam-badge:hover{filter:brightness(.96)}
+.matam-url{word-break:break-all;text-decoration:none}
+.matam-recalc-progress{display:flex;gap:10px;align-items:center;margin:8px 0 14px;max-width:520px}
+.matam-recalc-progress .matam-bar{flex:1}
+
+/* Dashboard. */
+.matam-dash__hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;background:linear-gradient(135deg,#fff 55%,#f5f3ff);padding:24px 26px}
+.matam-dash__score{display:flex;gap:22px;align-items:center}
+.matam-dash__headline{font-size:20px;font-weight:700;margin:6px 0 6px;line-height:1.3}
+.matam-dash__bands .matam-seg{display:flex;gap:2px;height:14px;border-radius:99px;overflow:hidden;background:#fff}
+.matam-dash__bands .matam-seg>*{display:block;min-width:6px}
+.matam-legend{display:flex;flex-direction:column;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.matam-legend a{display:flex;gap:8px;align-items:center;text-decoration:none;color:inherit}
+.matam-legend a:hover strong{color:#4f46e5}
+.matam-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.matam-legend strong{margin-left:auto;font-variant-numeric:tabular-nums}
+.matam-legend .matam-muted{width:40px;text-align:right;font-variant-numeric:tabular-nums}
+.matam-dash__stats{margin:0 0 16px}
+.matam-dash__cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.matam-dash__cols .matam-grid{margin-bottom:16px}
+.matam-dash__cols .matam-grid>.matam-card{margin:0}
+@media (max-width:1280px){.matam-dash__cols{grid-template-columns:minmax(0,1fr) 300px}}
+@media (max-width:1100px){.matam-dash__cols{grid-template-columns:minmax(0,1fr)}.matam-dash__hero{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.matam-dash__score{flex-direction:column;align-items:flex-start}.matam-ring--xl{--s:88px;font-size:26px}}
+
+.matam-plist{margin:0;padding:0;list-style:none}
+.matam-plist li{display:flex;gap:12px;align-items:center;padding:11px 20px;border-bottom:1px solid #f2f4f7;margin:0}
+.matam-plist li:last-child{border-bottom:0}
+.matam-plist__main{flex:1;min-width:0}
+.matam-plist__title{font-weight:600;text-decoration:none;color:#101828;display:inline-block;margin-bottom:4px}
+.matam-plist__title:hover{color:#4f46e5}
+.matam-plist__badges{display:flex;flex-wrap:wrap;gap:4px}
+
+.matam-mini{margin:0;padding:4px 0;list-style:none}
+.matam-mini li{display:flex;flex-direction:column;gap:3px;padding:9px 20px;margin:0;border-bottom:1px solid #f2f4f7}
+.matam-mini li:last-child{border-bottom:0}
+.matam-mini li>a{font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.matam-mini__meta{font-size:12px;color:#667085;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+.matam-issues{margin:0;padding:0;list-style:none}
+.matam-issues li{margin:0 0 11px}
+.matam-issues a{display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;color:#101828;font-size:13px;margin-bottom:4px}
+.matam-issues a:hover .matam-issues__name{color:#4f46e5}
+.matam-issues__name{display:flex;align-items:center}
+.matam-issues .matam-hbar>span{background:#a5b4fc}
+
+.matam-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.matam-quick a{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:12px;border:1px solid #e4e7ec;border-radius:10px;text-decoration:none;color:#101828;font-weight:600;font-size:12.5px;transition:.15s}
+.matam-quick a:hover,.matam-quick a:focus{border-color:#c7d2fe;background:#f5f7ff;color:#3730a3}
+.matam-quick .dashicons{color:#4f46e5}
+.matam-dash__links p{margin:0 0 8px}
+
+.matam-wchart__svg{width:100%;height:auto;display:block;overflow:visible}
+.matam-wchart__bar{fill:#6366f1}
+.matam-wchart__col:hover .matam-wchart__bar{fill:#4338ca}
+.matam-wchart__col:hover .matam-wchart__hit{fill:rgba(99,102,241,.06)}
+.matam-wchart__axis{font-size:10px;fill:#667085}
+.matam-wchart__val{font-size:11px;fill:#344054;font-weight:600}
+.matam-wchart__sum{margin:8px 0 0}
+
+/* Health list. */
+.matam-hfilters select{max-width:220px}
+.matam-hcount{margin-left:auto}
+.matam-hint{background:#eef2ff;border:1px solid #e0e7ff;border-radius:10px;padding:10px 14px;margin:0 0 12px;color:#312e81}
+.matam-hint .dashicons{color:#4f46e5}
+.matam-bulkbar{margin:0 0 10px}
+.matam-htable__cb{width:28px}
+.matam-htable__score{width:56px}
+.matam-htable__issues{max-width:340px}
+.matam-htable__issues .matam-badge{margin:0 2px 3px 0}
+.matam-htable__checked{white-space:nowrap}
+.matam-htable__checked .button{margin-left:6px}
+.matam-htable tr.is-updated td{animation:matam-flash 1.2s}
+@keyframes matam-flash{from{background:#ecfdf3}to{background:transparent}}
+.matam-rowacts{font-size:12px;color:#98a2b3;margin-top:2px}
+.matam-rowacts a,.matam-rowacts .button-link{font-size:12px;text-decoration:none}
+.matam-htable__details td{background:#fcfcfd}
+.matam-details{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;padding:6px 0}
+.matam-details__factors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}
+.matam-details__fixes{margin:0;padding:0;list-style:none}
+.matam-details__fixes li{display:flex;gap:4px;align-items:baseline;flex-wrap:wrap;margin:0 0 8px;font-size:12.5px}
+.matam-pages{margin:14px 0;display:flex;gap:4px;flex-wrap:wrap}
+.matam-pages .page-numbers{display:inline-block;min-width:32px;padding:6px 10px;text-align:center;border:1px solid #e4e7ec;border-radius:8px;text-decoration:none;background:#fff}
+.matam-pages .page-numbers.current{background:#4f46e5;border-color:#4f46e5;color:#fff}
+
+/* Broken links. */
+.matam-lstats{margin-bottom:16px}
+.matam-lstats .matam-stat__value .button{font-size:13px}
+.matam-ltable__url{max-width:440px}
+.matam-ltable__url>div{margin-top:4px;display:flex;gap:6px;align-items:center}
+.matam-ltable__acts{white-space:nowrap}
+.matam-ltable__acts .button{margin:0 2px 2px 0}
+.matam-ltable tr.is-gone td{opacity:0;transition:opacity .3s}
+
+@media (max-width:900px){
+	.matam-details{grid-template-columns:1fr}
+	.matam-htable thead{display:none}
+	.matam-htable tr{display:grid;grid-template-columns:28px 52px 1fr;gap:4px 8px;padding:10px 6px;border-bottom:1px solid #f2f4f7}
+	.matam-htable td{border:0;padding:4px}
+	.matam-htable__issues,.matam-htable__date,.matam-htable__checked{grid-column:3}
+	.matam-htable__details{display:block}
+	.matam-htable__details[hidden]{display:none}
+	.matam-details__factors{grid-template-columns:1fr}
+	.matam-ltable thead{display:none}
+	.matam-ltable tr{display:block;padding:10px 6px;border-bottom:1px solid #f2f4f7}
+	.matam-ltable td{display:block;border:0;padding:3px 8px}
+	.matam-ltable__acts{white-space:normal}
+	.matam-hcount{margin-left:0}
+}
+.matam-recalc-progress[hidden]{display:none}
+@media (max-width:600px){
+	.matam-plist li{flex-wrap:wrap;padding:11px 14px}
+	.matam-plist li .button{margin-left:42px}
+	.matam-mini li,.matam-card__head{padding-left:14px;padding-right:14px}
+	.matam-dash__hero{padding:18px}
+}
