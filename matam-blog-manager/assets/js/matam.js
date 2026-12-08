@@ -204,11 +204,31 @@
 		} );
 	}
 
+	function once( fn ) {
+		return function ( el ) {
+			if ( el.matamReady ) {
+				return;
+			}
+			el.matamReady = true;
+			fn( el );
+		};
+	}
+
+	var initMasonry = once( setupMasonry );
+	var initMore = once( setupMore );
+	var initProgress = once( setupProgress );
+	var initToc = once( setupToc );
+
+	function initIn( root ) {
+		root = root || document;
+		root.querySelectorAll( '.matam-l-masonry' ).forEach( initMasonry );
+		root.querySelectorAll( '[data-matam-more]' ).forEach( initMore );
+		root.querySelectorAll( '.matam-progress' ).forEach( initProgress );
+		root.querySelectorAll( '.matam-toc' ).forEach( initToc );
+	}
+
 	function init() {
-		document.querySelectorAll( '.matam-l-masonry' ).forEach( setupMasonry );
-		document.querySelectorAll( '[data-matam-more]' ).forEach( setupMore );
-		document.querySelectorAll( '.matam-progress' ).forEach( setupProgress );
-		document.querySelectorAll( '.matam-toc' ).forEach( setupToc );
+		initIn( document );
 		document.addEventListener( 'click', function ( e ) {
 			var b = e.target.closest && e.target.closest( '[data-matam-copy]' );
 			if ( ! b ) {
@@ -254,5 +274,6 @@
 	} else {
 		init();
 	}
-	window.matamLayouts = { masonry: masonry, more: setupMore };
+	window.matamLayouts = { masonry: masonry, more: initMore };
+	window.MatamFront = { init: initIn };
 }() );
