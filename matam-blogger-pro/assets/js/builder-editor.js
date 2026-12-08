@@ -207,7 +207,7 @@
 		clearTimeout( backupTimer );
 		backupTimer = setTimeout( function () {
 			try {
-				window.localStorage.setItem( BACKUP_KEY, JSON.stringify( { time: Date.now(), title: $( '#mtbp-title' ).value, tree: S.tree } ) );
+				window.localStorage.setItem( BACKUP_KEY, JSON.stringify( { time: Date.now(), title: $( '#mtbb-title' ).value, tree: S.tree } ) );
 			} catch ( e ) {}
 		}, 400 );
 		if ( S.navOpen ) {
@@ -293,7 +293,7 @@
 				return;
 			}
 			var my = ++seq;
-			document.body.classList.add( 'mtbp-rendering' );
+			document.body.classList.add( 'mtbb-rendering' );
 			api( 'preview', { template_id: S.tid, tree: S.tree, context: S.context } ).then( function ( res ) {
 				if ( my !== seq ) {
 					return;
@@ -306,9 +306,9 @@
 				M.toast && M.toast( t( 'previewError' ) + ' (' + e.message + ')', true );
 			} ).then( function () {
 				if ( my === seq ) {
-					document.body.classList.remove( 'mtbp-rendering' );
-					$( '#mtbp-frame-cover' ).hidden = true;
-					$( '#mtbp-editor' ).classList.remove( 'is-loading' );
+					document.body.classList.remove( 'mtbb-rendering' );
+					$( '#mtbb-frame-cover' ).hidden = true;
+					$( '#mtbb-editor' ).classList.remove( 'is-loading' );
 				}
 			} );
 		}, null == delay ? 120 : delay );
@@ -345,8 +345,8 @@
 
 	function skeleton( node ) {
 		var type = node.type;
-		var cls = 'mtbp-el mtbp-el-' + node.id + ' mtbp-loading' + ( 'section' === type ? ' mtbp-section' : ( 'column' === type ? ' mtbp-col' : ' mtbp-widget' ) );
-		return '<div class="' + cls + '" data-mtbp-id="' + node.id + '" data-mtbp-type="' + type + '"><div class="mtbp-skeleton"></div></div>';
+		var cls = 'mtbb-el mtbb-el-' + node.id + ' mtbb-loading' + ( 'section' === type ? ' mtbb-section' : ( 'column' === type ? ' mtbb-col' : ' mtbb-widget' ) );
+		return '<div class="' + cls + '" data-mtbb-id="' + node.id + '" data-mtbb-type="' + type + '"><div class="mtbb-skeleton"></div></div>';
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -723,8 +723,8 @@
 		return tabs.concat( B.advWidget );
 	}
 
-	var panelBody = $( '#mtbp-panel-body' );
-	var panelHead = $( '#mtbp-panel-head' );
+	var panelBody = $( '#mtbb-panel-body' );
+	var panelHead = $( '#mtbb-panel-head' );
 
 	function drawPanel() {
 		Ctl.closePop();
@@ -737,12 +737,12 @@
 
 	function drawWidgetsPanel() {
 		panelHead.innerHTML = '';
-		var title = el( 'div', { 'class': 'mtbp-panel__title' }, [ el( 'strong', { text: t( 'widgets' ) } ) ] );
+		var title = el( 'div', { 'class': 'mtbb-panel__title' }, [ el( 'strong', { text: t( 'widgets' ) } ) ] );
 		if ( S.insertTarget ) {
-			title.appendChild( el( 'span', { 'class': 'mtbp-muted', text: ' → ' + labelOf( S.insertTarget ) } ) );
+			title.appendChild( el( 'span', { 'class': 'mtbb-muted', text: ' → ' + labelOf( S.insertTarget ) } ) );
 		}
 		panelHead.appendChild( title );
-		var search = el( 'input', { type: 'search', 'class': 'mtbp-input mtbp-wsearch', placeholder: t( 'search' ), 'aria-label': t( 'search' ) } );
+		var search = el( 'input', { type: 'search', 'class': 'mtbb-input mtbb-wsearch', placeholder: t( 'search' ), 'aria-label': t( 'search' ) } );
 		panelHead.appendChild( search );
 		panelBody.innerHTML = '';
 		var cats = {};
@@ -770,39 +770,39 @@
 				order.push( c );
 			}
 		} );
-		var wrap = el( 'div', { 'class': 'mtbp-wcats' } );
+		var wrap = el( 'div', { 'class': 'mtbb-wcats' } );
 		order.forEach( function ( c ) {
 			if ( ! cats[ c ] || ! cats[ c ].length ) {
 				return;
 			}
-			var box = el( 'div', { 'class': 'mtbp-wcat', 'data-cat': c } );
-			box.appendChild( el( 'h3', { 'class': 'mtbp-wcat__title', text: B.categories[ c ] || c } ) );
-			var grid = el( 'div', { 'class': 'mtbp-wgrid' } );
+			var box = el( 'div', { 'class': 'mtbb-wcat', 'data-cat': c } );
+			box.appendChild( el( 'h3', { 'class': 'mtbb-wcat__title', text: B.categories[ c ] || c } ) );
+			var grid = el( 'div', { 'class': 'mtbb-wgrid' } );
 			cats[ c ].forEach( function ( w ) {
-				var tile = el( 'button', { type: 'button', 'class': 'mtbp-wtile', 'data-widget': w[ 0 ], 'data-search': ( w[ 1 ] + ' ' + w[ 0 ] ).toLowerCase(), title: t( 'widgetHelp' ) } );
-				tile.innerHTML = '<span class="mtbp-wtile__icon">' + w[ 2 ] + '</span><span class="mtbp-wtile__label">' + esc( w[ 1 ] ) + '</span>';
+				var tile = el( 'button', { type: 'button', 'class': 'mtbb-wtile', 'data-widget': w[ 0 ], 'data-search': ( w[ 1 ] + ' ' + w[ 0 ] ).toLowerCase(), title: t( 'widgetHelp' ) } );
+				tile.innerHTML = '<span class="mtbb-wtile__icon">' + w[ 2 ] + '</span><span class="mtbb-wtile__label">' + esc( w[ 1 ] ) + '</span>';
 				grid.appendChild( tile );
 			} );
 			box.appendChild( grid );
 			wrap.appendChild( box );
 		} );
-		var none = el( 'p', { 'class': 'mtbp-muted mtbp-wnone', text: t( 'noWidgets' ), hidden: true } );
+		var none = el( 'p', { 'class': 'mtbb-muted mtbb-wnone', text: t( 'noWidgets' ), hidden: true } );
 		panelBody.appendChild( wrap );
 		panelBody.appendChild( none );
 		search.addEventListener( 'input', function () {
 			var q = search.value.trim().toLowerCase();
 			var any = false;
-			$$( '.mtbp-wtile', wrap ).forEach( function ( tile ) {
+			$$( '.mtbb-wtile', wrap ).forEach( function ( tile ) {
 				var on = ! q || tile.getAttribute( 'data-search' ).indexOf( q ) > -1;
 				tile.hidden = ! on;
 				any = any || on;
 			} );
-			$$( '.mtbp-wcat', wrap ).forEach( function ( box ) {
-				box.hidden = ! $$( '.mtbp-wtile:not([hidden])', box ).length;
+			$$( '.mtbb-wcat', wrap ).forEach( function ( box ) {
+				box.hidden = ! $$( '.mtbb-wtile:not([hidden])', box ).length;
 			} );
 			none.hidden = any;
 		} );
-		$( '#mtbp-panel-hint' ).textContent = t( 'widgetHelp' );
+		$( '#mtbb-panel-hint' ).textContent = t( 'widgetHelp' );
 		setTimeout( function () {
 			if ( document.activeElement === document.body ) {
 				search.focus( { preventScroll: true } );
@@ -811,9 +811,9 @@
 	}
 
 	function crumbs() {
-		var box = el( 'nav', { 'class': 'mtbp-crumbs', 'aria-label': 'Breadcrumbs' } );
+		var box = el( 'nav', { 'class': 'mtbb-crumbs', 'aria-label': 'Breadcrumbs' } );
 		var add = function ( label, id, current ) {
-			var b = el( 'button', { type: 'button', 'class': 'mtbp-crumb' + ( current ? ' is-current' : '' ), text: label } );
+			var b = el( 'button', { type: 'button', 'class': 'mtbb-crumb' + ( current ? ' is-current' : '' ), text: label } );
 			b.addEventListener( 'click', function () {
 				select( id );
 			} );
@@ -822,7 +822,7 @@
 		add( t( 'template' ), '__page', '__page' === S.selected );
 		if ( '__page' !== S.selected ) {
 			path( S.selected ).forEach( function ( n ) {
-				box.appendChild( el( 'span', { 'class': 'mtbp-crumb-sep', text: '›' } ) );
+				box.appendChild( el( 'span', { 'class': 'mtbb-crumb-sep', text: '›' } ) );
 				add( labelOf( n.id ), n.id, n.id === S.selected );
 			} );
 		}
@@ -863,9 +863,9 @@
 		var tabs = tabsOf( node ).filter( function ( tb ) {
 			return tb.sections.length;
 		} );
-		var tabBar = el( 'div', { 'class': 'mtbp-ptabs', role: 'tablist' } );
+		var tabBar = el( 'div', { 'class': 'mtbb-ptabs', role: 'tablist' } );
 		tabs.forEach( function ( tb ) {
-			var b = el( 'button', { type: 'button', role: 'tab', 'class': 'mtbp-ptab' + ( tb.tab === S.tab ? ' is-active' : '' ), 'aria-selected': tb.tab === S.tab ? 'true' : 'false', text: t( tb.tab ) } );
+			var b = el( 'button', { type: 'button', role: 'tab', 'class': 'mtbb-ptab' + ( tb.tab === S.tab ? ' is-active' : '' ), 'aria-selected': tb.tab === S.tab ? 'true' : 'false', text: t( tb.tab ) } );
 			b.addEventListener( 'click', function () {
 				S.tab = tb.tab;
 				drawPanel();
@@ -887,8 +887,8 @@
 		}
 		var settings = Css.settingsOf( node, S.kind, cssCfg );
 		tab.sections.forEach( function ( sec, si ) {
-			var box = el( 'section', { 'class': 'mtbp-psec' + ( S.open[ openKey ] === si ? ' is-open' : '' ) } );
-			var head = el( 'button', { type: 'button', 'class': 'mtbp-psec__head', 'aria-expanded': S.open[ openKey ] === si ? 'true' : 'false' } );
+			var box = el( 'section', { 'class': 'mtbb-psec' + ( S.open[ openKey ] === si ? ' is-open' : '' ) } );
+			var head = el( 'button', { type: 'button', 'class': 'mtbb-psec__head', 'aria-expanded': S.open[ openKey ] === si ? 'true' : 'false' } );
 			head.appendChild( el( 'span', { text: sec.label } ) );
 			head.insertAdjacentHTML( 'beforeend', Ctl.svg( '<path d="M6 9l6 6 6-6"/>', 14 ) );
 			head.addEventListener( 'click', function () {
@@ -897,7 +897,7 @@
 			} );
 			box.appendChild( head );
 			if ( S.open[ openKey ] === si ) {
-				var body = el( 'div', { 'class': 'mtbp-psec__body' } );
+				var body = el( 'div', { 'class': 'mtbb-psec__body' } );
 				sec.fields.forEach( function ( field ) {
 					body.appendChild( fieldControl( node, field, settings ) );
 				} );
@@ -906,7 +906,7 @@
 			panelBody.appendChild( box );
 		} );
 		if ( 'section' === node.type || 'column' === node.type ) {
-			var acts = el( 'div', { 'class': 'mtbp-pacts' } );
+			var acts = el( 'div', { 'class': 'mtbb-pacts' } );
 			if ( 'section' === node.type ) {
 				var addc = el( 'button', { type: 'button', 'class': 'button', text: '+ ' + t( 'addColumn' ) } );
 				addc.addEventListener( 'click', function () {
@@ -916,7 +916,7 @@
 			}
 			panelBody.appendChild( acts );
 		}
-		$( '#mtbp-panel-hint' ).textContent = t( 'shortcuts' );
+		$( '#mtbb-panel-hint' ).textContent = t( 'shortcuts' );
 		if ( sameEl ) {
 			panelBody.scrollTop = keepScroll;
 		}
@@ -953,7 +953,7 @@
 
 	function updateConditions( node ) {
 		var settings = Css.settingsOf( node, S.kind, cssCfg );
-		$$( '.mtbp-ctl', panelBody ).forEach( function ( w ) {
+		$$( '.mtbb-ctl', panelBody ).forEach( function ( w ) {
 			if ( w.__field ) {
 				w.hidden = ! Css.conditionOk( w.__field, settings );
 			}
@@ -962,12 +962,12 @@
 
 	function setDevice( device ) {
 		S.device = device;
-		$$( '.mtbp-devices [data-device]' ).forEach( function ( b ) {
+		$$( '.mtbb-devices [data-device]' ).forEach( function ( b ) {
 			var on = b.getAttribute( 'data-device' ) === device;
 			b.classList.toggle( 'is-active', on );
 			b.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
 		} );
-		var wrap = $( '#mtbp-frame-wrap' );
+		var wrap = $( '#mtbb-frame-wrap' );
 		wrap.setAttribute( 'data-device', device );
 		wrap.style.width = 'tablet' === device ? '768px' : ( 'mobile' === device ? '375px' : '' );
 		wrap.style.minWidth = 'desktop' === device ? ( B.breakpoints[ 0 ] + 1 ) + 'px' : '';
@@ -983,9 +983,9 @@
 	/* Drag from the widget panel into the canvas.                          */
 	/* ------------------------------------------------------------------ */
 
-	var ghostEl = $( '#mtbp-ghost' );
-	var shield = $( '#mtbp-shield' );
-	var frameEl = $( '#mtbp-frame' );
+	var ghostEl = $( '#mtbb-ghost' );
+	var shield = $( '#mtbb-shield' );
+	var frameEl = $( '#mtbb-frame' );
 
 	function frameTarget( x, y, item ) {
 		if ( ! S.frame ) {
@@ -1000,7 +1000,7 @@
 	}
 
 	panelBody.addEventListener( 'pointerdown', function ( e ) {
-		var tile = e.target.closest( '.mtbp-wtile' );
+		var tile = e.target.closest( '.mtbb-wtile' );
 		if ( ! tile || 0 !== e.button ) {
 			return;
 		}
@@ -1020,7 +1020,7 @@
 				ghostEl.innerHTML = tile.innerHTML;
 				ghostEl.hidden = false;
 				shield.hidden = false;
-				document.body.classList.add( 'mtbp-is-dragging' );
+				document.body.classList.add( 'mtbb-is-dragging' );
 				timer = setInterval( function () {
 					if ( null != lastFy && S.frame ) {
 						S.frame.autoScroll( lastFy );
@@ -1042,7 +1042,7 @@
 			clearInterval( timer );
 			ghostEl.hidden = true;
 			shield.hidden = true;
-			document.body.classList.remove( 'mtbp-is-dragging' );
+			document.body.classList.remove( 'mtbb-is-dragging' );
 			if ( S.frame ) {
 				S.frame.hideIndicator();
 			}
@@ -1077,22 +1077,22 @@
 	var structureIndex = 0;
 	function openStructure( parent, index ) {
 		structureIndex = index;
-		var box = $( '#mtbp-structures' );
+		var box = $( '#mtbb-structures' );
 		box.innerHTML = '';
 		STRUCTURES.forEach( function ( widths ) {
-			var b = el( 'button', { type: 'button', 'class': 'mtbp-structure', 'aria-label': widths.map( Math.round ).join( ' / ' ) } );
+			var b = el( 'button', { type: 'button', 'class': 'mtbb-structure', 'aria-label': widths.map( Math.round ).join( ' / ' ) } );
 			widths.forEach( function ( w ) {
 				var s = el( 'span' );
 				s.style.flexBasis = w + '%';
 				b.appendChild( s );
 			} );
 			b.addEventListener( 'click', function () {
-				M.modal( 'mtbp-modal-structure', false );
+				M.modal( 'mtbb-modal-structure', false );
 				addSection( widths, structureIndex );
 			} );
 			box.appendChild( b );
 		} );
-		M.modal( 'mtbp-modal-structure', true );
+		M.modal( 'mtbb-modal-structure', true );
 		var first = box.querySelector( 'button' );
 		if ( first ) {
 			first.focus();
@@ -1103,17 +1103,17 @@
 	/* Navigator.                                                           */
 	/* ------------------------------------------------------------------ */
 
-	var navTree = $( '#mtbp-nav-tree' );
+	var navTree = $( '#mtbb-nav-tree' );
 	function drawNavigator() {
 		navTree.innerHTML = '';
-		var list = el( 'ul', { 'class': 'mtbp-nav', role: 'tree' } );
+		var list = el( 'ul', { 'class': 'mtbb-nav', role: 'tree' } );
 		var add = function ( nodes, ul, depth ) {
 			nodes.forEach( function ( n ) {
 				var hasKids = n.children && n.children.length;
-				var li = el( 'li', { role: 'treeitem', 'data-id': n.id, 'data-type': n.type + ( n.inner ? '-inner' : '' ), 'class': 'mtbp-nav__item' + ( S.selected === n.id ? ' is-selected' : '' ) + ( S.collapsed[ n.id ] ? ' is-collapsed' : '' ) } );
-				var row = el( 'div', { 'class': 'mtbp-nav__row' } );
+				var li = el( 'li', { role: 'treeitem', 'data-id': n.id, 'data-type': n.type + ( n.inner ? '-inner' : '' ), 'class': 'mtbb-nav__item' + ( S.selected === n.id ? ' is-selected' : '' ) + ( S.collapsed[ n.id ] ? ' is-collapsed' : '' ) } );
+				var row = el( 'div', { 'class': 'mtbb-nav__row' } );
 				row.style.paddingLeft = ( 8 + depth * 14 ) + 'px';
-				var tog = el( 'button', { type: 'button', 'class': 'mtbp-nav__tog', 'aria-label': 'Toggle', html: hasKids ? Ctl.svg( '<path d="M9 6l6 6-6 6"/>', 12 ) : '' } );
+				var tog = el( 'button', { type: 'button', 'class': 'mtbb-nav__tog', 'aria-label': 'Toggle', html: hasKids ? Ctl.svg( '<path d="M9 6l6 6-6 6"/>', 12 ) : '' } );
 				tog.disabled = ! hasKids;
 				tog.addEventListener( 'click', function ( e ) {
 					e.stopPropagation();
@@ -1121,12 +1121,12 @@
 					drawNavigator();
 				} );
 				var icon = 'widget' === n.type && B.widgets[ n.widget ] ? B.widgets[ n.widget ].icon : Ctl.icon( 'section' === n.type ? ( n.inner ? 'columns' : 'section' ) : 'layout', 16 );
-				row.appendChild( el( 'span', { 'class': 'mtbp-handle mtbp-nav__handle', title: t( 'move' ), html: Ctl.svg( '<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/>', 14 ) } ) );
+				row.appendChild( el( 'span', { 'class': 'mtbb-handle mtbb-nav__handle', title: t( 'move' ), html: Ctl.svg( '<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/>', 14 ) } ) );
 				row.appendChild( tog );
-				row.appendChild( el( 'span', { 'class': 'mtbp-nav__icon', html: icon } ) );
-				row.appendChild( el( 'span', { 'class': 'mtbp-nav__label', text: labelOf( n.id ) } ) );
+				row.appendChild( el( 'span', { 'class': 'mtbb-nav__icon', html: icon } ) );
+				row.appendChild( el( 'span', { 'class': 'mtbb-nav__label', text: labelOf( n.id ) } ) );
 				if ( n.settings && ( n.settings._hide_desktop || n.settings._hide_tablet || n.settings._hide_mobile ) ) {
-					row.appendChild( el( 'span', { 'class': 'mtbp-nav__flag', text: '◌', title: 'Hidden on some screens' } ) );
+					row.appendChild( el( 'span', { 'class': 'mtbb-nav__flag', text: '◌', title: 'Hidden on some screens' } ) );
 				}
 				row.addEventListener( 'click', function () {
 					select( n.id );
@@ -1147,14 +1147,14 @@
 		};
 		add( S.tree.content, list, 0 );
 		if ( ! S.tree.content.length ) {
-			navTree.appendChild( el( 'p', { 'class': 'mtbp-muted', text: t( 'emptyNav' ) } ) );
+			navTree.appendChild( el( 'p', { 'class': 'mtbb-muted', text: t( 'emptyNav' ) } ) );
 		}
 		navTree.appendChild( list );
 	}
 
 	// Drag rows in the navigator to move elements.
 	navTree.addEventListener( 'pointerdown', function ( e ) {
-		var handle = e.target.closest( '.mtbp-nav__handle' );
+		var handle = e.target.closest( '.mtbb-nav__handle' );
 		if ( ! handle || 0 !== e.button ) {
 			return;
 		}
@@ -1162,7 +1162,7 @@
 		var li = handle.closest( '[data-id]' );
 		var id = li.getAttribute( 'data-id' );
 		var node = find( id ).node;
-		var line = el( 'div', { 'class': 'mtbp-nav-line' } );
+		var line = el( 'div', { 'class': 'mtbb-nav-line' } );
 		navTree.appendChild( line );
 		li.classList.add( 'is-dragging' );
 		handle.setPointerCapture( e.pointerId );
@@ -1171,13 +1171,13 @@
 			drop = null;
 			line.hidden = true;
 			var row = document.elementFromPoint( ev.clientX, ev.clientY );
-			row = row ? row.closest( '.mtbp-nav__item' ) : null;
+			row = row ? row.closest( '.mtbb-nav__item' ) : null;
 			if ( ! row || li.contains( row ) ) {
 				return;
 			}
 			var rid = row.getAttribute( 'data-id' );
 			var rf = find( rid );
-			var rr = row.querySelector( '.mtbp-nav__row' ).getBoundingClientRect();
+			var rr = row.querySelector( '.mtbb-nav__row' ).getBoundingClientRect();
 			var before = ev.clientY < rr.top + rr.height / 2;
 			var parentId = rf.parent ? rf.parent.id : 'root';
 			var navBox = navTree.getBoundingClientRect();
@@ -1212,7 +1212,7 @@
 
 	function toggleNavigator( on ) {
 		S.navOpen = null == on ? ! S.navOpen : on;
-		$( '#mtbp-navigator' ).hidden = ! S.navOpen;
+		$( '#mtbb-navigator' ).hidden = ! S.navOpen;
 		$$( '[data-action="navigator"]' ).forEach( function ( b ) {
 			b.setAttribute( 'aria-pressed', S.navOpen ? 'true' : 'false' );
 		} );
@@ -1357,7 +1357,7 @@
 		drawPanel();
 	}
 
-	var menu = $( '#mtbp-ctxmenu' );
+	var menu = $( '#mtbb-ctxmenu' );
 	function contextMenu( id, fx, fy ) {
 		var r = frameEl.getBoundingClientRect();
 		var x = r.left + fx, y = r.top + fy;
@@ -1392,7 +1392,7 @@
 			} ]
 		];
 		items.forEach( function ( it ) {
-			var b = el( 'button', { type: 'button', role: 'menuitem', 'class': 'mtbp-ctxmenu__item' + ( 'remove' === it[ 0 ] ? ' is-danger' : '' ), text: t( it[ 0 ] ) } );
+			var b = el( 'button', { type: 'button', role: 'menuitem', 'class': 'mtbb-ctxmenu__item' + ( 'remove' === it[ 0 ] ? ' is-danger' : '' ), text: t( it[ 0 ] ) } );
 			b.addEventListener( 'click', function () {
 				menu.hidden = true;
 				it[ 1 ]();
@@ -1472,7 +1472,7 @@
 	/* Saving.                                                              */
 	/* ------------------------------------------------------------------ */
 
-	var statusEl = $( '#mtbp-status' );
+	var statusEl = $( '#mtbb-status' );
 	function setStatus( text ) {
 		statusEl.textContent = text;
 		statusEl.classList.toggle( 'is-dirty', S.dirty );
@@ -1492,7 +1492,7 @@
 		$$( '[data-action="publish"], [data-action="save-draft"]' ).forEach( function ( b ) {
 			b.disabled = true;
 		} );
-		var data = { tree: S.tree, title: $( '#mtbp-title' ).value, status: mode, preview: { type: S.context.type, id: String( S.context.id || 0 ) } };
+		var data = { tree: S.tree, title: $( '#mtbb-title' ).value, status: mode, preview: { type: S.context.type, id: String( S.context.id || 0 ) } };
 		return api( 'templates/' + S.tid, data ).then( function ( res ) {
 			S.status = res.status;
 			S.dirty = false;
@@ -1542,29 +1542,29 @@
 	function globalsCss() {
 		var vars = '';
 		( B.globals.colors || [] ).forEach( function ( c ) {
-			vars += '--mtbp-c-' + c.id + ':' + ( Css.cleanColor( c.value ) || 'transparent' ) + ';';
+			vars += '--mtbb-c-' + c.id + ':' + ( Css.cleanColor( c.value ) || 'transparent' ) + ';';
 		} );
 		( B.globals.fonts || [] ).forEach( function ( f ) {
-			vars += '--mtbp-f-' + f.id + ':' + ( f.family || 'inherit' ) + ';';
+			vars += '--mtbb-f-' + f.id + ':' + ( f.family || 'inherit' ) + ';';
 		} );
 		return ':root{' + vars + '}';
 	}
 
 	function openGlobals() {
-		var body = $( '#mtbp-globals-body' );
+		var body = $( '#mtbb-globals-body' );
 		var g = clone( B.globals );
 		var draw = function () {
 			body.innerHTML = '';
 			body.appendChild( el( 'p', { 'class': 'matam-help', text: t( 'globalsHelp' ) } ) );
 			body.appendChild( el( 'h3', { text: t( 'globalColors' ) } ) );
-			var list = el( 'div', { 'class': 'mtbp-glist' } );
+			var list = el( 'div', { 'class': 'mtbb-glist' } );
 			g.colors.forEach( function ( c, i ) {
-				var name = el( 'input', { type: 'text', 'class': 'mtbp-input', value: c.name, 'aria-label': 'Name' } );
+				var name = el( 'input', { type: 'text', 'class': 'mtbb-input', value: c.name, 'aria-label': 'Name' } );
 				name.addEventListener( 'input', function () {
 					c.name = name.value;
 				} );
 				var col = el( 'input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test( c.value ) ? c.value : '#000000', 'aria-label': t( 'color' ) } );
-				var txt = el( 'input', { type: 'text', 'class': 'mtbp-input mtbp-input--code', value: c.value, 'aria-label': t( 'color' ) } );
+				var txt = el( 'input', { type: 'text', 'class': 'mtbb-input mtbb-input--code', value: c.value, 'aria-label': t( 'color' ) } );
 				col.addEventListener( 'input', function () {
 					c.value = col.value;
 					txt.value = col.value;
@@ -1572,12 +1572,12 @@
 				txt.addEventListener( 'input', function () {
 					c.value = txt.value;
 				} );
-				var rm = el( 'button', { type: 'button', 'class': 'mtbp-iconbtn mtbp-iconbtn--sm', title: t( 'remove2' ), text: '×' } );
+				var rm = el( 'button', { type: 'button', 'class': 'mtbb-iconbtn mtbb-iconbtn--sm', title: t( 'remove2' ), text: '×' } );
 				rm.addEventListener( 'click', function () {
 					g.colors.splice( i, 1 );
 					draw();
 				} );
-				list.appendChild( el( 'div', { 'class': 'mtbp-grow' }, [ col, name, txt, rm ] ) );
+				list.appendChild( el( 'div', { 'class': 'mtbb-grow' }, [ col, name, txt, rm ] ) );
 			} );
 			body.appendChild( list );
 			var add = el( 'button', { type: 'button', 'class': 'button', text: '+ ' + t( 'addColor' ) } );
@@ -1588,7 +1588,7 @@
 			body.appendChild( add );
 			body.appendChild( el( 'h3', { text: t( 'globalFonts' ) } ) );
 			g.fonts.forEach( function ( f ) {
-				var sel = el( 'select', { 'class': 'mtbp-input', 'aria-label': f.name } );
+				var sel = el( 'select', { 'class': 'mtbb-input', 'aria-label': f.name } );
 				Object.keys( B.fonts ).forEach( function ( k ) {
 					if ( 0 !== k.indexOf( 'global:' ) ) {
 						sel.appendChild( el( 'option', { value: k, text: B.fonts[ k ] } ) );
@@ -1598,16 +1598,16 @@
 				sel.addEventListener( 'change', function () {
 					f.family = sel.value;
 				} );
-				body.appendChild( el( 'div', { 'class': 'mtbp-grow' }, [ el( 'span', { 'class': 'mtbp-grow__name', text: f.name } ), sel ] ) );
+				body.appendChild( el( 'div', { 'class': 'mtbb-grow' }, [ el( 'span', { 'class': 'mtbb-grow__name', text: f.name } ), sel ] ) );
 			} );
 		};
 		draw();
 		body.__globals = g;
-		M.modal( 'mtbp-modal-globals', true );
+		M.modal( 'mtbb-modal-globals', true );
 	}
 
 	function saveGlobals() {
-		var g = $( '#mtbp-globals-body' ).__globals;
+		var g = $( '#mtbb-globals-body' ).__globals;
 		api( 'globals', g ).then( function ( res ) {
 			B.globals = res.globals;
 			B.fonts = res.fonts;
@@ -1615,7 +1615,7 @@
 			if ( S.frame && S.frame.setGlobals ) {
 				S.frame.setGlobals( globalsCss() );
 			}
-			M.modal( 'mtbp-modal-globals', false );
+			M.modal( 'mtbb-modal-globals', false );
 			M.toast && M.toast( t( 'globalsSaved' ) );
 			drawPanel();
 		} ).catch( function ( e ) {
@@ -1624,17 +1624,17 @@
 	}
 
 	function openStarters() {
-		var body = $( '#mtbp-starters-body' );
+		var body = $( '#mtbb-starters-body' );
 		body.innerHTML = '';
 		body.appendChild( el( 'p', { 'class': 'matam-help', text: t( 'startersHelp' ) } ) );
-		var grid = el( 'div', { 'class': 'mtbp-sgrid' } );
+		var grid = el( 'div', { 'class': 'mtbb-sgrid' } );
 		( B.starters || [] ).filter( function ( s ) {
 			return s.kind === S.kind;
 		} ).forEach( function ( s ) {
-			var card = el( 'div', { 'class': 'mtbp-scard' } );
+			var card = el( 'div', { 'class': 'mtbb-scard' } );
 			card.appendChild( wireframe( s.tree ) );
 			card.appendChild( el( 'strong', { text: s.title } ) );
-			card.appendChild( el( 'p', { 'class': 'mtbp-muted', text: s.desc } ) );
+			card.appendChild( el( 'p', { 'class': 'mtbb-muted', text: s.desc } ) );
 			var b = el( 'button', { type: 'button', 'class': 'button button-primary', text: t( 'insert' ) } );
 			b.addEventListener( 'click', function () {
 				var tree = normalize( clone( s.tree ) );
@@ -1647,30 +1647,30 @@
 				}
 				touched();
 				renderAll( 0 );
-				M.modal( 'mtbp-modal-starters', false );
+				M.modal( 'mtbb-modal-starters', false );
 			} );
 			card.appendChild( b );
 			grid.appendChild( card );
 		} );
 		body.appendChild( grid );
-		M.modal( 'mtbp-modal-starters', true );
+		M.modal( 'mtbb-modal-starters', true );
 	}
 
 	// Small schematic picture of a tree (sections as rows, columns as boxes, widgets as lines).
 	function wireframe( tree ) {
-		var box = el( 'div', { 'class': 'mtbp-wire', 'aria-hidden': 'true' } );
+		var box = el( 'div', { 'class': 'mtbb-wire', 'aria-hidden': 'true' } );
 		( tree.content || [] ).slice( 0, 7 ).forEach( function ( sec ) {
-			var row = el( 'div', { 'class': 'mtbp-wire__row' } );
+			var row = el( 'div', { 'class': 'mtbb-wire__row' } );
 			var bg = sec.settings && sec.settings.bg && sec.settings.bg.color;
 			if ( bg && /^#/.test( bg ) ) {
 				row.style.background = bg;
 			}
 			( sec.children || [] ).forEach( function ( col ) {
-				var c = el( 'div', { 'class': 'mtbp-wire__col' } );
+				var c = el( 'div', { 'class': 'mtbb-wire__col' } );
 				var w = col.settings && col.settings.width;
 				c.style.flex = w ? '0 0 ' + w : '1 1 0';
 				( col.children || [] ).slice( 0, 5 ).forEach( function ( wd ) {
-					c.appendChild( el( 'span', { 'class': 'mtbp-wire__w mtbp-wire__w--' + ( wd.widget || 'section' ) } ) );
+					c.appendChild( el( 'span', { 'class': 'mtbb-wire__w mtbb-wire__w--' + ( wd.widget || 'section' ) } ) );
 				} );
 				row.appendChild( c );
 			} );
@@ -1684,7 +1684,7 @@
 	/* ------------------------------------------------------------------ */
 
 	function fillContexts() {
-		var sel = $( '#mtbp-context' );
+		var sel = $( '#mtbb-context' );
 		sel.innerHTML = '';
 		( B.contexts || [] ).forEach( function ( c ) {
 			sel.appendChild( el( 'option', { value: c[ 0 ] + ':' + c[ 1 ], text: c[ 2 ] } ) );
@@ -1698,7 +1698,7 @@
 			S.context = { type: parts[ 0 ], id: parseInt( parts[ 1 ], 10 ) || 0 };
 			loadFrame();
 		} );
-		var prev = $( '#mtbp-open-preview' );
+		var prev = $( '#mtbb-open-preview' );
 		if ( B.previewUrl ) {
 			prev.href = B.previewUrl;
 		} else {
@@ -1707,7 +1707,7 @@
 	}
 
 	function loadFrame() {
-		$( '#mtbp-frame-cover' ).hidden = false;
+		$( '#mtbb-frame-cover' ).hidden = false;
 		S.frame = null;
 		api( 'frame-url?template_id=' + S.tid + '&type=' + encodeURIComponent( S.context.type ) + '&id=' + ( S.context.id || 0 ) ).then( function ( res ) {
 			frameEl.src = res.url;
@@ -1734,7 +1734,7 @@
 			if ( ! S.navOpen ) {
 				return;
 			}
-			$$( '.mtbp-nav__item.is-hover', navTree ).forEach( function ( x ) {
+			$$( '.mtbb-nav__item.is-hover', navTree ).forEach( function ( x ) {
 				x.classList.remove( 'is-hover' );
 			} );
 			var li = id ? navTree.querySelector( '[data-id="' + id + '"]' ) : null;
@@ -1795,7 +1795,7 @@
 
 	document.addEventListener( 'click', function ( e ) {
 		var b = e.target.closest( '[data-action]' );
-		if ( ! b || ! $( '#mtbp-editor' ).contains( b ) ) {
+		if ( ! b || ! $( '#mtbb-editor' ).contains( b ) ) {
 			return;
 		}
 		switch ( b.getAttribute( 'data-action' ) ) {
@@ -1843,13 +1843,13 @@
 		}
 	} );
 
-	$$( '.mtbp-devices [data-device]' ).forEach( function ( b ) {
+	$$( '.mtbb-devices [data-device]' ).forEach( function ( b ) {
 		b.addEventListener( 'click', function () {
 			setDevice( b.getAttribute( 'data-device' ) );
 		} );
 	} );
 
-	$( '#mtbp-title' ).addEventListener( 'input', function () {
+	$( '#mtbb-title' ).addEventListener( 'input', function () {
 		S.dirty = true;
 		S.autosaveDirty = true;
 		setStatus( t( 'unsaved' ) );
@@ -1869,21 +1869,21 @@
 			return;
 		}
 		pendingBackup = b;
-		var box = $( '#mtbp-restore' );
-		$( '#mtbp-restore-title' ).textContent = t( 'restoreTitle' );
-		$( '#mtbp-restore-text' ).textContent = t( 'restoreText' ).replace( '%s', new Date( b.time ).toLocaleString() );
+		var box = $( '#mtbb-restore' );
+		$( '#mtbb-restore-title' ).textContent = t( 'restoreTitle' );
+		$( '#mtbb-restore-text' ).textContent = t( 'restoreText' ).replace( '%s', new Date( b.time ).toLocaleString() );
 		box.querySelector( '[data-action="restore"]' ).textContent = t( 'restore' );
 		box.querySelector( '[data-action="discard"]' ).textContent = t( 'discard' );
 		box.hidden = false;
 	}
 
 	function restoreBackup( yes ) {
-		$( '#mtbp-restore' ).hidden = true;
+		$( '#mtbb-restore' ).hidden = true;
 		if ( yes && pendingBackup ) {
 			remember();
 			S.tree = normalize( pendingBackup.tree );
 			if ( pendingBackup.title ) {
-				$( '#mtbp-title' ).value = pendingBackup.title;
+				$( '#mtbb-title' ).value = pendingBackup.title;
 			}
 			afterBigChange();
 		} else {

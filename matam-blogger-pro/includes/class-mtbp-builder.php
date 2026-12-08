@@ -458,9 +458,9 @@ class MTBP_Builder {
 		$cards   = self::published( 'card' );
 		$current = is_array( $design ) && isset( $design['card_template'] ) ? (string) $design['card_template'] : '';
 		?>
-		<div class="matam-field mtbp-card-template-field">
-			<label class="matam-label" for="mtbp-card-template"><?php esc_html_e( 'Card template', 'matam-blogger-pro' ); ?></label>
-			<select id="mtbp-card-template" name="design[card_template]" data-key="card_template">
+		<div class="matam-field mtbb-card-template-field">
+			<label class="matam-label" for="mtbb-card-template"><?php esc_html_e( 'Card template', 'matam-blogger-pro' ); ?></label>
+			<select id="mtbb-card-template" name="design[card_template]" data-key="card_template">
 				<option value=""><?php esc_html_e( 'Built-in card (use the settings here)', 'matam-blogger-pro' ); ?></option>
 				<?php foreach ( $cards as $cid => $t ) : ?>
 					<option value="<?php echo esc_attr( 'tpl-' . $cid ); ?>" <?php selected( $current, 'tpl-' . $cid ); ?>><?php echo esc_html( $t['title'] ); ?></option>
@@ -591,10 +591,10 @@ class MTBP_Builder {
 		$g    = self::globals();
 		$vars = '';
 		foreach ( $g['colors'] as $c ) {
-			$vars .= '--mtbp-c-' . sanitize_key( $c['id'] ) . ':' . self::clean_color( $c['value'] ) . ';';
+			$vars .= '--mtbb-c-' . sanitize_key( $c['id'] ) . ':' . self::clean_color( $c['value'] ) . ';';
 		}
 		foreach ( $g['fonts'] as $f ) {
-			$vars .= '--mtbp-f-' . sanitize_key( $f['id'] ) . ':' . self::clean_font( $f['family'] ) . ';';
+			$vars .= '--mtbb-f-' . sanitize_key( $f['id'] ) . ':' . self::clean_font( $f['family'] ) . ';';
 		}
 		return ':root{' . $vars . '}';
 	}
@@ -719,7 +719,7 @@ class MTBP_Builder {
 		if ( ! isset( $paths[ $key ] ) ) {
 			$key = 'circle';
 		}
-		return '<svg class="mtbp-icon" width="' . (int) $size . '" height="' . (int) $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[ $key ] . '</svg>';
+		return '<svg class="mtbb-icon" width="' . (int) $size . '" height="' . (int) $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[ $key ] . '</svg>';
 	}
 
 	/**
@@ -876,7 +876,7 @@ class MTBP_Builder {
 	 * @return array Sections.
 	 */
 	public static function advanced_controls( $type = 'widget' ) {
-		$box = 'column' === $type ? '{w} > .mtbp-col-inner' : '{w}';
+		$box = 'column' === $type ? '{w} > .mtbb-col-inner' : '{w}';
 		$out = array(
 			array(
 				'label'  => __( 'Spacing', 'matam-blogger-pro' ),
@@ -1024,7 +1024,7 @@ class MTBP_Builder {
 						),
 						'content_width' => self::size_field(
 							__( 'Content width', 'matam-blogger-pro' ),
-							array( '{w} > .mtbp-container' => 'max-width:{v}' ),
+							array( '{w} > .mtbb-container' => 'max-width:{v}' ),
 							array(
 								'units' => array( 'px', '%', 'vw' ),
 								'max'   => 1920,
@@ -1041,7 +1041,7 @@ class MTBP_Builder {
 						),
 						'gap'           => self::size_field(
 							__( 'Space between columns', 'matam-blogger-pro' ),
-							array( '{w}' => '--mtbp-gap:{v}' ),
+							array( '{w}' => '--mtbb-gap:{v}' ),
 							array(
 								'units' => array( 'px', 'em' ),
 								'max'   => 120,
@@ -1049,7 +1049,7 @@ class MTBP_Builder {
 						),
 						'min_height'    => self::size_field(
 							__( 'Minimum height', 'matam-blogger-pro' ),
-							array( '{w} > .mtbp-container > .mtbp-row' => 'min-height:{v}' ),
+							array( '{w} > .mtbb-container > .mtbb-row' => 'min-height:{v}' ),
 							array(
 								'units' => array( 'px', 'vh', 'em' ),
 								'max'   => 1200,
@@ -1066,7 +1066,7 @@ class MTBP_Builder {
 									'flex-end'   => __( 'Bottom', 'matam-blogger-pro' ),
 								),
 								'responsive' => true,
-								'css'        => array( '{w} > .mtbp-container > .mtbp-row' => 'align-items:{v}' ),
+								'css'        => array( '{w} > .mtbb-container > .mtbb-row' => 'align-items:{v}' ),
 							)
 						),
 						'stack'         => self::f(
@@ -1111,7 +1111,7 @@ class MTBP_Builder {
 				array(
 					'label'  => __( 'Background overlay', 'matam-blogger-pro' ),
 					'fields' => array(
-						'overlay'         => self::f( 'background', __( 'Overlay', 'matam-blogger-pro' ), array( 'css' => array( '{w} > .mtbp-overlay' => '' ) ) ),
+						'overlay'         => self::f( 'background', __( 'Overlay', 'matam-blogger-pro' ), array( 'css' => array( '{w} > .mtbb-overlay' => '' ) ) ),
 						'overlay_opacity' => self::f(
 							'slider',
 							__( 'Overlay opacity', 'matam-blogger-pro' ),
@@ -1120,7 +1120,7 @@ class MTBP_Builder {
 								'min'   => 0,
 								'max'   => 1,
 								'step'  => 0.05,
-								'css'   => array( '{w} > .mtbp-overlay' => 'opacity:{v}' ),
+								'css'   => array( '{w} > .mtbb-overlay' => 'opacity:{v}' ),
 							)
 						),
 					),
@@ -1134,7 +1134,7 @@ class MTBP_Builder {
 							__( 'Corner radius', 'matam-blogger-pro' ),
 							array(
 								'units' => array( 'px', '%' ),
-								'css'   => array( '{w}, {w} > .mtbp-overlay' => 'border-radius' ),
+								'css'   => array( '{w}, {w} > .mtbb-overlay' => 'border-radius' ),
 							)
 						),
 						'shadow' => self::f( 'shadow', __( 'Shadow', 'matam-blogger-pro' ), array( 'css' => array( '{w}' => '' ) ) ),
@@ -1145,7 +1145,7 @@ class MTBP_Builder {
 					'fields' => array(
 						'text_color'    => self::f( 'color', __( 'Text color', 'matam-blogger-pro' ), array( 'css' => array( '{w}' => 'color:{v}' ) ) ),
 						'heading_color' => self::f( 'color', __( 'Heading color', 'matam-blogger-pro' ), array( 'css' => array( '{w} :is(h1,h2,h3,h4,h5,h6)' => 'color:{v}' ) ) ),
-						'link_color'    => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} a:not(.mtbp-button)' => 'color:{v}' ) ) ),
+						'link_color'    => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} a:not(.mtbb-button)' => 'color:{v}' ) ) ),
 					),
 				),
 			),
@@ -1186,7 +1186,7 @@ class MTBP_Builder {
 									'space-between' => __( 'Spread', 'matam-blogger-pro' ),
 								),
 								'responsive' => true,
-								'css'        => array( '{w} > .mtbp-col-inner' => 'justify-content:{v}' ),
+								'css'        => array( '{w} > .mtbb-col-inner' => 'justify-content:{v}' ),
 							)
 						),
 						'halign'     => self::f(
@@ -1199,12 +1199,12 @@ class MTBP_Builder {
 									'right'  => __( 'Right', 'matam-blogger-pro' ),
 								),
 								'responsive' => true,
-								'css'        => array( '{w} > .mtbp-col-inner' => 'text-align:{v}' ),
+								'css'        => array( '{w} > .mtbb-col-inner' => 'text-align:{v}' ),
 							)
 						),
 						'widget_gap' => self::size_field(
 							__( 'Space between widgets', 'matam-blogger-pro' ),
-							array( '{w} > .mtbp-col-inner' => 'gap:{v}' ),
+							array( '{w} > .mtbb-col-inner' => 'gap:{v}' ),
 							array(
 								'units' => array( 'px', 'em' ),
 								'max'   => 120,
@@ -1228,29 +1228,29 @@ class MTBP_Builder {
 				array(
 					'label'  => __( 'Background', 'matam-blogger-pro' ),
 					'fields' => array(
-						'bg' => self::f( 'background', __( 'Background', 'matam-blogger-pro' ), array( 'css' => array( '{w} > .mtbp-col-inner' => '' ) ) ),
+						'bg' => self::f( 'background', __( 'Background', 'matam-blogger-pro' ), array( 'css' => array( '{w} > .mtbb-col-inner' => '' ) ) ),
 					),
 				),
 				array(
 					'label'  => __( 'Border and shadow', 'matam-blogger-pro' ),
 					'fields' => array(
-						'border' => self::f( 'border', __( 'Border', 'matam-blogger-pro' ), array( 'css' => array( '{w} > .mtbp-col-inner' => '' ) ) ),
+						'border' => self::f( 'border', __( 'Border', 'matam-blogger-pro' ), array( 'css' => array( '{w} > .mtbb-col-inner' => '' ) ) ),
 						'radius' => self::f(
 							'dims',
 							__( 'Corner radius', 'matam-blogger-pro' ),
 							array(
 								'units' => array( 'px', '%' ),
-								'css'   => array( '{w} > .mtbp-col-inner' => 'border-radius' ),
+								'css'   => array( '{w} > .mtbb-col-inner' => 'border-radius' ),
 							)
 						),
-						'shadow' => self::f( 'shadow', __( 'Shadow', 'matam-blogger-pro' ), array( 'css' => array( '{w} > .mtbp-col-inner' => '' ) ) ),
+						'shadow' => self::f( 'shadow', __( 'Shadow', 'matam-blogger-pro' ), array( 'css' => array( '{w} > .mtbb-col-inner' => '' ) ) ),
 					),
 				),
 				array(
 					'label'  => __( 'Text', 'matam-blogger-pro' ),
 					'fields' => array(
 						'text_color' => self::f( 'color', __( 'Text color', 'matam-blogger-pro' ), array( 'css' => array( '{w}' => 'color:{v}' ) ) ),
-						'link_color' => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} a:not(.mtbp-button)' => 'color:{v}' ) ) ),
+						'link_color' => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} a:not(.mtbb-button)' => 'color:{v}' ) ) ),
 					),
 				),
 			),
@@ -1267,7 +1267,7 @@ class MTBP_Builder {
 		$layout = array(
 			'width'   => self::size_field(
 				__( 'Content width', 'matam-blogger-pro' ),
-				array( '{w}' => '--mtbp-boxed:{v}' ),
+				array( '{w}' => '--mtbb-boxed:{v}' ),
 				array(
 					'units'   => array( 'px', '%', 'vw' ),
 					'max'     => 1920,
@@ -1286,7 +1286,7 @@ class MTBP_Builder {
 			),
 			'gap'     => self::size_field(
 				__( 'Default space between columns', 'matam-blogger-pro' ),
-				array( '{w}' => '--mtbp-gap:{v}' ),
+				array( '{w}' => '--mtbb-gap:{v}' ),
 				array(
 					'units' => array( 'px', 'em' ),
 					'max'   => 120,
@@ -1352,8 +1352,8 @@ class MTBP_Builder {
 						'text_color'    => self::f( 'color', __( 'Text color', 'matam-blogger-pro' ), array( 'css' => array( '{w}' => 'color:{v}' ) ) ),
 						'heading_typo'  => self::f( 'typography', __( 'Headings', 'matam-blogger-pro' ), array( 'css' => array( '{w} :is(h1,h2,h3,h4,h5,h6)' => '' ) ) ),
 						'heading_color' => self::f( 'color', __( 'Heading color', 'matam-blogger-pro' ), array( 'css' => array( '{w} :is(h1,h2,h3,h4,h5,h6)' => 'color:{v}' ) ) ),
-						'link_color'    => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} a:not(.mtbp-button)' => 'color:{v}' ) ) ),
-						'link_hover'    => self::f( 'color', __( 'Link hover color', 'matam-blogger-pro' ), array( 'css' => array( '{w} a:not(.mtbp-button):hover' => 'color:{v}' ) ) ),
+						'link_color'    => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} a:not(.mtbb-button)' => 'color:{v}' ) ) ),
+						'link_hover'    => self::f( 'color', __( 'Link hover color', 'matam-blogger-pro' ), array( 'css' => array( '{w} a:not(.mtbb-button):hover' => 'color:{v}' ) ) ),
 					),
 				),
 				array(
@@ -1444,11 +1444,11 @@ class MTBP_Builder {
 					),
 				),
 				'style'   => array(
-					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-heading' ),
+					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-heading' ),
 					array(
 						'label'  => __( 'Effects', 'matam-blogger-pro' ),
 						'fields' => array(
-							'shadow' => self::f( 'text_shadow', __( 'Text shadow', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-heading' => '' ) ) ),
+							'shadow' => self::f( 'text_shadow', __( 'Text shadow', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-heading' => '' ) ) ),
 						),
 					),
 				),
@@ -1472,7 +1472,7 @@ class MTBP_Builder {
 					),
 				),
 				'style'   => array(
-					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-text' ),
+					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-text' ),
 					array(
 						'label'  => __( 'Columns', 'matam-blogger-pro' ),
 						'fields' => array(
@@ -1483,10 +1483,10 @@ class MTBP_Builder {
 									'min'        => 1,
 									'max'        => 4,
 									'responsive' => true,
-									'css'        => array( '{w} .mtbp-text' => 'columns:{v}' ),
+									'css'        => array( '{w} .mtbb-text' => 'columns:{v}' ),
 								)
 							),
-							'link_color' => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-text a' => 'color:{v}' ) ) ),
+							'link_color' => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-text a' => 'color:{v}' ) ) ),
 						),
 					),
 				),
@@ -1654,20 +1654,20 @@ class MTBP_Builder {
 								__( 'Typography', 'matam-blogger-pro' ),
 								array(
 									'responsive' => true,
-									'css'        => array( '{w} .mtbp-button' => '' ),
+									'css'        => array( '{w} .mtbb-button' => '' ),
 								)
 							),
-							'color'       => self::f( 'color', __( 'Text color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-button' => 'color:{v}' ) ) ),
-							'bg_color'    => self::f( 'color', __( 'Background color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-button' => 'background-color:{v}' ) ) ),
-							'hover_color' => self::f( 'color', __( 'Text color on hover', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-button:hover' => 'color:{v}' ) ) ),
-							'hover_bg'    => self::f( 'color', __( 'Background on hover', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-button:hover' => 'background-color:{v}' ) ) ),
-							'btn_border'  => self::f( 'border', __( 'Border', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-button' => '' ) ) ),
+							'color'       => self::f( 'color', __( 'Text color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-button' => 'color:{v}' ) ) ),
+							'bg_color'    => self::f( 'color', __( 'Background color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-button' => 'background-color:{v}' ) ) ),
+							'hover_color' => self::f( 'color', __( 'Text color on hover', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-button:hover' => 'color:{v}' ) ) ),
+							'hover_bg'    => self::f( 'color', __( 'Background on hover', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-button:hover' => 'background-color:{v}' ) ) ),
+							'btn_border'  => self::f( 'border', __( 'Border', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-button' => '' ) ) ),
 							'btn_radius'  => self::f(
 								'dims',
 								__( 'Corner radius', 'matam-blogger-pro' ),
 								array(
 									'units' => array( 'px', '%', 'em' ),
-									'css'   => array( '{w} .mtbp-button' => 'border-radius' ),
+									'css'   => array( '{w} .mtbb-button' => 'border-radius' ),
 								)
 							),
 							'btn_padding' => self::f(
@@ -1676,10 +1676,10 @@ class MTBP_Builder {
 								array(
 									'responsive' => true,
 									'units'      => array( 'px', 'em' ),
-									'css'        => array( '{w} .mtbp-button' => 'padding' ),
+									'css'        => array( '{w} .mtbb-button' => 'padding' ),
 								)
 							),
-							'btn_shadow'  => self::f( 'shadow', __( 'Shadow', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-button' => '' ) ) ),
+							'btn_shadow'  => self::f( 'shadow', __( 'Shadow', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-button' => '' ) ) ),
 						),
 					),
 				),
@@ -1699,7 +1699,7 @@ class MTBP_Builder {
 						'fields' => array(
 							'height' => self::size_field(
 								__( 'Height', 'matam-blogger-pro' ),
-								array( '{w} .mtbp-spacer' => 'height:{v}' ),
+								array( '{w} .mtbb-spacer' => 'height:{v}' ),
 								array(
 									'units'   => array( 'px', 'em', 'vh' ),
 									'max'     => 400,
@@ -1734,11 +1734,11 @@ class MTBP_Builder {
 										'double' => __( 'Double', 'matam-blogger-pro' ),
 									),
 									'default' => 'solid',
-									'css'     => array( '{w} .mtbp-divider__line' => 'border-top-style:{v}' ),
+									'css'     => array( '{w} .mtbb-divider__line' => 'border-top-style:{v}' ),
 								)
 							),
 							'text'  => self::f( 'text', __( 'Text in the middle (optional)', 'matam-blogger-pro' ) ),
-							'width' => self::size_field( __( 'Width', 'matam-blogger-pro' ), array( '{w} .mtbp-divider' => 'width:{v}' ), array( 'units' => array( '%', 'px' ), 'max' => 100 ) ),
+							'width' => self::size_field( __( 'Width', 'matam-blogger-pro' ), array( '{w} .mtbb-divider' => 'width:{v}' ), array( 'units' => array( '%', 'px' ), 'max' => 100 ) ),
 							'align' => self::f(
 								'choose',
 								__( 'Alignment', 'matam-blogger-pro' ),
@@ -1763,7 +1763,7 @@ class MTBP_Builder {
 								__( 'Color', 'matam-blogger-pro' ),
 								array(
 									'default' => '#d9dce3',
-									'css'     => array( '{w} .mtbp-divider__line' => 'border-top-color:{v}' ),
+									'css'     => array( '{w} .mtbb-divider__line' => 'border-top-color:{v}' ),
 								)
 							),
 							'weight' => self::f(
@@ -1774,13 +1774,13 @@ class MTBP_Builder {
 									'min'     => 1,
 									'max'     => 20,
 									'default' => '1px',
-									'css'     => array( '{w} .mtbp-divider__line' => 'border-top-width:{v}' ),
+									'css'     => array( '{w} .mtbb-divider__line' => 'border-top-width:{v}' ),
 								)
 							),
-							'gap'    => self::size_field( __( 'Space above and below', 'matam-blogger-pro' ), array( '{w} .mtbp-divider' => 'padding-block:{v}' ), array( 'units' => array( 'px', 'em' ), 'max' => 100, 'default' => '12px' ) ),
+							'gap'    => self::size_field( __( 'Space above and below', 'matam-blogger-pro' ), array( '{w} .mtbb-divider' => 'padding-block:{v}' ), array( 'units' => array( 'px', 'em' ), 'max' => 100, 'default' => '12px' ) ),
 						),
 					),
-					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-divider__text', 'text_', false ),
+					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-divider__text', 'text_', false ),
 				),
 			),
 			'render'   => array( __CLASS__, 'w_divider' ),
@@ -1840,13 +1840,13 @@ class MTBP_Builder {
 					array(
 						'label'  => __( 'List', 'matam-blogger-pro' ),
 						'fields' => array(
-							'gap'        => self::size_field( __( 'Space between items', 'matam-blogger-pro' ), array( '{w} .mtbp-icon-list' => 'gap:{v}' ), array( 'units' => array( 'px', 'em' ), 'max' => 60 ) ),
+							'gap'        => self::size_field( __( 'Space between items', 'matam-blogger-pro' ), array( '{w} .mtbb-icon-list' => 'gap:{v}' ), array( 'units' => array( 'px', 'em' ), 'max' => 60 ) ),
 							'icon_color' => self::f(
 								'color',
 								__( 'Icon color', 'matam-blogger-pro' ),
 								array(
 									'default' => 'global:primary',
-									'css'     => array( '{w} .mtbp-icon-list .mtbp-icon' => 'color:{v}' ),
+									'css'     => array( '{w} .mtbb-icon-list .mtbb-icon' => 'color:{v}' ),
 								)
 							),
 							'icon_size'  => self::f(
@@ -1856,13 +1856,13 @@ class MTBP_Builder {
 									'units' => array( 'px' ),
 									'min'   => 8,
 									'max'   => 64,
-									'css'   => array( '{w} .mtbp-icon-list .mtbp-icon' => 'width:{v};height:{v}' ),
+									'css'   => array( '{w} .mtbb-icon-list .mtbb-icon' => 'width:{v};height:{v}' ),
 								)
 							),
 							'divider'    => self::f( 'switch', __( 'Line between items', 'matam-blogger-pro' ) ),
 						),
 					),
-					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-icon-list__text', 'text_' ),
+					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-icon-list__text', 'text_' ),
 				),
 			),
 			'render'   => array( __CLASS__, 'w_icon_list' ),
@@ -1912,9 +1912,9 @@ class MTBP_Builder {
 					array(
 						'label'  => __( 'Box', 'matam-blogger-pro' ),
 						'fields' => array(
-							'radius'   => self::f( 'slider', __( 'Corner radius', 'matam-blogger-pro' ), array( 'units' => array( 'px' ), 'max' => 40, 'css' => array( '{w} .mtbp-search' => '--mtbp-r:{v}' ) ) ),
-							'btn_bg'   => self::f( 'color', __( 'Button color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-search button' => 'background-color:{v}' ) ) ),
-							'btn_text' => self::f( 'color', __( 'Button text color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-search button' => 'color:{v}' ) ) ),
+							'radius'   => self::f( 'slider', __( 'Corner radius', 'matam-blogger-pro' ), array( 'units' => array( 'px' ), 'max' => 40, 'css' => array( '{w} .mtbb-search' => '--mtbb-r:{v}' ) ) ),
+							'btn_bg'   => self::f( 'color', __( 'Button color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-search button' => 'background-color:{v}' ) ) ),
+							'btn_text' => self::f( 'color', __( 'Button text color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-search button' => 'color:{v}' ) ) ),
 						),
 					),
 				),
@@ -1946,7 +1946,7 @@ class MTBP_Builder {
 						),
 					),
 				),
-				'style'   => array( self::text_style( __( 'Title', 'matam-blogger-pro' ), '{w} .mtbp-archive-title' ) ),
+				'style'   => array( self::text_style( __( 'Title', 'matam-blogger-pro' ), '{w} .mtbb-archive-title' ) ),
 			),
 			'render'   => array( __CLASS__, 'w_archive_title' ),
 		);
@@ -1965,7 +1965,7 @@ class MTBP_Builder {
 						),
 					),
 				),
-				'style'   => array( self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-archive-desc' ) ),
+				'style'   => array( self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-archive-desc' ) ),
 			),
 			'render'   => array( __CLASS__, 'w_archive_description' ),
 		);
@@ -1984,7 +1984,7 @@ class MTBP_Builder {
 							'show_desc'  => self::f( 'switch', __( 'Show the description', 'matam-blogger-pro' ), array( 'default' => true ) ),
 							'show_count' => self::f( 'switch', __( 'Show the number of articles', 'matam-blogger-pro' ), array( 'default' => true ) ),
 							'use_color'  => self::f( 'switch', __( 'Use the category color as background', 'matam-blogger-pro' ), array( 'default' => true ) ),
-							'align'      => self::align_field( '{w} .mtbp-cover' ),
+							'align'      => self::align_field( '{w} .mtbb-cover' ),
 						),
 					),
 				),
@@ -1992,21 +1992,21 @@ class MTBP_Builder {
 					array(
 						'label'  => __( 'Cover', 'matam-blogger-pro' ),
 						'fields' => array(
-							'height'  => self::size_field( __( 'Minimum height', 'matam-blogger-pro' ), array( '{w} .mtbp-cover' => 'min-height:{v}' ), array( 'units' => array( 'px', 'vh' ), 'max' => 900, 'default' => '280px' ) ),
+							'height'  => self::size_field( __( 'Minimum height', 'matam-blogger-pro' ), array( '{w} .mtbb-cover' => 'min-height:{v}' ), array( 'units' => array( 'px', 'vh' ), 'max' => 900, 'default' => '280px' ) ),
 							'overlay' => self::f(
 								'color',
 								__( 'Overlay color', 'matam-blogger-pro' ),
 								array(
 									'default' => 'rgba(17,24,39,0.55)',
-									'css'     => array( '{w} .mtbp-cover::before' => 'background:{v}' ),
+									'css'     => array( '{w} .mtbb-cover::before' => 'background:{v}' ),
 								)
 							),
-							'radius'  => self::f( 'slider', __( 'Corner radius', 'matam-blogger-pro' ), array( 'units' => array( 'px' ), 'max' => 60, 'css' => array( '{w} .mtbp-cover' => 'border-radius:{v}' ) ) ),
-							'padding' => self::f( 'dims', __( 'Padding', 'matam-blogger-pro' ), array( 'responsive' => true, 'units' => array( 'px', 'em' ), 'css' => array( '{w} .mtbp-cover' => 'padding' ) ) ),
+							'radius'  => self::f( 'slider', __( 'Corner radius', 'matam-blogger-pro' ), array( 'units' => array( 'px' ), 'max' => 60, 'css' => array( '{w} .mtbb-cover' => 'border-radius:{v}' ) ) ),
+							'padding' => self::f( 'dims', __( 'Padding', 'matam-blogger-pro' ), array( 'responsive' => true, 'units' => array( 'px', 'em' ), 'css' => array( '{w} .mtbb-cover' => 'padding' ) ) ),
 						),
 					),
-					self::text_style( __( 'Title', 'matam-blogger-pro' ), '{w} .mtbp-cover__title', 'title_', false ),
-					self::text_style( __( 'Description', 'matam-blogger-pro' ), '{w} .mtbp-cover__desc', 'desc_', false ),
+					self::text_style( __( 'Title', 'matam-blogger-pro' ), '{w} .mtbb-cover__title', 'title_', false ),
+					self::text_style( __( 'Description', 'matam-blogger-pro' ), '{w} .mtbb-cover__desc', 'desc_', false ),
 				),
 			),
 			'render'   => array( __CLASS__, 'w_archive_header' ),
@@ -2093,10 +2093,10 @@ class MTBP_Builder {
 					array(
 						'label'  => __( 'Bar', 'matam-blogger-pro' ),
 						'fields' => array(
-							'bar_bg'    => self::f( 'color', __( 'Background', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-filters' => 'background-color:{v}' ) ) ),
-							'accent'    => self::f( 'color', __( 'Accent color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-filters' => '--mtbp-accent:{v}' ) ) ),
-							'radius'    => self::f( 'slider', __( 'Corner radius', 'matam-blogger-pro' ), array( 'units' => array( 'px' ), 'max' => 40, 'css' => array( '{w} .mtbp-filters' => '--mtbp-r:{v}' ) ) ),
-							'bar_pad'   => self::f( 'dims', __( 'Padding', 'matam-blogger-pro' ), array( 'units' => array( 'px', 'em' ), 'css' => array( '{w} .mtbp-filters' => 'padding' ) ) ),
+							'bar_bg'    => self::f( 'color', __( 'Background', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-filters' => 'background-color:{v}' ) ) ),
+							'accent'    => self::f( 'color', __( 'Accent color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-filters' => '--mtbb-accent:{v}' ) ) ),
+							'radius'    => self::f( 'slider', __( 'Corner radius', 'matam-blogger-pro' ), array( 'units' => array( 'px' ), 'max' => 40, 'css' => array( '{w} .mtbb-filters' => '--mtbb-r:{v}' ) ) ),
+							'bar_pad'   => self::f( 'dims', __( 'Padding', 'matam-blogger-pro' ), array( 'units' => array( 'px', 'em' ), 'css' => array( '{w} .mtbb-filters' => 'padding' ) ) ),
 						),
 					),
 				),
@@ -2137,7 +2137,7 @@ class MTBP_Builder {
 										'flex-end'   => __( 'Right', 'matam-blogger-pro' ),
 									),
 									'default' => 'center',
-									'css'     => array( '{w} .mtbp-pagination' => 'justify-content:{v}' ),
+									'css'     => array( '{w} .mtbb-pagination' => 'justify-content:{v}' ),
 								)
 							),
 						),
@@ -2147,9 +2147,9 @@ class MTBP_Builder {
 					array(
 						'label'  => __( 'Links', 'matam-blogger-pro' ),
 						'fields' => array(
-							'color'     => self::f( 'color', __( 'Color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-pagination .page-numbers' => 'color:{v}' ) ) ),
-							'active_bg' => self::f( 'color', __( 'Current page background', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-pagination .page-numbers.current' => 'background-color:{v};border-color:{v}' ) ) ),
-							'radius'    => self::f( 'slider', __( 'Corner radius', 'matam-blogger-pro' ), array( 'units' => array( 'px' ), 'max' => 40, 'css' => array( '{w} .mtbp-pagination .page-numbers' => 'border-radius:{v}' ) ) ),
+							'color'     => self::f( 'color', __( 'Color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-pagination .page-numbers' => 'color:{v}' ) ) ),
+							'active_bg' => self::f( 'color', __( 'Current page background', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-pagination .page-numbers.current' => 'background-color:{v};border-color:{v}' ) ) ),
+							'radius'    => self::f( 'slider', __( 'Corner radius', 'matam-blogger-pro' ), array( 'units' => array( 'px' ), 'max' => 40, 'css' => array( '{w} .mtbb-pagination .page-numbers' => 'border-radius:{v}' ) ) ),
 						),
 					),
 				),
@@ -2723,11 +2723,11 @@ class MTBP_Builder {
 					),
 				),
 				'style'   => array(
-					self::text_style( __( 'Title', 'matam-blogger-pro' ), '{w} .mtbp-post-title' ),
+					self::text_style( __( 'Title', 'matam-blogger-pro' ), '{w} .mtbb-post-title' ),
 					array(
 						'label'  => __( 'Hover', 'matam-blogger-pro' ),
 						'fields' => array(
-							'hover_color' => self::f( 'color', __( 'Color on hover (links)', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-post-title a:hover' => 'color:{v}' ) ) ),
+							'hover_color' => self::f( 'color', __( 'Color on hover (links)', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-post-title a:hover' => 'color:{v}' ) ) ),
 						),
 					),
 				),
@@ -2799,15 +2799,15 @@ class MTBP_Builder {
 					),
 				),
 				'style'   => array(
-					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-post-content' ),
+					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-post-content' ),
 					array(
 						'label'  => __( 'Headings and links', 'matam-blogger-pro' ),
 						'fields' => array(
-							'h_color'    => self::f( 'color', __( 'Heading color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-post-content :is(h2,h3,h4,h5,h6)' => 'color:{v}' ) ) ),
-							'h_typo'     => self::f( 'typography', __( 'Heading typography', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-post-content :is(h2,h3,h4)' => '' ) ) ),
-							'link_color' => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-post-content a' => 'color:{v}' ) ) ),
-							'max_width'  => self::size_field( __( 'Maximum text width', 'matam-blogger-pro' ), array( '{w} .mtbp-post-content' => 'max-width:{v};margin-inline:auto' ), array( 'units' => array( 'px', 'ch', '%' ), 'max' => 1400 ) ),
-							'p_space'    => self::size_field( __( 'Space between paragraphs', 'matam-blogger-pro' ), array( '{w} .mtbp-post-content p' => 'margin-block:0 {v}' ), array( 'units' => array( 'em', 'px' ), 'max' => 4 ) ),
+							'h_color'    => self::f( 'color', __( 'Heading color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-post-content :is(h2,h3,h4,h5,h6)' => 'color:{v}' ) ) ),
+							'h_typo'     => self::f( 'typography', __( 'Heading typography', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-post-content :is(h2,h3,h4)' => '' ) ) ),
+							'link_color' => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-post-content a' => 'color:{v}' ) ) ),
+							'max_width'  => self::size_field( __( 'Maximum text width', 'matam-blogger-pro' ), array( '{w} .mtbb-post-content' => 'max-width:{v};margin-inline:auto' ), array( 'units' => array( 'px', 'ch', '%' ), 'max' => 1400 ) ),
+							'p_space'    => self::size_field( __( 'Space between paragraphs', 'matam-blogger-pro' ), array( '{w} .mtbb-post-content p' => 'margin-block:0 {v}' ), array( 'units' => array( 'em', 'px' ), 'max' => 4 ) ),
 						),
 					),
 				),
@@ -2837,7 +2837,7 @@ class MTBP_Builder {
 						),
 					),
 				),
-				'style'   => array( self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-excerpt' ) ),
+				'style'   => array( self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-excerpt' ) ),
 			),
 			'render'   => array( __CLASS__, 'w_post_excerpt' ),
 		);
@@ -2879,11 +2879,11 @@ class MTBP_Builder {
 					),
 				),
 				'style'   => array(
-					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-meta' ),
+					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-meta' ),
 					array(
 						'label'  => __( 'Links', 'matam-blogger-pro' ),
 						'fields' => array(
-							'link_color' => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-meta a' => 'color:{v}' ) ) ),
+							'link_color' => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-meta a' => 'color:{v}' ) ) ),
 						),
 					),
 				),
@@ -2928,11 +2928,11 @@ class MTBP_Builder {
 					),
 				),
 				'style'   => array(
-					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-terms a' ),
+					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-terms a' ),
 					array(
 						'label'  => __( 'Badges', 'matam-blogger-pro' ),
 						'fields' => array(
-							'badge_bg' => self::f( 'color', __( 'Badge background', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-terms a' => 'background-color:{v}' ) ) ),
+							'badge_bg' => self::f( 'color', __( 'Badge background', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-terms a' => 'background-color:{v}' ) ) ),
 						),
 					),
 				),
@@ -2955,8 +2955,8 @@ class MTBP_Builder {
 					),
 				),
 				'style'   => array(
-					$box( '{w} .mtbp-part' ),
-					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-part', 'text_' ),
+					$box( '{w} .mtbb-part' ),
+					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-part', 'text_' ),
 				),
 			),
 			'render'   => array( __CLASS__, 'w_part' ),
@@ -2970,11 +2970,11 @@ class MTBP_Builder {
 			'kinds'    => $single,
 			'controls' => array(
 				'style' => array(
-					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-part' ),
+					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-part' ),
 					array(
 						'label'  => __( 'Links', 'matam-blogger-pro' ),
 						'fields' => array(
-							'link_color' => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-part a' => 'color:{v}' ) ) ),
+							'link_color' => self::f( 'color', __( 'Link color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-part a' => 'color:{v}' ) ) ),
 						),
 					),
 				),
@@ -3002,15 +3002,15 @@ class MTBP_Builder {
 									'max'       => 200,
 									'default'   => '24px',
 									'condition' => array( 'sticky' => true ),
-									'css'       => array( '{w}.mtbp-sticky' => 'top:{v}' ),
+									'css'       => array( '{w}.mtbb-sticky' => 'top:{v}' ),
 								)
 							),
 						),
 					),
 				),
 				'style'   => array(
-					$box( '{w} .mtbp-part' ),
-					self::text_style( __( 'Links', 'matam-blogger-pro' ), '{w} .mtbp-part a', 'link_', false ),
+					$box( '{w} .mtbb-part' ),
+					self::text_style( __( 'Links', 'matam-blogger-pro' ), '{w} .mtbb-part a', 'link_', false ),
 				),
 			),
 			'render'   => array( __CLASS__, 'w_part' ),
@@ -3027,8 +3027,8 @@ class MTBP_Builder {
 					array(
 						'label'  => __( 'Bar', 'matam-blogger-pro' ),
 						'fields' => array(
-							'color'  => self::f( 'color', __( 'Color', 'matam-blogger-pro' ), array( 'default' => 'global:primary', 'css' => array( '{w}' => '--matam-accent:{v};--mtbp-progress:{v}' ) ) ),
-							'height' => self::f( 'slider', __( 'Height', 'matam-blogger-pro' ), array( 'units' => array( 'px' ), 'min' => 1, 'max' => 12, 'default' => '4px', 'css' => array( '{w}' => '--mtbp-progress-h:{v}' ) ) ),
+							'color'  => self::f( 'color', __( 'Color', 'matam-blogger-pro' ), array( 'default' => 'global:primary', 'css' => array( '{w}' => '--matam-accent:{v};--mtbb-progress:{v}' ) ) ),
+							'height' => self::f( 'slider', __( 'Height', 'matam-blogger-pro' ), array( 'units' => array( 'px' ), 'min' => 1, 'max' => 12, 'default' => '4px', 'css' => array( '{w}' => '--mtbb-progress-h:{v}' ) ) ),
 							'note'   => self::f( 'note', '', array( 'help' => __( 'The bar sits at the top of the screen and fills as the reader scrolls.', 'matam-blogger-pro' ) ) ),
 						),
 					),
@@ -3066,7 +3066,7 @@ class MTBP_Builder {
 										'flex-end'   => __( 'Right', 'matam-blogger-pro' ),
 									),
 									'responsive' => true,
-									'css'        => array( '{w} .mtbp-part, {w} .mtbp-part > *' => 'justify-content:{v}' ),
+									'css'        => array( '{w} .mtbb-part, {w} .mtbb-part > *' => 'justify-content:{v}' ),
 								)
 							),
 						),
@@ -3076,9 +3076,9 @@ class MTBP_Builder {
 					array(
 						'label'  => __( 'Buttons', 'matam-blogger-pro' ),
 						'fields' => array(
-							'color'  => self::f( 'color', __( 'Text color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-part a, {w} .mtbp-part button' => 'color:{v}' ) ) ),
-							'bg'     => self::f( 'color', __( 'Background', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbp-part a, {w} .mtbp-part button' => 'background-color:{v}' ) ) ),
-							'radius' => self::f( 'slider', __( 'Corner radius', 'matam-blogger-pro' ), array( 'units' => array( 'px' ), 'max' => 40, 'css' => array( '{w} .mtbp-part a, {w} .mtbp-part button' => 'border-radius:{v}' ) ) ),
+							'color'  => self::f( 'color', __( 'Text color', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-part a, {w} .mtbb-part button' => 'color:{v}' ) ) ),
+							'bg'     => self::f( 'color', __( 'Background', 'matam-blogger-pro' ), array( 'css' => array( '{w} .mtbb-part a, {w} .mtbb-part button' => 'background-color:{v}' ) ) ),
+							'radius' => self::f( 'slider', __( 'Corner radius', 'matam-blogger-pro' ), array( 'units' => array( 'px' ), 'max' => 40, 'css' => array( '{w} .mtbb-part a, {w} .mtbb-part button' => 'border-radius:{v}' ) ) ),
 						),
 					),
 				),
@@ -3116,8 +3116,8 @@ class MTBP_Builder {
 			'kinds'    => $single,
 			'controls' => array(
 				'style' => array(
-					$box( '{w} .mtbp-part a' ),
-					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-part', 'text_', false ),
+					$box( '{w} .mtbb-part a' ),
+					self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-part', 'text_', false ),
 				),
 			),
 			'render'   => array( __CLASS__, 'w_part' ),
@@ -3146,7 +3146,7 @@ class MTBP_Builder {
 						),
 					),
 				),
-				'style'   => array( self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-part', 'text_', false ) ),
+				'style'   => array( self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-part', 'text_', false ) ),
 			),
 			'render'   => array( __CLASS__, 'w_part' ),
 			'part'     => 'comments',
@@ -3166,7 +3166,7 @@ class MTBP_Builder {
 						),
 					),
 				),
-				'style'   => array( $box( '{w} .mtbp-part' ) ),
+				'style'   => array( $box( '{w} .mtbb-part' ) ),
 			),
 			'render'   => array( __CLASS__, 'w_part' ),
 			'part'     => 'series',
@@ -3197,7 +3197,7 @@ class MTBP_Builder {
 						),
 					),
 				),
-				'style'   => array( self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbp-sidebar', 'text_', false ) ),
+				'style'   => array( self::text_style( __( 'Text', 'matam-blogger-pro' ), '{w} .mtbb-sidebar', 'text_', false ) ),
 			),
 			'render'   => array( __CLASS__, 'w_sidebar' ),
 		);
@@ -3375,21 +3375,21 @@ class MTBP_Builder {
 			),
 			$kind
 		);
-		$classes = array( 'mtbp-template', 'mtbp-tpl-' . (int) $tid, 'mtbp-kind-' . $kind );
+		$classes = array( 'mtbb-template', 'mtbb-tpl-' . (int) $tid, 'mtbb-kind-' . $kind );
 		if ( ! empty( $ctx['editing'] ) ) {
-			$classes[] = 'mtbp-editing';
+			$classes[] = 'mtbb-editing';
 		}
 		if ( 'card' === $kind ) {
 			$post      = $ctx['post'];
 			$classes[] = 'matam-card-item';
-			$classes[] = 'mtbp-card';
+			$classes[] = 'mtbb-card';
 			if ( ! empty( $page['hover'] ) ) {
-				$classes[] = 'mtbp-card--' . sanitize_html_class( $page['hover'] );
+				$classes[] = 'mtbb-card--' . sanitize_html_class( $page['hover'] );
 			}
 			$link = '';
 			if ( ! empty( $page['link_card'] ) && $post ) {
-				$classes[] = 'mtbp-card--linked';
-				$link      = '<a class="mtbp-card__link" href="' . esc_url( get_permalink( $post ) ) . '" aria-label="' . esc_attr( wp_strip_all_tags( get_the_title( $post ) ) ) . '" tabindex="-1"></a>';
+				$classes[] = 'mtbb-card--linked';
+				$link      = '<a class="mtbb-card__link" href="' . esc_url( get_permalink( $post ) ) . '" aria-label="' . esc_attr( wp_strip_all_tags( get_the_title( $post ) ) ) . '" tabindex="-1"></a>';
 			}
 			return '<article class="' . esc_attr( implode( ' ', $classes ) ) . '"' . ( $post ? ' data-id="' . (int) $post->ID . '"' : '' ) . '>' . $link . $body . '</article>';
 		}
@@ -3451,7 +3451,7 @@ class MTBP_Builder {
 	private static function wrapper_attrs( $s, $classes, $id, $ctx ) {
 		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $d ) {
 			if ( ! empty( $s[ '_hide_' . $d ] ) ) {
-				$classes[] = 'mtbp-hide-' . $d;
+				$classes[] = 'mtbb-hide-' . $d;
 			}
 		}
 		if ( ! empty( $s['_classes'] ) ) {
@@ -3461,10 +3461,10 @@ class MTBP_Builder {
 		}
 		$attrs = '';
 		if ( ! empty( $s['_anim'] ) ) {
-			$classes[] = 'mtbp-anim';
-			$classes[] = 'mtbp-anim--' . sanitize_html_class( $s['_anim'] );
+			$classes[] = 'mtbb-anim';
+			$classes[] = 'mtbb-anim--' . sanitize_html_class( $s['_anim'] );
 			if ( ! empty( $s['_anim_speed'] ) && 'normal' !== $s['_anim_speed'] ) {
-				$classes[] = 'mtbp-anim--' . sanitize_html_class( $s['_anim_speed'] );
+				$classes[] = 'mtbb-anim--' . sanitize_html_class( $s['_anim_speed'] );
 			}
 			if ( ! empty( $s['_anim_delay'] ) ) {
 				$attrs .= ' style="animation-delay:' . absint( $s['_anim_delay'] ) . 'ms"';
@@ -3473,7 +3473,7 @@ class MTBP_Builder {
 		if ( ! empty( $s['_css_id'] ) ) {
 			$attrs .= ' id="' . esc_attr( sanitize_html_class( $s['_css_id'] ) ) . '"';
 		}
-		$attrs .= ' data-mtbp-id="' . esc_attr( $id ) . '"';
+		$attrs .= ' data-mtbb-id="' . esc_attr( $id ) . '"';
 		return ' class="' . esc_attr( implode( ' ', array_filter( $classes ) ) ) . '"' . $attrs;
 	}
 
@@ -3493,44 +3493,44 @@ class MTBP_Builder {
 		$s    = self::settings_of( $node, $ctx['kind'] );
 		if ( 'section' === $type ) {
 			$tag     = in_array( isset( $s['tag'] ) ? $s['tag'] : '', array( 'section', 'div', 'header', 'footer', 'aside', 'article', 'nav' ), true ) ? $s['tag'] : 'section';
-			$classes = array( 'mtbp-el', 'mtbp-section', 'mtbp-el-' . $id, 'full' === ( isset( $s['layout'] ) ? $s['layout'] : '' ) ? 'mtbp-section--full' : 'mtbp-section--boxed' );
+			$classes = array( 'mtbb-el', 'mtbb-section', 'mtbb-el-' . $id, 'full' === ( isset( $s['layout'] ) ? $s['layout'] : '' ) ? 'mtbb-section--full' : 'mtbb-section--boxed' );
 			if ( ! empty( $s['full_content'] ) && 'full' === $s['layout'] ) {
-				$classes[] = 'mtbp-section--stretch';
+				$classes[] = 'mtbb-section--stretch';
 			}
 			$stack     = isset( $s['stack'] ) ? $s['stack'] : 'mobile';
-			$classes[] = 'mtbp-stack-' . sanitize_html_class( $stack );
+			$classes[] = 'mtbb-stack-' . sanitize_html_class( $stack );
 			if ( ! empty( $s['reverse'] ) ) {
-				$classes[] = 'mtbp-reverse';
+				$classes[] = 'mtbb-reverse';
 			}
 			if ( ! empty( $node['inner'] ) ) {
-				$classes[] = 'mtbp-section--inner';
+				$classes[] = 'mtbb-section--inner';
 			}
 			$overlay = '';
 			if ( ! empty( $s['overlay'] ) && is_array( $s['overlay'] ) && ( ! empty( $s['overlay']['color'] ) || ! empty( $s['overlay']['image']['url'] ) || ( isset( $s['overlay']['type'] ) && 'gradient' === $s['overlay']['type'] ) ) ) {
-				$overlay = '<div class="mtbp-overlay" aria-hidden="true"></div>';
+				$overlay = '<div class="mtbb-overlay" aria-hidden="true"></div>';
 			}
 			$inner = '';
 			foreach ( isset( $node['children'] ) ? (array) $node['children'] : array() as $col ) {
 				$inner .= self::render_node( $col, $ctx );
 			}
-			return '<' . $tag . self::wrapper_attrs( $s, $classes, $id, $ctx ) . ' data-mtbp-type="section">' . $overlay . '<div class="mtbp-container"><div class="mtbp-row">' . $inner . '</div></div></' . $tag . '>';
+			return '<' . $tag . self::wrapper_attrs( $s, $classes, $id, $ctx ) . ' data-mtbb-type="section">' . $overlay . '<div class="mtbb-container"><div class="mtbb-row">' . $inner . '</div></div></' . $tag . '>';
 		}
 		if ( 'column' === $type ) {
-			$classes = array( 'mtbp-el', 'mtbp-col', 'mtbp-el-' . $id );
+			$classes = array( 'mtbb-el', 'mtbb-col', 'mtbb-el-' . $id );
 			if ( ! empty( $s['sticky'] ) ) {
-				$classes[] = 'mtbp-col--sticky';
+				$classes[] = 'mtbb-col--sticky';
 			}
 			$inner = '';
 			foreach ( isset( $node['children'] ) ? (array) $node['children'] : array() as $child ) {
 				$inner .= self::render_node( $child, $ctx );
 			}
-			return '<div' . self::wrapper_attrs( $s, $classes, $id, $ctx ) . ' data-mtbp-type="column"><div class="mtbp-col-inner">' . $inner . '</div></div>';
+			return '<div' . self::wrapper_attrs( $s, $classes, $id, $ctx ) . ' data-mtbb-type="column"><div class="mtbb-col-inner">' . $inner . '</div></div>';
 		}
 		$all = self::widgets();
 		$key = isset( $node['widget'] ) ? (string) $node['widget'] : '';
 		if ( ! isset( $all[ $key ] ) ) {
 			if ( $ctx['editing'] ) {
-				return '<div class="mtbp-el mtbp-widget mtbp-el-' . esc_attr( $id ) . '" data-mtbp-id="' . esc_attr( $id ) . '" data-mtbp-type="widget"><div class="mtbp-placeholder">' . esc_html__( 'This widget is not available any more (its plugin may be off).', 'matam-blogger-pro' ) . '</div></div>';
+				return '<div class="mtbb-el mtbb-widget mtbb-el-' . esc_attr( $id ) . '" data-mtbb-id="' . esc_attr( $id ) . '" data-mtbb-type="widget"><div class="mtbb-placeholder">' . esc_html__( 'This widget is not available any more (its plugin may be off).', 'matam-blogger-pro' ) . '</div></div>';
 			}
 			return '';
 		}
@@ -3539,7 +3539,7 @@ class MTBP_Builder {
 		try {
 			$out = call_user_func( $def['render'], $s, array_merge( $node, array( 'def' => $def ) ), $ctx );
 		} catch ( Throwable $e ) {
-			$out = $ctx['editing'] ? '<div class="mtbp-placeholder">' . esc_html( $e->getMessage() ) . '</div>' : '';
+			$out = $ctx['editing'] ? '<div class="mtbb-placeholder">' . esc_html( $e->getMessage() ) . '</div>' : '';
 		}
 		$extra = array();
 		if ( is_array( $out ) ) {
@@ -3551,14 +3551,14 @@ class MTBP_Builder {
 			if ( ! $ctx['editing'] ) {
 				return '';
 			}
-			$out = '<div class="mtbp-placeholder">' . self::icon( $def['icon'], 18 ) . '<span>' . sprintf(
+			$out = '<div class="mtbb-placeholder">' . self::icon( $def['icon'], 18 ) . '<span>' . sprintf(
 				/* translators: %s: widget name */
 				esc_html__( '%s: nothing to show for this preview. It appears on pages where it applies.', 'matam-blogger-pro' ),
 				esc_html( $def['label'] )
 			) . '</span></div>';
 		}
-		$classes = array_merge( array( 'mtbp-el', 'mtbp-widget', 'mtbp-w-' . sanitize_html_class( str_replace( '_', '-', $key ) ), 'mtbp-el-' . $id ), $extra );
-		return '<div' . self::wrapper_attrs( $s, $classes, $id, $ctx ) . ' data-mtbp-type="widget" data-mtbp-widget="' . esc_attr( $key ) . '">' . $out . '</div>';
+		$classes = array_merge( array( 'mtbb-el', 'mtbb-widget', 'mtbb-w-' . sanitize_html_class( str_replace( '_', '-', $key ) ), 'mtbb-el-' . $id ), $extra );
+		return '<div' . self::wrapper_attrs( $s, $classes, $id, $ctx ) . ' data-mtbb-type="widget" data-mtbb-widget="' . esc_attr( $key ) . '">' . $out . '</div>';
 	}
 
 	/**
@@ -3691,12 +3691,12 @@ class MTBP_Builder {
 	public static function w_heading( $s, $node, $ctx ) {
 		$tag  = self::tag( isset( $s['tag'] ) ? $s['tag'] : 'h2', 'h2' );
 		$text = nl2br( esc_html( apply_filters( 'matam_string', (string) $s['text'], 'builder_heading' ) ) );
-		$edit = $ctx['editing'] ? ' data-mtbp-inline="text"' : '';
+		$edit = $ctx['editing'] ? ' data-mtbb-inline="text"' : '';
 		$link = self::link_attrs( isset( $s['link'] ) ? $s['link'] : '', $ctx );
 		if ( '' !== $link && ! $ctx['editing'] ) {
 			$text = '<a' . $link . '>' . $text . '</a>';
 		}
-		return '<' . $tag . ' class="mtbp-heading"' . $edit . '>' . $text . '</' . $tag . '>';
+		return '<' . $tag . ' class="mtbb-heading"' . $edit . '>' . $text . '</' . $tag . '>';
 	}
 
 	/**
@@ -3709,7 +3709,7 @@ class MTBP_Builder {
 	 */
 	public static function w_text( $s, $node, $ctx ) {
 		$html = wp_kses_post( (string) apply_filters( 'matam_string', (string) $s['html'], 'builder_text' ) );
-		return '<div class="mtbp-text"' . ( $ctx['editing'] ? ' data-mtbp-inline="html"' : '' ) . '>' . ( $ctx['editing'] ? $html : do_shortcode( $html ) ) . '</div>';
+		return '<div class="mtbb-text"' . ( $ctx['editing'] ? ' data-mtbb-inline="html"' : '' ) . '>' . ( $ctx['editing'] ? $html : do_shortcode( $html ) ) . '</div>';
 	}
 
 	/**
@@ -3725,15 +3725,15 @@ class MTBP_Builder {
 		$alt = isset( $s['alt'] ) ? (string) $s['alt'] : '';
 		$tag = '';
 		if ( ! empty( $img['id'] ) && wp_attachment_is_image( (int) $img['id'] ) ) {
-			$attr = array( 'class' => 'mtbp-img' );
+			$attr = array( 'class' => 'mtbb-img' );
 			if ( '' !== $alt ) {
 				$attr['alt'] = $alt;
 			}
 			$tag = wp_get_attachment_image( (int) $img['id'], isset( $s['size'] ) ? $s['size'] : 'large', false, $attr );
 		} elseif ( ! empty( $img['url'] ) ) {
-			$tag = '<img class="mtbp-img" src="' . esc_url( $img['url'] ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
+			$tag = '<img class="mtbb-img" src="' . esc_url( $img['url'] ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" />';
 		} elseif ( $ctx['editing'] ) {
-			$tag = '<div class="mtbp-img-placeholder">' . self::icon( 'image', 40 ) . '<span>' . esc_html__( 'Choose an image in the panel', 'matam-blogger-pro' ) . '</span></div>';
+			$tag = '<div class="mtbb-img-placeholder">' . self::icon( 'image', 40 ) . '<span>' . esc_html__( 'Choose an image in the panel', 'matam-blogger-pro' ) . '</span></div>';
 		}
 		if ( '' === $tag ) {
 			return '';
@@ -3743,7 +3743,7 @@ class MTBP_Builder {
 			$tag = '<a' . $link . '>' . $tag . '</a>';
 		}
 		$cap = '' !== (string) ( isset( $s['caption'] ) ? $s['caption'] : '' ) ? '<figcaption>' . esc_html( $s['caption'] ) . '</figcaption>' : '';
-		return '<figure class="mtbp-figure' . ( ! empty( $s['hover_zoom'] ) ? ' mtbp-zoom' : '' ) . '">' . $tag . $cap . '</figure>';
+		return '<figure class="mtbb-figure' . ( ! empty( $s['hover_zoom'] ) ? ' mtbb-zoom' : '' ) . '">' . $tag . $cap . '</figure>';
 	}
 
 	/**
@@ -3756,18 +3756,18 @@ class MTBP_Builder {
 	 */
 	public static function w_button( $s, $node, $ctx ) {
 		$link = self::link_attrs( isset( $s['link'] ) ? $s['link'] : '', $ctx );
-		$text = '<span class="mtbp-button__text"' . ( $ctx['editing'] ? ' data-mtbp-inline="text"' : '' ) . '>' . esc_html( apply_filters( 'matam_string', (string) $s['text'], 'builder_button' ) ) . '</span>';
+		$text = '<span class="mtbb-button__text"' . ( $ctx['editing'] ? ' data-mtbb-inline="text"' : '' ) . '>' . esc_html( apply_filters( 'matam_string', (string) $s['text'], 'builder_button' ) ) . '</span>';
 		$icon = ! empty( $s['icon'] ) ? self::icon( (string) $s['icon'], 18 ) : '';
 		$in   = 'before' === ( isset( $s['icon_pos'] ) ? $s['icon_pos'] : 'after' ) ? $icon . $text : $text . $icon;
 		$size = in_array( isset( $s['size'] ) ? $s['size'] : 'md', array( 'sm', 'md', 'lg' ), true ) ? $s['size'] : 'md';
-		$el   = '' !== $link && ! $ctx['editing'] ? '<a class="mtbp-button mtbp-button--' . $size . '"' . $link . '>' . $in . '</a>' : '<span class="mtbp-button mtbp-button--' . $size . '" role="presentation">' . $in . '</span>';
+		$el   = '' !== $link && ! $ctx['editing'] ? '<a class="mtbb-button mtbb-button--' . $size . '"' . $link . '>' . $in . '</a>' : '<span class="mtbb-button mtbb-button--' . $size . '" role="presentation">' . $in . '</span>';
 		$cls  = array();
 		foreach ( array( '' => '', '_tablet' => '-t', '_mobile' => '-m' ) as $suffix => $short ) {
 			if ( ! empty( $s[ 'align' . $suffix ] ) ) {
-				$cls[] = 'mtbp-align' . $short . '-' . sanitize_html_class( $s[ 'align' . $suffix ] );
+				$cls[] = 'mtbb-align' . $short . '-' . sanitize_html_class( $s[ 'align' . $suffix ] );
 			}
 		}
-		return '<div class="mtbp-button-wrap ' . esc_attr( implode( ' ', $cls ) ) . '">' . $el . '</div>';
+		return '<div class="mtbb-button-wrap ' . esc_attr( implode( ' ', $cls ) ) . '">' . $el . '</div>';
 	}
 
 	/**
@@ -3776,7 +3776,7 @@ class MTBP_Builder {
 	 * @return string
 	 */
 	public static function w_spacer() {
-		return '<div class="mtbp-spacer"></div>';
+		return '<div class="mtbb-spacer"></div>';
 	}
 
 	/**
@@ -3788,11 +3788,11 @@ class MTBP_Builder {
 	public static function w_divider( $s ) {
 		$align = in_array( isset( $s['align'] ) ? $s['align'] : 'center', array( 'left', 'center', 'right' ), true ) ? $s['align'] : 'center';
 		$text  = isset( $s['text'] ) ? trim( (string) $s['text'] ) : '';
-		$inner = '<span class="mtbp-divider__line"></span>';
+		$inner = '<span class="mtbb-divider__line"></span>';
 		if ( '' !== $text ) {
-			$inner .= '<span class="mtbp-divider__text">' . esc_html( $text ) . '</span><span class="mtbp-divider__line"></span>';
+			$inner .= '<span class="mtbb-divider__text">' . esc_html( $text ) . '</span><span class="mtbb-divider__line"></span>';
 		}
-		return '<div class="mtbp-divider mtbp-divider--' . $align . '" role="separator">' . $inner . '</div>';
+		return '<div class="mtbb-divider mtbb-divider--' . $align . '" role="separator">' . $inner . '</div>';
 	}
 
 	/**
@@ -3808,11 +3808,11 @@ class MTBP_Builder {
 		if ( ! $items ) {
 			return '';
 		}
-		$cls = 'mtbp-icon-list mtbp-icon-list--' . ( 'inline' === ( isset( $s['layout'] ) ? $s['layout'] : '' ) ? 'inline' : 'block' ) . ( ! empty( $s['divider'] ) ? ' mtbp-icon-list--divided' : '' );
+		$cls = 'mtbb-icon-list mtbb-icon-list--' . ( 'inline' === ( isset( $s['layout'] ) ? $s['layout'] : '' ) ? 'inline' : 'block' ) . ( ! empty( $s['divider'] ) ? ' mtbb-icon-list--divided' : '' );
 		$out = '<ul class="' . esc_attr( $cls ) . '">';
 		foreach ( $items as $item ) {
 			$icon = ! empty( $item['icon'] ) ? self::icon( (string) $item['icon'], 18 ) : '';
-			$text = '<span class="mtbp-icon-list__text">' . esc_html( isset( $item['text'] ) ? (string) $item['text'] : '' ) . '</span>';
+			$text = '<span class="mtbb-icon-list__text">' . esc_html( isset( $item['text'] ) ? (string) $item['text'] : '' ) . '</span>';
 			$link = self::link_attrs( isset( $item['link'] ) ? $item['link'] : '', $ctx );
 			$row  = $icon . $text;
 			if ( '' !== $link && ! $ctx['editing'] ) {
@@ -3834,9 +3834,9 @@ class MTBP_Builder {
 	public static function w_html( $s, $node, $ctx ) {
 		$code = isset( $s['code'] ) ? (string) $s['code'] : '';
 		if ( '' === trim( $code ) ) {
-			return $ctx['editing'] ? '<div class="mtbp-placeholder">' . self::icon( 'code', 18 ) . '<span>' . esc_html__( 'Add HTML or a shortcode in the panel.', 'matam-blogger-pro' ) . '</span></div>' : '';
+			return $ctx['editing'] ? '<div class="mtbb-placeholder">' . self::icon( 'code', 18 ) . '<span>' . esc_html__( 'Add HTML or a shortcode in the panel.', 'matam-blogger-pro' ) . '</span></div>' : '';
 		}
-		return '<div class="mtbp-html">' . do_shortcode( $code ) . '</div>';
+		return '<div class="mtbb-html">' . do_shortcode( $code ) . '</div>';
 	}
 
 	/**
@@ -3846,8 +3846,8 @@ class MTBP_Builder {
 	 * @return string
 	 */
 	public static function w_search_form( $s ) {
-		$uid = 'mtbp-s-' . wp_unique_id();
-		return '<form class="mtbp-search" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '"><label class="screen-reader-text" for="' . esc_attr( $uid ) . '">' . esc_html__( 'Search', 'matam-blogger-pro' ) . '</label><input type="search" id="' . esc_attr( $uid ) . '" name="s" value="' . esc_attr( get_search_query() ) . '" placeholder="' . esc_attr( (string) $s['placeholder'] ) . '" /><button type="submit">' . esc_html( (string) $s['button'] ) . '</button></form>';
+		$uid = 'mtbb-s-' . wp_unique_id();
+		return '<form class="mtbb-search" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '"><label class="screen-reader-text" for="' . esc_attr( $uid ) . '">' . esc_html__( 'Search', 'matam-blogger-pro' ) . '</label><input type="search" id="' . esc_attr( $uid ) . '" name="s" value="' . esc_attr( get_search_query() ) . '" placeholder="' . esc_attr( (string) $s['placeholder'] ) . '" /><button type="submit">' . esc_html( (string) $s['button'] ) . '</button></form>';
 	}
 
 	/**
@@ -3887,7 +3887,7 @@ class MTBP_Builder {
 	 */
 	public static function w_archive_title( $s ) {
 		$tag = self::tag( isset( $s['tag'] ) ? $s['tag'] : 'h1', 'h1' );
-		return '<' . $tag . ' class="mtbp-archive-title">' . esc_html( self::archive_title_text( $s ) ) . '</' . $tag . '>';
+		return '<' . $tag . ' class="mtbb-archive-title">' . esc_html( self::archive_title_text( $s ) ) . '</' . $tag . '>';
 	}
 
 	/**
@@ -3901,7 +3901,7 @@ class MTBP_Builder {
 		if ( '' === trim( wp_strip_all_tags( (string) $desc ) ) ) {
 			$desc = isset( $s['fallback'] ) ? wpautop( esc_html( $s['fallback'] ) ) : '';
 		}
-		return '' === trim( (string) $desc ) ? '' : '<div class="mtbp-archive-desc">' . wp_kses_post( $desc ) . '</div>';
+		return '' === trim( (string) $desc ) ? '' : '<div class="mtbb-archive-desc">' . wp_kses_post( $desc ) . '</div>';
 	}
 
 	/**
@@ -3967,14 +3967,14 @@ class MTBP_Builder {
 		if ( ! empty( $s['use_color'] ) && $color ) {
 			$style .= 'background-color:' . $color . ';';
 		}
-		$out = '<div class="mtbp-cover' . ( '' !== $img ? ' has-image' : '' ) . '" style="' . esc_attr( $style ) . '"><div class="mtbp-cover__inner">';
-		$out .= '<h1 class="mtbp-cover__title">' . esc_html( $title ) . '</h1>';
+		$out = '<div class="mtbb-cover' . ( '' !== $img ? ' has-image' : '' ) . '" style="' . esc_attr( $style ) . '"><div class="mtbb-cover__inner">';
+		$out .= '<h1 class="mtbb-cover__title">' . esc_html( $title ) . '</h1>';
 		if ( ! empty( $s['show_desc'] ) && '' !== trim( wp_strip_all_tags( (string) $desc ) ) ) {
-			$out .= '<div class="mtbp-cover__desc">' . wp_kses_post( wpautop( $desc ) ) . '</div>';
+			$out .= '<div class="mtbb-cover__desc">' . wp_kses_post( wpautop( $desc ) ) . '</div>';
 		}
 		if ( ! empty( $s['show_count'] ) && $count ) {
 			/* translators: %s: number of articles */
-			$out .= '<p class="mtbp-cover__count">' . esc_html( sprintf( _n( '%s article', '%s articles', $count, 'matam-blogger-pro' ), number_format_i18n( $count ) ) ) . '</p>';
+			$out .= '<p class="mtbb-cover__count">' . esc_html( sprintf( _n( '%s article', '%s articles', $count, 'matam-blogger-pro' ), number_format_i18n( $count ) ) ) . '</p>';
 		}
 		return $out . '</div></div>';
 	}
@@ -4245,7 +4245,7 @@ class MTBP_Builder {
 		} else {
 			$q = new WP_Query( $args );
 		}
-		$head = '' !== trim( (string) ( isset( $s['heading'] ) ? $s['heading'] : '' ) ) ? '<h2 class="mtbp-posts__heading">' . esc_html( apply_filters( 'matam_string', (string) $s['heading'], 'builder_posts_heading' ) ) . '</h2>' : '';
+		$head = '' !== trim( (string) ( isset( $s['heading'] ) ? $s['heading'] : '' ) ) ? '<h2 class="mtbb-posts__heading">' . esc_html( apply_filters( 'matam_string', (string) $s['heading'], 'builder_posts_heading' ) ) . '</h2>' : '';
 		if ( ! $q->have_posts() ) {
 			$empty = isset( $s['empty'] ) ? (string) $s['empty'] : '';
 			if ( null !== $args ) {
@@ -4254,7 +4254,7 @@ class MTBP_Builder {
 			if ( '' === $empty && ! $ctx['editing'] ) {
 				return '';
 			}
-			return $head . '<p class="mtbp-posts__empty">' . esc_html( '' !== $empty ? $empty : __( 'No articles found.', 'matam-blogger-pro' ) ) . '</p>';
+			return $head . '<p class="mtbb-posts__empty">' . esc_html( '' !== $empty ? $empty : __( 'No articles found.', 'matam-blogger-pro' ) ) . '</p>';
 		}
 		$html = '';
 		if ( class_exists( 'Matam_Render' ) && method_exists( 'Matam_Render', 'posts' ) ) {
@@ -4279,7 +4279,7 @@ class MTBP_Builder {
 		if ( null !== $args ) {
 			wp_reset_postdata();
 		}
-		return '<div class="mtbp-posts" data-mtbp-posts="1">' . $head . $html . '</div>';
+		return '<div class="mtbb-posts" data-mtbb-posts="1">' . $head . $html . '</div>';
 	}
 
 	/**
@@ -4291,7 +4291,7 @@ class MTBP_Builder {
 	 * @return string
 	 */
 	private static function fallback_posts( $q, $layout, $design ) {
-		$out = '<div class="matam-posts matam-l-' . esc_attr( $layout ) . ' ' . esc_attr( Matam_Design::classes( $design ) ) . '" style="' . esc_attr( Matam_Design::css_vars( $design ) ) . '"><div class="mtbp-fallback-grid">';
+		$out = '<div class="matam-posts matam-l-' . esc_attr( $layout ) . ' ' . esc_attr( Matam_Design::classes( $design ) ) . '" style="' . esc_attr( Matam_Design::css_vars( $design ) ) . '"><div class="mtbb-fallback-grid">';
 		$i   = 0;
 		foreach ( $q->posts as $p ) {
 			$out .= method_exists( 'Matam_Cards', 'card' ) ? Matam_Cards::card( $p, $design, $i ) : '<article><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( get_the_title( $p ) ) . '</a></article>';
@@ -4299,7 +4299,7 @@ class MTBP_Builder {
 		}
 		$out .= '</div>';
 		if ( in_array( $design['pagination'], array( 'numbers', 'prev_next', 'load_more', 'infinite' ), true ) && $q->max_num_pages > 1 ) {
-			$out .= '<nav class="mtbp-pagination">' . paginate_links(
+			$out .= '<nav class="mtbb-pagination">' . paginate_links(
 				array(
 					'total'   => (int) $q->max_num_pages,
 					'current' => max( 1, (int) get_query_var( 'paged' ) ),
@@ -4335,11 +4335,11 @@ class MTBP_Builder {
 		if ( ! $action || is_wp_error( $action ) ) {
 			$action = get_option( 'page_for_posts' ) ? get_permalink( (int) get_option( 'page_for_posts' ) ) : home_url( '/' );
 		}
-		$out = '<form class="mtbp-filters" method="get" action="' . esc_url( $action ) . '" data-live="' . ( ! empty( $s['live'] ) ? '1' : '0' ) . '">';
+		$out = '<form class="mtbb-filters" method="get" action="' . esc_url( $action ) . '" data-live="' . ( ! empty( $s['live'] ) ? '1' : '0' ) . '">';
 		foreach ( $filters as $key ) {
 			switch ( $key ) {
 				case 'search':
-					$out .= '<label class="mtbp-filters__field mtbp-filters__field--search"><span class="screen-reader-text">' . esc_html__( 'Search words', 'matam-blogger-pro' ) . '</span><input type="search" name="mf_s" value="' . esc_attr( $f['s'] ) . '" placeholder="' . esc_attr__( 'Search…', 'matam-blogger-pro' ) . '" /></label>';
+					$out .= '<label class="mtbb-filters__field mtbb-filters__field--search"><span class="screen-reader-text">' . esc_html__( 'Search words', 'matam-blogger-pro' ) . '</span><input type="search" name="mf_s" value="' . esc_attr( $f['s'] ) . '" placeholder="' . esc_attr__( 'Search…', 'matam-blogger-pro' ) . '" /></label>';
 					break;
 				case 'category':
 					$cats = get_categories(
@@ -4349,14 +4349,14 @@ class MTBP_Builder {
 						)
 					);
 					if ( 'chips' === ( isset( $s['style'] ) ? $s['style'] : '' ) ) {
-						$out .= '<div class="mtbp-filters__chips" role="group" aria-label="' . esc_attr__( 'Category', 'matam-blogger-pro' ) . '">';
-						$out .= '<label class="mtbp-chip"><input type="radio" name="mf_cat" value="" ' . checked( $f['cat'], '', false ) . ' /><span>' . esc_html__( 'All', 'matam-blogger-pro' ) . '</span></label>';
+						$out .= '<div class="mtbb-filters__chips" role="group" aria-label="' . esc_attr__( 'Category', 'matam-blogger-pro' ) . '">';
+						$out .= '<label class="mtbb-chip"><input type="radio" name="mf_cat" value="" ' . checked( $f['cat'], '', false ) . ' /><span>' . esc_html__( 'All', 'matam-blogger-pro' ) . '</span></label>';
 						foreach ( $cats as $c ) {
-							$out .= '<label class="mtbp-chip"><input type="radio" name="mf_cat" value="' . esc_attr( $c->slug ) . '" ' . checked( $f['cat'], $c->slug, false ) . ' /><span>' . esc_html( $c->name ) . '</span></label>';
+							$out .= '<label class="mtbb-chip"><input type="radio" name="mf_cat" value="' . esc_attr( $c->slug ) . '" ' . checked( $f['cat'], $c->slug, false ) . ' /><span>' . esc_html( $c->name ) . '</span></label>';
 						}
 						$out .= '</div>';
 					} else {
-						$out .= '<label class="mtbp-filters__field"><span class="screen-reader-text">' . esc_html__( 'Category', 'matam-blogger-pro' ) . '</span><select name="mf_cat"><option value="">' . esc_html__( 'All categories', 'matam-blogger-pro' ) . '</option>';
+						$out .= '<label class="mtbb-filters__field"><span class="screen-reader-text">' . esc_html__( 'Category', 'matam-blogger-pro' ) . '</span><select name="mf_cat"><option value="">' . esc_html__( 'All categories', 'matam-blogger-pro' ) . '</option>';
 						foreach ( $cats as $c ) {
 							$out .= '<option value="' . esc_attr( $c->slug ) . '" ' . selected( $f['cat'], $c->slug, false ) . '>' . esc_html( $c->name ) . '</option>';
 						}
@@ -4373,7 +4373,7 @@ class MTBP_Builder {
 						)
 					);
 					if ( $tags && ! is_wp_error( $tags ) ) {
-						$out .= '<label class="mtbp-filters__field"><span class="screen-reader-text">' . esc_html__( 'Tag', 'matam-blogger-pro' ) . '</span><select name="mf_tag"><option value="">' . esc_html__( 'All tags', 'matam-blogger-pro' ) . '</option>';
+						$out .= '<label class="mtbb-filters__field"><span class="screen-reader-text">' . esc_html__( 'Tag', 'matam-blogger-pro' ) . '</span><select name="mf_tag"><option value="">' . esc_html__( 'All tags', 'matam-blogger-pro' ) . '</option>';
 						foreach ( $tags as $t ) {
 							$out .= '<option value="' . esc_attr( $t->slug ) . '" ' . selected( $f['tag'], $t->slug, false ) . '>' . esc_html( $t->name ) . '</option>';
 						}
@@ -4388,7 +4388,7 @@ class MTBP_Builder {
 							'number'              => 60,
 						)
 					);
-					$out    .= '<label class="mtbp-filters__field"><span class="screen-reader-text">' . esc_html__( 'Author', 'matam-blogger-pro' ) . '</span><select name="mf_author"><option value="">' . esc_html__( 'All authors', 'matam-blogger-pro' ) . '</option>';
+					$out    .= '<label class="mtbb-filters__field"><span class="screen-reader-text">' . esc_html__( 'Author', 'matam-blogger-pro' ) . '</span><select name="mf_author"><option value="">' . esc_html__( 'All authors', 'matam-blogger-pro' ) . '</option>';
 					foreach ( $authors as $a ) {
 						$out .= '<option value="' . (int) $a->ID . '" ' . selected( $f['author'], (int) $a->ID, false ) . '>' . esc_html( $a->display_name ) . '</option>';
 					}
@@ -4396,7 +4396,7 @@ class MTBP_Builder {
 					break;
 				case 'date':
 					$months = self::months();
-					$out   .= '<label class="mtbp-filters__field"><span class="screen-reader-text">' . esc_html__( 'Month', 'matam-blogger-pro' ) . '</span><select name="mf_m"><option value="">' . esc_html__( 'Any time', 'matam-blogger-pro' ) . '</option>';
+					$out   .= '<label class="mtbb-filters__field"><span class="screen-reader-text">' . esc_html__( 'Month', 'matam-blogger-pro' ) . '</span><select name="mf_m"><option value="">' . esc_html__( 'Any time', 'matam-blogger-pro' ) . '</option>';
 					foreach ( $months as $ym => $label ) {
 						$out .= '<option value="' . esc_attr( $ym ) . '" ' . selected( $f['m'], (string) $ym, false ) . '>' . esc_html( $label ) . '</option>';
 					}
@@ -4405,9 +4405,9 @@ class MTBP_Builder {
 			}
 		}
 		$active = array_filter( $f );
-		$out   .= '<button type="submit" class="mtbp-filters__submit">' . esc_html( (string) $s['submit'] ) . '</button>';
+		$out   .= '<button type="submit" class="mtbb-filters__submit">' . esc_html( (string) $s['submit'] ) . '</button>';
 		if ( $active ) {
-			$out .= '<a class="mtbp-filters__reset" href="' . esc_url( $action ) . '">' . esc_html__( 'Clear', 'matam-blogger-pro' ) . '</a>';
+			$out .= '<a class="mtbb-filters__reset" href="' . esc_url( $action ) . '">' . esc_html__( 'Clear', 'matam-blogger-pro' ) . '</a>';
 		}
 		return $out . '</form>';
 	}
@@ -4452,12 +4452,12 @@ class MTBP_Builder {
 		$current = max( 1, (int) $q->get( 'paged' ) );
 		if ( $total < 2 ) {
 			if ( $ctx['editing'] ) {
-				return '<nav class="mtbp-pagination"><span class="page-numbers current">1</span><span class="page-numbers">2</span><span class="page-numbers">3</span></nav>';
+				return '<nav class="mtbb-pagination"><span class="page-numbers current">1</span><span class="page-numbers">2</span><span class="page-numbers">3</span></nav>';
 			}
 			return '';
 		}
 		if ( 'prev_next' === ( isset( $s['type'] ) ? $s['type'] : '' ) ) {
-			$out = '<nav class="mtbp-pagination mtbp-pagination--pn">';
+			$out = '<nav class="mtbb-pagination mtbb-pagination--pn">';
 			if ( $current > 1 ) {
 				$out .= '<a class="page-numbers prev" href="' . esc_url( get_pagenum_link( $current - 1 ) ) . '">' . esc_html( (string) $s['prev'] ) . '</a>';
 			}
@@ -4466,7 +4466,7 @@ class MTBP_Builder {
 			}
 			return $out . '</nav>';
 		}
-		return '<nav class="mtbp-pagination" aria-label="' . esc_attr__( 'Pages', 'matam-blogger-pro' ) . '">' . paginate_links(
+		return '<nav class="mtbb-pagination" aria-label="' . esc_attr__( 'Pages', 'matam-blogger-pro' ) . '">' . paginate_links(
 			array(
 				'total'     => $total,
 				'current'   => $current,
@@ -4507,7 +4507,7 @@ class MTBP_Builder {
 		if ( ! empty( $s['link'] ) ) {
 			$title = '<a href="' . esc_url( get_permalink( $post ) ) . '">' . $title . '</a>';
 		}
-		return '<' . $tag . ' class="mtbp-post-title">' . $title . '</' . $tag . '>';
+		return '<' . $tag . ' class="mtbb-post-title">' . $title . '</' . $tag . '>';
 	}
 
 	/**
@@ -4524,11 +4524,11 @@ class MTBP_Builder {
 			return '';
 		}
 		$size = isset( $s['size'] ) ? $s['size'] : 'large';
-		$img  = get_the_post_thumbnail( $post, $size, array( 'class' => 'mtbp-featured' ) );
+		$img  = get_the_post_thumbnail( $post, $size, array( 'class' => 'mtbb-featured' ) );
 		if ( '' === $img && ! empty( $s['fallback']['id'] ) ) {
-			$img = wp_get_attachment_image( (int) $s['fallback']['id'], $size, false, array( 'class' => 'mtbp-featured' ) );
+			$img = wp_get_attachment_image( (int) $s['fallback']['id'], $size, false, array( 'class' => 'mtbb-featured' ) );
 		} elseif ( '' === $img && ! empty( $s['fallback']['url'] ) ) {
-			$img = '<img class="mtbp-featured" src="' . esc_url( $s['fallback']['url'] ) . '" alt="" />';
+			$img = '<img class="mtbb-featured" src="' . esc_url( $s['fallback']['url'] ) . '" alt="" />';
 		}
 		if ( '' === $img ) {
 			return '';
@@ -4541,7 +4541,7 @@ class MTBP_Builder {
 			$c   = wp_get_attachment_caption( (int) get_post_thumbnail_id( $post ) );
 			$cap = $c ? '<figcaption>' . esc_html( $c ) . '</figcaption>' : '';
 		}
-		return '<figure class="mtbp-figure' . ( ! empty( $s['hover_zoom'] ) ? ' mtbp-zoom' : '' ) . '">' . $img . $cap . '</figure>';
+		return '<figure class="mtbb-figure' . ( ! empty( $s['hover_zoom'] ) ? ' mtbb-zoom' : '' ) . '">' . $img . $cap . '</figure>';
 	}
 
 	/**
@@ -4573,7 +4573,7 @@ class MTBP_Builder {
 			return '';
 		}
 		$html = self::part( 'content', $post, $ctx['design'] );
-		return '<div class="mtbp-post-content' . ( ! empty( $s['drop_cap'] ) ? ' mtbp-dropcap' : '' ) . '">' . $html . '</div>';
+		return '<div class="mtbb-post-content' . ( ! empty( $s['drop_cap'] ) ? ' mtbb-dropcap' : '' ) . '">' . $html . '</div>';
 	}
 
 	/**
@@ -4591,7 +4591,7 @@ class MTBP_Builder {
 		}
 		$words = max( 5, absint( isset( $s['words'] ) ? $s['words'] : 30 ) );
 		$text  = method_exists( 'Matam_Cards', 'excerpt' ) ? Matam_Cards::excerpt( $post, $words ) : wp_trim_words( has_excerpt( $post ) ? $post->post_excerpt : wp_strip_all_tags( strip_shortcodes( $post->post_content ) ), $words );
-		return '' === trim( (string) $text ) ? '' : '<p class="mtbp-excerpt">' . esc_html( wp_strip_all_tags( $text ) ) . '</p>';
+		return '' === trim( (string) $text ) ? '' : '<p class="mtbb-excerpt">' . esc_html( wp_strip_all_tags( $text ) ) . '</p>';
 	}
 
 	/**
@@ -4614,7 +4614,7 @@ class MTBP_Builder {
 			return '';
 		}
 		$html = method_exists( 'Matam_Cards', 'meta_html' ) ? Matam_Cards::meta_html( $post, $design ) : self::part( 'meta', $post, $design );
-		return '' === trim( wp_strip_all_tags( (string) $html, true ) ) && false === strpos( (string) $html, '<img' ) ? '' : '<div class="mtbp-meta">' . $html . '</div>';
+		return '' === trim( wp_strip_all_tags( (string) $html, true ) ) && false === strpos( (string) $html, '<img' ) ? '' : '<div class="mtbb-meta">' . $html . '</div>';
 	}
 
 	/**
@@ -4638,7 +4638,7 @@ class MTBP_Builder {
 		} else {
 			$html = self::part( $part, $post, $design );
 		}
-		return '' === trim( (string) $html ) ? '' : '<div class="mtbp-terms matam-cat-' . esc_attr( $design['category_style'] ) . '">' . $html . '</div>';
+		return '' === trim( (string) $html ) ? '' : '<div class="mtbb-terms matam-cat-' . esc_attr( $design['category_style'] ) . '">' . $html . '</div>';
 	}
 
 	/**
@@ -4671,18 +4671,18 @@ class MTBP_Builder {
 			$design['share_networks'] = array_values( (array) $s['networks'] );
 		}
 		if ( 'comments' === $name && $ctx['editing'] && ! comments_open( $post ) && ! get_comments_number( $post ) ) {
-			return '<div class="mtbp-placeholder">' . self::icon( 'comment', 18 ) . '<span>' . esc_html__( 'Comments are closed for this preview article. The comments area shows on articles that allow comments.', 'matam-blogger-pro' ) . '</span></div>';
+			return '<div class="mtbb-placeholder">' . self::icon( 'comment', 18 ) . '<span>' . esc_html__( 'Comments are closed for this preview article. The comments area shows on articles that allow comments.', 'matam-blogger-pro' ) . '</span></div>';
 		}
 		$html = self::part( $name, $post, $design );
 		if ( '' === trim( (string) $html ) ) {
 			return '';
 		}
 		$out = array(
-			'html'  => '<div class="mtbp-part mtbp-part--' . esc_attr( str_replace( '_', '-', $name ) ) . '">' . $html . '</div>',
+			'html'  => '<div class="mtbb-part mtbb-part--' . esc_attr( str_replace( '_', '-', $name ) ) . '">' . $html . '</div>',
 			'class' => array(),
 		);
 		if ( 'toc' === $name && ! empty( $s['sticky'] ) ) {
-			$out['class'][] = 'mtbp-sticky';
+			$out['class'][] = 'mtbb-sticky';
 		}
 		return $out;
 	}
@@ -4708,7 +4708,7 @@ class MTBP_Builder {
 			dynamic_sidebar( $id );
 			$html = (string) ob_get_clean();
 		}
-		return '' === trim( $html ) ? '' : '<aside class="mtbp-sidebar">' . $html . '</aside>';
+		return '' === trim( $html ) ? '' : '<aside class="mtbb-sidebar">' . $html . '</aside>';
 	}
 
 	/**
@@ -4754,7 +4754,7 @@ class MTBP_Builder {
 			case 'excerpt':
 				return '<p>' . esc_html( wp_trim_words( has_excerpt( $post ) ? $post->post_excerpt : wp_strip_all_tags( $post->post_content ), 30 ) ) . '</p>';
 			case 'progress':
-				return '<div class="mtbp-progress" aria-hidden="true"><span></span></div>';
+				return '<div class="mtbb-progress" aria-hidden="true"><span></span></div>';
 			case 'share':
 				$url   = rawurlencode( get_permalink( $post ) );
 				$title = rawurlencode( wp_strip_all_tags( get_the_title( $post ) ) );
@@ -4767,7 +4767,7 @@ class MTBP_Builder {
 					'reddit'   => 'https://www.reddit.com/submit?url=' . $url . '&title=' . $title,
 					'email'    => 'mailto:?subject=' . $title . '&body=' . $url,
 				);
-				$out   = '<div class="mtbp-share">';
+				$out   = '<div class="mtbb-share">';
 				foreach ( (array) $design['share_networks'] as $n ) {
 					if ( isset( $nets[ $n ] ) ) {
 						$out .= '<a href="' . esc_url( $nets[ $n ] ) . '" target="_blank" rel="noopener nofollow">' . esc_html( isset( self::share_networks()[ $n ] ) ? self::share_networks()[ $n ] : $n ) . '</a>';
@@ -4776,10 +4776,10 @@ class MTBP_Builder {
 				return $out . '</div>';
 			case 'author_bio':
 				$uid = (int) $post->post_author;
-				return '<div class="mtbp-author">' . get_avatar( $uid, 72 ) . '<div><strong>' . esc_html( get_the_author_meta( 'display_name', $uid ) ) . '</strong><p>' . esc_html( get_the_author_meta( 'description', $uid ) ) . '</p></div></div>';
+				return '<div class="mtbb-author">' . get_avatar( $uid, 72 ) . '<div><strong>' . esc_html( get_the_author_meta( 'display_name', $uid ) ) . '</strong><p>' . esc_html( get_the_author_meta( 'description', $uid ) ) . '</p></div></div>';
 			case 'breadcrumbs':
 				$cats = get_the_category( $post->ID );
-				$out  = '<nav class="mtbp-crumbs"><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Home', 'matam-blogger-pro' ) . '</a> › ';
+				$out  = '<nav class="mtbb-crumbs"><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Home', 'matam-blogger-pro' ) . '</a> › ';
 				if ( $cats ) {
 					$out .= '<a href="' . esc_url( get_category_link( $cats[0] ) ) . '">' . esc_html( $cats[0]->name ) . '</a> › ';
 				}
@@ -4787,7 +4787,7 @@ class MTBP_Builder {
 			case 'prev_next':
 				$prev = get_previous_post();
 				$next = get_next_post();
-				$out  = '<nav class="mtbp-prevnext">';
+				$out  = '<nav class="mtbb-prevnext">';
 				if ( $prev ) {
 					$out .= '<a href="' . esc_url( get_permalink( $prev ) ) . '">← ' . esc_html( get_the_title( $prev ) ) . '</a>';
 				}
@@ -4806,7 +4806,7 @@ class MTBP_Builder {
 				if ( ! preg_match_all( '/<h([23])[^>]*>(.*?)<\/h\1>/is', $post->post_content, $m ) ) {
 					return '';
 				}
-				$out = '<nav class="mtbp-toc"><strong>' . esc_html__( 'Contents', 'matam-blogger-pro' ) . '</strong><ol>';
+				$out = '<nav class="mtbb-toc"><strong>' . esc_html__( 'Contents', 'matam-blogger-pro' ) . '</strong><ol>';
 				foreach ( $m[2] as $h ) {
 					$out .= '<li><a href="#' . esc_attr( sanitize_title( wp_strip_all_tags( $h ) ) ) . '">' . esc_html( wp_strip_all_tags( $h ) ) . '</a></li>';
 				}
@@ -4905,7 +4905,7 @@ class MTBP_Builder {
 	private static function css_color( $v ) {
 		$v = self::clean_color( $v );
 		if ( 0 === strpos( $v, 'global:' ) ) {
-			return 'var(--mtbp-c-' . substr( $v, 7 ) . ')';
+			return 'var(--mtbb-c-' . substr( $v, 7 ) . ')';
 		}
 		return $v;
 	}
@@ -4919,7 +4919,7 @@ class MTBP_Builder {
 	private static function css_font( $v ) {
 		$v = self::clean_font( $v );
 		if ( 0 === strpos( $v, 'global:' ) ) {
-			return 'var(--mtbp-f-' . substr( $v, 7 ) . ')';
+			return 'var(--mtbb-f-' . substr( $v, 7 ) . ')';
 		}
 		return $v;
 	}
@@ -5243,7 +5243,7 @@ class MTBP_Builder {
 			if ( ! is_array( $node ) || empty( $node['id'] ) ) {
 				continue;
 			}
-			$sel = $root . ' .mtbp-el-' . preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $node['id'] ) );
+			$sel = $root . ' .mtbb-el-' . preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $node['id'] ) );
 			if ( isset( $node['type'] ) && 'section' === $node['type'] ) {
 				self::node_css( $node, $sel, $kind, $rules, $custom );
 				$cols = isset( $node['children'] ) ? (array) $node['children'] : array();
@@ -5252,7 +5252,7 @@ class MTBP_Builder {
 					if ( ! is_array( $col ) || empty( $col['id'] ) ) {
 						continue;
 					}
-					$csel = $root . ' .mtbp-el-' . preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $col['id'] ) );
+					$csel = $root . ' .mtbb-el-' . preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $col['id'] ) );
 					$w    = isset( $col['settings']['width'] ) ? $col['settings']['width'] : '';
 					if ( self::is_empty( $w ) ) {
 						$rules['d'][] = $csel . '{width:' . self::num( 100 / $n ) . '%;}';
@@ -5276,12 +5276,12 @@ class MTBP_Builder {
 	 */
 	public static function css( $tree, $tid, $kind ) {
 		$tree   = self::normalize_tree( $tree );
-		$root   = '.mtbp-tpl-' . (int) $tid;
+		$root   = '.mtbb-tpl-' . (int) $tid;
 		$bp     = self::breakpoints( $kind );
 		$rules  = array(
 			'd' => array(),
-			't' => array( $root . ' :where(.mtbp-stack-tablet > .mtbp-container > .mtbp-row) > .mtbp-col{width:100%;}', $root . ' :where(.mtbp-stack-tablet.mtbp-reverse > .mtbp-container) > .mtbp-row{flex-direction:column-reverse;}' ),
-			'm' => array( $root . ' :where(.mtbp-stack-mobile > .mtbp-container > .mtbp-row, .mtbp-stack-tablet > .mtbp-container > .mtbp-row) > .mtbp-col{width:100%;}', $root . ' :where(.mtbp-stack-mobile.mtbp-reverse > .mtbp-container) > .mtbp-row{flex-direction:column-reverse;}' ),
+			't' => array( $root . ' :where(.mtbb-stack-tablet > .mtbb-container > .mtbb-row) > .mtbb-col{width:100%;}', $root . ' :where(.mtbb-stack-tablet.mtbb-reverse > .mtbb-container) > .mtbb-row{flex-direction:column-reverse;}' ),
+			'm' => array( $root . ' :where(.mtbb-stack-mobile > .mtbb-container > .mtbb-row, .mtbb-stack-tablet > .mtbb-container > .mtbb-row) > .mtbb-col{width:100%;}', $root . ' :where(.mtbb-stack-mobile.mtbb-reverse > .mtbb-container) > .mtbb-row{flex-direction:column-reverse;}' ),
 		);
 		$custom = array();
 		self::node_css(
@@ -5305,7 +5305,7 @@ class MTBP_Builder {
 			'mobile'  => '(max-width:' . $bp[1] . 'px)',
 		);
 		foreach ( $hide as $dev => $mq ) {
-			$out .= "\n@media " . $mq . '{' . $root . ':not(.mtbp-editing) .mtbp-hide-' . $dev . '{display:none !important;}' . $root . '.mtbp-editing .mtbp-hide-' . $dev . '{opacity:.35;}}';
+			$out .= "\n@media " . $mq . '{' . $root . ':not(.mtbb-editing) .mtbb-hide-' . $dev . '{display:none !important;}' . $root . '.mtbb-editing .mtbb-hide-' . $dev . '{opacity:.35;}}';
 		}
 		if ( $custom ) {
 			$out .= "\n" . implode( "\n", $custom );
@@ -5405,22 +5405,22 @@ class MTBP_Builder {
 		}
 		if ( ! did_action( 'wp_head' ) ) {
 			if ( $file ) {
-				wp_enqueue_style( 'mtbp-tpl-' . $id, $file['url'], array( 'mtbp-builder-front' ), $ver );
+				wp_enqueue_style( 'mtbb-tpl-' . $id, $file['url'], array( 'mtbb-builder-front' ), $ver );
 			} else {
-				wp_register_style( 'mtbp-tpl-' . $id, false, array( 'mtbp-builder-front' ), MTBP_VERSION );
-				wp_enqueue_style( 'mtbp-tpl-' . $id );
-				wp_add_inline_style( 'mtbp-tpl-' . $id, $css );
+				wp_register_style( 'mtbb-tpl-' . $id, false, array( 'mtbb-builder-front' ), MTBP_VERSION );
+				wp_enqueue_style( 'mtbb-tpl-' . $id );
+				wp_add_inline_style( 'mtbb-tpl-' . $id, $css );
 			}
 			return;
 		}
 		// Late (inside the page): print it right here.
-		if ( ! wp_style_is( 'mtbp-builder-front', 'done' ) ) {
-			wp_print_styles( 'mtbp-builder-front' );
+		if ( ! wp_style_is( 'mtbb-builder-front', 'done' ) ) {
+			wp_print_styles( 'mtbb-builder-front' );
 		}
 		if ( $file ) {
-			printf( '<link rel="stylesheet" id="mtbp-tpl-%1$d-css" href="%2$s" media="all" />', (int) $id, esc_url( add_query_arg( 'ver', $ver, $file['url'] ) ) ); // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- The page head is already printed; this template appeared inside the content.
+			printf( '<link rel="stylesheet" id="mtbb-tpl-%1$d-css" href="%2$s" media="all" />', (int) $id, esc_url( add_query_arg( 'ver', $ver, $file['url'] ) ) ); // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- The page head is already printed; this template appeared inside the content.
 		} else {
-			echo '<style id="mtbp-tpl-' . (int) $id . '-css">' . wp_strip_all_tags( $css ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generated CSS from cleaned values.
+			echo '<style id="mtbb-tpl-' . (int) $id . '-css">' . wp_strip_all_tags( $css ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generated CSS from cleaned values.
 		}
 	}
 
@@ -5428,11 +5428,11 @@ class MTBP_Builder {
 	 * Register and enqueue the shared front-end styles and script.
 	 */
 	public static function front_base() {
-		if ( ! wp_style_is( 'mtbp-builder-front', 'registered' ) ) {
-			wp_register_style( 'mtbp-builder-front', MTBP_URL . 'assets/css/builder-front.css', array(), mtbp_asset_version( 'assets/css/builder-front.css' ) );
-			wp_add_inline_style( 'mtbp-builder-front', self::globals_css() );
+		if ( ! wp_style_is( 'mtbb-builder-front', 'registered' ) ) {
+			wp_register_style( 'mtbb-builder-front', MTBP_URL . 'assets/css/builder-front.css', array(), mtbp_asset_version( 'assets/css/builder-front.css' ) );
+			wp_add_inline_style( 'mtbb-builder-front', self::globals_css() );
 			wp_register_script(
-				'mtbp-builder-front',
+				'mtbb-builder-front',
 				MTBP_URL . 'assets/js/builder-front.js',
 				array(),
 				mtbp_asset_version( 'assets/js/builder-front.js' ),
@@ -5442,8 +5442,8 @@ class MTBP_Builder {
 				)
 			);
 		}
-		wp_enqueue_style( 'mtbp-builder-front' );
-		wp_enqueue_script( 'mtbp-builder-front' );
+		wp_enqueue_style( 'mtbb-builder-front' );
+		wp_enqueue_script( 'mtbb-builder-front' );
 		if ( class_exists( 'Matam_Render' ) && method_exists( 'Matam_Render', 'enqueue' ) ) {
 			Matam_Render::enqueue();
 		}
@@ -5870,8 +5870,8 @@ class MTBP_Builder {
 	public static function body_class( $classes ) {
 		$id = self::current_template();
 		if ( $id ) {
-			$classes[] = 'mtbp-builder-page';
-			$classes[] = 'mtbp-builder-tpl-' . $id;
+			$classes[] = 'mtbb-builder-page';
+			$classes[] = 'mtbb-builder-tpl-' . $id;
 		}
 		return $classes;
 	}
@@ -5921,7 +5921,7 @@ class MTBP_Builder {
 	 * Small things in the footer.
 	 */
 	public static function footer() {
-		if ( self::$front_used && ! wp_script_is( 'mtbp-builder-front', 'enqueued' ) && ! wp_script_is( 'mtbp-builder-front', 'done' ) ) {
+		if ( self::$front_used && ! wp_script_is( 'mtbb-builder-front', 'enqueued' ) && ! wp_script_is( 'mtbb-builder-front', 'done' ) ) {
 			self::front_base();
 		}
 	}
@@ -6025,10 +6025,10 @@ class MTBP_Builder {
 			'wp_enqueue_scripts',
 			static function () use ( $id ) {
 				self::front_base();
-				wp_enqueue_style( 'mtbp-builder-frame', MTBP_URL . 'assets/css/builder-frame.css', array( 'mtbp-builder-front' ), mtbp_asset_version( 'assets/css/builder-frame.css' ) );
-				wp_enqueue_script( 'mtbp-builder-frame', MTBP_URL . 'assets/js/builder-frame.js', array(), mtbp_asset_version( 'assets/js/builder-frame.js' ), true );
+				wp_enqueue_style( 'mtbb-builder-frame', MTBP_URL . 'assets/css/builder-frame.css', array( 'mtbb-builder-front' ), mtbp_asset_version( 'assets/css/builder-frame.css' ) );
+				wp_enqueue_script( 'mtbb-builder-frame', MTBP_URL . 'assets/js/builder-frame.js', array(), mtbp_asset_version( 'assets/js/builder-frame.js' ), true );
 				wp_localize_script(
-					'mtbp-builder-frame',
+					'mtbb-builder-frame',
 					'mtbpFrame',
 					array(
 						'id'   => $id,

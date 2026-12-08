@@ -9,6 +9,9 @@
 	var __ = ( window.wp && wp.i18n ) ? wp.i18n.__ : function ( s ) {
 		return s;
 	};
+	var _n = ( window.wp && wp.i18n ) ? wp.i18n._n : function ( one, many, n ) {
+		return 1 === n ? one : many;
+	};
 	var sprintf = ( window.wp && wp.i18n ) ? wp.i18n.sprintf : function ( s ) {
 		return s;
 	};
@@ -502,7 +505,7 @@
 				'<span class="mtbp-grip" aria-hidden="true">⠿</span>' +
 				'<input type="color" value="' + m.esc( s.color ) + '" aria-label="' + m.esc( __( 'Color', 'matam-blogger-pro' ) ) + '" />' +
 				'<input type="text" value="' + m.esc( s.label ) + '"' + ( s.core ? ' readonly' : '' ) + ' aria-label="' + m.esc( __( 'Name', 'matam-blogger-pro' ) ) + '" maxlength="40" />' +
-				'<span class="mtbp-stage-count">' + ( s.key ? m.esc( sprintf( __( '%d posts', 'matam-blogger-pro' ), s.count || 0 ) ) : '' ) + '</span>' +
+				'<span class="mtbp-stage-count">' + ( s.key ? m.esc( sprintf( _n( '%d post', '%d posts', s.count || 0, 'matam-blogger-pro' ), s.count || 0 ) ) : '' ) + '</span>' +
 				( s.core ? '<span style="width:28px"></span>' : '<button type="button" class="button-link mtbp-stage-del" aria-label="' + m.esc( __( 'Delete', 'matam-blogger-pro' ) ) + '">&times;</button>' ) +
 				'<button type="button" class="button-link mtbp-stage-up" aria-label="' + m.esc( __( 'Move up', 'matam-blogger-pro' ) ) + '">↑</button>' +
 				'</li>';

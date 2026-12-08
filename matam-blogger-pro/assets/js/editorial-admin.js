@@ -245,7 +245,7 @@
 		var refreshApply = function () {
 			var n = Object.keys( state.selected ).length;
 			applyBtn.disabled = ! n && ! allMatching.checked;
-			applyBtn.textContent = allMatching.checked ? sprintf( __( 'Apply to %d posts', 'matam-blogger-pro' ), state.total ) :
+			applyBtn.textContent = allMatching.checked ? sprintf( 1 === state.total ? __( 'Apply to %d post', 'matam-blogger-pro' ) : __( 'Apply to %d posts', 'matam-blogger-pro' ), state.total ) :
 				n ? sprintf( __( 'Apply to %d selected', 'matam-blogger-pro' ), n ) : __( 'Apply to selected', 'matam-blogger-pro' );
 		};
 		var load = function () {

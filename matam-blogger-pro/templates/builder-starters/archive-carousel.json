@@ -59,7 +59,7 @@
                                 "widget": "featured_posts",
                                 "settings": {
                                     "layout": "carousel",
-                                    "source": "latest",
+                                    "source": "custom",
                                     "count": 6,
                                     "pagination": "none"
                                 }

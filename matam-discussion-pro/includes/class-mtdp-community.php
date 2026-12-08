@@ -848,6 +848,7 @@ class MTDP_Community {
 			'mtdp-community-admin',
 			'mtdpCommunity',
 			array(
+				'rest'    => esc_url_raw( rest_url( 'mtdp/v1/' ) ),
 				'done'    => __( 'Done. Points are up to date.', 'matam-discussion-pro' ),
 				/* translators: 1: done, 2: total. */
 				'working' => __( 'Working… %1$s of %2$s comments', 'matam-discussion-pro' ),

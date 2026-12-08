@@ -39,7 +39,7 @@
 		}
 		last = d;
 		status.textContent = '…';
-		window.matam.api( '/wp-json/mtdp/v1/design/preview', { design: d } ).then( function ( r ) {
+		window.matam.api( ( window.mtdpDesigner || {} ).rest + 'design/preview', { design: d } ).then( function ( r ) {
 			key = r.key;
 			status.textContent = '';
 			if ( reload ) {

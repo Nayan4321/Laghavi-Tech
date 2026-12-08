@@ -52,12 +52,12 @@
 
 	function cssColor( v ) {
 		v = cleanColor( v );
-		return 0 === v.indexOf( 'global:' ) ? 'var(--mtbp-c-' + v.slice( 7 ) + ')' : v;
+		return 0 === v.indexOf( 'global:' ) ? 'var(--mtbb-c-' + v.slice( 7 ) + ')' : v;
 	}
 
 	function cssFont( v ) {
 		v = cleanFont( v );
-		return 0 === v.indexOf( 'global:' ) ? 'var(--mtbp-f-' + v.slice( 7 ) + ')' : v;
+		return 0 === v.indexOf( 'global:' ) ? 'var(--mtbb-f-' + v.slice( 7 ) + ')' : v;
 	}
 
 	function isNumeric( v ) {
@@ -355,7 +355,7 @@
 			if ( ! node || ! node.id ) {
 				return;
 			}
-			var sel = root + ' .mtbp-el-' + cleanId( node.id );
+			var sel = root + ' .mtbb-el-' + cleanId( node.id );
 			if ( 'section' === node.type ) {
 				nodeCss( node, sel, kind, cfg, rules, custom );
 				var cols = node.children || [];
@@ -364,7 +364,7 @@
 					if ( ! col || ! col.id ) {
 						return;
 					}
-					var csel = root + ' .mtbp-el-' + cleanId( col.id );
+					var csel = root + ' .mtbb-el-' + cleanId( col.id );
 					var w = col.settings ? col.settings.width : '';
 					if ( isEmpty( w ) ) {
 						rules.d.push( csel + '{width:' + num( 100 / n ) + '%;}' );
@@ -379,12 +379,12 @@
 	}
 
 	function build( tree, tid, kind, cfg ) {
-		var root = '.mtbp-tpl-' + ( parseInt( tid, 10 ) || 0 );
+		var root = '.mtbb-tpl-' + ( parseInt( tid, 10 ) || 0 );
 		var bp = cfg.breakpoints;
 		var rules = {
 			d: [],
-			t: [ root + ' :where(.mtbp-stack-tablet > .mtbp-container > .mtbp-row) > .mtbp-col{width:100%;}', root + ' :where(.mtbp-stack-tablet.mtbp-reverse > .mtbp-container) > .mtbp-row{flex-direction:column-reverse;}' ],
-			m: [ root + ' :where(.mtbp-stack-mobile > .mtbp-container > .mtbp-row, .mtbp-stack-tablet > .mtbp-container > .mtbp-row) > .mtbp-col{width:100%;}', root + ' :where(.mtbp-stack-mobile.mtbp-reverse > .mtbp-container) > .mtbp-row{flex-direction:column-reverse;}' ]
+			t: [ root + ' :where(.mtbb-stack-tablet > .mtbb-container > .mtbb-row) > .mtbb-col{width:100%;}', root + ' :where(.mtbb-stack-tablet.mtbb-reverse > .mtbb-container) > .mtbb-row{flex-direction:column-reverse;}' ],
+			m: [ root + ' :where(.mtbb-stack-mobile > .mtbb-container > .mtbb-row, .mtbb-stack-tablet > .mtbb-container > .mtbb-row) > .mtbb-col{width:100%;}', root + ' :where(.mtbb-stack-mobile.mtbb-reverse > .mtbb-container) > .mtbb-row{flex-direction:column-reverse;}' ]
 		};
 		var custom = [];
 		nodeCss( { type: 'page', id: 'page', settings: tree.settings && ! Array.isArray( tree.settings ) ? tree.settings : {} }, root, kind, cfg, rules, custom );
@@ -398,7 +398,7 @@
 			[ 'mobile', '(max-width:' + bp[ 1 ] + 'px)' ]
 		];
 		hide.forEach( function ( h ) {
-			out += '\n@media ' + h[ 1 ] + '{' + root + ':not(.mtbp-editing) .mtbp-hide-' + h[ 0 ] + '{display:none !important;}' + root + '.mtbp-editing .mtbp-hide-' + h[ 0 ] + '{opacity:.35;}}';
+			out += '\n@media ' + h[ 1 ] + '{' + root + ':not(.mtbb-editing) .mtbb-hide-' + h[ 0 ] + '{display:none !important;}' + root + '.mtbb-editing .mtbb-hide-' + h[ 0 ] + '{opacity:.35;}}';
 		} );
 		if ( custom.length ) {
 			out += '\n' + custom.join( '\n' );

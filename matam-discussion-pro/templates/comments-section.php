@@ -70,7 +70,7 @@ ob_start();
 require MTDP_DIR . 'templates/comments-form.php';
 $mtdp_form = (string) ob_get_clean();
 ?>
-<section id="comments" class="<?php echo esc_attr( $mtdp_attr['class'] ); ?> mtdp-section" style="<?php echo esc_attr( $mtdp_attr['style'] ); ?>" data-mtdp="<?php echo esc_attr( wp_json_encode( $mtdp_conf ) ); ?>" aria-labelledby="mtdp-title">
+<section id="comments" class="<?php echo esc_attr( $mtdp_attr['class'] ); ?> mtdp-section default-max-width" style="<?php echo esc_attr( $mtdp_attr['style'] ); ?>" data-mtdp="<?php echo esc_attr( wp_json_encode( $mtdp_conf ) ); ?>" aria-labelledby="mtdp-title">
 	<span id="mtdp-comments" class="mtdp-anchor"></span>
 	<?php echo MTDP_Discussion::sprite(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?>
 	<header class="mtdp-head">

@@ -53,7 +53,7 @@
 	var uid = 0;
 	function nextId() {
 		uid += 1;
-		return 'mtbp-c' + uid;
+		return 'mtbb-c' + uid;
 	}
 
 	function svg( paths, size ) {
@@ -85,14 +85,14 @@
 	C.render = function ( field, ctx ) {
 		var maker = C.types[ field.type ] || C.types.text;
 		var id = nextId();
-		var wrap = el( 'div', { 'class': 'mtbp-ctl mtbp-ctl--' + field.type, 'data-key': field.key } );
+		var wrap = el( 'div', { 'class': 'mtbb-ctl mtbb-ctl--' + field.type, 'data-key': field.key } );
 		if ( 'note' !== field.type ) {
-			var head = el( 'div', { 'class': 'mtbp-ctl__head' } );
+			var head = el( 'div', { 'class': 'mtbb-ctl__head' } );
 			if ( field.label ) {
-				head.appendChild( el( 'label', { 'class': 'mtbp-ctl__label', 'for': id, text: field.label } ) );
+				head.appendChild( el( 'label', { 'class': 'mtbb-ctl__label', 'for': id, text: field.label } ) );
 			}
 			if ( field.responsive ) {
-				var dev = el( 'button', { type: 'button', 'class': 'mtbp-ctl__device', title: t( ctx.device ) + ' – ' + t( 'inherited' ), html: svg( DEVICE_ICONS[ ctx.device ], 14 ) } );
+				var dev = el( 'button', { type: 'button', 'class': 'mtbb-ctl__device', title: t( ctx.device ) + ' – ' + t( 'inherited' ), html: svg( DEVICE_ICONS[ ctx.device ], 14 ) } );
 				dev.addEventListener( 'click', function () {
 					var order = [ 'desktop', 'tablet', 'mobile' ];
 					ctx.setDevice( order[ ( order.indexOf( ctx.device ) + 1 ) % 3 ] );
@@ -100,7 +100,7 @@
 				head.appendChild( dev );
 			}
 			if ( ctx.isSet && 'repeater' !== field.type ) {
-				var reset = el( 'button', { type: 'button', 'class': 'mtbp-ctl__reset', title: t( 'useDefault' ), html: svg( RESET_ICON, 13 ) } );
+				var reset = el( 'button', { type: 'button', 'class': 'mtbb-ctl__reset', title: t( 'useDefault' ), html: svg( RESET_ICON, 13 ) } );
 				reset.addEventListener( 'click', function () {
 					ctx.onChange( undefined, { reset: true } );
 				} );
@@ -108,11 +108,11 @@
 			}
 			wrap.appendChild( head );
 		}
-		var body = el( 'div', { 'class': 'mtbp-ctl__body' } );
+		var body = el( 'div', { 'class': 'mtbb-ctl__body' } );
 		body.appendChild( maker( field, ctx, id ) );
 		wrap.appendChild( body );
 		if ( field.help ) {
-			wrap.appendChild( el( 'p', { 'class': 'mtbp-ctl__help', text: field.help } ) );
+			wrap.appendChild( el( 'p', { 'class': 'mtbb-ctl__help', text: field.help } ) );
 		}
 		return wrap;
 	};
@@ -129,7 +129,7 @@
 
 	C.types.text = function ( field, ctx, id ) {
 		var v = ctx.value;
-		var inp = el( 'input', { type: 'text', id: id, 'class': 'mtbp-input', placeholder: field.placeholder || ( null != ctx.inherited && 'object' !== typeof ctx.inherited ? String( ctx.inherited ) : '' ) } );
+		var inp = el( 'input', { type: 'text', id: id, 'class': 'mtbb-input', placeholder: field.placeholder || ( null != ctx.inherited && 'object' !== typeof ctx.inherited ? String( ctx.inherited ) : '' ) } );
 		inp.value = null == v ? '' : ( Array.isArray( v ) ? v.join( ', ' ) : String( v ) );
 		inp.addEventListener( 'input', function () {
 			ctx.onChange( field.list ? inp.value.split( ',' ).map( function ( s ) {
@@ -140,7 +140,7 @@
 	};
 
 	C.types.textarea = function ( field, ctx, id ) {
-		var ta = el( 'textarea', { id: id, 'class': 'mtbp-input', rows: 3, placeholder: field.placeholder || '' } );
+		var ta = el( 'textarea', { id: id, 'class': 'mtbb-input', rows: 3, placeholder: field.placeholder || '' } );
 		ta.value = null == ctx.value ? '' : String( ctx.value );
 		ta.addEventListener( 'input', function () {
 			ctx.onChange( ta.value, { live: true } );
@@ -149,7 +149,7 @@
 	};
 
 	C.types.code = function ( field, ctx, id ) {
-		var ta = el( 'textarea', { id: id, 'class': 'mtbp-input mtbp-code', rows: 8, spellcheck: 'false', placeholder: 'css' === field.lang ? 'selector { }' : '<div>…</div>' } );
+		var ta = el( 'textarea', { id: id, 'class': 'mtbb-input mtbb-code', rows: 8, spellcheck: 'false', placeholder: 'css' === field.lang ? 'selector { }' : '<div>…</div>' } );
 		ta.value = null == ctx.value ? '' : String( ctx.value );
 		ta.addEventListener( 'keydown', function ( e ) {
 			if ( 'Tab' === e.key && ! e.shiftKey ) {
@@ -167,7 +167,7 @@
 	};
 
 	C.types.number = function ( field, ctx, id ) {
-		var inp = el( 'input', { type: 'number', id: id, 'class': 'mtbp-input mtbp-input--num', min: null != field.min ? field.min : null, max: null != field.max ? field.max : null, step: field.step || 'any', placeholder: null != ctx.inherited && '' !== ctx.inherited ? String( ctx.inherited ) : ( field.placeholder || '' ) } );
+		var inp = el( 'input', { type: 'number', id: id, 'class': 'mtbb-input mtbb-input--num', min: null != field.min ? field.min : null, max: null != field.max ? field.max : null, step: field.step || 'any', placeholder: null != ctx.inherited && '' !== ctx.inherited ? String( ctx.inherited ) : ( field.placeholder || '' ) } );
 		inp.value = null == ctx.value ? '' : String( ctx.value );
 		inp.addEventListener( 'input', function () {
 			ctx.onChange( '' === inp.value ? '' : inp.value, { live: true } );
@@ -196,10 +196,10 @@
 			}
 			return field.max || 100;
 		};
-		var box = el( 'div', { 'class': 'mtbp-slider' } );
-		var range = el( 'input', { type: 'range', 'class': 'mtbp-range', min: field.min || 0, max: maxFor( cur.u ), step: field.step || ( 'em' === cur.u || 'rem' === cur.u ? 0.1 : 1 ), 'aria-label': field.label } );
+		var box = el( 'div', { 'class': 'mtbb-slider' } );
+		var range = el( 'input', { type: 'range', 'class': 'mtbb-range', min: field.min || 0, max: maxFor( cur.u ), step: field.step || ( 'em' === cur.u || 'rem' === cur.u ? 0.1 : 1 ), 'aria-label': field.label } );
 		range.value = '' !== cur.n ? cur.n : ( '' !== inh.n ? inh.n : ( field.min || 0 ) );
-		var numIn = el( 'input', { type: 'number', id: id, 'class': 'mtbp-input mtbp-input--num', step: 'any', placeholder: inh.n } );
+		var numIn = el( 'input', { type: 'number', id: id, 'class': 'mtbb-input mtbb-input--num', step: 'any', placeholder: inh.n } );
 		numIn.value = cur.n;
 		var unitSel = null;
 		var unit = cur.u;
@@ -219,7 +219,7 @@
 		box.appendChild( range );
 		box.appendChild( numIn );
 		if ( units.length > 1 || '' !== units[ 0 ] ) {
-			unitSel = el( 'select', { 'class': 'mtbp-unit', 'aria-label': t( 'cssUnit' ) } );
+			unitSel = el( 'select', { 'class': 'mtbb-unit', 'aria-label': t( 'cssUnit' ) } );
 			units.forEach( function ( u ) {
 				unitSel.appendChild( el( 'option', { value: u, text: u || '–' } ) );
 			} );
@@ -241,7 +241,7 @@
 	};
 
 	C.types.select = function ( field, ctx, id ) {
-		var sel = el( 'select', { id: id, 'class': 'mtbp-input' } );
+		var sel = el( 'select', { id: id, 'class': 'mtbb-input' } );
 		var hasEmpty = ( field.choices || [] ).some( function ( c ) {
 			return '' === c[ 0 ];
 		} );
@@ -272,7 +272,7 @@
 	};
 
 	C.types.choose = function ( field, ctx, id ) {
-		var box = el( 'div', { 'class': 'mtbp-choose', role: 'group', id: id } );
+		var box = el( 'div', { 'class': 'mtbb-choose', role: 'group', id: id } );
 		var useIcons = ( field.choices || [] ).every( function ( c ) {
 			return CHOOSE_ICONS[ c[ 0 ] ];
 		} ) && /align|halign/i.test( field.key ) && ! /valign/.test( field.key );
@@ -281,7 +281,7 @@
 			var inh = null == ctx.value || '' === ctx.value ? String( ctx.inherited ) === c[ 0 ] : false;
 			var b = el( 'button', {
 				type: 'button',
-				'class': 'mtbp-choose__btn' + ( on ? ' is-on' : '' ) + ( inh ? ' is-inherited' : '' ),
+				'class': 'mtbb-choose__btn' + ( on ? ' is-on' : '' ) + ( inh ? ' is-inherited' : '' ),
 				title: c[ 1 ],
 				'aria-pressed': on ? 'true' : 'false',
 				html: useIcons ? svg( CHOOSE_ICONS[ c[ 0 ] ], 16 ) + '<span class="screen-reader-text">' + C.esc( c[ 1 ] ) + '</span>' : C.esc( c[ 1 ] )
@@ -296,14 +296,14 @@
 	};
 
 	C.types[ 'switch' ] = function ( field, ctx, id ) {
-		var lab = el( 'label', { 'class': 'mtbp-switch' } );
+		var lab = el( 'label', { 'class': 'mtbb-switch' } );
 		var inp = el( 'input', { type: 'checkbox', id: id } );
 		inp.checked = !! ctx.value;
 		inp.addEventListener( 'change', function () {
 			ctx.onChange( inp.checked );
 		} );
 		lab.appendChild( inp );
-		lab.appendChild( el( 'span', { 'class': 'mtbp-switch__track', 'aria-hidden': 'true' } ) );
+		lab.appendChild( el( 'span', { 'class': 'mtbb-switch__track', 'aria-hidden': 'true' } ) );
 		return lab;
 	};
 
@@ -355,20 +355,20 @@
 		}
 	}
 	document.addEventListener( 'mousedown', function ( e ) {
-		if ( openPop && ! openPop.contains( e.target ) && ! e.target.closest( '.mtbp-color__swatch, .mtbp-icon-pick' ) ) {
+		if ( openPop && ! openPop.contains( e.target ) && ! e.target.closest( '.mtbb-color__swatch, .mtbb-icon-pick' ) ) {
 			closePop();
 		}
 	} );
 	C.closePop = closePop;
 
 	C.types.color = function ( field, ctx, id ) {
-		var box = el( 'div', { 'class': 'mtbp-color' } );
+		var box = el( 'div', { 'class': 'mtbb-color' } );
 		var val = null == ctx.value ? '' : String( ctx.value );
-		var sw = el( 'button', { type: 'button', 'class': 'mtbp-color__swatch', 'aria-label': t( 'choose' ) } );
+		var sw = el( 'button', { type: 'button', 'class': 'mtbb-color__swatch', 'aria-label': t( 'choose' ) } );
 		var swFill = el( 'span' );
 		swFill.style.background = C.swatch( val || ctx.inherited );
 		sw.appendChild( swFill );
-		var inp = el( 'input', { type: 'text', id: id, 'class': 'mtbp-input mtbp-color__text', placeholder: ctx.inherited ? String( ctx.inherited ) : '#rrggbb' } );
+		var inp = el( 'input', { type: 'text', id: id, 'class': 'mtbb-input mtbb-color__text', placeholder: ctx.inherited ? String( ctx.inherited ) : '#rrggbb' } );
 		var globalName = function ( v ) {
 			var g = ( cfg.globals.colors || [] ).filter( function ( c ) {
 				return 'global:' + c.id === v;
@@ -399,14 +399,14 @@
 				return;
 			}
 			closePop();
-			var pop = el( 'div', { 'class': 'mtbp-pop mtbp-color-pop' } );
+			var pop = el( 'div', { 'class': 'mtbb-pop mtbb-color-pop' } );
 			pop.__owner = box;
 			var rgb = parseColor( val ) || parseColor( ctx.inherited ) || [ 79, 70, 229, 1 ];
 			if ( ! field.plain && cfg.globals && cfg.globals.colors && cfg.globals.colors.length ) {
-				pop.appendChild( el( 'p', { 'class': 'mtbp-pop__title', text: t( 'globalColors' ) } ) );
-				var gl = el( 'div', { 'class': 'mtbp-globals-row' } );
+				pop.appendChild( el( 'p', { 'class': 'mtbb-pop__title', text: t( 'globalColors' ) } ) );
+				var gl = el( 'div', { 'class': 'mtbb-globals-row' } );
 				cfg.globals.colors.forEach( function ( c ) {
-					var b = el( 'button', { type: 'button', 'class': 'mtbp-gswatch' + ( val === 'global:' + c.id ? ' is-on' : '' ), title: c.name } );
+					var b = el( 'button', { type: 'button', 'class': 'mtbb-gswatch' + ( val === 'global:' + c.id ? ' is-on' : '' ), title: c.name } );
 					b.style.background = c.value;
 					b.addEventListener( 'click', function () {
 						val = 'global:' + c.id;
@@ -417,9 +417,9 @@
 				} );
 				pop.appendChild( gl );
 			}
-			var native = el( 'input', { type: 'color', 'class': 'mtbp-native-color', 'aria-label': t( 'color' ) } );
+			var native = el( 'input', { type: 'color', 'class': 'mtbb-native-color', 'aria-label': t( 'color' ) } );
 			native.value = toHex( rgb );
-			var alpha = el( 'input', { type: 'range', min: 0, max: 1, step: 0.01, 'class': 'mtbp-range', 'aria-label': 'Opacity' } );
+			var alpha = el( 'input', { type: 'range', min: 0, max: 1, step: 0.01, 'class': 'mtbb-range', 'aria-label': 'Opacity' } );
 			alpha.value = rgb[ 3 ];
 			var apply = function ( live ) {
 				var c = hexToRgb( native.value );
@@ -433,14 +433,14 @@
 			alpha.addEventListener( 'input', function () {
 				apply( true );
 			} );
-			pop.appendChild( el( 'div', { 'class': 'mtbp-pop__row' }, [ native, el( 'span', { 'class': 'mtbp-pop__label', text: '◐' } ), alpha ] ) );
+			pop.appendChild( el( 'div', { 'class': 'mtbb-pop__row' }, [ native, el( 'span', { 'class': 'mtbb-pop__label', text: '◐' } ), alpha ] ) );
 			var clr = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'clear' ) } );
 			clr.addEventListener( 'click', function () {
 				val = '';
 				set( '' );
 				closePop();
 			} );
-			pop.appendChild( el( 'div', { 'class': 'mtbp-pop__foot' }, [ clr ] ) );
+			pop.appendChild( el( 'div', { 'class': 'mtbb-pop__foot' }, [ clr ] ) );
 			document.body.appendChild( pop );
 			var r = sw.getBoundingClientRect();
 			pop.style.top = Math.min( window.innerHeight - pop.offsetHeight - 8, r.bottom + 6 ) + 'px';
@@ -458,10 +458,10 @@
 
 	// A sub-control inside a group (no reset, no device switch).
 	function sub( field, value, onChange, extra ) {
-		var w = el( 'div', { 'class': 'mtbp-subctl' } );
+		var w = el( 'div', { 'class': 'mtbb-subctl' } );
 		var id = nextId();
 		if ( field.label ) {
-			w.appendChild( el( 'label', { 'class': 'mtbp-subctl__label', 'for': id, text: field.label } ) );
+			w.appendChild( el( 'label', { 'class': 'mtbb-subctl__label', 'for': id, text: field.label } ) );
 		}
 		w.appendChild( C.types[ field.type ]( field, Object.assign( { value: value, onChange: onChange, device: 'desktop', inherited: '' }, extra || {} ), id ) );
 		return w;
@@ -474,14 +474,14 @@
 		if ( ! v.u ) {
 			v.u = inh.u || units[ 0 ];
 		}
-		var box = el( 'div', { 'class': 'mtbp-dims' } );
+		var box = el( 'div', { 'class': 'mtbb-dims' } );
 		var inputs = {};
 		var linked = !! v.linked;
 		var push = function ( live ) {
 			ctx.onChange( Object.assign( {}, v, { linked: linked } ), { live: live } );
 		};
 		[ [ 't', 'top' ], [ 'r', 'right' ], [ 'b', 'bottom' ], [ 'l', 'left' ] ].forEach( function ( s, i ) {
-			var inp = el( 'input', { type: 'number', step: 'any', 'class': 'mtbp-input mtbp-input--num', id: 0 === i ? id : null, 'aria-label': t( s[ 1 ] ), placeholder: null != inh[ s[ 0 ] ] ? inh[ s[ 0 ] ] : '' } );
+			var inp = el( 'input', { type: 'number', step: 'any', 'class': 'mtbb-input mtbb-input--num', id: 0 === i ? id : null, 'aria-label': t( s[ 1 ] ), placeholder: null != inh[ s[ 0 ] ] ? inh[ s[ 0 ] ] : '' } );
 			if ( ! field.allow_neg ) {
 				inp.min = 0;
 			}
@@ -498,9 +498,9 @@
 				push( true );
 			} );
 			inputs[ s[ 0 ] ] = inp;
-			box.appendChild( el( 'span', { 'class': 'mtbp-dims__cell' }, [ inp, el( 'small', { text: t( s[ 1 ] ) } ) ] ) );
+			box.appendChild( el( 'span', { 'class': 'mtbb-dims__cell' }, [ inp, el( 'small', { text: t( s[ 1 ] ) } ) ] ) );
 		} );
-		var link = el( 'button', { type: 'button', 'class': 'mtbp-dims__link' + ( linked ? ' is-on' : '' ), title: t( 'linked' ), 'aria-pressed': linked ? 'true' : 'false', html: svg( '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', 14 ) } );
+		var link = el( 'button', { type: 'button', 'class': 'mtbb-dims__link' + ( linked ? ' is-on' : '' ), title: t( 'linked' ), 'aria-pressed': linked ? 'true' : 'false', html: svg( '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', 14 ) } );
 		link.addEventListener( 'click', function () {
 			linked = ! linked;
 			link.classList.toggle( 'is-on', linked );
@@ -514,7 +514,7 @@
 			push( false );
 		} );
 		box.appendChild( link );
-		var us = el( 'select', { 'class': 'mtbp-unit', 'aria-label': t( 'cssUnit' ) } );
+		var us = el( 'select', { 'class': 'mtbb-unit', 'aria-label': t( 'cssUnit' ) } );
 		units.forEach( function ( u ) {
 			us.appendChild( el( 'option', { value: u, text: u } ) );
 		} );
@@ -529,11 +529,11 @@
 
 	// Collapsible group with a summary line.
 	function group( summary, build, open ) {
-		var box = el( 'div', { 'class': 'mtbp-group' + ( open ? ' is-open' : '' ) } );
-		var btn = el( 'button', { type: 'button', 'class': 'mtbp-group__toggle', 'aria-expanded': open ? 'true' : 'false' } );
-		btn.appendChild( el( 'span', { 'class': 'mtbp-group__sum', text: summary } ) );
+		var box = el( 'div', { 'class': 'mtbb-group' + ( open ? ' is-open' : '' ) } );
+		var btn = el( 'button', { type: 'button', 'class': 'mtbb-group__toggle', 'aria-expanded': open ? 'true' : 'false' } );
+		btn.appendChild( el( 'span', { 'class': 'mtbb-group__sum', text: summary } ) );
 		btn.insertAdjacentHTML( 'beforeend', svg( '<path d="M6 9l6 6 6-6"/>', 14 ) );
-		var inner = el( 'div', { 'class': 'mtbp-group__body' } );
+		var inner = el( 'div', { 'class': 'mtbb-group__body' } );
 		var built = false;
 		var toggle = function ( on ) {
 			box.classList.toggle( 'is-open', on );
@@ -613,7 +613,7 @@
 
 	C.types.background = function ( field, ctx ) {
 		var v = obj( ctx.value );
-		var box = el( 'div', { 'class': 'mtbp-bg' } );
+		var box = el( 'div', { 'class': 'mtbb-bg' } );
 		var push = function ( k, val, opts ) {
 			if ( null == val || '' === val || ( 'object' === typeof val && ! Object.keys( val ).length ) ) {
 				delete v[ k ];
@@ -627,10 +627,10 @@
 		};
 		var render = function () {
 			box.innerHTML = '';
-			var tabs = el( 'div', { 'class': 'mtbp-choose mtbp-choose--small' } );
+			var tabs = el( 'div', { 'class': 'mtbb-choose mtbb-choose--small' } );
 			[ [ 'classic', t( 'classic' ) ], [ 'gradient', t( 'gradient' ) ] ].forEach( function ( c ) {
 				var on = ( v.type || 'classic' ) === c[ 0 ];
-				var b = el( 'button', { type: 'button', 'class': 'mtbp-choose__btn' + ( on ? ' is-on' : '' ), text: c[ 1 ] } );
+				var b = el( 'button', { type: 'button', 'class': 'mtbb-choose__btn' + ( on ? ' is-on' : '' ), text: c[ 1 ] } );
 				b.addEventListener( 'click', function () {
 					v.type = c[ 0 ];
 					push( 'type', c[ 0 ] );
@@ -687,7 +687,7 @@
 
 	C.types.border = function ( field, ctx ) {
 		var v = obj( ctx.value );
-		var box = el( 'div', { 'class': 'mtbp-border' } );
+		var box = el( 'div', { 'class': 'mtbb-border' } );
 		var push = function ( opts ) {
 			ctx.onChange( v.style ? clone( v ) : undefined, opts || {} );
 		};
@@ -719,7 +719,7 @@
 	function shadowType( withSpread ) {
 		return function ( field, ctx ) {
 			var v = obj( ctx.value );
-			var box = el( 'div', { 'class': 'mtbp-shadow' } );
+			var box = el( 'div', { 'class': 'mtbb-shadow' } );
 			var push = function ( opts ) {
 				ctx.onChange( v.on ? clone( v ) : undefined, opts || {} );
 			};
@@ -771,8 +771,8 @@
 
 	C.types.image = function ( field, ctx, id ) {
 		var v = obj( ctx.value );
-		var box = el( 'div', { 'class': 'mtbp-image' + ( v.url ? ' has-image' : '' ) } );
-		var prev = el( 'button', { type: 'button', id: id, 'class': 'mtbp-image__preview', 'aria-label': t( 'chooseImage' ) } );
+		var box = el( 'div', { 'class': 'mtbb-image' + ( v.url ? ' has-image' : '' ) } );
+		var prev = el( 'button', { type: 'button', id: id, 'class': 'mtbb-image__preview', 'aria-label': t( 'chooseImage' ) } );
 		if ( v.url ) {
 			prev.style.backgroundImage = 'url("' + String( v.url ).replace( /"/g, '%22' ) + '")';
 		} else {
@@ -797,7 +797,7 @@
 		prev.addEventListener( 'click', pick );
 		box.appendChild( prev );
 		if ( v.url ) {
-			var acts = el( 'div', { 'class': 'mtbp-image__acts' } );
+			var acts = el( 'div', { 'class': 'mtbb-image__acts' } );
 			var rep = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'replace' ) } );
 			rep.addEventListener( 'click', pick );
 			var rm = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'remove2' ) } );
@@ -813,12 +813,12 @@
 
 	C.types.url = function ( field, ctx, id ) {
 		var v = obj( ctx.value );
-		var box = el( 'div', { 'class': 'mtbp-url' } );
+		var box = el( 'div', { 'class': 'mtbb-url' } );
 		var push = function ( live ) {
 			ctx.onChange( clone( v ), { live: live } );
 		};
 		if ( field.dynamic && field.dynamic.length ) {
-			var sel = el( 'select', { 'class': 'mtbp-input', 'aria-label': t( 'linkTo' ) } );
+			var sel = el( 'select', { 'class': 'mtbb-input', 'aria-label': t( 'linkTo' ) } );
 			sel.appendChild( el( 'option', { value: '', text: t( 'customUrl' ) } ) );
 			field.dynamic.forEach( function ( d ) {
 				sel.appendChild( el( 'option', { value: d[ 0 ], text: d[ 1 ] } ) );
@@ -831,7 +831,7 @@
 			} );
 			box.appendChild( sel );
 		}
-		var inp = el( 'input', { type: 'url', id: id, 'class': 'mtbp-input', placeholder: 'https://' } );
+		var inp = el( 'input', { type: 'url', id: id, 'class': 'mtbb-input', placeholder: 'https://' } );
 		inp.value = v.url || '';
 		inp.hidden = !! v.dynamic;
 		inp.addEventListener( 'input', function () {
@@ -839,7 +839,7 @@
 			push( true );
 		} );
 		box.appendChild( inp );
-		var opts = el( 'div', { 'class': 'mtbp-url__opts' } );
+		var opts = el( 'div', { 'class': 'mtbb-url__opts' } );
 		[ [ 'blank', t( 'openNewTab' ) ], [ 'nofollow', t( 'nofollow' ) ] ].forEach( function ( o ) {
 			var cb = el( 'input', { type: 'checkbox' } );
 			cb.checked = !! v[ o[ 0 ] ];
@@ -855,23 +855,23 @@
 
 	C.types.icon = function ( field, ctx, id ) {
 		var v = null == ctx.value ? '' : String( ctx.value );
-		var btn = el( 'button', { type: 'button', id: id, 'class': 'mtbp-icon-pick', html: ( v ? C.icon( v, 18 ) : '' ) + '<span>' + C.esc( v || t( 'noIcon' ) ) + '</span>' } );
+		var btn = el( 'button', { type: 'button', id: id, 'class': 'mtbb-icon-pick', html: ( v ? C.icon( v, 18 ) : '' ) + '<span>' + C.esc( v || t( 'noIcon' ) ) + '</span>' } );
 		btn.addEventListener( 'click', function () {
 			if ( openPop && openPop.__owner === btn ) {
 				closePop();
 				return;
 			}
 			closePop();
-			var pop = el( 'div', { 'class': 'mtbp-pop mtbp-icon-pop' } );
+			var pop = el( 'div', { 'class': 'mtbb-pop mtbb-icon-pop' } );
 			pop.__owner = btn;
-			var none = el( 'button', { type: 'button', 'class': 'mtbp-icon-cell' + ( '' === v ? ' is-on' : '' ), title: t( 'noIcon' ), text: '∅' } );
+			var none = el( 'button', { type: 'button', 'class': 'mtbb-icon-cell' + ( '' === v ? ' is-on' : '' ), title: t( 'noIcon' ), text: '∅' } );
 			none.addEventListener( 'click', function () {
 				ctx.onChange( '' );
 				closePop();
 			} );
 			pop.appendChild( none );
 			Object.keys( cfg.icons || {} ).forEach( function ( k ) {
-				var b = el( 'button', { type: 'button', 'class': 'mtbp-icon-cell' + ( k === v ? ' is-on' : '' ), title: k, html: C.icon( k, 18 ) } );
+				var b = el( 'button', { type: 'button', 'class': 'mtbb-icon-cell' + ( k === v ? ' is-on' : '' ), title: k, html: C.icon( k, 18 ) } );
 				b.addEventListener( 'click', function () {
 					ctx.onChange( k );
 					closePop();
@@ -891,10 +891,10 @@
 	/* Lists.                                                               */
 	/* ------------------------------------------------------------------ */
 
-	// Reorder rows of a list with the pointer (handle = .mtbp-handle).
+	// Reorder rows of a list with the pointer (handle = .mtbb-handle).
 	function sortableList( list, onDone ) {
 		list.addEventListener( 'pointerdown', function ( e ) {
-			var handle = e.target.closest( '.mtbp-handle' );
+			var handle = e.target.closest( '.mtbb-handle' );
 			if ( ! handle || 0 !== e.button ) {
 				return;
 			}
@@ -943,14 +943,14 @@
 		( field.choices || [] ).forEach( function ( c ) {
 			label[ c[ 0 ] ] = c[ 1 ];
 		} );
-		var box = el( 'div', { 'class': 'mtbp-sortable', id: id } );
+		var box = el( 'div', { 'class': 'mtbb-sortable', id: id } );
 		if ( field.inherit && null === chosen ) {
-			box.appendChild( el( 'p', { 'class': 'mtbp-ctl__help', text: t( 'default' ) + ' – ' + ( ctx.inheritedLabel || '' ) } ) );
+			box.appendChild( el( 'p', { 'class': 'mtbb-ctl__help', text: t( 'default' ) + ' – ' + ( ctx.inheritedLabel || '' ) } ) );
 		}
 		var order = ( chosen || [] ).concat( all.filter( function ( k ) {
 			return ! chosen || chosen.indexOf( k ) < 0;
 		} ) );
-		var list = el( 'ul', { 'class': 'mtbp-sortlist' } );
+		var list = el( 'ul', { 'class': 'mtbb-sortlist' } );
 		var collect = function () {
 			var out = [];
 			list.querySelectorAll( '[data-row]' ).forEach( function ( row ) {
@@ -964,7 +964,7 @@
 			var cb = el( 'input', { type: 'checkbox' } );
 			cb.checked = !! chosen && chosen.indexOf( k ) > -1;
 			cb.addEventListener( 'change', collect );
-			list.appendChild( el( 'li', { 'data-row': k, 'class': 'mtbp-sortlist__row' }, [ el( 'span', { 'class': 'mtbp-handle', html: svg( HANDLE, 16 ), title: t( 'move' ) } ), el( 'label', {}, [ cb, ' ' + ( label[ k ] || k ) ] ) ] ) );
+			list.appendChild( el( 'li', { 'data-row': k, 'class': 'mtbb-sortlist__row' }, [ el( 'span', { 'class': 'mtbb-handle', html: svg( HANDLE, 16 ), title: t( 'move' ) } ), el( 'label', {}, [ cb, ' ' + ( label[ k ] || k ) ] ) ] ) );
 		} );
 		sortableList( list, collect );
 		box.appendChild( list );
@@ -973,7 +973,7 @@
 
 	C.types.checklist = function ( field, ctx, id ) {
 		var chosen = Array.isArray( ctx.value ) ? ctx.value.slice() : [];
-		var box = el( 'div', { 'class': 'mtbp-checklist', id: id } );
+		var box = el( 'div', { 'class': 'mtbb-checklist', id: id } );
 		( field.choices || [] ).forEach( function ( c ) {
 			var cb = el( 'input', { type: 'checkbox', value: c[ 0 ] } );
 			cb.checked = chosen.indexOf( c[ 0 ] ) > -1;
@@ -992,14 +992,14 @@
 	C.types.query = function ( field, ctx, id ) {
 		var ids = Array.isArray( ctx.value ) ? ctx.value.map( Number ) : [];
 		var labels = {};
-		var box = el( 'div', { 'class': 'mtbp-query' } );
-		var chips = el( 'div', { 'class': 'mtbp-chips' } );
-		var inp = el( 'input', { type: 'search', id: id, 'class': 'mtbp-input', placeholder: t( 'searchHere' ), autocomplete: 'off' } );
-		var results = el( 'ul', { 'class': 'mtbp-query__results', hidden: true } );
+		var box = el( 'div', { 'class': 'mtbb-query' } );
+		var chips = el( 'div', { 'class': 'mtbb-chips' } );
+		var inp = el( 'input', { type: 'search', id: id, 'class': 'mtbb-input', placeholder: t( 'searchHere' ), autocomplete: 'off' } );
+		var results = el( 'ul', { 'class': 'mtbb-query__results', hidden: true } );
 		var drawChips = function () {
 			chips.innerHTML = '';
 			ids.forEach( function ( x ) {
-				var chip = el( 'span', { 'class': 'mtbp-chip' }, [ labels[ x ] || '#' + x ] );
+				var chip = el( 'span', { 'class': 'mtbb-chip' }, [ labels[ x ] || '#' + x ] );
 				var rm = el( 'button', { type: 'button', 'aria-label': t( 'remove2' ), text: '×' } );
 				rm.addEventListener( 'click', function () {
 					ids = ids.filter( function ( y ) {
@@ -1069,8 +1069,8 @@
 
 	C.types.repeater = function ( field, ctx, id ) {
 		var rows = Array.isArray( ctx.value ) ? clone( ctx.value ) : [];
-		var box = el( 'div', { 'class': 'mtbp-repeater', id: id } );
-		var list = el( 'ul', { 'class': 'mtbp-replist' } );
+		var box = el( 'div', { 'class': 'mtbb-repeater', id: id } );
+		var list = el( 'ul', { 'class': 'mtbb-replist' } );
 		var openIndex = -1;
 		var push = function ( live ) {
 			ctx.onChange( clone( rows ), { live: live } );
@@ -1078,23 +1078,23 @@
 		var draw = function () {
 			list.innerHTML = '';
 			rows.forEach( function ( row, i ) {
-				var li = el( 'li', { 'class': 'mtbp-reprow' + ( openIndex === i ? ' is-open' : '' ), 'data-row': String( i ) } );
+				var li = el( 'li', { 'class': 'mtbb-reprow' + ( openIndex === i ? ' is-open' : '' ), 'data-row': String( i ) } );
 				var title = row[ field.title_field ] || ( t( 'item' ) + ' ' + ( i + 1 ) );
-				var head = el( 'div', { 'class': 'mtbp-reprow__head' } );
-				head.appendChild( el( 'span', { 'class': 'mtbp-handle', html: svg( HANDLE, 16 ) } ) );
-				var tbtn = el( 'button', { type: 'button', 'class': 'mtbp-reprow__title', text: title } );
+				var head = el( 'div', { 'class': 'mtbb-reprow__head' } );
+				head.appendChild( el( 'span', { 'class': 'mtbb-handle', html: svg( HANDLE, 16 ) } ) );
+				var tbtn = el( 'button', { type: 'button', 'class': 'mtbb-reprow__title', text: title } );
 				tbtn.addEventListener( 'click', function () {
 					openIndex = openIndex === i ? -1 : i;
 					draw();
 				} );
 				head.appendChild( tbtn );
-				var dup = el( 'button', { type: 'button', 'class': 'mtbp-iconbtn mtbp-iconbtn--sm', title: t( 'duplicate' ), html: svg( '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', 14 ) } );
+				var dup = el( 'button', { type: 'button', 'class': 'mtbb-iconbtn mtbb-iconbtn--sm', title: t( 'duplicate' ), html: svg( '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', 14 ) } );
 				dup.addEventListener( 'click', function () {
 					rows.splice( i + 1, 0, clone( row ) );
 					push();
 					draw();
 				} );
-				var rm = el( 'button', { type: 'button', 'class': 'mtbp-iconbtn mtbp-iconbtn--sm', title: t( 'remove2' ), html: svg( '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 14 ) } );
+				var rm = el( 'button', { type: 'button', 'class': 'mtbb-iconbtn mtbb-iconbtn--sm', title: t( 'remove2' ), html: svg( '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 14 ) } );
 				rm.addEventListener( 'click', function () {
 					rows.splice( i, 1 );
 					openIndex = -1;
@@ -1105,7 +1105,7 @@
 				head.appendChild( rm );
 				li.appendChild( head );
 				if ( openIndex === i ) {
-					var body = el( 'div', { 'class': 'mtbp-reprow__body' } );
+					var body = el( 'div', { 'class': 'mtbb-reprow__body' } );
 					( field.fields || [] ).forEach( function ( sf ) {
 						body.appendChild( sub( sf, row[ sf.key ], function ( v, o ) {
 							row[ sf.key ] = v;
@@ -1130,7 +1130,7 @@
 			push();
 			draw();
 		} );
-		var add = el( 'button', { type: 'button', 'class': 'button mtbp-repeater__add', text: '+ ' + t( 'addItem' ) } );
+		var add = el( 'button', { type: 'button', 'class': 'button mtbb-repeater__add', text: '+ ' + t( 'addItem' ) } );
 		add.addEventListener( 'click', function () {
 			var row = {};
 			( field.fields || [] ).forEach( function ( sf ) {
@@ -1155,9 +1155,9 @@
 	/* ------------------------------------------------------------------ */
 
 	C.types.wysiwyg = function ( field, ctx, id ) {
-		var box = el( 'div', { 'class': 'mtbp-rte' } );
-		var bar = el( 'div', { 'class': 'mtbp-rte__bar', role: 'toolbar' } );
-		var area = el( 'div', { 'class': 'mtbp-rte__area', id: id, contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true' } );
+		var box = el( 'div', { 'class': 'mtbb-rte' } );
+		var bar = el( 'div', { 'class': 'mtbb-rte__bar', role: 'toolbar' } );
+		var area = el( 'div', { 'class': 'mtbb-rte__area', id: id, contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true' } );
 		area.innerHTML = null == ctx.value ? '' : String( ctx.value );
 		var cmds = [
 			[ 'bold', '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>' ],
@@ -1170,7 +1170,7 @@
 			[ 'removeFormat', '<path d="M5 5h14M10 5l-3 14M14 5l2 6M4 20L20 4"/>' ]
 		];
 		cmds.forEach( function ( c ) {
-			var b = el( 'button', { type: 'button', 'class': 'mtbp-rte__btn', title: c[ 0 ], html: svg( c[ 1 ], 16 ) } );
+			var b = el( 'button', { type: 'button', 'class': 'mtbb-rte__btn', title: c[ 0 ], html: svg( c[ 1 ], 16 ) } );
 			b.addEventListener( 'mousedown', function ( e ) {
 				e.preventDefault();
 			} );

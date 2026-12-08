@@ -202,7 +202,9 @@
 		}
 
 		function speed( d ) {
-			return Math.min( 28, Math.max( 2, Math.round( d / 3 ) ) );
+			// Gentler on touch screens, where columns are narrow and fingers are slow to react.
+			var max = state && state.type === 'touch' ? 14 : 28;
+			return Math.min( max, Math.max( 2, Math.round( d / ( state && state.type === 'touch' ? 4 : 3 ) ) ) );
 		}
 
 		function hitTest() {

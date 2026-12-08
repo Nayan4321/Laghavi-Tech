@@ -2372,7 +2372,11 @@ class MTDP_Discussion {
 		$page = isset( $_GET['mtdp_pp'] ) ? max( 1, absint( $_GET['mtdp_pp'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public page.
 		$data = self::valid_key( $key ) ? self::profile_data( $key, 20, $page ) : null;
 		if ( ! $data ) {
-			return; // WordPress shows its normal page (front page / 404).
+			global $wp_query;
+			$wp_query->set_404();
+			status_header( 404 );
+			nocache_headers();
+			return; // WordPress shows the theme's 404 page.
 		}
 		self::enqueue();
 		$html = self::load(

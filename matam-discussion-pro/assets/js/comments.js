@@ -528,7 +528,6 @@
 			return;
 		}
 		$( '.mtdp-react__n', b ).textContent = count ? count : '';
-		b.classList.toggle( 'is-zero', ! count );
 		b.setAttribute( 'aria-label', reactions[ b.getAttribute( 'data-reaction' ) ][ 1 ] + ', ' + count );
 	};
 

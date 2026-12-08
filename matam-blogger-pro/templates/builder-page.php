@@ -58,7 +58,7 @@ if ( wp_is_block_theme() ) {
 	<?php wp_body_open(); ?>
 <div class="wp-site-blocks">
 	<?php echo $mtbp_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Block markup from the theme. ?>
-<main class="mtbp-main">
+<main class="mtbb-main">
 	<?php echo $mtbp_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the renderer. ?>
 </main>
 	<?php echo $mtbp_footer; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Block markup from the theme. ?>
@@ -72,6 +72,6 @@ if ( wp_is_block_theme() ) {
 	call_user_func( $mtbp_cb );
 	$mtbp_body = (string) ob_get_clean();
 	get_header();
-	echo '<main class="mtbp-main">' . $mtbp_body . '</main>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the renderer.
+	echo '<main class="mtbb-main">' . $mtbp_body . '</main>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the renderer.
 	get_footer();
 }

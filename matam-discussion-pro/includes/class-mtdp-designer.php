@@ -294,6 +294,7 @@ class MTDP_Designer {
 			'mtdp-designer',
 			'mtdpDesigner',
 			array(
+				'rest'       => esc_url_raw( rest_url( 'mtdp/v1/' ) ),
 				'structural' => self::structural(),
 				'saved'      => __( 'Design saved.', 'matam-discussion-pro' ),
 				'unsaved'    => __( 'You have unsaved changes.', 'matam-discussion-pro' ),

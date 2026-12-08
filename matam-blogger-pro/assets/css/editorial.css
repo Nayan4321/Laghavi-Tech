@@ -126,7 +126,7 @@
 	.mtbp-rec-actions{text-align:left;white-space:normal;padding-top:6px!important}
 }
 /* Authors screen on phones */
-.mtbp-assign,.matam-card:has(>.mtbp-authors-table){overflow-x:auto}
+.mtbp-assign,.matam-card:has(>.mtbp-authors-table){overflow-x:auto;position:relative}
 @media (max-width:600px){
 	.mtbp-assign .matam-table th:nth-child(5),.mtbp-assign .matam-table td:nth-child(5){display:none}
 	.mtbp-assign .matam-table td,.mtbp-assign .matam-table th{padding-left:6px;padding-right:6px}

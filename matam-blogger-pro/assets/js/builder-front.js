@@ -9,13 +9,13 @@
 	var observer = null;
 
 	function animate( root ) {
-		var items = ( root || document ).querySelectorAll( '.mtbp-anim:not(.mtbp-in)' );
+		var items = ( root || document ).querySelectorAll( '.mtbb-anim:not(.mtbb-in)' );
 		if ( ! items.length ) {
 			return;
 		}
-		if ( reduce || ! window.IntersectionObserver || document.body.classList.contains( 'mtbp-editing' ) ) {
+		if ( reduce || ! window.IntersectionObserver || document.body.classList.contains( 'mtbb-editing' ) ) {
 			Array.prototype.forEach.call( items, function ( n ) {
-				n.classList.add( 'mtbp-in' );
+				n.classList.add( 'mtbb-in' );
 			} );
 			return;
 		}
@@ -24,7 +24,7 @@
 				function ( entries ) {
 					entries.forEach( function ( en ) {
 						if ( en.isIntersecting ) {
-							en.target.classList.add( 'mtbp-in' );
+							en.target.classList.add( 'mtbb-in' );
 							observer.unobserve( en.target );
 						}
 					} );
@@ -42,7 +42,7 @@
 	/* ------------------------------------------------------------------ */
 
 	function busy( on ) {
-		document.querySelectorAll( '[data-mtbp-posts]' ).forEach( function ( n ) {
+		document.querySelectorAll( '[data-mtbb-posts]' ).forEach( function ( n ) {
 			n.classList.toggle( 'is-loading', on );
 			n.setAttribute( 'aria-busy', on ? 'true' : 'false' );
 		} );
@@ -68,27 +68,27 @@
 			} )
 			.then( function ( html ) {
 				var doc = new DOMParser().parseFromString( html, 'text/html' );
-				var fresh = doc.querySelectorAll( '[data-mtbp-posts]' );
-				var old = document.querySelectorAll( '[data-mtbp-posts]' );
+				var fresh = doc.querySelectorAll( '[data-mtbb-posts]' );
+				var old = document.querySelectorAll( '[data-mtbb-posts]' );
 				if ( ! fresh.length || fresh.length !== old.length ) {
 					window.location.href = url;
 					return;
 				}
 				var added = [];
 				Array.prototype.forEach.call( old, function ( n, i ) {
-					var widget = n.closest( '.mtbp-widget' );
-					var freshWidget = fresh[ i ].closest( '.mtbp-widget' );
+					var widget = n.closest( '.mtbb-widget' );
+					var freshWidget = fresh[ i ].closest( '.mtbb-widget' );
 					var node = document.importNode( widget && freshWidget ? freshWidget : fresh[ i ], true );
 					( widget && freshWidget ? widget : n ).replaceWith( node );
 					added.push( node );
 				} );
 				// Page links and the filter form's "Clear" link follow the new page.
-				[ '.mtbp-pagination', '.mtbp-filters' ].forEach( function ( sel ) {
+				[ '.mtbb-pagination', '.mtbb-filters' ].forEach( function ( sel ) {
 					var o = document.querySelectorAll( sel );
 					var f = doc.querySelectorAll( sel );
 					if ( o.length === f.length ) {
 						Array.prototype.forEach.call( o, function ( n, i ) {
-							if ( n.contains( document.activeElement ) && 'mtbp-filters' === sel.slice( 1 ) ) {
+							if ( n.contains( document.activeElement ) && 'mtbb-filters' === sel.slice( 1 ) ) {
 								return;
 							}
 							n.replaceWith( document.importNode( f[ i ], true ) );
@@ -103,7 +103,7 @@
 				}
 				added.forEach( init );
 				document.dispatchEvent( new CustomEvent( 'mtbp:updated', { detail: { url: url } } ) );
-				var first = document.querySelector( '[data-mtbp-posts]' );
+				var first = document.querySelector( '[data-mtbb-posts]' );
 				if ( first && push ) {
 					var top = first.getBoundingClientRect().top;
 					if ( top < 0 ) {
@@ -146,22 +146,22 @@
 		}
 		bindOnce.done = true;
 		document.addEventListener( 'submit', function ( e ) {
-			var form = e.target.closest && e.target.closest( '.mtbp-filters' );
-			if ( ! form || ! document.querySelector( '[data-mtbp-posts]' ) ) {
+			var form = e.target.closest && e.target.closest( '.mtbb-filters' );
+			if ( ! form || ! document.querySelector( '[data-mtbb-posts]' ) ) {
 				return;
 			}
 			e.preventDefault();
 			load( formUrl( form ), true );
 		} );
 		document.addEventListener( 'change', function ( e ) {
-			var form = e.target.closest && e.target.closest( '.mtbp-filters[data-live="1"]' );
-			if ( form && 'search' !== e.target.type && document.querySelector( '[data-mtbp-posts]' ) ) {
+			var form = e.target.closest && e.target.closest( '.mtbb-filters[data-live="1"]' );
+			if ( form && 'search' !== e.target.type && document.querySelector( '[data-mtbb-posts]' ) ) {
 				load( formUrl( form ), true );
 			}
 		} );
 		document.addEventListener( 'input', function ( e ) {
-			var form = e.target.closest && e.target.closest( '.mtbp-filters[data-live="1"]' );
-			if ( form && 'search' === e.target.type && document.querySelector( '[data-mtbp-posts]' ) ) {
+			var form = e.target.closest && e.target.closest( '.mtbb-filters[data-live="1"]' );
+			if ( form && 'search' === e.target.type && document.querySelector( '[data-mtbb-posts]' ) ) {
 				clearTimeout( typing );
 				typing = setTimeout( function () {
 					load( formUrl( form ), true );
@@ -172,8 +172,8 @@
 			if ( e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) {
 				return;
 			}
-			var a = e.target.closest && e.target.closest( '.mtbp-template .mtbp-pagination a[href], .mtbp-template [data-mtbp-posts] .matam-pages a[href], .mtbp-filters__reset' );
-			if ( ! a || document.body.classList.contains( 'mtbp-editing' ) || ! document.querySelector( '[data-mtbp-posts]' ) ) {
+			var a = e.target.closest && e.target.closest( '.mtbb-template .mtbb-pagination a[href], .mtbb-template [data-mtbb-posts] .matam-pages a[href], .mtbb-filters__reset' );
+			if ( ! a || document.body.classList.contains( 'mtbb-editing' ) || ! document.querySelector( '[data-mtbb-posts]' ) ) {
 				return;
 			}
 			var url = new URL( a.href, window.location.href );
@@ -188,14 +188,14 @@
 				load( window.location.href, false );
 			}
 		} );
-		if ( window.history.replaceState && document.querySelector( '[data-mtbp-posts]' ) ) {
+		if ( window.history.replaceState && document.querySelector( '[data-mtbb-posts]' ) ) {
 			window.history.replaceState( { mtbp: 1 }, '', window.location.href );
 		}
 	}
 
 	/* Reading progress bar (widget) for browsers without scroll-driven animations. */
 	function progress( root ) {
-		var bars = ( root || document ).querySelectorAll( '.mtbp-progress:not([data-ready])' );
+		var bars = ( root || document ).querySelectorAll( '.mtbb-progress:not([data-ready])' );
 		if ( ! bars.length ) {
 			return;
 		}
@@ -211,7 +211,7 @@
 			var max = doc.scrollHeight - window.innerHeight;
 			var v = max > 0 ? Math.min( 1, window.scrollY / max ) : 0;
 			Array.prototype.forEach.call( bars, function ( b ) {
-				b.style.setProperty( '--mtbp-read', v );
+				b.style.setProperty( '--mtbb-read', v );
 			} );
 			ticking = false;
 		};

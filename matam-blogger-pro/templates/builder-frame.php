@@ -12,7 +12,7 @@ MTBP_Builder::page(
 		$mtbp_id   = MTBP_Builder::frame_id();
 		$mtbp_kind = MTBP_Builder::kind( $mtbp_id );
 		printf(
-			'<div class="mtbp-frame-root mtbp-frame-root--%1$s"><div id="mtbp-canvas" class="mtbp-canvas mtbp-canvas--%1$s" data-kind="%1$s" data-template="%2$d"><div class="mtbp-frame-loading">%3$s</div></div><style id="mtbp-live-css"></style><style id="mtbp-extra-css"></style></div>',
+			'<div class="mtbb-frame-root mtbb-frame-root--%1$s"><div id="mtbb-canvas" class="mtbb-canvas mtbb-canvas--%1$s" data-kind="%1$s" data-template="%2$d"><div class="mtbb-frame-loading">%3$s</div></div><style id="mtbb-live-css"></style><style id="mtbb-extra-css"></style></div>',
 			esc_attr( $mtbp_kind ),
 			(int) $mtbp_id,
 			esc_html__( 'Loading the preview…', 'matam-blogger-pro' )

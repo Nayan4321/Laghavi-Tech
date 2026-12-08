@@ -57,7 +57,7 @@ class MTBP_Builder_Admin {
 	 */
 	public static function body_class( $classes ) {
 		if ( self::editing() ) {
-			$classes .= ' mtbp-fullscreen';
+			$classes .= ' mtbb-fullscreen';
 		}
 		return $classes;
 	}
@@ -99,16 +99,16 @@ class MTBP_Builder_Admin {
 		$id = self::editing();
 		if ( $id ) {
 			wp_enqueue_media();
-			wp_enqueue_style( 'mtbp-builder-editor', MTBP_URL . 'assets/css/builder-editor.css', array( 'matam-admin' ), mtbp_asset_version( 'assets/css/builder-editor.css' ) );
-			wp_enqueue_script( 'mtbp-builder-css', MTBP_URL . 'assets/js/builder-css.js', array(), mtbp_asset_version( 'assets/js/builder-css.js' ), true );
-			wp_enqueue_script( 'mtbp-builder-controls', MTBP_URL . 'assets/js/builder-controls.js', array( 'matam-admin' ), mtbp_asset_version( 'assets/js/builder-controls.js' ), true );
-			wp_enqueue_script( 'mtbp-builder-editor', MTBP_URL . 'assets/js/builder-editor.js', array( 'matam-admin', 'mtbp-builder-css', 'mtbp-builder-controls' ), mtbp_asset_version( 'assets/js/builder-editor.js' ), true );
-			wp_localize_script( 'mtbp-builder-editor', 'mtbpBuilder', self::editor_config( $id ) );
+			wp_enqueue_style( 'mtbb-builder-editor', MTBP_URL . 'assets/css/builder-editor.css', array( 'matam-admin' ), mtbp_asset_version( 'assets/css/builder-editor.css' ) );
+			wp_enqueue_script( 'mtbb-builder-css', MTBP_URL . 'assets/js/builder-css.js', array(), mtbp_asset_version( 'assets/js/builder-css.js' ), true );
+			wp_enqueue_script( 'mtbb-builder-controls', MTBP_URL . 'assets/js/builder-controls.js', array( 'matam-admin' ), mtbp_asset_version( 'assets/js/builder-controls.js' ), true );
+			wp_enqueue_script( 'mtbb-builder-editor', MTBP_URL . 'assets/js/builder-editor.js', array( 'matam-admin', 'mtbb-builder-css', 'mtbb-builder-controls' ), mtbp_asset_version( 'assets/js/builder-editor.js' ), true );
+			wp_localize_script( 'mtbb-builder-editor', 'mtbpBuilder', self::editor_config( $id ) );
 			return;
 		}
-		wp_enqueue_style( 'mtbp-builder-library', MTBP_URL . 'assets/css/builder-library.css', array( 'matam-admin' ), mtbp_asset_version( 'assets/css/builder-library.css' ) );
-		wp_enqueue_script( 'mtbp-builder-library', MTBP_URL . 'assets/js/builder-library.js', array( 'matam-admin' ), mtbp_asset_version( 'assets/js/builder-library.js' ), true );
-		wp_localize_script( 'mtbp-builder-library', 'mtbpLibrary', self::library_config() );
+		wp_enqueue_style( 'mtbb-builder-library', MTBP_URL . 'assets/css/builder-library.css', array( 'matam-admin' ), mtbp_asset_version( 'assets/css/builder-library.css' ) );
+		wp_enqueue_script( 'mtbb-builder-library', MTBP_URL . 'assets/js/builder-library.js', array( 'matam-admin' ), mtbp_asset_version( 'assets/js/builder-library.js' ), true );
+		wp_localize_script( 'mtbb-builder-library', 'mtbpLibrary', self::library_config() );
 	}
 
 	/**

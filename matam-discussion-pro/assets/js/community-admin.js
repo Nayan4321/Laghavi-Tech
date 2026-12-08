@@ -13,7 +13,7 @@
 			btn.disabled = true;
 			bar.hidden = false;
 			( function step( offset ) {
-				window.matam.api( '/wp-json/mtdp/v1/community/recount', { offset: offset } ).then( function ( r ) {
+				window.matam.api( cfg.rest + 'community/recount', { offset: offset } ).then( function ( r ) {
 					var pct = r.total ? Math.round( r.next / r.total * 100 ) : 100;
 					bar.firstElementChild.style.width = pct + '%';
 					status.textContent = cfg.working.replace( '%1$s', r.next ).replace( '%2$s', r.total );
@@ -41,7 +41,7 @@
 			}
 			var row = b.closest( 'tr' );
 			b.disabled = true;
-			window.matam.api( '/wp-json/mtdp/v1/community/report', { id: row.dataset.report, action: b.dataset.act } ).then( function () {
+			window.matam.api( cfg.rest + 'community/report', { id: row.dataset.report, action: b.dataset.act } ).then( function () {
 				row.style.opacity = '.4';
 				row.querySelectorAll( 'button' ).forEach( function ( x ) {
 					x.disabled = true;

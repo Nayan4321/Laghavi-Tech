@@ -166,13 +166,22 @@ class MTBP_Revisions {
 		$all     = array_merge( array( $post ), array_values( $revs ) );
 		$ids     = wp_list_pluck( $all, 'ID' );
 		$to      = isset( $_GET['to'] ) ? absint( $_GET['to'] ) : $post_id;
-		$from    = isset( $_GET['from'] ) ? absint( $_GET['from'] ) : ( isset( $all[1] ) ? $all[1]->ID : $post_id );
+		// By default compare with the newest revision that differs from the post (the newest one is
+		// usually the same text as the post).
+		$default = isset( $all[1] ) ? $all[1]->ID : $post_id;
+		foreach ( $revs as $r ) {
+			if ( $r->post_content !== $post->post_content || $r->post_title !== $post->post_title || $r->post_excerpt !== $post->post_excerpt ) {
+				$default = $r->ID;
+				break;
+			}
+		}
+		$from = isset( $_GET['from'] ) ? absint( $_GET['from'] ) : $default;
 		// phpcs:enable
 		if ( ! in_array( $to, $ids, true ) ) {
 			$to = $post_id;
 		}
 		if ( ! in_array( $from, $ids, true ) ) {
-			$from = isset( $all[1] ) ? $all[1]->ID : $post_id;
+			$from = $default;
 		}
 		$actions = '<a class="button" href="' . esc_url( get_edit_post_link( $post_id ) ) . '">' . esc_html__( 'Edit post', 'matam-blogger-pro' ) . '</a>';
 		if ( class_exists( 'MTBP_Snapshots' ) ) {

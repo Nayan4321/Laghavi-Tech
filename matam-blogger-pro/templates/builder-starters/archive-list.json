@@ -133,7 +133,7 @@
                                 "widget": "featured_posts",
                                 "settings": {
                                     "layout": "compact",
-                                    "source": "latest",
+                                    "source": "custom",
                                     "orderby": "comment_count",
                                     "count": 4,
                                     "d_elements": [

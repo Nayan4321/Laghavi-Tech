@@ -11,11 +11,11 @@
 		return cfg.i18n[ k ] || k;
 	};
 	var doc = document;
-	var canvas = doc.getElementById( 'mtbp-canvas' );
+	var canvas = doc.getElementById( 'mtbb-canvas' );
 	if ( ! canvas || ! window.parent || window.parent === window ) {
 		return;
 	}
-	doc.documentElement.classList.add( 'mtbp-in-editor' );
+	doc.documentElement.classList.add( 'mtbb-in-editor' );
 	var editor = null;
 	var selectedId = null;
 	var hoverId = null;
@@ -34,13 +34,13 @@
 	};
 
 	function root() {
-		return canvas.querySelector( '.mtbp-template' );
+		return canvas.querySelector( '.mtbb-template' );
 	}
 	function byId( id ) {
-		return id ? canvas.querySelector( '[data-mtbp-id="' + String( id ).replace( /[^a-z0-9]/g, '' ) + '"]' ) : null;
+		return id ? canvas.querySelector( '[data-mtbb-id="' + String( id ).replace( /[^a-z0-9]/g, '' ) + '"]' ) : null;
 	}
 	function typeOf( n ) {
-		return n ? n.getAttribute( 'data-mtbp-type' ) : '';
+		return n ? n.getAttribute( 'data-mtbb-type' ) : '';
 	}
 	function container( n ) {
 		if ( ! n ) {
@@ -48,24 +48,24 @@
 		}
 		var type = typeOf( n );
 		if ( 'section' === type ) {
-			return n.querySelector( ':scope > .mtbp-container > .mtbp-row' );
+			return n.querySelector( ':scope > .mtbb-container > .mtbb-row' );
 		}
 		if ( 'column' === type ) {
-			return n.querySelector( ':scope > .mtbp-col-inner' );
+			return n.querySelector( ':scope > .mtbb-col-inner' );
 		}
 		return null;
 	}
 	function kids( box ) {
 		return box ? Array.prototype.filter.call( box.children, function ( c ) {
-			return c.hasAttribute( 'data-mtbp-id' );
+			return c.hasAttribute( 'data-mtbb-id' );
 		} ) : [];
 	}
 	function parentEl( n ) {
-		var p = n.parentElement ? n.parentElement.closest( '[data-mtbp-id], .mtbp-template' ) : null;
-		return p && p.hasAttribute( 'data-mtbp-id' ) ? p : null;
+		var p = n.parentElement ? n.parentElement.closest( '[data-mtbb-id], .mtbb-template' ) : null;
+		return p && p.hasAttribute( 'data-mtbb-id' ) ? p : null;
 	}
 	function isInner( n ) {
-		return n && n.classList.contains( 'mtbp-section--inner' );
+		return n && n.classList.contains( 'mtbb-section--inner' );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -74,17 +74,17 @@
 
 	function buildLayer() {
 		layer = doc.createElement( 'div' );
-		layer.className = 'mtbp-layer';
+		layer.className = 'mtbb-layer';
 		hoverBox = doc.createElement( 'div' );
-		hoverBox.className = 'mtbp-ov mtbp-ov--hover';
+		hoverBox.className = 'mtbb-ov mtbb-ov--hover';
 		selBox = doc.createElement( 'div' );
-		selBox.className = 'mtbp-ov mtbp-ov--sel';
+		selBox.className = 'mtbb-ov mtbb-ov--sel';
 		selBar = doc.createElement( 'div' );
-		selBar.className = 'mtbp-ov-bar';
+		selBar.className = 'mtbb-ov-bar';
 		indicator = doc.createElement( 'div' );
-		indicator.className = 'mtbp-indicator';
+		indicator.className = 'mtbb-indicator';
 		ghost = doc.createElement( 'div' );
-		ghost.className = 'mtbp-frame-ghost';
+		ghost.className = 'mtbb-frame-ghost';
 		layer.appendChild( hoverBox );
 		layer.appendChild( selBox );
 		layer.appendChild( indicator );
@@ -103,18 +103,18 @@
 	}
 
 	function labelOf( n ) {
-		return editor ? editor.labelOf( n.getAttribute( 'data-mtbp-id' ) ) : typeOf( n );
+		return editor ? editor.labelOf( n.getAttribute( 'data-mtbb-id' ) ) : typeOf( n );
 	}
 
 	function drawBar( n ) {
 		var type = typeOf( n );
-		var id = n.getAttribute( 'data-mtbp-id' );
+		var id = n.getAttribute( 'data-mtbb-id' );
 		selBar.innerHTML = '';
 		selBox.setAttribute( 'data-type', type );
 		var btn = function ( cls, icon, title, fn ) {
 			var b = doc.createElement( 'button' );
 			b.type = 'button';
-			b.className = 'mtbp-ov-btn ' + cls;
+			b.className = 'mtbb-ov-btn ' + cls;
 			b.title = title;
 			b.setAttribute( 'aria-label', title );
 			b.innerHTML = svg( icon );
@@ -128,12 +128,12 @@
 			} );
 			return b;
 		};
-		var mv = btn( 'mtbp-ov-move', ICON.move, t( 'move' ), function () {} );
+		var mv = btn( 'mtbb-ov-move', ICON.move, t( 'move' ), function () {} );
 		mv.addEventListener( 'pointerdown', function ( e ) {
 			startMove( e, id, type );
 		} );
 		var name = doc.createElement( 'span' );
-		name.className = 'mtbp-ov-name';
+		name.className = 'mtbb-ov-name';
 		name.textContent = labelOf( n );
 		selBar.appendChild( mv );
 		selBar.appendChild( name );
@@ -145,17 +145,17 @@
 		selBar.appendChild( btn( '', ICON.dup, t( 'duplicate' ), function () {
 			editor.duplicate( id );
 		} ) );
-		selBar.appendChild( btn( 'mtbp-ov-del', ICON.del, t( 'remove' ), function () {
+		selBar.appendChild( btn( 'mtbb-ov-del', ICON.del, t( 'remove' ), function () {
 			editor.remove( id );
 		} ) );
 		// Column resize handle.
-		var old = selBox.querySelector( '.mtbp-resize' );
+		var old = selBox.querySelector( '.mtbb-resize' );
 		if ( old ) {
 			old.remove();
 		}
-		if ( 'column' === type && n.nextElementSibling && n.nextElementSibling.hasAttribute( 'data-mtbp-id' ) && n.getBoundingClientRect().width < n.parentElement.getBoundingClientRect().width - 4 ) {
+		if ( 'column' === type && n.nextElementSibling && n.nextElementSibling.hasAttribute( 'data-mtbb-id' ) && n.getBoundingClientRect().width < n.parentElement.getBoundingClientRect().width - 4 ) {
 			var h = doc.createElement( 'span' );
-			h.className = 'mtbp-resize';
+			h.className = 'mtbb-resize';
 			h.title = t( 'resize' );
 			h.addEventListener( 'pointerdown', function ( e ) {
 				startResize( e, n );
@@ -168,6 +168,9 @@
 	function refresh() {
 		cancelAnimationFrame( raf );
 		raf = requestAnimationFrame( function () {
+			if ( ! layer ) {
+				return;
+			}
 			var s = byId( selectedId );
 			if ( s ) {
 				selBox.hidden = false;
@@ -218,28 +221,28 @@
 		if ( ! r ) {
 			return;
 		}
-		r.querySelectorAll( '.mtbp-col-inner' ).forEach( function ( inner ) {
+		r.querySelectorAll( '.mtbb-col-inner' ).forEach( function ( inner ) {
 			var has = kids( inner ).length > 0;
-			var ph = inner.querySelector( ':scope > .mtbp-drop-empty' );
+			var ph = inner.querySelector( ':scope > .mtbb-drop-empty' );
 			if ( has && ph ) {
 				ph.remove();
 			} else if ( ! has && ! ph ) {
 				ph = doc.createElement( 'div' );
-				ph.className = 'mtbp-drop-empty';
-				ph.innerHTML = '<button type="button" class="mtbp-drop-empty__btn" aria-label="' + t( 'drop' ) + '">' + svg( ICON.plus, 18 ) + '</button>';
+				ph.className = 'mtbb-drop-empty';
+				ph.innerHTML = '<button type="button" class="mtbb-drop-empty__btn" aria-label="' + t( 'drop' ) + '">' + svg( ICON.plus, 18 ) + '</button>';
 				inner.appendChild( ph );
 			}
 		} );
-		var end = r.querySelector( ':scope > .mtbp-add-section' );
+		var end = r.querySelector( ':scope > .mtbb-add-section' );
 		if ( ! end ) {
 			end = doc.createElement( 'div' );
-			end.className = 'mtbp-add-section';
-			end.innerHTML = '<button type="button" class="mtbp-add-section__btn">' + svg( ICON.plus, 18 ) + '<span>' + t( 'add' ) + '</span></button><p class="mtbp-add-section__hint"></p>';
+			end.className = 'mtbb-add-section';
+			end.innerHTML = '<button type="button" class="mtbb-add-section__btn">' + svg( ICON.plus, 18 ) + '<span>' + t( 'add' ) + '</span></button><p class="mtbb-add-section__hint"></p>';
 		}
 		r.appendChild( end );
 		var empty = 0 === kids( r ).length;
 		r.classList.toggle( 'is-empty', empty );
-		end.querySelector( '.mtbp-add-section__hint' ).textContent = empty ? t( 'empty' ) + ' — ' + t( 'emptyHelp' ) : t( 'drop' );
+		end.querySelector( '.mtbb-add-section__hint' ).textContent = empty ? t( 'empty' ) + ' — ' + t( 'emptyHelp' ) : t( 'drop' );
 		refresh();
 	}
 
@@ -271,17 +274,17 @@
 			select( selectedId );
 		},
 		setCSS: function ( css ) {
-			doc.getElementById( 'mtbp-live-css' ).textContent = css;
+			doc.getElementById( 'mtbb-live-css' ).textContent = css;
 			refresh();
 		},
 		setExtraCSS: function ( css ) {
-			doc.getElementById( 'mtbp-extra-css' ).textContent = css || '';
+			doc.getElementById( 'mtbb-extra-css' ).textContent = css || '';
 		},
 		setGlobals: function ( css ) {
-			var st = doc.getElementById( 'mtbp-globals-live' );
+			var st = doc.getElementById( 'mtbb-globals-live' );
 			if ( ! st ) {
 				st = doc.createElement( 'style' );
-				st.id = 'mtbp-globals-live';
+				st.id = 'mtbb-globals-live';
 				doc.head.appendChild( st );
 			}
 			st.textContent = css || '';
@@ -305,7 +308,7 @@
 				return false;
 			}
 			var list = kids( box );
-			box.insertBefore( n, list[ index ] || ( 'root' === parentId ? box.querySelector( ':scope > .mtbp-add-section' ) : null ) );
+			box.insertBefore( n, list[ index ] || ( 'root' === parentId ? box.querySelector( ':scope > .mtbb-add-section' ) : null ) );
 			refreshEmpty();
 			runFront( n );
 			return true;
@@ -329,7 +332,7 @@
 			var list = kids( box ).filter( function ( k ) {
 				return k !== n;
 			} );
-			box.insertBefore( n, list[ index ] || ( 'root' === parentId ? box.querySelector( ':scope > .mtbp-add-section' ) : null ) );
+			box.insertBefore( n, list[ index ] || ( 'root' === parentId ? box.querySelector( ':scope > .mtbb-add-section' ) : null ) );
 			refreshEmpty();
 			select( selectedId );
 			return true;
@@ -352,9 +355,9 @@
 		playAnim: function ( id ) {
 			var n = byId( id );
 			if ( n ) {
-				n.classList.remove( 'mtbp-anim-play' );
+				n.classList.remove( 'mtbb-anim-play' );
 				void n.offsetWidth;
-				n.classList.add( 'mtbp-anim-play' );
+				n.classList.add( 'mtbb-anim-play' );
 			}
 		},
 		hasElement: function ( id ) {
@@ -424,7 +427,7 @@
 			return rootTarget();
 		}
 		if ( 'column' === drag.type ) {
-			var sec = at ? at.closest( '[data-mtbp-type="section"]' ) : null;
+			var sec = at ? at.closest( '[data-mtbb-type="section"]' ) : null;
 			if ( ! sec || ! r.contains( sec ) ) {
 				return null;
 			}
@@ -434,10 +437,10 @@
 				return null;
 			}
 			var stacked = cols.length > 1 && Math.abs( rectOf( cols[ 0 ] ).top - rectOf( cols[ 1 ] ).top ) > 4;
-			return listTarget( sec.getAttribute( 'data-mtbp-id' ), row, cols, stacked );
+			return listTarget( sec.getAttribute( 'data-mtbb-id' ), row, cols, stacked );
 		}
 		// Widgets and inner sections.
-		var n = at ? at.closest( '[data-mtbp-id]' ) : null;
+		var n = at ? at.closest( '[data-mtbb-id]' ) : null;
 		if ( n && ! r.contains( n ) ) {
 			n = null;
 		}
@@ -475,7 +478,7 @@
 		}
 		// An inner section can't go inside another inner section: use the outer column.
 		if ( 'inner' === drag.type ) {
-			var innerSec = colEl.closest( '.mtbp-section--inner' );
+			var innerSec = colEl.closest( '.mtbb-section--inner' );
 			if ( innerSec ) {
 				colEl = parentEl( innerSec );
 			}
@@ -484,7 +487,7 @@
 			return null;
 		}
 		var box = container( colEl );
-		return listTarget( colEl.getAttribute( 'data-mtbp-id' ), box, kids( box ), true );
+		return listTarget( colEl.getAttribute( 'data-mtbb-id' ), box, kids( box ), true );
 	}
 
 	function showIndicator( target ) {
@@ -493,7 +496,7 @@
 			return;
 		}
 		indicator.hidden = false;
-		indicator.className = 'mtbp-indicator mtbp-indicator--' + target.orient + ( 'root' === target.parent ? ' is-root' : '' );
+		indicator.className = 'mtbb-indicator mtbb-indicator--' + target.orient + ( 'root' === target.parent ? ' is-root' : '' );
 		indicator.style.top = ( target.line.y + window.scrollY ) + 'px';
 		indicator.style.left = ( target.line.x + window.scrollX ) + 'px';
 		indicator.style.width = target.line.w + 'px';
@@ -540,8 +543,8 @@
 					return;
 				}
 				started = true;
-				n.classList.add( 'mtbp-is-dragging' );
-				doc.documentElement.classList.add( 'mtbp-dragging' );
+				n.classList.add( 'mtbb-is-dragging' );
+				doc.documentElement.classList.add( 'mtbb-dragging' );
 				ghost.textContent = labelOf( n );
 				ghost.hidden = false;
 				selBox.hidden = true;
@@ -557,8 +560,8 @@
 			doc.removeEventListener( 'pointerup', onUp );
 			doc.removeEventListener( 'keydown', onKey );
 			clearInterval( scrollTimer );
-			n.classList.remove( 'mtbp-is-dragging' );
-			doc.documentElement.classList.remove( 'mtbp-dragging' );
+			n.classList.remove( 'mtbb-is-dragging' );
+			doc.documentElement.classList.remove( 'mtbb-dragging' );
 			ghost.hidden = true;
 			indicator.hidden = true;
 		};
@@ -602,7 +605,7 @@
 		var b0 = next.getBoundingClientRect().width / rw * 100;
 		var sx = e.clientX;
 		var last = null;
-		doc.documentElement.classList.add( 'mtbp-resizing' );
+		doc.documentElement.classList.add( 'mtbb-resizing' );
 		var move = function ( ev ) {
 			var d = ( ev.clientX - sx ) / rw * 100;
 			var a = Math.max( 5, Math.min( a0 + b0 - 5, a0 + d ) );
@@ -610,14 +613,14 @@
 			a = Math.round( a * 10 ) / 10;
 			b = Math.round( b * 10 ) / 10;
 			last = [ a, b ];
-			editor.resizeColumns( col.getAttribute( 'data-mtbp-id' ), next.getAttribute( 'data-mtbp-id' ), a, b, true );
+			editor.resizeColumns( col.getAttribute( 'data-mtbb-id' ), next.getAttribute( 'data-mtbb-id' ), a, b, true );
 		};
 		var up = function () {
 			doc.removeEventListener( 'pointermove', move );
 			doc.removeEventListener( 'pointerup', up );
-			doc.documentElement.classList.remove( 'mtbp-resizing' );
+			doc.documentElement.classList.remove( 'mtbb-resizing' );
 			if ( last ) {
-				editor.resizeColumns( col.getAttribute( 'data-mtbp-id' ), next.getAttribute( 'data-mtbp-id' ), last[ 0 ], last[ 1 ], false );
+				editor.resizeColumns( col.getAttribute( 'data-mtbb-id' ), next.getAttribute( 'data-mtbb-id' ), last[ 0 ], last[ 1 ], false );
 			}
 		};
 		doc.addEventListener( 'pointermove', move );
@@ -630,15 +633,15 @@
 
 	var inlineEl = null;
 	function startInline( target ) {
-		var n = target.closest( '[data-mtbp-id]' );
+		var n = target.closest( '[data-mtbb-id]' );
 		if ( ! n ) {
 			return;
 		}
-		var id = n.getAttribute( 'data-mtbp-id' );
-		var mode = target.getAttribute( 'data-mtbp-inline' );
+		var id = n.getAttribute( 'data-mtbb-id' );
+		var mode = target.getAttribute( 'data-mtbb-inline' );
 		inlineEl = target;
 		target.setAttribute( 'contenteditable', 'true' );
-		target.classList.add( 'mtbp-inline-on' );
+		target.classList.add( 'mtbb-inline-on' );
 		target.focus();
 		var send = function () {
 			editor.inlineEdit( id, 'html' === mode ? target.innerHTML : target.innerText.replace( /\n$/, '' ) );
@@ -658,7 +661,7 @@
 		};
 		var onBlur = function () {
 			target.removeAttribute( 'contenteditable' );
-			target.classList.remove( 'mtbp-inline-on' );
+			target.classList.remove( 'mtbb-inline-on' );
 			target.removeEventListener( 'input', onInput );
 			target.removeEventListener( 'keydown', onKey );
 			target.removeEventListener( 'blur', onBlur );
@@ -675,7 +678,7 @@
 	/* ------------------------------------------------------------------ */
 
 	doc.addEventListener( 'click', function ( e ) {
-		if ( e.target.closest( '.mtbp-ov-bar' ) ) {
+		if ( e.target.closest( '.mtbb-ov-bar' ) ) {
 			return;
 		}
 		var a = e.target.closest( 'a, button, input[type=submit]' );
@@ -690,26 +693,26 @@
 			return;
 		}
 		e.preventDefault();
-		if ( e.target.closest( '.mtbp-add-section__btn' ) ) {
+		if ( e.target.closest( '.mtbb-add-section__btn' ) ) {
 			editor.openStructure( 'root', kids( root() ).length );
 			return;
 		}
-		var empty = e.target.closest( '.mtbp-drop-empty' );
+		var empty = e.target.closest( '.mtbb-drop-empty' );
 		if ( empty ) {
-			var col = empty.closest( '[data-mtbp-id]' );
-			editor.focusWidgets( col.getAttribute( 'data-mtbp-id' ) );
+			var col = empty.closest( '[data-mtbb-id]' );
+			editor.focusWidgets( col.getAttribute( 'data-mtbb-id' ) );
 			return;
 		}
-		var n = e.target.closest( '[data-mtbp-id]' );
+		var n = e.target.closest( '[data-mtbb-id]' );
 		if ( n ) {
-			editor.select( n.getAttribute( 'data-mtbp-id' ) );
+			editor.select( n.getAttribute( 'data-mtbb-id' ) );
 		} else {
 			editor.select( null );
 		}
 	}, true );
 
 	doc.addEventListener( 'dblclick', function ( e ) {
-		var target = e.target.closest( '[data-mtbp-inline]' );
+		var target = e.target.closest( '[data-mtbb-inline]' );
 		if ( target && canvas.contains( target ) && ! inlineEl ) {
 			e.preventDefault();
 			startInline( target );
@@ -721,11 +724,11 @@
 	}, true );
 
 	doc.addEventListener( 'mousemove', function ( e ) {
-		if ( doc.documentElement.classList.contains( 'mtbp-dragging' ) ) {
+		if ( doc.documentElement.classList.contains( 'mtbb-dragging' ) ) {
 			return;
 		}
-		var n = canvas.contains( e.target ) ? e.target.closest( '[data-mtbp-id]' ) : null;
-		var id = n ? n.getAttribute( 'data-mtbp-id' ) : null;
+		var n = canvas.contains( e.target ) ? e.target.closest( '[data-mtbb-id]' ) : null;
+		var id = n ? n.getAttribute( 'data-mtbb-id' ) : null;
 		if ( id !== hoverId ) {
 			hover( id );
 			if ( editor ) {
@@ -738,13 +741,13 @@
 	} );
 
 	doc.addEventListener( 'contextmenu', function ( e ) {
-		var n = canvas.contains( e.target ) ? e.target.closest( '[data-mtbp-id]' ) : null;
+		var n = canvas.contains( e.target ) ? e.target.closest( '[data-mtbb-id]' ) : null;
 		if ( ! n || ! editor ) {
 			return;
 		}
 		e.preventDefault();
-		editor.select( n.getAttribute( 'data-mtbp-id' ) );
-		editor.contextMenu( n.getAttribute( 'data-mtbp-id' ), e.clientX, e.clientY );
+		editor.select( n.getAttribute( 'data-mtbb-id' ) );
+		editor.contextMenu( n.getAttribute( 'data-mtbb-id' ), e.clientX, e.clientY );
 	} );
 
 	doc.addEventListener( 'keydown', function ( e ) {

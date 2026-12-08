@@ -74,24 +74,24 @@
 
 	// Schematic picture of a template.
 	function wireframe( tree ) {
-		var box = el( 'div', { 'class': 'mtbp-wire', 'aria-hidden': 'true' } );
+		var box = el( 'div', { 'class': 'mtbb-wire', 'aria-hidden': 'true' } );
 		var content = tree && tree.content ? tree.content : [];
 		if ( ! content.length ) {
-			box.appendChild( el( 'span', { 'class': 'mtbp-wire__empty', text: t( 'emptySection' ) } ) );
+			box.appendChild( el( 'span', { 'class': 'mtbb-wire__empty', text: t( 'emptySection' ) } ) );
 			return box;
 		}
 		content.slice( 0, 7 ).forEach( function ( sec ) {
-			var row = el( 'div', { 'class': 'mtbp-wire__row' } );
+			var row = el( 'div', { 'class': 'mtbb-wire__row' } );
 			var bg = sec.settings && sec.settings.bg && sec.settings.bg.color;
 			if ( bg && /^#[0-9a-f]{3,8}$/i.test( bg ) ) {
 				row.style.background = bg;
 			}
 			( sec.children || [] ).forEach( function ( col ) {
-				var c = el( 'div', { 'class': 'mtbp-wire__col' } );
+				var c = el( 'div', { 'class': 'mtbb-wire__col' } );
 				var w = col.settings && col.settings.width;
 				c.style.flex = w && /^[\d.]+%$/.test( w ) ? '0 0 ' + w : '1 1 0';
 				( col.children || [] ).slice( 0, 5 ).forEach( function ( wd ) {
-					c.appendChild( el( 'span', { 'class': 'mtbp-wire__w mtbp-wire__w--' + String( wd.widget || 'section' ).replace( /[^a-z0-9_]/g, '' ) } ) );
+					c.appendChild( el( 'span', { 'class': 'mtbb-wire__w mtbb-wire__w--' + String( wd.widget || 'section' ).replace( /[^a-z0-9_]/g, '' ) } ) );
 				} );
 				row.appendChild( c );
 			} );
@@ -101,45 +101,45 @@
 	}
 
 	function drawMine() {
-		var grid = $( '#mtbp-mine' );
+		var grid = $( '#mtbb-mine' );
 		grid.innerHTML = '';
 		var list = state.items.filter( function ( it ) {
 			return ! state.kind || it.kind === state.kind;
 		} );
-		$( '#mtbp-mine-empty' ).hidden = !! list.length;
+		$( '#mtbb-mine-empty' ).hidden = !! list.length;
 		list.forEach( function ( it ) {
-			var card = el( 'article', { 'class': 'mtbp-lib-card matam-card', 'data-id': it.id } );
-			var thumb = el( 'a', { 'class': 'mtbp-lib-card__thumb', href: it.edit, 'aria-label': t( 'edit' ) + ': ' + it.title } );
+			var card = el( 'article', { 'class': 'mtbb-lib-card matam-card', 'data-id': it.id } );
+			var thumb = el( 'a', { 'class': 'mtbb-lib-card__thumb', href: it.edit, 'aria-label': t( 'edit' ) + ': ' + it.title } );
 			thumb.appendChild( wireframe( it.tree ) );
 			card.appendChild( thumb );
-			var head = el( 'div', { 'class': 'mtbp-lib-card__head' } );
-			head.appendChild( el( 'h3', { 'class': 'mtbp-lib-card__title' }, [ el( 'a', { href: it.edit, text: it.title || '—' } ) ] ) );
-			head.appendChild( el( 'span', { 'class': 'mtbp-badge mtbp-badge--' + it.kind, text: L.kinds[ it.kind ] || it.kind } ) );
+			var head = el( 'div', { 'class': 'mtbb-lib-card__head' } );
+			head.appendChild( el( 'h3', { 'class': 'mtbb-lib-card__title' }, [ el( 'a', { href: it.edit, text: it.title || '—' } ) ] ) );
+			head.appendChild( el( 'span', { 'class': 'mtbb-badge mtbb-badge--' + it.kind, text: L.kinds[ it.kind ] || it.kind } ) );
 			card.appendChild( head );
-			var meta = el( 'p', { 'class': 'mtbp-lib-card__meta' } );
-			meta.appendChild( el( 'span', { 'class': 'mtbp-status mtbp-status--' + it.status, text: 'publish' === it.status ? t( 'published' ) : t( 'draft' ) } ) );
+			var meta = el( 'p', { 'class': 'mtbb-lib-card__meta' } );
+			meta.appendChild( el( 'span', { 'class': 'mtbb-status mtbb-status--' + it.status, text: 'publish' === it.status ? t( 'published' ) : t( 'draft' ) } ) );
 			if ( it.draft && it.draft > it.modified ) {
-				meta.appendChild( el( 'span', { 'class': 'mtbp-muted', text: ' · ' + t( 'unsavedDraft' ) } ) );
+				meta.appendChild( el( 'span', { 'class': 'mtbb-muted', text: ' · ' + t( 'unsavedDraft' ) } ) );
 			}
 			card.appendChild( meta );
 			var used = ( it.used || [] ).slice();
 			if ( it.posts ) {
 				used.push( t( 'postsUsing' ).replace( '%d', it.posts ) );
 			}
-			card.appendChild( el( 'p', { 'class': 'mtbp-lib-card__used' + ( used.length ? ' is-used' : '' ), text: used.length ? t( 'usedFor' ) + ' ' + used.join( ', ' ) : t( 'notUsed' ) } ) );
-			var acts = el( 'div', { 'class': 'mtbp-lib-card__acts' } );
+			card.appendChild( el( 'p', { 'class': 'mtbb-lib-card__used' + ( used.length ? ' is-used' : '' ), text: used.length ? t( 'usedFor' ) + ' ' + used.join( ', ' ) : t( 'notUsed' ) } ) );
+			var acts = el( 'div', { 'class': 'mtbb-lib-card__acts' } );
 			acts.appendChild( el( 'a', { 'class': 'button button-primary', href: it.edit, text: t( 'edit' ) } ) );
 			acts.appendChild( el( 'button', { type: 'button', 'class': 'button', 'data-act': 'assign', text: t( 'use' ) } ) );
 			acts.appendChild( el( 'button', { type: 'button', 'class': 'button-link', 'data-act': 'duplicate', text: t( 'duplicate' ) } ) );
 			acts.appendChild( el( 'button', { type: 'button', 'class': 'button-link', 'data-act': 'export', text: t( 'export' ) } ) );
-			acts.appendChild( el( 'button', { type: 'button', 'class': 'button-link mtbp-danger', 'data-act': 'delete', text: t( 'delete' ) } ) );
+			acts.appendChild( el( 'button', { type: 'button', 'class': 'button-link mtbb-danger', 'data-act': 'delete', text: t( 'delete' ) } ) );
 			card.appendChild( acts );
 			grid.appendChild( card );
 		} );
 	}
 
 	function drawStarters() {
-		var box = $( '#mtbp-starters' );
+		var box = $( '#mtbb-starters' );
 		box.innerHTML = '';
 		Object.keys( L.kinds ).forEach( function ( kind ) {
 			if ( state.kind && state.kind !== kind ) {
@@ -151,15 +151,15 @@
 			if ( ! list.length ) {
 				return;
 			}
-			box.appendChild( el( 'h2', { 'class': 'mtbp-lib-h', text: L.kinds[ kind ] } ) );
-			var grid = el( 'div', { 'class': 'mtbp-lib-grid' } );
+			box.appendChild( el( 'h2', { 'class': 'mtbb-lib-h', text: L.kinds[ kind ] } ) );
+			var grid = el( 'div', { 'class': 'mtbb-lib-grid' } );
 			list.forEach( function ( s ) {
-				var card = el( 'article', { 'class': 'mtbp-lib-card matam-card mtbp-lib-card--starter' } );
-				card.appendChild( el( 'div', { 'class': 'mtbp-lib-card__thumb' }, [ wireframe( s.tree ) ] ) );
-				card.appendChild( el( 'div', { 'class': 'mtbp-lib-card__head' }, [ el( 'h3', { 'class': 'mtbp-lib-card__title', text: s.title } ) ] ) );
-				card.appendChild( el( 'p', { 'class': 'mtbp-lib-card__meta mtbp-muted', text: s.desc } ) );
+				var card = el( 'article', { 'class': 'mtbb-lib-card matam-card mtbb-lib-card--starter' } );
+				card.appendChild( el( 'div', { 'class': 'mtbb-lib-card__thumb' }, [ wireframe( s.tree ) ] ) );
+				card.appendChild( el( 'div', { 'class': 'mtbb-lib-card__head' }, [ el( 'h3', { 'class': 'mtbb-lib-card__title', text: s.title } ) ] ) );
+				card.appendChild( el( 'p', { 'class': 'mtbb-lib-card__meta mtbb-muted', text: s.desc } ) );
 				var b = el( 'button', { type: 'button', 'class': 'button button-primary', 'data-starter': s.key, text: t( 'useThis' ) } );
-				card.appendChild( el( 'div', { 'class': 'mtbp-lib-card__acts' }, [ b ] ) );
+				card.appendChild( el( 'div', { 'class': 'mtbb-lib-card__acts' }, [ b ] ) );
 				grid.appendChild( card );
 			} );
 			box.appendChild( grid );
@@ -167,14 +167,14 @@
 	}
 
 	function draw() {
-		$$( '.mtbp-lib-panel' ).forEach( function ( p ) {
+		$$( '.mtbb-lib-panel' ).forEach( function ( p ) {
 			p.hidden = p.getAttribute( 'data-panel' ) !== state.tab;
 		} );
-		$$( '.mtbp-library .matam-tabs [data-tab]' ).forEach( function ( a ) {
+		$$( '.mtbb-library .matam-tabs [data-tab]' ).forEach( function ( a ) {
 			a.classList.toggle( 'is-active', a.getAttribute( 'data-tab' ) === state.tab );
 			a.setAttribute( 'aria-current', a.getAttribute( 'data-tab' ) === state.tab ? 'page' : 'false' );
 		} );
-		$$( '.mtbp-lib-filter [data-kind]' ).forEach( function ( b ) {
+		$$( '.mtbb-lib-filter [data-kind]' ).forEach( function ( b ) {
 			var on = b.getAttribute( 'data-kind' ) === state.kind;
 			b.classList.toggle( 'is-active', on );
 			b.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
@@ -192,8 +192,8 @@
 
 	/* New template. */
 	function fillStart() {
-		var kind = ( $( 'input[name="mtbp-new-kind"]:checked' ) || {} ).value || 'archive';
-		var sel = $( '#mtbp-new-start' );
+		var kind = ( $( 'input[name="mtbb-new-kind"]:checked' ) || {} ).value || 'archive';
+		var sel = $( '#mtbb-new-start' );
 		sel.innerHTML = '';
 		sel.appendChild( el( 'option', { value: '', text: '— ' + t( 'emptySection' ) + ' —' } ) );
 		L.starters.filter( function ( s ) {
@@ -205,15 +205,15 @@
 
 	function openNew() {
 		if ( state.kind ) {
-			var r = $( 'input[name="mtbp-new-kind"][value="' + state.kind + '"]' );
+			var r = $( 'input[name="mtbb-new-kind"][value="' + state.kind + '"]' );
 			if ( r ) {
 				r.checked = true;
 			}
 		}
 		fillStart();
-		modal( 'mtbp-new', true );
+		modal( 'mtbb-new', true );
 		setTimeout( function () {
-			$( '#mtbp-new-name' ).focus();
+			$( '#mtbb-new-name' ).focus();
 		}, 30 );
 	}
 
@@ -236,11 +236,11 @@
 
 	/* Use on my site. */
 	function openAssign( it ) {
-		var body = $( '#mtbp-assign-body' );
+		var body = $( '#mtbb-assign-body' );
 		body.innerHTML = '';
 		var add = function ( title, help, control, onUse ) {
-			var row = el( 'div', { 'class': 'mtbp-assign-row' } );
-			var txt = el( 'div', { 'class': 'mtbp-assign-row__txt' }, [ el( 'strong', { text: title } ), help ? el( 'p', { 'class': 'mtbp-muted', text: help } ) : null ] );
+			var row = el( 'div', { 'class': 'mtbb-assign-row' } );
+			var txt = el( 'div', { 'class': 'mtbb-assign-row__txt' }, [ el( 'strong', { text: title } ), help ? el( 'p', { 'class': 'mtbb-muted', text: help } ) : null ] );
 			row.appendChild( txt );
 			if ( control ) {
 				row.appendChild( control );
@@ -255,7 +255,7 @@
 				api( 'templates/' + it.id + '/assign', payload ).then( function ( res ) {
 					toast( t( 'done' ) );
 					replaceItem( res.template );
-					modal( 'mtbp-assign', false );
+					modal( 'mtbb-assign', false );
 				} ).catch( function ( e ) {
 					toast( e.message, true );
 				} ).then( function () {
@@ -269,7 +269,7 @@
 			add( L.i18n.asBlog || 'Blog and all archive pages', L.i18n.asBlogHelp || '', null, function () {
 				return { as: 'blog' };
 			} );
-			var cat = el( 'select', { 'class': 'mtbp-assign-select', 'aria-label': 'Category' } );
+			var cat = el( 'select', { 'class': 'mtbb-assign-select', 'aria-label': 'Category' } );
 			cat.appendChild( el( 'option', { value: '', text: '—' } ) );
 			( L.cats || [] ).forEach( function ( c ) {
 				cat.appendChild( el( 'option', { value: c[ 0 ], text: c[ 1 ] } ) );
@@ -299,22 +299,22 @@
 				return { as: 'card_default' };
 			} );
 		}
-		modal( 'mtbp-assign', true );
+		modal( 'mtbb-assign', true );
 	}
 
 	function postPicker() {
 		var chosen = {};
-		var box = el( 'div', { 'class': 'mtbp-picker' } );
-		var input = el( 'input', { type: 'search', 'class': 'mtbp-picker__q', placeholder: L.i18n.searchPosts || '…', 'aria-label': L.i18n.searchPosts || 'Search' } );
-		var results = el( 'ul', { 'class': 'mtbp-picker__res' } );
-		var chips = el( 'div', { 'class': 'mtbp-picker__chips' } );
+		var box = el( 'div', { 'class': 'mtbb-picker' } );
+		var input = el( 'input', { type: 'search', 'class': 'mtbb-picker__q', placeholder: L.i18n.searchPosts || '…', 'aria-label': L.i18n.searchPosts || 'Search' } );
+		var results = el( 'ul', { 'class': 'mtbb-picker__res' } );
+		var chips = el( 'div', { 'class': 'mtbb-picker__chips' } );
 		box.appendChild( chips );
 		box.appendChild( input );
 		box.appendChild( results );
 		var drawChips = function () {
 			chips.innerHTML = '';
 			Object.keys( chosen ).forEach( function ( id ) {
-				var c = el( 'button', { type: 'button', 'class': 'mtbp-chip', text: chosen[ id ] + ' ×' } );
+				var c = el( 'button', { type: 'button', 'class': 'mtbb-chip', text: chosen[ id ] + ' ×' } );
 				c.addEventListener( 'click', function () {
 					delete chosen[ id ];
 					drawChips();
@@ -382,21 +382,21 @@
 	}
 
 	document.addEventListener( 'click', function ( e ) {
-		var tab = e.target.closest( '.mtbp-library .matam-tabs [data-tab]' );
+		var tab = e.target.closest( '.mtbb-library .matam-tabs [data-tab]' );
 		if ( tab ) {
 			e.preventDefault();
 			state.tab = tab.getAttribute( 'data-tab' );
 			draw();
 			return;
 		}
-		var kindBtn = e.target.closest( '.mtbp-lib-filter [data-kind]' );
+		var kindBtn = e.target.closest( '.mtbb-lib-filter [data-kind]' );
 		if ( kindBtn ) {
 			state.kind = kindBtn.getAttribute( 'data-kind' );
 			draw();
 			return;
 		}
 		var act = e.target.closest( '[data-action]' );
-		if ( act && act.closest( '.mtbp-library' ) ) {
+		if ( act && act.closest( '.mtbb-library' ) ) {
 			var a = act.getAttribute( 'data-action' );
 			if ( 'new' === a ) {
 				openNew();
@@ -404,10 +404,10 @@
 				state.tab = 'starters';
 				draw();
 			} else if ( 'create' === a ) {
-				var kind = ( $( 'input[name="mtbp-new-kind"]:checked' ) || {} ).value || 'archive';
-				var data = { title: $( '#mtbp-new-name' ).value.trim(), kind: kind };
-				if ( $( '#mtbp-new-start' ).value ) {
-					data.starter = $( '#mtbp-new-start' ).value;
+				var kind = ( $( 'input[name="mtbb-new-kind"]:checked' ) || {} ).value || 'archive';
+				var data = { title: $( '#mtbb-new-name' ).value.trim(), kind: kind };
+				if ( $( '#mtbb-new-start' ).value ) {
+					data.starter = $( '#mtbb-new-start' ).value;
 				}
 				create( data, act );
 			}
@@ -469,11 +469,11 @@
 		}
 	} );
 
-	$$( 'input[name="mtbp-new-kind"]' ).forEach( function ( r ) {
+	$$( 'input[name="mtbb-new-kind"]' ).forEach( function ( r ) {
 		r.addEventListener( 'change', fillStart );
 	} );
 
-	var imp = $( '#mtbp-import' );
+	var imp = $( '#mtbb-import' );
 	if ( imp ) {
 		imp.addEventListener( 'change', function () {
 			var file = imp.files && imp.files[ 0 ];
