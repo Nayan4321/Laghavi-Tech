@@ -186,7 +186,7 @@ body.matam-layout{overflow-x:clip}
 .matam-article__content img{max-width:100%;height:auto;border-radius:var(--matam-img-radius)}
 .matam-article__content figure{margin-inline:0}
 .matam-article__content figcaption{font-size:var(--matam-meta-size);color:var(--matam-meta-color);text-align:center;margin-top:8px}
-.matam-article__content blockquote{margin-inline:0;padding:6px 0 6px 22px;border-left:3px solid var(--matam-accent);font-size:calc(var(--matam-text-size) + 2px);font-style:italic;color:var(--matam-title-color)}
+.matam-article__content blockquote{margin-inline:0;padding:6px 0 6px 22px;border:0;border-left:3px solid var(--matam-accent);border-radius:0;background:none;font-size:calc(var(--matam-text-size) + 2px);font-style:italic;color:var(--matam-title-color)}
 .matam-article__content ul,.matam-article__content ol{padding-left:1.4em}
 .matam-article__content li+li{margin-top:.35em}
 .matam-article__content pre{overflow:auto;padding:16px 18px;border-radius:10px;background:#0f172a;color:#e2e8f0;font-size:14px;line-height:1.6}

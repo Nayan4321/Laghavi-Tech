@@ -495,6 +495,8 @@ class Matam_Activity_Tracker {
 				'expiry_set'  => __( 'Expiry changed', 'matam-blog-manager' ),
 				'expired'     => __( 'Expired', 'matam-blog-manager' ),
 				'bulk'        => __( 'Bulk action', 'matam-blog-manager' ),
+				'post_type_saved' => __( 'Post type saved', 'matam-blog-manager' ),
+				'taxonomy_saved'  => __( 'Taxonomy saved', 'matam-blog-manager' ),
 			)
 		);
 	}
@@ -890,7 +892,7 @@ class Matam_Activity_Tracker {
 					<?php endif; ?>
 				</span>
 			</td>
-			<td data-label="<?php esc_attr_e( 'What', 'matam-blog-manager' ); ?>"><span class="matam-badge <?php echo esc_attr( self::badge( $row->action ) ); ?>"><?php echo esc_html( isset( $actions[ $row->action ] ) ? $actions[ $row->action ] : $row->action ); ?></span></td>
+			<td data-label="<?php esc_attr_e( 'What', 'matam-blog-manager' ); ?>"><span class="matam-badge <?php echo esc_attr( self::badge( $row->action ) ); ?>"><?php echo esc_html( isset( $actions[ $row->action ] ) ? $actions[ $row->action ] : ucfirst( str_replace( '_', ' ', $row->action ) ) ); ?></span></td>
 			<td data-label="<?php esc_attr_e( 'Article', 'matam-blog-manager' ); ?>">
 				<?php if ( $post ) : ?>
 					<a href="<?php echo esc_url( add_query_arg( 'post', $post->ID, admin_url( 'admin.php?page=matam-activity' ) ) ); ?>"><strong><?php echo esc_html( '' !== $post->post_title ? $post->post_title : __( '(no title)', 'matam-blog-manager' ) ); ?></strong></a>

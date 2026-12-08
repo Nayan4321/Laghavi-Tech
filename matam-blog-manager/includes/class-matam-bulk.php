@@ -77,9 +77,6 @@ class Matam_Bulk {
 		if ( '' === $action || ! $ids ) {
 			return new WP_Error( 'matam_bulk', __( 'Nothing to do.', 'matam-blog-manager' ), array( 'status' => 400 ) );
 		}
-		if ( function_exists( 'set_time_limit' ) ) {
-			@set_time_limit( 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts disable it.
-		}
 		Matam_Activity_Tracker::$via = 'schedule' === $action ? 'schedule' : ( 'duplicate' === $action ? 'duplicate' : 'bulk' );
 		wp_defer_term_counting( true );
 		$out = array(

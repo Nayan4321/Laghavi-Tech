@@ -87,7 +87,7 @@
 .matam-mgr__term{display:inline-block;border:0;background:#f2f4f7;color:#344054;border-radius:6px;padding:1px 7px;margin:1px 3px 1px 0;font-size:12px;cursor:pointer;line-height:1.6}
 .matam-mgr__term:hover{background:#eef2ff;color:var(--m-brand)}
 .matam-mgr__author{background:none;padding:0;font-size:13px;white-space:nowrap}
-.matam-mgr__col-date,.matam-mgr__col-status{white-space:nowrap}
+@media (min-width:783px){.matam-mgr__col-date,.matam-mgr__col-status{white-space:nowrap}}
 .matam-mgr__datelabel{display:block;font-size:11px;color:var(--m-muted)}
 .matam-status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:500}
 .matam-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 8px}
@@ -113,7 +113,8 @@
 .matam-mgr__bulkacts{display:flex;gap:6px;flex-wrap:wrap}
 .matam-mgr__bulkacts .button{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff;border-radius:9px;min-height:32px}
 .matam-mgr__bulkacts .button:hover,.matam-mgr__bulkacts .button:focus{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff}
-.matam-mgr__bulkacts .dashicons{font-size:16px;width:16px;height:16px}
+.matam-mgr__bulkacts .dashicons{font-size:16px;width:16px;height:16px;line-height:16px}
+@media (min-width:783px){.matam-mgr__bulkbar{flex-wrap:nowrap;white-space:nowrap}.matam-mgr__bulkacts{flex-wrap:nowrap}}
 .matam-mgr__clearsel.button-link{color:#c7d2fe}
 .matam-mgr__clearsel.button-link:hover{color:#fff}
 
@@ -235,8 +236,12 @@
 	.matam-qe__grid,.matam-qe__two{grid-template-columns:1fr}
 	.matam-mgr__foot{justify-content:center}
 	.matam-mgr__pages{margin-left:0}
-	.matam-mgr__bulkbar{bottom:10px;left:50%;padding:8px 10px;gap:6px;width:calc(100vw - 20px)}
-	.matam-mgr__bulkbar strong{width:100%;text-align:center}
+	.matam-mgr{padding-bottom:110px}
+	.matam-mgr__table tr[hidden]{display:none}
+	.matam-mgr__bulkbar{bottom:10px;left:50%;padding:8px 10px;gap:4px 10px;width:calc(100vw - 20px);flex-wrap:wrap;justify-content:space-between}
+	.matam-mgr__bulkacts{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+	.matam-mgr__bulkacts .button{flex:0 0 auto}
+	.matam-mgr__bulkacts .matam-mgr__pop-wrap{position:static}
 	.matam-be__row{grid-template-columns:1fr;gap:6px}
 	.matam-be__row select{max-width:none}
 	.matam-sch{grid-template-columns:1fr}

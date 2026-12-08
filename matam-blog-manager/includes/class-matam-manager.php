@@ -269,6 +269,9 @@ class Matam_Manager {
 		$list = (array) apply_filters( 'matam_manager_bulk_actions', $list );
 		$out  = array();
 		foreach ( $list as $k => $a ) {
+			if ( is_string( $a ) ) {
+				$a = array( 'label' => $a );
+			}
 			$out[] = array(
 				'key'     => sanitize_key( $k ),
 				'label'   => isset( $a['label'] ) ? (string) $a['label'] : $k,

@@ -685,18 +685,19 @@ class Matam_Render {
 		};
 		$label = esc_attr__( 'More articles', 'matam-blog-manager' );
 		if ( 'numbers' === $type ) {
-			$links = paginate_links(
-				array(
-					'base'      => $main ? str_replace( 999999999, '%#%', esc_url( get_pagenum_link( 999999999 ) ) ) : esc_url( add_query_arg( $var, '%#%' ) ),
-					'format'    => '',
-					'current'   => $paged,
-					'total'     => $max,
-					'mid_size'  => 1,
-					'prev_text' => '<span aria-hidden="true">&larr;</span><span class="matam-sr">' . esc_html__( 'Previous page', 'matam-blog-manager' ) . '</span>',
-					'next_text' => '<span class="matam-sr">' . esc_html__( 'Next page', 'matam-blog-manager' ) . '</span><span aria-hidden="true">&rarr;</span>',
-					'type'      => 'plain',
-				)
+			$pl = array(
+				'current'   => $paged,
+				'total'     => $max,
+				'mid_size'  => 1,
+				'prev_text' => '<span aria-hidden="true">&larr;</span><span class="matam-sr">' . esc_html__( 'Previous page', 'matam-blog-manager' ) . '</span>',
+				'next_text' => '<span class="matam-sr">' . esc_html__( 'Next page', 'matam-blog-manager' ) . '</span><span aria-hidden="true">&rarr;</span>',
+				'type'      => 'plain',
 			);
+			if ( ! $main ) {
+				$pl['base']   = add_query_arg( $var, '%#%' );
+				$pl['format'] = '';
+			}
+			$links = paginate_links( $pl );
 			return $links ? '<nav class="matam-pages" aria-label="' . $label . '">' . $links . '</nav>' : '';
 		}
 		if ( 'prev_next' === $type ) {

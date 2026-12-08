@@ -212,8 +212,11 @@ class Matam_Layout_Admin {
 			return $out;
 		}
 		$blog = (int) get_option( 'page_for_posts' );
-		$home = 'page' === get_option( 'show_on_front' ) && $blog ? get_permalink( $blog ) : home_url( '/' );
-		$out[ $home ] = __( 'Blog page', 'matam-blog-manager' );
+		if ( 'page' !== get_option( 'show_on_front' ) ) {
+			$out[ home_url( '/' ) ] = __( 'Blog page', 'matam-blog-manager' );
+		} elseif ( $blog ) {
+			$out[ (string) get_permalink( $blog ) ] = __( 'Blog page', 'matam-blog-manager' );
+		}
 		foreach ( get_categories(
 			array(
 				'orderby' => 'count',
