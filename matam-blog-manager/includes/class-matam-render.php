@@ -735,6 +735,13 @@ class Matam_Render {
 	 */
 	private static function state( $q, $layout, $design, $args ) {
 		$query = is_array( $args['query'] ) ? $args['query'] : (array) $q->query;
+		/**
+		 * Query args saved for "load more" / infinite scroll.
+		 *
+		 * @param array    $query Query args.
+		 * @param WP_Query $q     Source query.
+		 */
+		$query = (array) apply_filters( 'matam_state_query', $query, $q );
 		unset( $query['paged'], $query['page'] );
 		if ( ! isset( $query['posts_per_page'] ) ) {
 			$query['posts_per_page'] = (int) $q->get( 'posts_per_page' );

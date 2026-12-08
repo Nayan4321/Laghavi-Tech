@@ -254,5 +254,5 @@
 	} else {
 		init();
 	}
-	window.matamLayouts = { masonry: masonry };
+	window.matamLayouts = { masonry: masonry, more: setupMore };
 }() );

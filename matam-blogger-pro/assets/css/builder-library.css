@@ -1,0 +1,60 @@
+/* Matam Blogger Pro – layout builder templates library. */
+
+.mtbp-library .mtbp-lib-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
+.mtbp-library .mtbp-lib-filter .button.is-active { border-color: #4f46e5; background: #eef2ff; color: #4f46e5; }
+.mtbp-lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.mtbp-lib-h { margin: 28px 0 12px; font-size: 16px; }
+.mtbp-lib-h:first-child { margin-top: 8px; }
+.mtbp-lib-card { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 12px; }
+.mtbp-lib-card__thumb { display: block; border-radius: 8px; text-decoration: none; transition: box-shadow .15s; }
+a.mtbp-lib-card__thumb:hover { box-shadow: 0 0 0 2px #4f46e5; }
+.mtbp-lib-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.mtbp-lib-card__title { margin: 0; font-size: 14px; line-height: 1.35; }
+.mtbp-lib-card__title a { color: inherit; text-decoration: none; }
+.mtbp-lib-card__title a:hover { color: #4f46e5; }
+.mtbp-lib-card__meta, .mtbp-lib-card__used { margin: 0; color: #64748b; font-size: 12px; }
+.mtbp-lib-card__used.is-used { color: #047857; font-weight: 600; }
+.mtbp-lib-card__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: auto; padding-top: 6px; }
+.mtbp-lib-card__acts .button-link { font-size: 12px; text-decoration: none; }
+.mtbp-danger, .mtbp-lib-card__acts .mtbp-danger { color: #b91c1c; }
+.mtbp-badge { flex: none; padding: 2px 8px; border-radius: 999px; background: #eef2ff; color: #4f46e5; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.mtbp-badge--single { background: #ecfdf5; color: #047857; }
+.mtbp-badge--card { background: #fff7ed; color: #c2410c; }
+.mtbp-status--publish { color: #047857; font-weight: 600; }
+.mtbp-status--draft { color: #b45309; font-weight: 600; }
+.mtbp-muted { color: #64748b; }
+.mtbp-lib-empty { margin-top: 12px; }
+.mtbp-import-btn { position: relative; cursor: pointer; }
+.mtbp-kind-pick label { display: flex; flex-direction: column; gap: 2px; }
+.mtbp-kind-pick small { color: #64748b; }
+
+/* "Use on my site". */
+.mtbp-assign-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 0; border-bottom: 1px solid #e2e8f0; }
+.mtbp-assign-row:last-child { border-bottom: 0; }
+.mtbp-assign-row__txt { flex: 1 1 240px; }
+.mtbp-assign-row__txt p { margin: 2px 0 0; font-size: 12px; }
+.mtbp-assign-row > .mtbp-picker, .mtbp-assign-row > .mtbp-assign-select { flex: 1 1 100%; order: 3; }
+.mtbp-picker { display: flex; flex-direction: column; gap: 6px; }
+.mtbp-picker__q { width: 100%; }
+.mtbp-picker__chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.mtbp-picker__chips .mtbp-chip { padding: 2px 8px; border: 0; border-radius: 999px; background: #eef2ff; color: #4f46e5; font-size: 12px; cursor: pointer; }
+.mtbp-picker__res { max-height: 180px; margin: 0; padding: 4px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 6px; list-style: none; }
+.mtbp-picker__res:empty { display: none; }
+.mtbp-picker__res li { margin: 0; }
+.mtbp-picker__res button { width: 100%; padding: 6px 8px; border: 0; border-radius: 4px; background: none; text-align: left; cursor: pointer; }
+.mtbp-picker__res button:hover { background: #f1f5f9; }
+
+/* Wireframe thumbnails. */
+.mtbp-wire { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 6px; background: #f8fafc; aspect-ratio: 4 / 3; overflow: hidden; }
+.mtbp-wire__row { display: flex; gap: 4px; min-height: 18px; padding: 3px; border-radius: 3px; background: #fff; box-shadow: inset 0 0 0 1px #e2e8f0; }
+.mtbp-wire__col { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 2px; }
+.mtbp-wire__w { display: block; height: 5px; border-radius: 2px; background: #cbd5e1; }
+.mtbp-wire__w--heading, .mtbp-wire__w--post_title, .mtbp-wire__w--archive_title { height: 7px; width: 70%; background: #64748b; }
+.mtbp-wire__w--posts, .mtbp-wire__w--featured_posts, .mtbp-wire__w--related { height: 34px; background: repeating-linear-gradient(90deg, #c7d2fe 0 30%, transparent 30% 35%); }
+.mtbp-wire__w--featured_image, .mtbp-wire__w--image, .mtbp-wire__w--card_image { height: 24px; background: #c7d2fe; }
+.mtbp-wire__w--archive_header { height: 28px; background: #1e293b; }
+.mtbp-wire__w--post_content { height: 30px; background: repeating-linear-gradient(180deg, #cbd5e1 0 3px, transparent 3px 6px); }
+.mtbp-wire__w--button { width: 35%; height: 8px; background: #6366f1; }
+.mtbp-wire__w--spacer { background: transparent; }
+.mtbp-wire__w--divider { height: 1px; }
+.mtbp-wire__empty { margin: auto; color: #64748b; font-size: 12px; }

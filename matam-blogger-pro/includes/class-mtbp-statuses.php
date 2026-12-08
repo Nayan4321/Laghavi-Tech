@@ -33,7 +33,7 @@ class MTBP_Statuses {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ), 6 );
 		add_filter( 'matam_post_statuses', array( __CLASS__, 'matam_statuses' ) );
-		add_filter( 'display_post_states', array( __CLASS__, 'post_states' ), 10, 2 );
+		add_filter( 'display_post_states', array( __CLASS__, 'post_states' ), 20, 2 );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 		add_action( 'admin_footer-post.php', array( __CLASS__, 'classic_editor' ) );
 		add_action( 'admin_footer-post-new.php', array( __CLASS__, 'classic_editor' ) );
@@ -281,7 +281,9 @@ class MTBP_Statuses {
 	 * @return array
 	 */
 	public static function post_states( $states, $post ) {
-		if ( self::is_custom( $post->post_status ) ) {
+		// The free plugin already shows its own and our statuses (key "matam_{status}").
+		$filter = isset( $_GET['post_status'] ) ? sanitize_key( wp_unslash( $_GET['post_status'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only reads which list is shown.
+		if ( self::is_custom( $post->post_status ) && $filter !== $post->post_status && ! isset( $states[ 'matam_' . $post->post_status ] ) ) {
 			$states['mtbp_status'] = self::label( $post->post_status );
 		}
 		return $states;
