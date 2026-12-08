@@ -1,0 +1,151 @@
+{
+    "title": "List with sidebar",
+    "kind": "archive",
+    "layout": "list",
+    "desc": "Articles in a list on the left, search and popular articles in a sticky sidebar.",
+    "order": 2,
+    "tree": {
+        "version": 1,
+        "settings": {},
+        "content": [
+            {
+                "id": "ss36512",
+                "type": "section",
+                "settings": {
+                    "_padding": {
+                        "t": "48",
+                        "r": "0",
+                        "b": "8",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    },
+                    "_padding_mobile": {
+                        "t": "28",
+                        "r": "0",
+                        "b": "28",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "ss2d3d9",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "ss0c9f0",
+                                "type": "widget",
+                                "widget": "archive_title",
+                                "settings": {
+                                    "tag": "h1",
+                                    "align": "left",
+                                    "typo": {
+                                        "size": "40px",
+                                        "weight": "800",
+                                        "lh": "1.15"
+                                    },
+                                    "typo_mobile": {
+                                        "size": "30px"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "ss145c4",
+                                "type": "widget",
+                                "widget": "archive_description",
+                                "settings": {
+                                    "align": "left",
+                                    "color": "#4b5563"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "ssa6f49",
+                "type": "section",
+                "settings": {
+                    "gap": "40px",
+                    "stack": "tablet",
+                    "_padding": {
+                        "t": "24",
+                        "r": "0",
+                        "b": "56",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "ss5c51c",
+                        "type": "column",
+                        "settings": {
+                            "width": "66.667%"
+                        },
+                        "children": [
+                            {
+                                "id": "ss4c20a",
+                                "type": "widget",
+                                "widget": "posts",
+                                "settings": {
+                                    "layout": "list",
+                                    "count": 10,
+                                    "pagination": "numbers"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "ss970ef",
+                        "type": "column",
+                        "settings": {
+                            "width": "33.333%",
+                            "sticky": true
+                        },
+                        "children": [
+                            {
+                                "id": "ss6aab3",
+                                "type": "widget",
+                                "widget": "search_form",
+                                "settings": {}
+                            },
+                            {
+                                "id": "ss79bf3",
+                                "type": "widget",
+                                "widget": "heading",
+                                "settings": {
+                                    "text": "Popular",
+                                    "tag": "h3",
+                                    "typo": {
+                                        "size": "18px",
+                                        "weight": "700"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "ss8c74d",
+                                "type": "widget",
+                                "widget": "featured_posts",
+                                "settings": {
+                                    "layout": "compact",
+                                    "source": "latest",
+                                    "orderby": "comment_count",
+                                    "count": 4,
+                                    "d_elements": [
+                                        "title",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

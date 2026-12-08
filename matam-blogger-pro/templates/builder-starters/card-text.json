@@ -1,0 +1,70 @@
+{
+    "title": "Text only",
+    "kind": "card",
+    "layout": "",
+    "desc": "Number, title and date on a light background. No picture.",
+    "order": 3,
+    "tree": {
+        "version": 1,
+        "settings": {
+            "bg": {
+                "type": "classic",
+                "color": "global:light"
+            },
+            "radius": {
+                "t": "10",
+                "r": "10",
+                "b": "10",
+                "l": "10",
+                "u": "px",
+                "linked": false
+            },
+            "hover": "shadow"
+        },
+        "content": [
+            {
+                "id": "s11cb396",
+                "type": "section",
+                "settings": {
+                    "_padding": {
+                        "t": "20",
+                        "r": "22",
+                        "b": "20",
+                        "l": "22",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "s11b3ad7",
+                        "type": "column",
+                        "settings": {
+                            "widget_gap": "6px"
+                        },
+                        "children": [
+                            {
+                                "id": "s1184000",
+                                "type": "widget",
+                                "widget": "card_number",
+                                "settings": {}
+                            },
+                            {
+                                "id": "s1193dd4",
+                                "type": "widget",
+                                "widget": "card_title",
+                                "settings": {}
+                            },
+                            {
+                                "id": "s11a5823",
+                                "type": "widget",
+                                "widget": "card_meta",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

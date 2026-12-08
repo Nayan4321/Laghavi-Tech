@@ -1,0 +1,230 @@
+{
+    "title": "Wide picture",
+    "kind": "single",
+    "layout": "wide-image",
+    "desc": "Title on top, then the picture wider than the text.",
+    "order": 2,
+    "tree": {
+        "version": 1,
+        "settings": {},
+        "content": [
+            {
+                "id": "suqf093",
+                "type": "section",
+                "settings": {
+                    "content_width": "760px",
+                    "_padding": {
+                        "t": "48",
+                        "r": "0",
+                        "b": "24",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "sup65b9",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "sumec89",
+                                "type": "widget",
+                                "widget": "post_terms",
+                                "settings": {
+                                    "align": "center"
+                                }
+                            },
+                            {
+                                "id": "sun6974",
+                                "type": "widget",
+                                "widget": "post_title",
+                                "settings": {
+                                    "tag": "h1",
+                                    "align": "center",
+                                    "typo": {
+                                        "size": "46px",
+                                        "weight": "800",
+                                        "lh": "1.15"
+                                    },
+                                    "typo_mobile": {
+                                        "size": "30px"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "suoc9e1",
+                                "type": "widget",
+                                "widget": "post_meta",
+                                "settings": {
+                                    "align": "center",
+                                    "items": [
+                                        "author_photo",
+                                        "author",
+                                        "date",
+                                        "reading_time"
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "sut2723",
+                "type": "section",
+                "settings": {
+                    "content_width": "1100px"
+                },
+                "children": [
+                    {
+                        "id": "susa3c6",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "sura97d",
+                                "type": "widget",
+                                "widget": "featured_image",
+                                "settings": {
+                                    "height": "520px",
+                                    "height_mobile": "260px",
+                                    "img_radius": {
+                                        "t": "16",
+                                        "r": "16",
+                                        "b": "16",
+                                        "l": "16",
+                                        "u": "px",
+                                        "linked": false
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "suz2b44",
+                "type": "section",
+                "settings": {
+                    "content_width": "760px",
+                    "_padding": {
+                        "t": "40",
+                        "r": "0",
+                        "b": "40",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "suy5fd0",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "suu5f93",
+                                "type": "widget",
+                                "widget": "post_content",
+                                "settings": {}
+                            },
+                            {
+                                "id": "suv698d",
+                                "type": "widget",
+                                "widget": "share",
+                                "settings": {}
+                            },
+                            {
+                                "id": "suw7f6f",
+                                "type": "widget",
+                                "widget": "author_box",
+                                "settings": {
+                                    "box_bg": "global:light",
+                                    "box_radius": "12px"
+                                }
+                            },
+                            {
+                                "id": "sux7327",
+                                "type": "widget",
+                                "widget": "prev_next",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "sv25ef0",
+                "type": "section",
+                "settings": {
+                    "bg": {
+                        "type": "classic",
+                        "color": "global:light"
+                    },
+                    "layout": "full",
+                    "_padding": {
+                        "t": "56",
+                        "r": "0",
+                        "b": "56",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "sv1eb16",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "sv0c451",
+                                "type": "widget",
+                                "widget": "related",
+                                "settings": {
+                                    "heading": "Keep reading",
+                                    "count": 3,
+                                    "d_columns": 3,
+                                    "d_columns_tablet": 2,
+                                    "d_columns_mobile": 1
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "sv54c56",
+                "type": "section",
+                "settings": {
+                    "content_width": "760px",
+                    "_padding": {
+                        "t": "40",
+                        "r": "0",
+                        "b": "40",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "sv4da4f",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "sv307e1",
+                                "type": "widget",
+                                "widget": "comments",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

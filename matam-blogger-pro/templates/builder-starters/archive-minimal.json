@@ -1,0 +1,84 @@
+{
+    "title": "Minimal",
+    "kind": "archive",
+    "layout": "minimal",
+    "desc": "Just titles and dates on a calm, narrow page.",
+    "order": 9,
+    "tree": {
+        "version": 1,
+        "settings": {},
+        "content": [
+            {
+                "id": "stj03af",
+                "type": "section",
+                "settings": {
+                    "_padding": {
+                        "t": "72",
+                        "r": "0",
+                        "b": "72",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    },
+                    "_padding_mobile": {
+                        "t": "28",
+                        "r": "0",
+                        "b": "28",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    },
+                    "content_width": "720px"
+                },
+                "children": [
+                    {
+                        "id": "sti44f6",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "ste66f0",
+                                "type": "widget",
+                                "widget": "archive_title",
+                                "settings": {
+                                    "tag": "h1",
+                                    "align": "left",
+                                    "typo": {
+                                        "size": "32px",
+                                        "weight": "600"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "stf093f",
+                                "type": "widget",
+                                "widget": "archive_description",
+                                "settings": {
+                                    "color": "#6b7280"
+                                }
+                            },
+                            {
+                                "id": "stg072b",
+                                "type": "widget",
+                                "widget": "spacer",
+                                "settings": {
+                                    "height": "16px"
+                                }
+                            },
+                            {
+                                "id": "sth7f39",
+                                "type": "widget",
+                                "widget": "posts",
+                                "settings": {
+                                    "layout": "minimal",
+                                    "count": 15,
+                                    "pagination": "prev_next"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

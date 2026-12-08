@@ -1,0 +1,119 @@
+{
+    "title": "Classic grid",
+    "kind": "archive",
+    "layout": "grid",
+    "desc": "A soft header with the page title, then articles in a three column grid.",
+    "order": 1,
+    "tree": {
+        "version": 1,
+        "settings": {},
+        "content": [
+            {
+                "id": "srwa87f",
+                "type": "section",
+                "settings": {
+                    "layout": "full",
+                    "bg": {
+                        "type": "classic",
+                        "color": "global:light"
+                    },
+                    "_padding": {
+                        "t": "64",
+                        "r": "0",
+                        "b": "64",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    },
+                    "_padding_mobile": {
+                        "t": "40",
+                        "r": "0",
+                        "b": "40",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "srveccb",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "srtc4ca",
+                                "type": "widget",
+                                "widget": "archive_title",
+                                "settings": {
+                                    "tag": "h1",
+                                    "align": "center",
+                                    "typo": {
+                                        "size": "44px",
+                                        "weight": "800",
+                                        "lh": "1.15"
+                                    },
+                                    "typo_mobile": {
+                                        "size": "30px"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "sruc81e",
+                                "type": "widget",
+                                "widget": "archive_description",
+                                "settings": {
+                                    "align": "center",
+                                    "color": "#4b5563"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "srz8f14",
+                "type": "section",
+                "settings": {
+                    "_padding": {
+                        "t": "48",
+                        "r": "0",
+                        "b": "48",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    },
+                    "_padding_mobile": {
+                        "t": "28",
+                        "r": "0",
+                        "b": "28",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "sry1679",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "srxe4da",
+                                "type": "widget",
+                                "widget": "posts",
+                                "settings": {
+                                    "layout": "grid",
+                                    "count": 9,
+                                    "pagination": "numbers",
+                                    "d_columns": 3,
+                                    "d_columns_tablet": 2,
+                                    "d_columns_mobile": 1
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

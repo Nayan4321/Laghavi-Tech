@@ -1,0 +1,79 @@
+{
+    "title": "Compact with filters",
+    "kind": "archive",
+    "layout": "compact",
+    "desc": "Category chips that filter without reloading, and a dense list of articles.",
+    "order": 12,
+    "tree": {
+        "version": 1,
+        "settings": {},
+        "content": [
+            {
+                "id": "su3fe9f",
+                "type": "section",
+                "settings": {
+                    "_padding": {
+                        "t": "48",
+                        "r": "0",
+                        "b": "48",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    },
+                    "_padding_mobile": {
+                        "t": "28",
+                        "r": "0",
+                        "b": "28",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "su29778",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "stzd1fe",
+                                "type": "widget",
+                                "widget": "archive_title",
+                                "settings": {
+                                    "tag": "h1",
+                                    "typo": {
+                                        "size": "34px",
+                                        "weight": "800"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "su0f033",
+                                "type": "widget",
+                                "widget": "filter_bar",
+                                "settings": {
+                                    "filters": [
+                                        "category",
+                                        "search"
+                                    ],
+                                    "style": "chips",
+                                    "live": true
+                                }
+                            },
+                            {
+                                "id": "su143ec",
+                                "type": "widget",
+                                "widget": "posts",
+                                "settings": {
+                                    "layout": "compact",
+                                    "count": 20,
+                                    "pagination": "numbers"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

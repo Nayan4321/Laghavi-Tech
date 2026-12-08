@@ -1,0 +1,227 @@
+{
+    "title": "Magazine header",
+    "kind": "single",
+    "layout": "magazine-header",
+    "desc": "A big headline and summary beside the picture, like a magazine opener.",
+    "order": 13,
+    "tree": {
+        "version": 1,
+        "settings": {},
+        "content": [
+            {
+                "id": "s10534ed",
+                "type": "section",
+                "settings": {
+                    "gap": "48px",
+                    "valign": "center",
+                    "stack": "tablet",
+                    "_padding": {
+                        "t": "48",
+                        "r": "0",
+                        "b": "48",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "s10226e3",
+                        "type": "column",
+                        "settings": {
+                            "width": "55%",
+                            "valign": "center"
+                        },
+                        "children": [
+                            {
+                                "id": "szy6883",
+                                "type": "widget",
+                                "widget": "post_terms",
+                                "settings": {
+                                    "style": "colored"
+                                }
+                            },
+                            {
+                                "id": "szz4918",
+                                "type": "widget",
+                                "widget": "post_title",
+                                "settings": {
+                                    "tag": "h1",
+                                    "typo": {
+                                        "size": "56px",
+                                        "weight": "900",
+                                        "lh": "1.02"
+                                    },
+                                    "typo_tablet": {
+                                        "size": "42px"
+                                    },
+                                    "typo_mobile": {
+                                        "size": "32px"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "s100d296",
+                                "type": "widget",
+                                "widget": "post_excerpt",
+                                "settings": {
+                                    "typo": {
+                                        "size": "20px"
+                                    },
+                                    "color": "#4b5563"
+                                }
+                            },
+                            {
+                                "id": "s1019fd8",
+                                "type": "widget",
+                                "widget": "post_meta",
+                                "settings": {}
+                            }
+                        ]
+                    },
+                    {
+                        "id": "s10494f6",
+                        "type": "column",
+                        "settings": {
+                            "width": "45%"
+                        },
+                        "children": [
+                            {
+                                "id": "s103ef0d",
+                                "type": "widget",
+                                "widget": "featured_image",
+                                "settings": {
+                                    "ratio": "4/5",
+                                    "ratio_mobile": "16/9"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s10b8e98",
+                "type": "section",
+                "settings": {
+                    "content_width": "760px",
+                    "_padding": {
+                        "t": "24",
+                        "r": "0",
+                        "b": "48",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "s10ab2eb",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "s106577b",
+                                "type": "widget",
+                                "widget": "post_content",
+                                "settings": {
+                                    "drop_cap": true
+                                }
+                            },
+                            {
+                                "id": "s10711b9",
+                                "type": "widget",
+                                "widget": "share",
+                                "settings": {}
+                            },
+                            {
+                                "id": "s10837bc",
+                                "type": "widget",
+                                "widget": "author_box",
+                                "settings": {
+                                    "box_bg": "global:light",
+                                    "box_radius": "12px"
+                                }
+                            },
+                            {
+                                "id": "s109496e",
+                                "type": "widget",
+                                "widget": "prev_next",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s10e06eb",
+                "type": "section",
+                "settings": {
+                    "bg": {
+                        "type": "classic",
+                        "color": "global:light"
+                    },
+                    "layout": "full",
+                    "_padding": {
+                        "t": "56",
+                        "r": "0",
+                        "b": "56",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "s10dedde",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "s10ca8c8",
+                                "type": "widget",
+                                "widget": "related",
+                                "settings": {
+                                    "heading": "Keep reading",
+                                    "count": 3,
+                                    "d_columns": 3,
+                                    "d_columns_tablet": 2,
+                                    "d_columns_mobile": 1
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s10h158f",
+                "type": "section",
+                "settings": {
+                    "content_width": "760px",
+                    "_padding": {
+                        "t": "40",
+                        "r": "0",
+                        "b": "40",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "s10g950a",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "s10f9dfc",
+                                "type": "widget",
+                                "widget": "comments",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

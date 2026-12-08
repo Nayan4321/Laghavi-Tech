@@ -1,0 +1,107 @@
+{
+    "title": "Classic card",
+    "kind": "card",
+    "layout": "",
+    "desc": "Picture on top, category, title, meta and a short summary.",
+    "order": 1,
+    "tree": {
+        "version": 1,
+        "settings": {
+            "bg": {
+                "type": "classic",
+                "color": "#ffffff"
+            },
+            "radius": {
+                "t": "12",
+                "r": "12",
+                "b": "12",
+                "l": "12",
+                "u": "px",
+                "linked": false
+            },
+            "shadow": {
+                "on": true,
+                "x": 0,
+                "y": 8,
+                "blur": 24,
+                "spread": -12,
+                "color": "rgba(15,23,42,0.18)"
+            },
+            "hover": "lift"
+        },
+        "content": [
+            {
+                "id": "s10ua666",
+                "type": "section",
+                "settings": {
+                    "layout": "full",
+                    "full_content": true
+                },
+                "children": [
+                    {
+                        "id": "s10t89f0",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "s10sf2fc",
+                                "type": "widget",
+                                "widget": "card_image",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s110c042",
+                "type": "section",
+                "settings": {
+                    "_padding": {
+                        "t": "18",
+                        "r": "20",
+                        "b": "22",
+                        "l": "20",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "s10z6da3",
+                        "type": "column",
+                        "settings": {
+                            "widget_gap": "10px"
+                        },
+                        "children": [
+                            {
+                                "id": "s10vb83a",
+                                "type": "widget",
+                                "widget": "card_categories",
+                                "settings": {}
+                            },
+                            {
+                                "id": "s10wcd00",
+                                "type": "widget",
+                                "widget": "card_title",
+                                "settings": {}
+                            },
+                            {
+                                "id": "s10x6faa",
+                                "type": "widget",
+                                "widget": "card_meta",
+                                "settings": {}
+                            },
+                            {
+                                "id": "s10yfe73",
+                                "type": "widget",
+                                "widget": "card_excerpt",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -1,0 +1,141 @@
+{
+    "title": "Book column",
+    "kind": "single",
+    "layout": "column",
+    "desc": "A narrow serif column that reads like a book.",
+    "order": 5,
+    "tree": {
+        "version": 1,
+        "settings": {},
+        "content": [
+            {
+                "id": "swcfa7c",
+                "type": "section",
+                "settings": {
+                    "content_width": "640px",
+                    "_padding": {
+                        "t": "64",
+                        "r": "0",
+                        "b": "64",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "swb0777",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "sw41c9a",
+                                "type": "widget",
+                                "widget": "post_terms",
+                                "settings": {
+                                    "align": "center"
+                                }
+                            },
+                            {
+                                "id": "sw56c4b",
+                                "type": "widget",
+                                "widget": "post_title",
+                                "settings": {
+                                    "tag": "h1",
+                                    "align": "center",
+                                    "typo": {
+                                        "size": "44px",
+                                        "weight": "800",
+                                        "family": "Georgia, \"Times New Roman\", serif",
+                                        "lh": "1.15"
+                                    },
+                                    "typo_mobile": {
+                                        "size": "30px"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "sw60640",
+                                "type": "widget",
+                                "widget": "post_meta",
+                                "settings": {
+                                    "align": "center",
+                                    "items": [
+                                        "author_photo",
+                                        "author",
+                                        "date",
+                                        "reading_time"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "sw7140f",
+                                "type": "widget",
+                                "widget": "post_content",
+                                "settings": {
+                                    "typo": {
+                                        "size": "20px",
+                                        "family": "Georgia, \"Times New Roman\", serif",
+                                        "lh": "1.7"
+                                    },
+                                    "drop_cap": true
+                                }
+                            },
+                            {
+                                "id": "sw8b73c",
+                                "type": "widget",
+                                "widget": "share",
+                                "settings": {}
+                            },
+                            {
+                                "id": "sw9bd4c",
+                                "type": "widget",
+                                "widget": "author_box",
+                                "settings": {
+                                    "box_bg": "global:light",
+                                    "box_radius": "12px"
+                                }
+                            },
+                            {
+                                "id": "swa82aa",
+                                "type": "widget",
+                                "widget": "prev_next",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "swf5878",
+                "type": "section",
+                "settings": {
+                    "content_width": "640px",
+                    "_padding": {
+                        "t": "40",
+                        "r": "0",
+                        "b": "40",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "swe7e77",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "swd9766",
+                                "type": "widget",
+                                "widget": "comments",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

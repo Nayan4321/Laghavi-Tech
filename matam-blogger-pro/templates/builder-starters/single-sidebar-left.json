@@ -1,0 +1,175 @@
+{
+    "title": "Sidebar on the left",
+    "kind": "single",
+    "layout": "sidebar-left",
+    "desc": "A sticky table of contents on the left of the article.",
+    "order": 7,
+    "tree": {
+        "version": 1,
+        "settings": {},
+        "content": [
+            {
+                "id": "sxa0e65",
+                "type": "section",
+                "settings": {
+                    "gap": "48px",
+                    "stack": "tablet",
+                    "_padding": {
+                        "t": "40",
+                        "r": "0",
+                        "b": "40",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "swz31fe",
+                        "type": "column",
+                        "settings": {
+                            "width": "26%"
+                        },
+                        "children": [
+                            {
+                                "id": "swy9872",
+                                "type": "widget",
+                                "widget": "toc",
+                                "settings": {
+                                    "sticky": true
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "sx985d8",
+                        "type": "column",
+                        "settings": {
+                            "width": "74%"
+                        },
+                        "children": [
+                            {
+                                "id": "sx09dcb",
+                                "type": "widget",
+                                "widget": "post_terms",
+                                "settings": {
+                                    "align": "left"
+                                }
+                            },
+                            {
+                                "id": "sx1a255",
+                                "type": "widget",
+                                "widget": "post_title",
+                                "settings": {
+                                    "tag": "h1",
+                                    "align": "left",
+                                    "typo": {
+                                        "size": "40px",
+                                        "weight": "800",
+                                        "lh": "1.15"
+                                    },
+                                    "typo_mobile": {
+                                        "size": "30px"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "sx2cfec",
+                                "type": "widget",
+                                "widget": "post_meta",
+                                "settings": {
+                                    "align": "left",
+                                    "items": [
+                                        "author_photo",
+                                        "author",
+                                        "date",
+                                        "reading_time"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "sx30aa1",
+                                "type": "widget",
+                                "widget": "featured_image",
+                                "settings": {}
+                            },
+                            {
+                                "id": "sx458a2",
+                                "type": "widget",
+                                "widget": "post_content",
+                                "settings": {}
+                            },
+                            {
+                                "id": "sx5bd68",
+                                "type": "widget",
+                                "widget": "share",
+                                "settings": {}
+                            },
+                            {
+                                "id": "sx6a597",
+                                "type": "widget",
+                                "widget": "author_box",
+                                "settings": {
+                                    "box_bg": "global:light",
+                                    "box_radius": "12px"
+                                }
+                            },
+                            {
+                                "id": "sx70336",
+                                "type": "widget",
+                                "widget": "prev_next",
+                                "settings": {}
+                            },
+                            {
+                                "id": "sx8084b",
+                                "type": "widget",
+                                "widget": "comments",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "sxd757b",
+                "type": "section",
+                "settings": {
+                    "bg": {
+                        "type": "classic",
+                        "color": "global:light"
+                    },
+                    "layout": "full",
+                    "_padding": {
+                        "t": "56",
+                        "r": "0",
+                        "b": "56",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "sxc3644",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "sxb84d9",
+                                "type": "widget",
+                                "widget": "related",
+                                "settings": {
+                                    "heading": "Keep reading",
+                                    "count": 3,
+                                    "d_columns": 3,
+                                    "d_columns_tablet": 2,
+                                    "d_columns_mobile": 1
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -1,0 +1,135 @@
+{
+    "title": "Minimal type",
+    "kind": "single",
+    "layout": "minimal-type",
+    "desc": "No picture, large type, lots of white space.",
+    "order": 14,
+    "tree": {
+        "version": 1,
+        "settings": {},
+        "content": [
+            {
+                "id": "s10o3207",
+                "type": "section",
+                "settings": {
+                    "content_width": "680px",
+                    "_padding": {
+                        "t": "88",
+                        "r": "0",
+                        "b": "56",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    },
+                    "_padding_mobile": {
+                        "t": "48",
+                        "r": "0",
+                        "b": "48",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "s10n8d3b",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "s10i7588",
+                                "type": "widget",
+                                "widget": "post_meta",
+                                "settings": {
+                                    "items": [
+                                        "date",
+                                        "reading_time"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "s10jad13",
+                                "type": "widget",
+                                "widget": "post_title",
+                                "settings": {
+                                    "tag": "h1",
+                                    "typo": {
+                                        "size": "60px",
+                                        "weight": "700",
+                                        "family": "Georgia, \"Times New Roman\", serif",
+                                        "lh": "1.05"
+                                    },
+                                    "typo_tablet": {
+                                        "size": "46px"
+                                    },
+                                    "typo_mobile": {
+                                        "size": "34px"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "s10k3fe9",
+                                "type": "widget",
+                                "widget": "divider",
+                                "settings": {
+                                    "width": "80px",
+                                    "align": "left",
+                                    "weight": "3px",
+                                    "color": "global:primary"
+                                }
+                            },
+                            {
+                                "id": "s10l5b8a",
+                                "type": "widget",
+                                "widget": "post_content",
+                                "settings": {
+                                    "typo": {
+                                        "size": "19px",
+                                        "family": "Georgia, \"Times New Roman\", serif",
+                                        "lh": "1.75"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "s10m432a",
+                                "type": "widget",
+                                "widget": "share",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s10rbc6d",
+                "type": "section",
+                "settings": {
+                    "content_width": "680px",
+                    "_padding": {
+                        "t": "40",
+                        "r": "0",
+                        "b": "40",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "s10q5737",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "s10pcaf1",
+                                "type": "widget",
+                                "widget": "comments",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

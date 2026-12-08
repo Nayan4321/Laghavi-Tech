@@ -1,0 +1,180 @@
+{
+    "title": "Full-width content",
+    "kind": "single",
+    "layout": "full-width",
+    "desc": "A wide page for long guides with tables and big pictures.",
+    "order": 4,
+    "tree": {
+        "version": 1,
+        "settings": {},
+        "content": [
+            {
+                "id": "svxf221",
+                "type": "section",
+                "settings": {
+                    "_padding": {
+                        "t": "48",
+                        "r": "0",
+                        "b": "48",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "svw47d1",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "svo1385",
+                                "type": "widget",
+                                "widget": "post_terms",
+                                "settings": {
+                                    "align": "left"
+                                }
+                            },
+                            {
+                                "id": "svp0f28",
+                                "type": "widget",
+                                "widget": "post_title",
+                                "settings": {
+                                    "tag": "h1",
+                                    "align": "left",
+                                    "typo": {
+                                        "size": "52px",
+                                        "weight": "800",
+                                        "lh": "1.15"
+                                    },
+                                    "typo_mobile": {
+                                        "size": "30px"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "svqa8ba",
+                                "type": "widget",
+                                "widget": "post_meta",
+                                "settings": {
+                                    "align": "left",
+                                    "items": [
+                                        "author_photo",
+                                        "author",
+                                        "date",
+                                        "reading_time"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "svr903c",
+                                "type": "widget",
+                                "widget": "featured_image",
+                                "settings": {
+                                    "ratio": "21/9"
+                                }
+                            },
+                            {
+                                "id": "svs0a09",
+                                "type": "widget",
+                                "widget": "post_content",
+                                "settings": {}
+                            },
+                            {
+                                "id": "svt2b24",
+                                "type": "widget",
+                                "widget": "share",
+                                "settings": {}
+                            },
+                            {
+                                "id": "svua5e0",
+                                "type": "widget",
+                                "widget": "author_box",
+                                "settings": {
+                                    "box_bg": "global:light",
+                                    "box_radius": "12px"
+                                }
+                            },
+                            {
+                                "id": "svv8d5e",
+                                "type": "widget",
+                                "widget": "prev_next",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "sw037a7",
+                "type": "section",
+                "settings": {
+                    "bg": {
+                        "type": "classic",
+                        "color": "global:light"
+                    },
+                    "layout": "full",
+                    "_padding": {
+                        "t": "56",
+                        "r": "0",
+                        "b": "56",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "svza8f1",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "svy7ef6",
+                                "type": "widget",
+                                "widget": "related",
+                                "settings": {
+                                    "heading": "Keep reading",
+                                    "count": 3,
+                                    "d_columns": 3,
+                                    "d_columns_tablet": 2,
+                                    "d_columns_mobile": 1
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "sw32a79",
+                "type": "section",
+                "settings": {
+                    "content_width": "1200px",
+                    "_padding": {
+                        "t": "40",
+                        "r": "0",
+                        "b": "40",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "sw21d7f",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "sw1b3e3",
+                                "type": "widget",
+                                "widget": "comments",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

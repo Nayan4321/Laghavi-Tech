@@ -1,0 +1,105 @@
+{
+    "title": "Newspaper",
+    "kind": "archive",
+    "layout": "newspaper",
+    "desc": "Serif type, double rules and dense columns like a printed paper.",
+    "order": 5,
+    "tree": {
+        "version": 1,
+        "settings": {},
+        "content": [
+            {
+                "id": "sss19ca",
+                "type": "section",
+                "settings": {
+                    "_padding": {
+                        "t": "48",
+                        "r": "0",
+                        "b": "48",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    },
+                    "_padding_mobile": {
+                        "t": "28",
+                        "r": "0",
+                        "b": "28",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    },
+                    "content_width": "1100px"
+                },
+                "children": [
+                    {
+                        "id": "ssr1c38",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "ssm3417",
+                                "type": "widget",
+                                "widget": "divider",
+                                "settings": {
+                                    "style": "double",
+                                    "weight": "4px",
+                                    "color": "#111827"
+                                }
+                            },
+                            {
+                                "id": "ssnc16a",
+                                "type": "widget",
+                                "widget": "archive_title",
+                                "settings": {
+                                    "tag": "h1",
+                                    "align": "center",
+                                    "typo": {
+                                        "size": "48px",
+                                        "weight": "700",
+                                        "family": "Georgia, \"Times New Roman\", serif"
+                                    },
+                                    "typo_mobile": {
+                                        "size": "32px"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "sso6364",
+                                "type": "widget",
+                                "widget": "archive_description",
+                                "settings": {
+                                    "align": "center",
+                                    "typo": {
+                                        "size": "17px",
+                                        "family": "Georgia, \"Times New Roman\", serif"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "ssp182b",
+                                "type": "widget",
+                                "widget": "divider",
+                                "settings": {
+                                    "style": "double",
+                                    "weight": "4px",
+                                    "color": "#111827"
+                                }
+                            },
+                            {
+                                "id": "ssqe369",
+                                "type": "widget",
+                                "widget": "posts",
+                                "settings": {
+                                    "layout": "newspaper",
+                                    "count": 12,
+                                    "pagination": "numbers",
+                                    "d_heading_font": "Georgia, \"Times New Roman\", serif"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

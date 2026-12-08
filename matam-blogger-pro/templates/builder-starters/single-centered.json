@@ -1,0 +1,203 @@
+{
+    "title": "Centered article",
+    "kind": "single",
+    "layout": "centered",
+    "desc": "A calm reading column with the title and picture centered on top.",
+    "order": 1,
+    "tree": {
+        "version": 1,
+        "settings": {},
+        "content": [
+            {
+                "id": "suf812b",
+                "type": "section",
+                "settings": {
+                    "content_width": "760px",
+                    "_padding": {
+                        "t": "40",
+                        "r": "0",
+                        "b": "40",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "suef4b9",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "su468d3",
+                                "type": "widget",
+                                "widget": "progress",
+                                "settings": {}
+                            },
+                            {
+                                "id": "su53ef8",
+                                "type": "widget",
+                                "widget": "breadcrumbs",
+                                "settings": {
+                                    "align": "center"
+                                }
+                            },
+                            {
+                                "id": "su693db",
+                                "type": "widget",
+                                "widget": "post_terms",
+                                "settings": {
+                                    "align": "center"
+                                }
+                            },
+                            {
+                                "id": "su7c7e1",
+                                "type": "widget",
+                                "widget": "post_title",
+                                "settings": {
+                                    "tag": "h1",
+                                    "align": "center",
+                                    "typo": {
+                                        "size": "46px",
+                                        "weight": "800",
+                                        "lh": "1.15"
+                                    },
+                                    "typo_mobile": {
+                                        "size": "30px"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "su82a38",
+                                "type": "widget",
+                                "widget": "post_meta",
+                                "settings": {
+                                    "align": "center",
+                                    "items": [
+                                        "author_photo",
+                                        "author",
+                                        "date",
+                                        "reading_time"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "su97647",
+                                "type": "widget",
+                                "widget": "featured_image",
+                                "settings": {
+                                    "ratio": "16/9",
+                                    "img_radius": {
+                                        "t": "12",
+                                        "r": "12",
+                                        "b": "12",
+                                        "l": "12",
+                                        "u": "px",
+                                        "linked": false
+                                    }
+                                }
+                            },
+                            {
+                                "id": "sua8613",
+                                "type": "widget",
+                                "widget": "post_content",
+                                "settings": {}
+                            },
+                            {
+                                "id": "sub5422",
+                                "type": "widget",
+                                "widget": "share",
+                                "settings": {}
+                            },
+                            {
+                                "id": "suc92cc",
+                                "type": "widget",
+                                "widget": "author_box",
+                                "settings": {
+                                    "box_bg": "global:light",
+                                    "box_radius": "12px"
+                                }
+                            },
+                            {
+                                "id": "sud98dc",
+                                "type": "widget",
+                                "widget": "prev_next",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "suied3d",
+                "type": "section",
+                "settings": {
+                    "bg": {
+                        "type": "classic",
+                        "color": "global:light"
+                    },
+                    "layout": "full",
+                    "_padding": {
+                        "t": "56",
+                        "r": "0",
+                        "b": "56",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "suhe2ef",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "sug2665",
+                                "type": "widget",
+                                "widget": "related",
+                                "settings": {
+                                    "heading": "Keep reading",
+                                    "count": 3,
+                                    "d_columns": 3,
+                                    "d_columns_tablet": 2,
+                                    "d_columns_mobile": 1
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "sul38b3",
+                "type": "section",
+                "settings": {
+                    "content_width": "760px",
+                    "_padding": {
+                        "t": "40",
+                        "r": "0",
+                        "b": "40",
+                        "l": "0",
+                        "u": "px",
+                        "linked": false
+                    }
+                },
+                "children": [
+                    {
+                        "id": "sukf899",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "sujac62",
+                                "type": "widget",
+                                "widget": "comments",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

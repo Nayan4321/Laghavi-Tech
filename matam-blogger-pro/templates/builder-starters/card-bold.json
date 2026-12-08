@@ -1,0 +1,96 @@
+{
+    "title": "Bold card",
+    "kind": "card",
+    "layout": "",
+    "desc": "A dark card with a big title and a read-more button.",
+    "order": 4,
+    "tree": {
+        "version": 1,
+        "settings": {
+            "bg": {
+                "type": "classic",
+                "color": "#0f172a"
+            },
+            "radius": {
+                "t": "14",
+                "r": "14",
+                "b": "14",
+                "l": "14",
+                "u": "px",
+                "linked": false
+            },
+            "hover": "lift"
+        },
+        "content": [
+            {
+                "id": "s11fc5ff",
+                "type": "section",
+                "settings": {
+                    "layout": "full",
+                    "full_content": true
+                },
+                "children": [
+                    {
+                        "id": "s11e13f9",
+                        "type": "column",
+                        "settings": {},
+                        "children": [
+                            {
+                                "id": "s11dd81f",
+                                "type": "widget",
+                                "widget": "card_image",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s11k371b",
+                "type": "section",
+                "settings": {
+                    "_padding": {
+                        "t": "22",
+                        "r": "22",
+                        "b": "22",
+                        "l": "22",
+                        "u": "px",
+                        "linked": false
+                    },
+                    "text_color": "#e2e8f0",
+                    "heading_color": "#ffffff",
+                    "link_color": "#ffffff"
+                },
+                "children": [
+                    {
+                        "id": "s11jefe9",
+                        "type": "column",
+                        "settings": {
+                            "widget_gap": "12px"
+                        },
+                        "children": [
+                            {
+                                "id": "s11g0138",
+                                "type": "widget",
+                                "widget": "card_title",
+                                "settings": {}
+                            },
+                            {
+                                "id": "s11h0bb4",
+                                "type": "widget",
+                                "widget": "card_excerpt",
+                                "settings": {}
+                            },
+                            {
+                                "id": "s11i9de6",
+                                "type": "widget",
+                                "widget": "card_read_more",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

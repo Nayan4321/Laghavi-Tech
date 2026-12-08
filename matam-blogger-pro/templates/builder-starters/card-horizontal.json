@@ -1,0 +1,70 @@
+{
+    "title": "Horizontal card",
+    "kind": "card",
+    "layout": "",
+    "desc": "Picture on the left and the text on the right.",
+    "order": 2,
+    "tree": {
+        "version": 1,
+        "settings": {
+            "hover": "zoom"
+        },
+        "content": [
+            {
+                "id": "s1170402",
+                "type": "section",
+                "settings": {
+                    "gap": "16px",
+                    "valign": "center",
+                    "stack": "never"
+                },
+                "children": [
+                    {
+                        "id": "s1122f2b",
+                        "type": "column",
+                        "settings": {
+                            "width": "40%"
+                        },
+                        "children": [
+                            {
+                                "id": "s111310d",
+                                "type": "widget",
+                                "widget": "card_image",
+                                "settings": {}
+                            }
+                        ]
+                    },
+                    {
+                        "id": "s116819f",
+                        "type": "column",
+                        "settings": {
+                            "width": "60%",
+                            "valign": "center",
+                            "widget_gap": "8px"
+                        },
+                        "children": [
+                            {
+                                "id": "s113f9b9",
+                                "type": "widget",
+                                "widget": "card_categories",
+                                "settings": {}
+                            },
+                            {
+                                "id": "s1146855",
+                                "type": "widget",
+                                "widget": "card_title",
+                                "settings": {}
+                            },
+                            {
+                                "id": "s115357a",
+                                "type": "widget",
+                                "widget": "card_date",
+                                "settings": {}
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}
