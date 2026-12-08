@@ -1,0 +1,113 @@
+/* Matam Blogger Pro – layout builder canvas (the site page inside the editor's iframe). */
+
+html.mtbp-in-editor { margin-top: 0 !important; scroll-behavior: auto; }
+html.mtbp-in-editor body { min-height: 100vh; }
+.mtbp-frame-root { position: relative; min-height: 60vh; }
+.mtbp-frame-root--card { padding: 40px 16px; background: #f1f5f9; min-height: 100vh; }
+.mtbp-canvas--card { max-width: 400px; margin: 0 auto; }
+.mtbp-canvas--card > .mtbp-template { background: #fff; border-radius: 12px; box-shadow: 0 10px 30px -12px rgba(15, 23, 42, .25); overflow: hidden; }
+.mtbp-canvas { position: relative; min-height: 200px; }
+.mtbp-canvas:empty::before,
+.mtbp-frame-loading { display: block; padding: 60px 20px; text-align: center; color: #64748b; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* Links and forms do nothing while editing. */
+.mtbp-editing a { cursor: default; }
+.mtbp-editing [data-mtbp-id] { cursor: pointer; }
+.mtbp-editing .mtbp-progress,
+.mtbp-editing .matam-progress { position: relative !important; top: auto !important; }
+.mtbp-editing .mtbp-sticky,
+.mtbp-editing .mtbp-col--sticky > .mtbp-col-inner { position: relative; top: auto; }
+.mtbp-editing .mtbp-anim { opacity: 1 !important; }
+.mtbp-editing .mtbp-anim.mtbp-anim-play { animation-duration: .7s; animation-fill-mode: both; }
+.mtbp-editing .mtbp-anim--fade.mtbp-anim-play { animation-name: mtbp-fade; }
+.mtbp-editing .mtbp-anim--fade-up.mtbp-anim-play { animation-name: mtbp-fade-up; }
+.mtbp-editing .mtbp-anim--fade-down.mtbp-anim-play { animation-name: mtbp-fade-down; }
+.mtbp-editing .mtbp-anim--fade-left.mtbp-anim-play { animation-name: mtbp-fade-left; }
+.mtbp-editing .mtbp-anim--fade-right.mtbp-anim-play { animation-name: mtbp-fade-right; }
+.mtbp-editing .mtbp-anim--zoom.mtbp-anim-play { animation-name: mtbp-zoom; }
+.mtbp-editing .mtbp-anim--slide-up.mtbp-anim-play { animation-name: mtbp-slide-up; }
+
+/* Empty sections and columns stay visible. */
+.mtbp-editing .mtbp-section > .mtbp-container > .mtbp-row { min-height: 40px; }
+.mtbp-editing .mtbp-col-inner { min-height: 60px; }
+.mtbp-editing .mtbp-col { outline: 1px dashed transparent; outline-offset: -1px; transition: outline-color .15s; }
+.mtbp-editing .mtbp-section:hover > .mtbp-container > .mtbp-row > .mtbp-col { outline-color: rgba(100, 116, 139, .35); }
+.mtbp-drop-empty {
+	display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-height: 80px;
+	border: 1px dashed #94a3b8; border-radius: 6px; background: rgba(241, 245, 249, .6);
+}
+.mtbp-drop-empty__btn,
+.mtbp-add-section__btn {
+	display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer;
+	font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.mtbp-drop-empty__btn { width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #475569; box-shadow: 0 1px 3px rgba(15, 23, 42, .2); }
+.mtbp-drop-empty__btn:hover { background: #4f46e5; color: #fff; }
+.mtbp-loading { min-height: 60px; }
+.mtbp-skeleton { height: 60px; border-radius: 6px; background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%); background-size: 200% 100%; animation: mtbp-shimmer 1.1s linear infinite; }
+@keyframes mtbp-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.mtbp-add-section { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 24px auto; padding: 28px 16px; max-width: 900px; border: 2px dashed #cbd5e1; border-radius: 10px; text-align: center; }
+.mtbp-template.is-empty > .mtbp-add-section { margin-top: 60px; padding: 60px 16px; }
+.mtbp-add-section__btn { padding: 10px 18px; border-radius: 999px; background: #4f46e5; color: #fff; }
+.mtbp-add-section__btn:hover { background: #4338ca; }
+.mtbp-add-section__hint { margin: 0; color: #64748b; font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* Overlays. */
+.mtbp-layer { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 2147483000; pointer-events: none; }
+.mtbp-ov { position: absolute; pointer-events: none; box-sizing: border-box; }
+.mtbp-ov--hover { outline: 1px solid #818cf8; }
+.mtbp-ov--hover::after {
+	content: attr(data-label); position: absolute; top: -20px; left: -1px; padding: 2px 6px; border-radius: 3px 3px 0 0;
+	background: #818cf8; color: #fff; font: 600 11px/16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; white-space: nowrap;
+}
+.mtbp-ov--hover[data-type="section"] { outline-color: #0ea5e9; }
+.mtbp-ov--hover[data-type="section"]::after { background: #0ea5e9; }
+.mtbp-ov--hover[data-type="column"] { outline-style: dashed; outline-color: #94a3b8; }
+.mtbp-ov--hover[data-type="column"]::after { display: none; }
+.mtbp-ov--sel { outline: 2px solid #4f46e5; }
+.mtbp-ov--sel[data-type="section"] { outline-color: #0284c7; }
+.mtbp-ov--sel[data-type="column"] { outline: 2px dashed #475569; }
+.mtbp-ov-bar {
+	position: absolute; top: -28px; left: -2px; display: flex; align-items: center; height: 26px; padding: 0 2px;
+	border-radius: 4px 4px 0 0; background: #4f46e5; color: #fff; pointer-events: auto; white-space: nowrap;
+	font: 600 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; box-shadow: 0 2px 6px rgba(15, 23, 42, .25);
+}
+.mtbp-ov--sel[data-type="section"] .mtbp-ov-bar { left: 50%; transform: translateX(-50%); background: #0284c7; }
+.mtbp-ov--sel[data-type="column"] .mtbp-ov-bar { background: #475569; }
+.mtbp-ov--sel.is-bar-inside .mtbp-ov-bar { top: 2px; border-radius: 4px; }
+.mtbp-ov-name { padding: 0 6px; }
+.mtbp-ov-btn {
+	display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0;
+	border: 0; border-radius: 3px; background: transparent; color: inherit; cursor: pointer;
+}
+.mtbp-ov-btn:hover { background: rgba(255, 255, 255, .2); }
+.mtbp-ov-btn svg { width: 15px; height: 15px; }
+.mtbp-ov-move { cursor: grab; }
+.mtbp-ov-del:hover { background: #dc2626; }
+.mtbp-resize {
+	position: absolute; top: 50%; right: -7px; width: 12px; height: 44px; margin-top: -22px; border: 2px solid #fff;
+	border-radius: 6px; background: #475569; cursor: col-resize; pointer-events: auto; box-shadow: 0 1px 4px rgba(15, 23, 42, .3);
+}
+html.mtbp-resizing, html.mtbp-resizing * { cursor: col-resize !important; user-select: none; }
+
+/* Drop indicator and ghost. */
+.mtbp-indicator { position: absolute; z-index: 2; border-radius: 2px; background: #4f46e5; pointer-events: none; box-shadow: 0 0 0 2px rgba(79, 70, 229, .2); }
+.mtbp-indicator::before { content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #4f46e5; }
+.mtbp-indicator--h::before { top: 50%; left: -4px; margin-top: -4px; }
+.mtbp-indicator--v::before { left: 50%; top: -4px; margin-left: -4px; }
+.mtbp-indicator--inside { background: rgba(79, 70, 229, .12); border: 2px dashed #4f46e5; box-shadow: none; }
+.mtbp-indicator--inside::before { display: none; }
+.mtbp-indicator.is-root { background: #0284c7; }
+.mtbp-indicator.is-root::before { background: #0284c7; }
+.mtbp-frame-ghost {
+	position: fixed; top: 0; left: 0; z-index: 2147483001; padding: 6px 10px; border-radius: 6px; background: #4f46e5; color: #fff;
+	font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; pointer-events: none; box-shadow: 0 6px 18px rgba(15, 23, 42, .3);
+}
+html.mtbp-dragging, html.mtbp-dragging * { cursor: grabbing !important; user-select: none; }
+.mtbp-is-dragging { opacity: .35; }
+
+/* Inline text editing. */
+.mtbp-inline-on { outline: 2px solid #22c55e !important; outline-offset: 2px; cursor: text !important; }
+.mtbp-inline-on:focus { outline-color: #16a34a !important; }
+[data-mtbp-inline]:not(.mtbp-inline-on):hover { cursor: text; }

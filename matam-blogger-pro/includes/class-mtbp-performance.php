@@ -483,8 +483,10 @@ class MTBP_Performance {
 			return $columns;
 		}
 		$columns['mtbp_performance'] = array(
-			'label'    => __( 'Performance (28 days)', 'matam-blogger-pro' ),
-			'callback' => array( __CLASS__, 'manager_value' ),
+			'label'   => __( 'Performance (28 days)', 'matam-blogger-pro' ),
+			'sort'    => '',
+			'default' => false,
+			'render'  => array( __CLASS__, 'manager_value' ),
 		);
 		return $columns;
 	}

@@ -238,10 +238,15 @@ class MTBP_Archives {
 			$sort = '' !== $own['sort'] ? $own['sort'] : (string) self::settings()['sort'];
 			if ( 'date' !== $sort ) {
 				$q->set( 'mtbp_sort', $sort );
+				// Also in the public query, so "load more" pages (built from it) keep the order.
+				$q->query['mtbp_sort'] = $sort;
 			}
 		}
 		if ( $own['pinned'] && ( $obj instanceof WP_Term || $obj instanceof WP_User ) ) {
-			$q->set( 'post__not_in', array_merge( (array) $q->get( 'post__not_in' ), array_slice( $own['pinned'], 0, self::pinned_max() ) ) );
+			$not_in = array_values( array_unique( array_merge( (array) $q->get( 'post__not_in' ), array_slice( $own['pinned'], 0, self::pinned_max() ) ) ) );
+			$q->set( 'post__not_in', $not_in ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- A few pinned posts.
+			$q->query['post__not_in'] = $not_in; // Kept by "load more" pages.
+
 		}
 	}
 

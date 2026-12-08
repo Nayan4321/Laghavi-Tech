@@ -1018,6 +1018,15 @@ class Matam_Layout_Admin {
 	 * Term screen hooks for the taxonomies of Matam post types.
 	 */
 	public static function term_hooks() {
+		/**
+		 * Whether to show the free "Layout" field on term edit screens. An add-on that shows its own
+		 * archive settings (which save the same term layout) turns it off; Matam Blogger Pro does by default.
+		 *
+		 * @param bool $show Show.
+		 */
+		if ( ! apply_filters( 'matam_term_layout_field', ! class_exists( 'MTBP_Archives' ) ) ) {
+			return;
+		}
 		$taxes = array();
 		foreach ( Matam_Settings::post_types() as $type ) {
 			foreach ( get_object_taxonomies( $type, 'objects' ) as $tax ) {

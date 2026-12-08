@@ -32,6 +32,13 @@ class MTBP_Filters {
 	private static $count = 0;
 
 	/**
+	 * The main query's own arguments before the visitor's filters were added.
+	 *
+	 * @var array|null
+	 */
+	private static $base = null;
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -292,7 +299,8 @@ class MTBP_Filters {
 		if ( $q->is_author() ) {
 			$f['author'] = 0;
 		}
-		$args = self::apply(
+		self::$base = (array) $q->query;
+		$args       = self::apply(
 			array(
 				'tax_query' => $q->get( 'tax_query' ) ? $q->get( 'tax_query' ) : array(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Visitor filters.
 			),
@@ -300,6 +308,8 @@ class MTBP_Filters {
 		);
 		foreach ( $args as $k => $v ) {
 			$q->set( $k, $v );
+			// Also in the public query, so "load more" pages (built from it) stay filtered.
+			$q->query[ $k ] = $v;
 		}
 		if ( '' !== $f['sort'] ) {
 			$q->set( 'orderby', '' );
@@ -371,7 +381,7 @@ class MTBP_Filters {
 		if ( ! $cur || 'archive' !== $cur['kind'] || ! $wp_query instanceof WP_Query ) {
 			return null;
 		}
-		$query = (array) $wp_query->query;
+		$query = null !== self::$base ? self::$base : (array) $wp_query->query;
 		foreach ( array_keys( $query ) as $k ) {
 			if ( 0 === strpos( (string) $k, 'mf_' ) ) {
 				unset( $query[ $k ] );

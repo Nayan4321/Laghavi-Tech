@@ -60,6 +60,7 @@ class MTBP_Authors {
 		add_filter( 'pre_get_avatar_data', array( __CLASS__, 'avatar' ), 10, 2 );
 		// Site.
 		add_filter( 'the_author', array( __CLASS__, 'byline' ) );
+		add_action( 'get_template_part', array( __CLASS__, 'template_part' ) );
 		add_filter( 'render_block_core/post-author-name', array( __CLASS__, 'block_author_name' ), 10, 3 );
 		add_filter( 'render_block_core/post-author', array( __CLASS__, 'block_author' ), 10, 3 );
 		add_filter( 'posts_where', array( __CLASS__, 'archive_where' ), 20, 2 );
@@ -721,6 +722,24 @@ class MTBP_Authors {
 	}
 
 	/**
+	 * Post whose author bio template is being printed (its the_author() means the main author only).
+	 *
+	 * @var int
+	 */
+	private static $bio_post = 0;
+
+	/**
+	 * Themes print an author bio with get_template_part( '…author-bio' ): stop listing every author there.
+	 *
+	 * @param string $slug Template slug.
+	 */
+	public static function template_part( $slug ) {
+		if ( false !== strpos( (string) $slug, 'author' ) ) {
+			self::$bio_post = (int) get_the_ID();
+		}
+	}
+
+	/**
 	 * Bylines (classic themes): the_author() lists every author.
 	 *
 	 * @param string $name Main author's name.
@@ -731,7 +750,7 @@ class MTBP_Authors {
 		if ( ! $post || ! self::front() || ! in_array( $post->post_type, MTBP_Statuses::post_types(), true ) ) {
 			return $name;
 		}
-		if ( ! self::coauthors( $post->ID ) ) {
+		if ( ! self::coauthors( $post->ID ) || self::$bio_post === (int) $post->ID ) {
 			return $name;
 		}
 		// Only when the name asked for is this post's main author (not an author archive title, for example).

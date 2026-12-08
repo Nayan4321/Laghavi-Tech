@@ -277,6 +277,15 @@
 		setExtraCSS: function ( css ) {
 			doc.getElementById( 'mtbp-extra-css' ).textContent = css || '';
 		},
+		setGlobals: function ( css ) {
+			var st = doc.getElementById( 'mtbp-globals-live' );
+			if ( ! st ) {
+				st = doc.createElement( 'style' );
+				st.id = 'mtbp-globals-live';
+				doc.head.appendChild( st );
+			}
+			st.textContent = css || '';
+		},
 		replace: function ( id, html ) {
 			var old = byId( id );
 			var n = toNode( html );

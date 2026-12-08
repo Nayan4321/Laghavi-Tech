@@ -497,6 +497,10 @@ class Matam_Activity_Tracker {
 				'bulk'        => __( 'Bulk action', 'matam-blog-manager' ),
 				'post_type_saved' => __( 'Post type saved', 'matam-blog-manager' ),
 				'taxonomy_saved'  => __( 'Taxonomy saved', 'matam-blog-manager' ),
+				'layout_job_planned'     => __( 'Layout change planned', 'matam-blog-manager' ),
+				'layout_job_started'     => __( 'Layout change started', 'matam-blog-manager' ),
+				'layout_job_done'        => __( 'Layout change finished', 'matam-blog-manager' ),
+				'layout_job_rolled_back' => __( 'Layout change rolled back', 'matam-blog-manager' ),
 			)
 		);
 	}
@@ -666,6 +670,7 @@ class Matam_Activity_Tracker {
 			'expiry'     => __( 'expiry', 'matam-blog-manager' ),
 			'duplicate'  => __( 'duplicate', 'matam-blog-manager' ),
 			'schedule'   => __( 'bulk schedule', 'matam-blog-manager' ),
+			'layout_change' => __( 'layout change', 'matam-blog-manager' ),
 		);
 		return isset( $labels[ $via ] ) ? $labels[ $via ] : $via;
 	}

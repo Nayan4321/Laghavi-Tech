@@ -41,6 +41,7 @@ class MTBP_Monitor {
 		add_action( 'mtbp_daily', array( __CLASS__, 'cron' ), 30 );
 		add_action( 'wp_head', array( __CLASS__, 'head' ), 2 );
 		add_filter( 'matam_health_checks', array( __CLASS__, 'health_checks' ), 10, 2 );
+		add_filter( 'matam_health_issue_types', array( __CLASS__, 'health_types' ) );
 	}
 
 	/* ------------------------------------------------------------------
@@ -1362,44 +1363,57 @@ class MTBP_Monitor {
 	 * ------------------------------------------------------------------ */
 
 	/**
-	 * Add Pro checks to the free Health screen.
+	 * Pro checks that the free Health module does not make itself (its own keys cover images,
+	 * excerpts, descriptions, alt text, length, links, categories and age).
 	 *
-	 * @param array        $checks Checks.
-	 * @param WP_Post|null $post   Post (when the free plugin passes one).
 	 * @return array
 	 */
-	public static function health_checks( $checks, $post = null ) {
-		if ( ! is_array( $checks ) ) {
-			return $checks;
+	public static function health_keys() {
+		return array( 'heading', 'duplicate_title', 'no_author_info', 'broken_external' );
+	}
+
+	/**
+	 * Register the Pro checks as Health issue types: key => [label, severity, how to fix].
+	 *
+	 * @param array $types Types.
+	 * @return array
+	 */
+	public static function health_types( $types ) {
+		if ( ! is_array( $types ) ) {
+			return $types;
 		}
-		$types = self::types();
-		if ( $post instanceof WP_Post ) {
-			$keys = array_filter( explode( ',', (string) get_post_meta( $post->ID, '_mtbp_issues', true ) ) );
-			foreach ( $keys as $k ) {
-				if ( isset( $types[ $k ] ) && ! isset( $checks[ 'mtbp_' . $k ] ) ) {
-					$checks[ 'mtbp_' . $k ] = array(
-						'label'    => $types[ $k ][0],
-						'severity' => $types[ $k ][1],
-						'problem'  => $types[ $k ][2],
-						'impact'   => $types[ $k ][3],
-						'fix'      => $types[ $k ][4],
-						'link'     => admin_url( 'admin.php?page=matam-monitor&post=' . $post->ID ),
-					);
-				}
+		$mine = self::types();
+		foreach ( self::health_keys() as $k ) {
+			if ( isset( $mine[ $k ] ) && ! isset( $types[ 'mtbp_' . $k ] ) ) {
+				$types[ 'mtbp_' . $k ] = array( $mine[ $k ][0], $mine[ $k ][1], $mine[ $k ][4] );
 			}
-			return $checks;
 		}
-		foreach ( $types as $k => $t ) {
-			$checks[ 'mtbp_' . $k ] = array(
-				'label'    => $t[0],
-				'severity' => $t[1],
-				'problem'  => $t[2],
-				'impact'   => $t[3],
-				'fix'      => $t[4],
-				'link'     => admin_url( 'admin.php?page=matam-monitor&issue=' . $k ),
-			);
+		return $types;
+	}
+
+	/**
+	 * Report the Pro checks of a post to the free Health module ("matam_health_checks").
+	 *
+	 * @param array   $issues  Issues: key => [l => label, s => severity].
+	 * @param WP_Post $post    Post.
+	 * @return array
+	 */
+	public static function health_checks( $issues, $post = null ) {
+		if ( ! is_array( $issues ) || ! $post instanceof WP_Post ) {
+			return $issues;
 		}
-		return $checks;
+		$types   = self::types();
+		$ignored = (array) get_post_meta( $post->ID, '_mtbp_ignored', true );
+		$found   = self::check( $post );
+		foreach ( self::health_keys() as $k ) {
+			if ( isset( $found[ $k ], $types[ $k ] ) && ! in_array( $k, $ignored, true ) ) {
+				$issues[ 'mtbp_' . $k ] = array(
+					'l' => $types[ $k ][0],
+					's' => $types[ $k ][1],
+				);
+			}
+		}
+		return $issues;
 	}
 
 	/* ------------------------------------------------------------------
