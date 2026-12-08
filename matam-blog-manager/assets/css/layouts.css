@@ -1,0 +1,97 @@
+/* Matam Blog Manager – Layouts and Change layouts screens. */
+.matam-lay{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:20px;align-items:start}
+.matam-lay__controls{min-width:0}
+.matam-lay__controls>.matam-card{margin-bottom:12px}
+.matam-lay__pick{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.matam-lay__pick label{padding:10px}
+.matam-lay__icon{display:block;border-radius:8px;background:#f8f9ff;padding:6px;line-height:0}
+.matam-lay__icon svg{width:100%;height:auto;max-height:66px}
+.matam-lay__pick .matam-pick__name{display:flex;gap:6px;align-items:center;font-size:13px}
+.matam-lay__pick .matam-pick__desc{display:block;line-height:1.35;margin-top:2px}
+.matam-lay__group{padding:0}
+.matam-lay__group>summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:650;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.matam-lay__group>summary::-webkit-details-marker{display:none}
+.matam-lay__group>summary::after{content:"";width:8px;height:8px;border-right:2px solid #98a2b3;border-bottom:2px solid #98a2b3;transform:rotate(45deg);transition:transform .2s}
+.matam-lay__group[open]>summary::after{transform:rotate(-135deg)}
+.matam-lay__group[open]>summary{border-bottom:1px solid var(--m-line)}
+.matam-lay__fields{padding:6px 18px 14px}
+.matam-lay__f{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:9px 0;border-top:1px solid #f2f4f7}
+.matam-lay__f:first-child{border-top:0}
+.matam-lay__f>label,.matam-lay__label{font-weight:550;font-size:13px}
+.matam-lay__f select,.matam-lay__f input[type=text]{max-width:210px;min-height:32px}
+.matam-lay__f--list{grid-template-columns:1fr}
+.matam-lay__range{display:flex;align-items:center;gap:8px}
+.matam-lay__range input[type=range]{width:110px;accent-color:var(--m-brand)}
+.matam-lay__range input[type=number]{width:64px;min-height:30px}
+.matam-lay__unit{color:var(--m-muted);font-size:12px;min-width:18px}
+.matam-lay__color span{display:flex;gap:6px;align-items:center}
+.matam-lay__color input[type=color]{width:34px;height:30px;padding:0 2px;border:1px solid #d0d5dd;border-radius:6px;background:#fff;cursor:pointer}
+.matam-lay__color input[type=text]{width:86px}
+.matam-lay__toggle{grid-template-columns:1fr}
+.matam-lay__list{margin:0;padding:0;list-style:none;border:1px solid var(--m-line);border-radius:10px;overflow:hidden}
+.matam-lay__list li{display:flex;align-items:center;gap:8px;margin:0;padding:7px 10px;background:#fff;border-top:1px solid #f2f4f7}
+.matam-lay__list li:first-child{border-top:0}
+.matam-lay__list li.is-drag{opacity:.5;background:#eef2ff}
+.matam-lay__list label{flex:1}
+.matam-lay__grip{color:#98a2b3;cursor:grab;font-size:16px;width:16px;height:16px}
+.matam-lay__move{display:flex;gap:2px}
+.matam-lay__move button{width:24px;height:24px;border-radius:6px;text-decoration:none;color:var(--m-muted)}
+.matam-lay__move button:hover,.matam-lay__move button:focus{background:#f2f4f7;color:var(--m-ink)}
+.matam-lay__save{position:sticky;bottom:0;z-index:5;display:flex;gap:12px;align-items:center;padding:14px 0;background:linear-gradient(180deg,rgba(240,240,241,0),#f0f0f1 30%)}
+.matam-lay__preview{position:sticky;top:46px;min-width:0;background:#fff;border:1px solid var(--m-line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.matam-lay__bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--m-line);background:#fcfcfd}
+.matam-lay__bar select{max-width:260px}
+.matam-lay__devices{display:inline-flex;border:1px solid #d0d5dd;border-radius:8px;overflow:hidden;margin-left:auto}
+.matam-lay__devices button{border:0;background:#fff;padding:5px 10px;cursor:pointer;color:var(--m-muted)}
+.matam-lay__devices button+button{border-left:1px solid #d0d5dd}
+.matam-lay__devices button.is-active{background:#eef2ff;color:var(--m-brand)}
+.matam-lay__stage{position:relative;height:calc(100vh - 210px);min-height:480px;background:repeating-conic-gradient(#f6f7f9 0% 25%,#fff 0% 50%) 50%/20px 20px;overflow:hidden;display:flex;justify-content:center}
+.matam-lay__frame{height:100%;overflow:hidden;box-shadow:0 0 0 1px var(--m-line);background:#fff}
+.matam-lay__frame iframe{display:block;border:0;transform-origin:0 0;background:#fff}
+.matam-lay__loading{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#101828;color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;display:none;align-items:center;gap:8px}
+.matam-lay__stage.is-loading .matam-lay__loading{display:inline-flex}
+@media (max-width:1100px){.matam-lay{grid-template-columns:1fr}.matam-lay__preview{position:relative;top:0;order:-1}.matam-lay__stage{height:70vh}}
+@media (max-width:782px){.matam-lay__f{grid-template-columns:1fr}.matam-lay__f select,.matam-lay__f input[type=text]{max-width:100%}.matam-lay__devices{margin-left:0}}
+
+/* Change layouts */
+.matam-mig{max-width:1100px}
+.matam-mig__step>h2{display:flex;align-items:center;gap:10px}
+.matam-mig__num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--m-brand);color:#fff;font-size:13px;font-weight:700}
+.matam-mig__scope{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.matam-mig__scope label{display:flex;gap:8px;align-items:center;padding:12px 14px;border:2px solid var(--m-line);border-radius:10px;cursor:pointer;background:#fff}
+.matam-mig__scope label:has(input:checked){border-color:var(--m-brand);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.matam-mig__opt{margin:0 0 12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.matam-mig__opt[hidden]{display:none}
+.matam-mig__picker{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;width:100%}
+.matam-mig__search input{width:100%;min-height:36px}
+.matam-mig__results,.matam-mig__chosen ul{list-style:none;margin:8px 0;padding:0;max-height:320px;overflow:auto;border:1px solid var(--m-line);border-radius:10px}
+.matam-mig__results:empty{display:none}
+.matam-mig__results li{margin:0;border-top:1px solid #f2f4f7}
+.matam-mig__results li:first-child{border-top:0}
+.matam-mig__results li.matam-muted{padding:10px 12px}
+.matam-mig__results button{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:8px 12px 8px 34px;border:0;background:#fff;text-align:left;cursor:pointer;position:relative}
+.matam-mig__results button::before{content:"";position:absolute;left:11px;top:12px;width:14px;height:14px;border:1.5px solid #98a2b3;border-radius:4px;background:#fff}
+.matam-mig__results button[aria-pressed=true]{background:#f5f6ff}
+.matam-mig__results button[aria-pressed=true]::before{background:var(--m-brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8l3 3 5-6' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--m-brand)}
+.matam-mig__results button:hover{background:#fafbff}
+.matam-mig__t{font-weight:600}
+.matam-mig__s{font-size:12px;color:var(--m-muted)}
+.matam-mig__chosen ul{min-height:60px}
+.matam-mig__chosen li{display:flex;justify-content:space-between;gap:8px;margin:0;padding:7px 12px;border-top:1px solid #f2f4f7}
+.matam-mig__chosen li:first-child{border-top:0}
+.matam-mig__from{border-top:1px solid #f2f4f7;margin-top:6px}
+.matam-mig__count{margin:10px 0 0;font-size:15px;font-weight:650;color:var(--m-brand)}
+.matam-mig__count.is-zero{color:var(--m-muted)}
+.matam-mig__samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.matam-mig__samples .button{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.matam-mig__newtab{font-size:18px;text-decoration:none;padding:0 6px}
+.matam-mig__frame{border:1px solid var(--m-line);border-radius:12px;overflow:hidden;height:560px;background:#fff}
+.matam-mig__frame iframe{width:100%;height:100%;border:0}
+.matam-mig__when{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.matam-mig__progress{max-width:560px}
+.matam-mig__progress .matam-bar{height:10px}
+.matam-mig__progress .matam-bar>span{transition:width .3s}
+.matam-mig__htitle{padding:16px 20px 0;margin:0 0 12px!important}
+.matam-mig__tablewrap{overflow-x:auto}
+.matam-mig__acts{white-space:nowrap;text-align:right}
+@media (max-width:782px){.matam-mig__picker{grid-template-columns:1fr}.matam-mig__frame{height:440px}}
