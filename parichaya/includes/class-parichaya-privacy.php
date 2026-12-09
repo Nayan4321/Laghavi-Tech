@@ -70,8 +70,32 @@ class Parichaya_Privacy {
 						'value' => $row->name,
 					),
 					array(
+						'name'  => __( 'First name', 'parichaya' ),
+						'value' => $row->first_name,
+					),
+					array(
+						'name'  => __( 'Last name', 'parichaya' ),
+						'value' => $row->last_name,
+					),
+					array(
 						'name'  => __( 'Email', 'parichaya' ),
 						'value' => $row->email,
+					),
+					array(
+						'name'  => __( 'Phone', 'parichaya' ),
+						'value' => $row->phone,
+					),
+					array(
+						'name'  => __( 'Company website', 'parichaya' ),
+						'value' => $row->company,
+					),
+					array(
+						'name'  => __( 'IP address', 'parichaya' ),
+						'value' => $row->ip,
+					),
+					array(
+						'name'  => __( 'Approximate location', 'parichaya' ),
+						'value' => Parichaya_Geo::label( $row ),
 					),
 					array(
 						'name'  => __( 'Shared from', 'parichaya' ),
@@ -127,7 +151,7 @@ class Parichaya_Privacy {
 			return;
 		}
 		$text  = '<p class="privacy-policy-tutorial">' . esc_html__( 'Suggested text for the Parichaya visitor popup. Adjust it to what you switched on.', 'parichaya' ) . '</p>';
-		$text .= '<p><strong class="privacy-policy-tutorial">' . esc_html__( 'Suggested text:', 'parichaya' ) . ' </strong>' . esc_html__( 'When you visit our website we ask, in a popup, whether you will share your name and email address with us. Nothing is collected unless you click Allow. If you allow it, we use the name and email you already gave this website (your account, a previous order, or the details saved when you left a comment), or the address in the newsletter link you clicked. If we do not have them, we ask Google to share the name and email of the Google account you are signed in to; Google shows its own window where you choose the account. No account is created on our website. We store your name, email, where they came from, the date you agreed, the page you were on, and how often you return. We use them to know who visits us and to stay in touch. You can see and remove your details at any time on our privacy page, or ask us to export or erase them.', 'parichaya' ) . '</p>';
+		$text .= '<p><strong class="privacy-policy-tutorial">' . esc_html__( 'Suggested text:', 'parichaya' ) . ' </strong>' . esc_html__( 'When you visit our website we ask, in a popup, whether you will share your name and email address with us. Nothing is collected unless you click Allow. If you allow it, we use the name and email you already gave this website (your account, a previous order, or the details saved when you left a comment), or the address in the newsletter link you clicked. If we do not have them, we ask Google to share the name and email of the Google account you are signed in to; Google shows its own window where you choose the account. No account is created on our website. We store your first and last name, email address, phone number if you already gave it to us (for example with an order) or it was in the link, the company website from a work email address, your IP address and your approximate location (city, region and country, worked out from the IP address on our own server without sending it to anyone), where the details came from, the date you agreed, the page you were on, and how often you return. We never ask for or store passwords or card details. We use these details to know who visits us and to stay in touch. You can see and remove your details at any time on our privacy page, or ask us to export or erase them.', 'parichaya' ) . '</p>';
 		wp_add_privacy_policy_content( 'Parichaya Visitor Consent', wp_kses_post( $text ) );
 	}
 }

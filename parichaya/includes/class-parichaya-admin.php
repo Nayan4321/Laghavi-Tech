@@ -99,6 +99,13 @@ class Parichaya_Admin {
 			'saved'   => __( 'Settings saved.', 'parichaya' ),
 			'deleted' => __( 'Visitor deleted.', 'parichaya' ),
 		);
+		$geo = isset( $_GET['parichaya_geo'] ) ? sanitize_key( wp_unslash( $_GET['parichaya_geo'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display of a message after redirect.
+		if ( 'ok' === $geo ) {
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'The location database was downloaded.', 'parichaya' ) . '</p></div>';
+		} elseif ( 'fail' === $geo ) {
+			$st = Parichaya_Geo::status();
+			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( '' !== $st['error'] ? $st['error'] : __( 'The download failed.', 'parichaya' ) ) . '</p></div>';
+		}
 		if ( isset( $msgs[ $msg ] ) ) {
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $msgs[ $msg ] ) . '</p></div>';
 		}
@@ -165,7 +172,7 @@ class Parichaya_Admin {
 		<form method="get" class="parichaya-filters">
 			<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>" />
 			<label class="screen-reader-text" for="parichaya-s"><?php esc_html_e( 'Search visitors', 'parichaya' ); ?></label>
-			<input type="search" id="parichaya-s" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Name or email', 'parichaya' ); ?>" />
+			<input type="search" id="parichaya-s" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Name, email, company, phone or place', 'parichaya' ); ?>" />
 			<label class="screen-reader-text" for="parichaya-source"><?php esc_html_e( 'Where it came from', 'parichaya' ); ?></label>
 			<select id="parichaya-source" name="source">
 				<option value=""><?php esc_html_e( 'All sources', 'parichaya' ); ?></option>
@@ -180,7 +187,9 @@ class Parichaya_Admin {
 		<table class="widefat striped parichaya-table">
 			<thead><tr>
 				<th scope="col"><?php esc_html_e( 'Name', 'parichaya' ); ?></th>
-				<th scope="col"><?php esc_html_e( 'Email', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Email and phone', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Company', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Location and IP', 'parichaya' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Shared from', 'parichaya' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Allowed on', 'parichaya' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Last visit', 'parichaya' ); ?></th>
@@ -189,16 +198,34 @@ class Parichaya_Admin {
 			</tr></thead>
 			<tbody>
 			<?php if ( ! $list['rows'] ) : ?>
-				<tr><td colspan="7"><?php echo $search || $source ? esc_html__( 'No visitors match.', 'parichaya' ) : esc_html__( 'No visitors yet. When visitors click Allow in the popup, they appear here.', 'parichaya' ); ?></td></tr>
+				<tr><td colspan="9"><?php echo $search || $source ? esc_html__( 'No visitors match.', 'parichaya' ) : esc_html__( 'No visitors yet. When visitors click Allow in the popup, they appear here.', 'parichaya' ); ?></td></tr>
 			<?php endif; ?>
 			<?php foreach ( $list['rows'] as $row ) : ?>
 				<tr>
 					<td data-label="<?php esc_attr_e( 'Name', 'parichaya' ); ?>"><?php echo esc_html( '' !== $row->name ? $row->name : '—' ); ?>
+						<?php if ( '' !== $row->first_name || '' !== $row->last_name ) : ?>
+							<span class="parichaya-sub">
+							<?php
+							/* translators: 1: first name, 2: last name. */
+							echo esc_html( sprintf( __( 'First: %1$s · Last: %2$s', 'parichaya' ), '' !== $row->first_name ? $row->first_name : '—', '' !== $row->last_name ? $row->last_name : '—' ) );
+							?>
+							</span>
+						<?php endif; ?>
 						<?php if ( (int) $row->user_id && get_userdata( (int) $row->user_id ) ) : ?>
 							<a class="parichaya-user" href="<?php echo esc_url( get_edit_user_link( (int) $row->user_id ) ); ?>"><?php esc_html_e( 'account', 'parichaya' ); ?></a>
 						<?php endif; ?>
 					</td>
-					<td data-label="<?php esc_attr_e( 'Email', 'parichaya' ); ?>"><a href="mailto:<?php echo esc_attr( $row->email ); ?>"><?php echo esc_html( $row->email ); ?></a></td>
+					<td data-label="<?php esc_attr_e( 'Email and phone', 'parichaya' ); ?>"><a href="mailto:<?php echo esc_attr( $row->email ); ?>"><?php echo esc_html( $row->email ); ?></a>
+						<?php if ( '' !== $row->phone ) : ?>
+							<span class="parichaya-sub"><a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $row->phone ) ); ?>"><?php echo esc_html( $row->phone ); ?></a></span>
+						<?php endif; ?>
+					</td>
+					<td data-label="<?php esc_attr_e( 'Company', 'parichaya' ); ?>"><?php echo '' !== $row->company ? '<a href="' . esc_url( 'https://' . $row->company ) . '" rel="noopener noreferrer" target="_blank">' . esc_html( $row->company ) . '</a>' : '—'; ?></td>
+					<td data-label="<?php esc_attr_e( 'Location and IP', 'parichaya' ); ?>"><?php echo esc_html( Parichaya_Geo::label( $row ) ? Parichaya_Geo::label( $row ) : '—' ); ?>
+						<?php if ( '' !== $row->ip ) : ?>
+							<span class="parichaya-sub"><code><?php echo esc_html( $row->ip ); ?></code></span>
+						<?php endif; ?>
+					</td>
 					<td data-label="<?php esc_attr_e( 'Shared from', 'parichaya' ); ?>">
 						<?php echo esc_html( isset( $sources[ $row->source ] ) ? $sources[ $row->source ] : $row->source ); ?>
 						<?php if ( (int) $row->verified ) : ?>
@@ -342,7 +369,7 @@ class Parichaya_Admin {
 					<input type="text" class="large-text" id="parichaya-title" name="parichaya[title]" value="<?php echo esc_attr( $s['title'] ); ?>" placeholder="<?php echo esc_attr( $d['title'] ); ?>" data-preview="title" /></p>
 					<p><label for="parichaya-message"><?php esc_html_e( 'Message', 'parichaya' ); ?></label>
 					<textarea class="large-text" rows="5" id="parichaya-message" name="parichaya[message]" placeholder="<?php echo esc_attr( $d['message'] ); ?>" data-preview="message"><?php echo esc_textarea( $s['message'] ); ?></textarea>
-					<span class="description parichaya-help"><?php esc_html_e( 'Say plainly that you collect name and email, where they come from, and that no account is created. Clear wording is what makes the consent valid.', 'parichaya' ); ?></span></p>
+					<span class="description parichaya-help"><?php esc_html_e( 'Say plainly what you save (name, email, company, phone, IP address, location), where it comes from, and that no account is created. Clear wording is what makes the consent valid.', 'parichaya' ); ?></span></p>
 					<div class="parichaya-row">
 						<p><label for="parichaya-allow"><?php esc_html_e( 'Allow button', 'parichaya' ); ?></label>
 						<input type="text" id="parichaya-allow" name="parichaya[allow_label]" value="<?php echo esc_attr( $s['allow_label'] ); ?>" placeholder="<?php echo esc_attr( $d['allow_label'] ); ?>" data-preview="allow" /></p>
@@ -412,15 +439,74 @@ class Parichaya_Admin {
 				<p class="parichaya-indent">
 					<label for="parichaya-email-param"><?php esc_html_e( 'Link parameter for email', 'parichaya' ); ?></label> <input type="text" id="parichaya-email-param" name="parichaya[email_param]" value="<?php echo esc_attr( $s['email_param'] ); ?>" class="parichaya-param" />
 					<label for="parichaya-name-param"><?php esc_html_e( 'for name', 'parichaya' ); ?></label> <input type="text" id="parichaya-name-param" name="parichaya[name_param]" value="<?php echo esc_attr( $s['name_param'] ); ?>" class="parichaya-param" />
+					<label for="parichaya-first-param"><?php esc_html_e( 'first name', 'parichaya' ); ?></label> <input type="text" id="parichaya-first-param" name="parichaya[first_param]" value="<?php echo esc_attr( $s['first_param'] ); ?>" class="parichaya-param" />
+					<label for="parichaya-last-param"><?php esc_html_e( 'last name', 'parichaya' ); ?></label> <input type="text" id="parichaya-last-param" name="parichaya[last_param]" value="<?php echo esc_attr( $s['last_param'] ); ?>" class="parichaya-param" />
+					<label for="parichaya-phone-param"><?php esc_html_e( 'phone', 'parichaya' ); ?></label> <input type="text" id="parichaya-phone-param" name="parichaya[phone_param]" value="<?php echo esc_attr( $s['phone_param'] ); ?>" class="parichaya-param" />
 					<span class="description parichaya-help">
 						<?php
 						/* translators: %s: example link. */
-						echo esc_html( sprintf( __( 'Example for Mailchimp: %s. The address is taken out of the address bar straight away and is only used if the reader clicks Allow. Anyone can type such a link, so these addresses are marked "not confirmed".', 'parichaya' ), home_url( '/?' . $s['email_param'] . '=*|EMAIL|*&' . $s['name_param'] . '=*|FNAME|*' ) ) );
+						echo esc_html( sprintf( __( 'Example for Mailchimp: %s. The address is taken out of the address bar straight away and is only used if the reader clicks Allow. Anyone can type such a link, so these addresses are marked "not confirmed".', 'parichaya' ), home_url( '/?' . $s['email_param'] . '=*|EMAIL|*&' . $s['first_param'] . '=*|FNAME|*&' . $s['last_param'] . '=*|LNAME|*&' . $s['phone_param'] . '=*|PHONE|*' ) ) );
 						?>
 					</span>
 				</p>
 				<?php self::check( 'src_google', __( 'Google: ask Google to share the visitor\'s name and email (needs the Google setup)', 'parichaya' ), __( 'Google shows its own small window, "Use this site with Google", where the visitor picks their account. Google confirms the email address.', 'parichaya' ) ); ?>
 			</div>
+
+			<h2><?php esc_html_e( 'What is saved with the name and email', 'parichaya' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'First and last name are always saved separately. Passwords and card details are never read or saved. If you change these, make sure the popup message still says what you save.', 'parichaya' ); ?></p>
+			<div class="parichaya-sources">
+				<?php
+				self::check( 'store_phone', __( 'Phone number, when the visitor already gave it to this website (account, WooCommerce billing) or it is in the newsletter link', 'parichaya' ) );
+				self::check( 'store_company', __( 'Company website, taken from a work email address (for example name@acme.com gives acme.com; Gmail, Yahoo, Outlook and similar are skipped)', 'parichaya' ) );
+				self::check( 'store_ip', __( 'IP address', 'parichaya' ) );
+				self::check( 'store_location', __( 'Approximate location: city, region, country (worked out from the IP address on your own server)', 'parichaya' ) );
+				?>
+			</div>
+
+			<h2 id="parichaya-location"><?php esc_html_e( 'Location and IP address', 'parichaya' ); ?></h2>
+			<?php $geo = Parichaya_Geo::status(); ?>
+			<p class="description"><?php esc_html_e( 'The location is looked up on your own server; visitors\' IP addresses are not sent to any outside service. Parichaya uses, in this order: Cloudflare\'s visitor location headers (when your site is behind Cloudflare), a free MaxMind GeoLite2 City database, and WooCommerce\'s geolocation (country only, unless you set it up with city data).', 'parichaya' ); ?></p>
+			<p><label for="parichaya-ip-header"><?php esc_html_e( 'Your site is behind', 'parichaya' ); ?></label>
+			<select id="parichaya-ip-header" name="parichaya[ip_header]">
+				<option value="" <?php selected( $s['ip_header'], '' ); ?>><?php esc_html_e( 'Nothing, or Cloudflare (found automatically)', 'parichaya' ); ?></option>
+				<option value="x-forwarded-for" <?php selected( $s['ip_header'], 'x-forwarded-for' ); ?>><?php esc_html_e( 'Another proxy or CDN that sends X-Forwarded-For', 'parichaya' ); ?></option>
+				<option value="x-real-ip" <?php selected( $s['ip_header'], 'x-real-ip' ); ?>><?php esc_html_e( 'A proxy that sends X-Real-IP', 'parichaya' ); ?></option>
+			</select>
+			<span class="description parichaya-help"><?php esc_html_e( 'Only choose a proxy if your site really is behind one: otherwise visitors could fake their address. Cloudflare is recognised from its own addresses, so it needs no setting.', 'parichaya' ); ?></span></p>
+			<?php if ( Parichaya_Geo::via_cloudflare() ) : ?>
+				<p class="parichaya-ok">&#10003; <?php esc_html_e( 'This page came through Cloudflare. For city and region, switch on Rules › Managed Transforms › "Add visitor location headers" in Cloudflare.', 'parichaya' ); ?></p>
+			<?php endif; ?>
+			<p><strong><?php esc_html_e( 'MaxMind GeoLite2 City (free)', 'parichaya' ); ?></strong><br />
+			<span class="description"><?php echo wp_kses_post( __( 'Sign up for a free account at <a href="https://www.maxmind.com/en/geolite2/signup" target="_blank" rel="noopener">maxmind.com</a>, then under <strong>Manage License Keys</strong> create a key. Paste your account ID and the key here. Parichaya downloads the database (about 60 MB) to your uploads folder and refreshes it every week.', 'parichaya' ) ); ?></span></p>
+			<div class="parichaya-row">
+				<p><label for="parichaya-mm-account"><?php esc_html_e( 'Account ID', 'parichaya' ); ?></label>
+				<input type="text" id="parichaya-mm-account" name="parichaya[maxmind_account]" value="<?php echo esc_attr( $s['maxmind_account'] ); ?>" class="regular-text" autocomplete="off" /></p>
+				<p><label for="parichaya-mm-key"><?php esc_html_e( 'Licence key', 'parichaya' ); ?></label>
+				<input type="password" id="parichaya-mm-key" name="parichaya[maxmind_key]" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo '' !== $s['maxmind_key'] ? esc_attr__( 'Saved. Leave empty to keep it.', 'parichaya' ) : ''; ?>" /></p>
+			</div>
+			<?php if ( '' !== $s['maxmind_key'] ) : ?>
+				<?php self::check( 'maxmind_forget', __( 'Remove the saved licence key', 'parichaya' ) ); ?>
+			<?php endif; ?>
+			<p>
+				<?php
+				if ( $geo['exists'] ) {
+					echo '<span class="parichaya-ok">&#10003; ' . esc_html(
+						sprintf(
+							/* translators: 1: database date, 2: file size. */
+							__( 'Location database ready (data from %1$s, %2$s).', 'parichaya' ),
+							$geo['built'] ? wp_date( get_option( 'date_format' ), $geo['built'] ) : '?',
+							size_format( $geo['size'] )
+						)
+					) . '</span>';
+				} else {
+					esc_html_e( 'No location database yet.', 'parichaya' );
+				}
+				if ( '' !== $geo['error'] ) {
+					echo ' <span class="parichaya-error">' . esc_html( $geo['error'] ) . '</span>';
+				}
+				?>
+			</p>
+			<p class="description"><?php esc_html_e( 'This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com.', 'parichaya' ); ?></p>
 
 			<h2><?php esc_html_e( 'Accounts', 'parichaya' ); ?></h2>
 			<?php self::check( 'create_accounts', __( 'Create a website account for visitors who share through Google, and log them in', 'parichaya' ), __( 'Off by default: Parichaya only saves name and email. When on, new visitors get a Subscriber (or WooCommerce Customer) account with no password to remember. Existing accounts that can edit content are never logged in this way.', 'parichaya' ) ); ?>
@@ -438,6 +524,13 @@ class Parichaya_Admin {
 			</p>
 			<?php submit_button(); ?>
 		</form>
+		<?php if ( '' !== $s['maxmind_key'] ) : ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="parichaya-geo-form">
+				<?php wp_nonce_field( 'parichaya_geo_update' ); ?>
+				<input type="hidden" name="action" value="parichaya_geo_update" />
+				<?php submit_button( $geo['exists'] ? __( 'Update the location database now', 'parichaya' ) : __( 'Download the location database now', 'parichaya' ), 'secondary', 'submit', false ); ?>
+			</form>
+		<?php endif; ?>
 		</div>
 		<?php
 	}
@@ -455,7 +548,18 @@ class Parichaya_Admin {
 		if ( ! isset( $in['google_client'] ) ) {
 			$in['google_client'] = Parichaya_Settings::get( 'google_client' );
 		}
+		// The licence key is never printed back into the page: empty means keep it.
+		if ( ! empty( $in['maxmind_forget'] ) ) {
+			$in['maxmind_key'] = '';
+		} elseif ( ! isset( $in['maxmind_key'] ) || '' === trim( (string) $in['maxmind_key'] ) ) {
+			$in['maxmind_key'] = Parichaya_Settings::get( 'maxmind_key' );
+		}
+		$had_key = '' !== Parichaya_Settings::get( 'maxmind_key' );
 		Parichaya_Settings::save( $in );
+		// First key saved: fetch the database straight away (in the background).
+		if ( ! $had_key && '' !== Parichaya_Settings::get( 'maxmind_key' ) && ! Parichaya_Geo::status()['exists'] ) {
+			wp_schedule_single_event( time(), Parichaya_Geo::CRON );
+		}
 		$back = isset( $_POST['parichaya_back'] ) ? sanitize_key( wp_unslash( $_POST['parichaya_back'] ) ) : 'parichaya-settings';
 		wp_safe_redirect( admin_url( 'admin.php?page=' . ( 'parichaya-google' === $back ? 'parichaya-google' : 'parichaya-settings' ) . '&parichaya_msg=saved' ) );
 		exit;
@@ -494,7 +598,7 @@ class Parichaya_Admin {
 				<?php
 				// Keep every other setting as it is.
 				foreach ( $s as $k => $v ) {
-					if ( 'google_client' !== $k ) {
+					if ( ! in_array( $k, array( 'google_client', 'maxmind_key' ), true ) ) {
 						printf( '<input type="hidden" name="parichaya[%s]" value="%s" />', esc_attr( $k ), esc_attr( (string) $v ) );
 					}
 				}
@@ -544,13 +648,13 @@ class Parichaya_Admin {
 		header( 'Content-Disposition: attachment; filename=parichaya-visitors-' . gmdate( 'Y-m-d' ) . '.csv' );
 		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streaming the download.
 		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- UTF-8 mark for Excel.
-		fputcsv( $out, array( 'Name', 'Email', 'Source', 'Confirmed', 'Allowed on (UTC)', 'Last visit (UTC)', 'Visits', 'Wording version', 'Consent page' ) );
+		fputcsv( $out, array( 'Name', 'First name', 'Last name', 'Email', 'Phone', 'Company domain', 'City', 'Region', 'Country', 'Location', 'IP address', 'Source', 'Confirmed', 'Allowed on (UTC)', 'Last visit (UTC)', 'Visits', 'Wording version', 'Consent page' ) );
 		foreach ( $list['rows'] as $r ) {
 			fputcsv(
 				$out,
 				array_map(
 					array( __CLASS__, 'cell' ),
-					array( $r->name, $r->email, isset( $sources[ $r->source ] ) ? $sources[ $r->source ] : $r->source, (int) $r->verified ? 'yes' : 'no', $r->first_seen, $r->last_seen, (int) $r->visits, $r->consent_version, $r->consent_page )
+					array( $r->name, $r->first_name, $r->last_name, $r->email, $r->phone, $r->company, $r->city, $r->region, $r->country, Parichaya_Geo::label( $r ), $r->ip, isset( $sources[ $r->source ] ) ? $sources[ $r->source ] : $r->source, (int) $r->verified ? 'yes' : 'no', $r->first_seen, $r->last_seen, (int) $r->visits, $r->consent_version, $r->consent_page )
 				)
 			);
 		}

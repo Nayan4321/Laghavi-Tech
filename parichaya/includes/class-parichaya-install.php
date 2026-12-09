@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Parichaya_Install {
 
-	const DB_VERSION = '1';
+	const DB_VERSION = '2';
 
 	/**
 	 * Hooks.
@@ -51,6 +51,14 @@ class Parichaya_Install {
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				email varchar(191) NOT NULL DEFAULT '',
 				name varchar(191) NOT NULL DEFAULT '',
+				first_name varchar(100) NOT NULL DEFAULT '',
+				last_name varchar(100) NOT NULL DEFAULT '',
+				company varchar(191) NOT NULL DEFAULT '',
+				phone varchar(40) NOT NULL DEFAULT '',
+				ip varchar(45) NOT NULL DEFAULT '',
+				city varchar(100) NOT NULL DEFAULT '',
+				region varchar(100) NOT NULL DEFAULT '',
+				country varchar(100) NOT NULL DEFAULT '',
 				source varchar(20) NOT NULL DEFAULT '',
 				verified tinyint(1) NOT NULL DEFAULT 0,
 				user_id bigint(20) unsigned NOT NULL DEFAULT 0,
@@ -63,6 +71,8 @@ class Parichaya_Install {
 				PRIMARY KEY  (id),
 				UNIQUE KEY email (email),
 				KEY source (source),
+				KEY company (company),
+				KEY country (country),
 				KEY last_seen (last_seen)
 			) {$c};
 			CREATE TABLE {$consents} (
@@ -97,5 +107,6 @@ class Parichaya_Install {
 	 */
 	public static function deactivate() {
 		wp_clear_scheduled_hook( 'parichaya_daily' );
+		wp_clear_scheduled_hook( 'parichaya_geo_update' );
 	}
 }

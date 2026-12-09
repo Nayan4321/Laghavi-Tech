@@ -42,6 +42,9 @@ class Parichaya_Rest {
 					'page'   => array( 'type' => 'string' ),
 					'email'  => array( 'type' => 'string' ),
 					'name'   => array( 'type' => 'string' ),
+					'first'  => array( 'type' => 'string' ),
+					'last'   => array( 'type' => 'string' ),
+					'phone'  => array( 'type' => 'string' ),
 				),
 			)
 		);
@@ -146,13 +149,17 @@ class Parichaya_Rest {
 		// 1. Logged in.
 		$user = wp_get_current_user();
 		if ( $s['src_account'] && $user && $user->exists() && is_email( $user->user_email ) ) {
-			$name = trim( $user->first_name . ' ' . $user->last_name );
+			$name  = trim( $user->first_name . ' ' . $user->last_name );
+			$phone = (string) get_user_meta( $user->ID, 'billing_phone', true );
 			return array(
-				'email'    => $user->user_email,
-				'name'     => '' !== $name ? $name : $user->display_name,
-				'source'   => class_exists( 'WooCommerce' ) && in_array( 'customer', (array) $user->roles, true ) ? 'woocommerce' : 'account',
-				'verified' => 1,
-				'user_id'  => $user->ID,
+				'email'      => $user->user_email,
+				'name'       => '' !== $name ? $name : $user->display_name,
+				'first_name' => $user->first_name,
+				'last_name'  => $user->last_name,
+				'phone'      => '' !== $phone ? $phone : (string) get_user_meta( $user->ID, 'phone', true ),
+				'source'     => class_exists( 'WooCommerce' ) && in_array( 'customer', (array) $user->roles, true ) ? 'woocommerce' : 'account',
+				'verified'   => 1,
+				'user_id'    => $user->ID,
 			);
 		}
 		// 2. A WooCommerce guest who already gave a billing email in this browser.
@@ -179,10 +186,13 @@ class Parichaya_Rest {
 			$email = sanitize_email( (string) $req->get_param( 'email' ) );
 			if ( is_email( $email ) ) {
 				return array(
-					'email'    => $email,
-					'name'     => sanitize_text_field( (string) $req->get_param( 'name' ) ),
-					'source'   => 'email_link',
-					'verified' => 0,
+					'email'      => $email,
+					'name'       => sanitize_text_field( (string) $req->get_param( 'name' ) ),
+					'first_name' => sanitize_text_field( (string) $req->get_param( 'first' ) ),
+					'last_name'  => sanitize_text_field( (string) $req->get_param( 'last' ) ),
+					'phone'      => sanitize_text_field( (string) $req->get_param( 'phone' ) ),
+					'source'     => 'email_link',
+					'verified'   => 0,
 				);
 			}
 		}
@@ -210,10 +220,13 @@ class Parichaya_Rest {
 			$first = isset( $customer['first_name'] ) ? $customer['first_name'] : '';
 			$last  = isset( $customer['last_name'] ) ? $customer['last_name'] : '';
 			return array(
-				'email'    => $email,
-				'name'     => sanitize_text_field( trim( $first . ' ' . $last ) ),
-				'source'   => 'woocommerce',
-				'verified' => 0,
+				'email'      => $email,
+				'name'       => sanitize_text_field( trim( $first . ' ' . $last ) ),
+				'first_name' => $first,
+				'last_name'  => $last,
+				'phone'      => isset( $customer['phone'] ) ? (string) $customer['phone'] : '',
+				'source'     => 'woocommerce',
+				'verified'   => 0,
 			);
 		} catch ( Exception $e ) {
 			return null;
@@ -268,7 +281,7 @@ class Parichaya_Rest {
 				Parichaya_Store::set_cookie( $id );
 				return array(
 					'status' => 'saved',
-					'first'  => self::first( $known['name'] ),
+					'first'  => ! empty( $known['first_name'] ) ? $known['first_name'] : self::first( $known['name'] ),
 				);
 			}
 		}
@@ -307,6 +320,9 @@ class Parichaya_Rest {
 			array(
 				'email'      => $info['email'],
 				'name'       => $info['name'],
+				'first_name' => $info['first_name'],
+				'last_name'  => $info['last_name'],
+				'hd'         => $info['hd'],
 				'source'     => 'google',
 				'verified'   => 1,
 				'google_sub' => $info['sub'],
@@ -369,6 +385,7 @@ class Parichaya_Rest {
 					'user_pass'    => wp_generate_password( 24 ),
 					'display_name' => $info['name'],
 					'first_name'   => $info['first_name'],
+					'last_name'    => $info['last_name'],
 					'role'         => class_exists( 'WooCommerce' ) && get_role( 'customer' ) ? 'customer' : $role,
 				)
 			);
@@ -422,11 +439,15 @@ class Parichaya_Rest {
 		}
 		$sources = Parichaya_Store::sources();
 		return array(
-			'known'  => true,
-			'name'   => $row->name,
-			'email'  => $row->email,
-			'source' => isset( $sources[ $row->source ] ) ? $sources[ $row->source ] : $row->source,
-			'since'  => mysql2date( get_option( 'date_format' ), get_date_from_gmt( $row->first_seen ) ),
+			'known'    => true,
+			'name'     => $row->name,
+			'email'    => $row->email,
+			'phone'    => $row->phone,
+			'company'  => $row->company,
+			'location' => Parichaya_Geo::label( $row ),
+			'ip'       => $row->ip,
+			'source'   => isset( $sources[ $row->source ] ) ? $sources[ $row->source ] : $row->source,
+			'since'    => mysql2date( get_option( 'date_format' ), get_date_from_gmt( $row->first_seen ) ),
 		);
 	}
 

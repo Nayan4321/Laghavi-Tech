@@ -62,6 +62,16 @@ class Parichaya_Settings {
 			'src_google'      => 1,
 			'email_param'     => 'email',
 			'name_param'      => 'name',
+			'first_param'     => 'first_name',
+			'last_param'      => 'last_name',
+			'phone_param'     => 'phone',
+			'store_phone'     => 1,
+			'store_company'   => 1,
+			'store_ip'        => 1,
+			'store_location'  => 1,
+			'ip_header'       => '',
+			'maxmind_account' => '',
+			'maxmind_key'     => '',
 			'google_client'   => '',
 			'create_accounts' => 0,
 			'respect_gpc'     => 1,
@@ -81,7 +91,7 @@ class Parichaya_Settings {
 		return array(
 			/* translators: %s: site name. */
 			'title'       => sprintf( __( 'Can %s say hello?', 'parichaya' ), get_bloginfo( 'name' ) ),
-			'message'     => __( 'We would like to know your name and email address, so we know who is visiting and can stay in touch. If you allow it, we use details you already gave this website, or ask Google to share your name and email with us. No account is created, and you can withdraw at any time.', 'parichaya' ),
+			'message'     => __( 'We would like to know who you are, so we know who is visiting and can stay in touch. If you allow it, we save your first and last name, email address, company website (from a work email), phone number if you already gave it to us, your IP address and your approximate location (city, region, country). We use details you already gave this website, or ask Google to share your name and email with us. We never ask for passwords or card details. No account is created, and you can withdraw at any time.', 'parichaya' ),
 			'allow_label' => __( 'Allow', 'parichaya' ),
 			'deny_label'  => __( 'Deny', 'parichaya' ),
 			/* translators: %s: visitor's first name (may be empty). */
@@ -146,15 +156,15 @@ class Parichaya_Settings {
 	public static function sanitize( $in ) {
 		$d   = self::defaults();
 		$out = array();
-		foreach ( array( 'enabled', 'src_account', 'src_woocommerce', 'src_comment', 'src_email_link', 'src_google', 'create_accounts', 'respect_gpc', 'privacy_link', 'delete_data' ) as $k ) {
+		foreach ( array( 'enabled', 'src_account', 'src_woocommerce', 'src_comment', 'src_email_link', 'src_google', 'create_accounts', 'respect_gpc', 'privacy_link', 'delete_data', 'store_phone', 'store_company', 'store_ip', 'store_location' ) as $k ) {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		}
 		foreach ( array( 'title', 'allow_label', 'deny_label', 'thanks' ) as $k ) {
 			$out[ $k ] = isset( $in[ $k ] ) ? sanitize_text_field( $in[ $k ] ) : '';
 		}
-		$out['message']        = isset( $in['message'] ) ? sanitize_textarea_field( $in['message'] ) : '';
-		$pos                   = isset( $in['position'] ) ? sanitize_key( $in['position'] ) : '';
-		$out['position']       = in_array( $pos, array( 'bottom-left', 'bottom-right', 'center', 'bottom-bar' ), true ) ? $pos : $d['position'];
+		$out['message']  = isset( $in['message'] ) ? sanitize_textarea_field( $in['message'] ) : '';
+		$pos             = isset( $in['position'] ) ? sanitize_key( $in['position'] ) : '';
+		$out['position'] = in_array( $pos, array( 'bottom-left', 'bottom-right', 'center', 'bottom-bar' ), true ) ? $pos : $d['position'];
 		foreach ( array( 'accent', 'background', 'text_color' ) as $k ) {
 			$c         = isset( $in[ $k ] ) ? sanitize_hex_color( $in[ $k ] ) : '';
 			$out[ $k ] = $c ? $c : $d[ $k ];
@@ -163,14 +173,18 @@ class Parichaya_Settings {
 		$out['delay']          = isset( $in['delay'] ) ? max( 0, min( 120, (int) $in['delay'] ) ) : $d['delay'];
 		$out['reask_days']     = isset( $in['reask_days'] ) ? max( 1, min( 365, (int) $in['reask_days'] ) ) : $d['reask_days'];
 		$out['retention_days'] = isset( $in['retention_days'] ) ? max( 0, min( 3650, (int) $in['retention_days'] ) ) : 0;
-		foreach ( array( 'email_param', 'name_param' ) as $k ) {
+		foreach ( array( 'email_param', 'name_param', 'first_param', 'last_param', 'phone_param' ) as $k ) {
 			$v         = isset( $in[ $k ] ) ? preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $in[ $k ] ) : '';
 			$out[ $k ] = '' !== $v ? substr( $v, 0, 40 ) : $d[ $k ];
 		}
-		$client               = isset( $in['google_client'] ) ? trim( sanitize_text_field( $in['google_client'] ) ) : '';
-		$out['google_client'] = preg_match( '/^[A-Za-z0-9\-_.]+\.apps\.googleusercontent\.com$/', $client ) ? $client : '';
-		$ids                  = isset( $in['exclude'] ) ? array_filter( array_map( 'absint', preg_split( '/[\s,]+/', (string) $in['exclude'] ) ) ) : array();
-		$out['exclude']       = implode( ',', array_unique( $ids ) );
+		$client                 = isset( $in['google_client'] ) ? trim( sanitize_text_field( $in['google_client'] ) ) : '';
+		$out['google_client']   = preg_match( '/^[A-Za-z0-9\-_.]+\.apps\.googleusercontent\.com$/', $client ) ? $client : '';
+		$header                 = isset( $in['ip_header'] ) ? sanitize_key( $in['ip_header'] ) : '';
+		$out['ip_header']       = in_array( $header, array( 'x-forwarded-for', 'x-real-ip' ), true ) ? $header : '';
+		$out['maxmind_account'] = isset( $in['maxmind_account'] ) ? preg_replace( '/\D/', '', (string) $in['maxmind_account'] ) : '';
+		$out['maxmind_key']     = isset( $in['maxmind_key'] ) ? preg_replace( '/[^A-Za-z0-9_]/', '', (string) $in['maxmind_key'] ) : '';
+		$ids                    = isset( $in['exclude'] ) ? array_filter( array_map( 'absint', preg_split( '/[\s,]+/', (string) $in['exclude'] ) ) ) : array();
+		$out['exclude']         = implode( ',', array_unique( $ids ) );
 		return $out;
 	}
 

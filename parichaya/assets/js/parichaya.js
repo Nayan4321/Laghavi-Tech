@@ -86,14 +86,25 @@
 		if ( ! email ) {
 			return;
 		}
-		var name = cfg.nameParam ? url.searchParams.get( cfg.nameParam ) || '' : '';
+		function take( key ) {
+			if ( ! key ) {
+				return '';
+			}
+			var v = url.searchParams.get( key ) || '';
+			url.searchParams.delete( key );
+			return v;
+		}
+		var found = {
+			email: email,
+			name: take( cfg.nameParam ),
+			first: take( cfg.firstParam ),
+			last: take( cfg.lastParam ),
+			phone: take( cfg.phoneParam ),
+		};
 		if ( /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( email ) ) {
-			sset( 'parichaya_hint', JSON.stringify( { email: email, name: name } ) );
+			sset( 'parichaya_hint', JSON.stringify( found ) );
 		}
 		url.searchParams.delete( cfg.emailParam );
-		if ( cfg.nameParam ) {
-			url.searchParams.delete( cfg.nameParam );
-		}
 		if ( window.history && history.replaceState ) {
 			history.replaceState( history.state, '', url.toString() );
 		}
@@ -274,7 +285,7 @@
 		busy( true );
 		status( t.working );
 		var h = hint();
-		api( 'decide', 'POST', { choice: 'allow', page: location.href, email: h.email || '', name: h.name || '' } )
+		api( 'decide', 'POST', { choice: 'allow', page: location.href, email: h.email || '', name: h.name || '', first: h.first || '', last: h.last || '', phone: h.phone || '' } )
 			.then( function ( res ) {
 				if ( 'saved' === res.status ) {
 					saved( res );
@@ -375,12 +386,29 @@
 			.then( function ( me ) {
 				if ( me && me.known ) {
 					p.textContent = ( t.meKnown || '' ).replace( '%1$s', me.name || '—' ).replace( '%2$s', me.email ).replace( '%3$s', me.source ).replace( '%4$s', me.since );
+					var more = el( 'ul', 'parichaya-me__more' );
+					[
+						[ t.mePhone, me.phone ],
+						[ t.meCompany, me.company ],
+						[ t.meLocation, me.location ],
+						[ t.meIp, me.ip ],
+					].forEach( function ( pair ) {
+						if ( pair[ 1 ] ) {
+							more.appendChild( el( 'li', '', pair[ 0 ] + ': ' + pair[ 1 ] ) );
+						}
+					} );
+					if ( more.childNodes.length ) {
+						node.insertBefore( more, row );
+					}
 					var rm = button( t.remove, function () {
 						rm.disabled = true;
 						api( 'withdraw', 'POST', {} )
 							.then( function () {
 								setCookie( 'd.' + Date.now() );
 								p.textContent = t.meNone;
+								if ( more.parentNode ) {
+									more.parentNode.removeChild( more );
+								}
 								rm.remove();
 								live.textContent = t.removed;
 							} )

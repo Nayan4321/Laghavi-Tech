@@ -45,3 +45,6 @@
 	.parichaya-export { margin-left: 0 !important; }
 }
 .parichaya-param { width: 9em; }
+.parichaya-sub { display: block; color: #50575e; font-size: 12px; margin-top: 2px; }
+.parichaya-error { color: #b32d2e; font-weight: 600; }
+.parichaya-geo-form { margin: -8px 0 16px; }

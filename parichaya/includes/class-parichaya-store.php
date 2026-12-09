@@ -37,9 +37,65 @@ class Parichaya_Store {
 	}
 
 	/**
+	 * Split a full name into first and last name.
+	 *
+	 * @param string $name Full name.
+	 * @return array first, last.
+	 */
+	public static function split_name( $name ) {
+		$parts = preg_split( '/\s+/u', trim( (string) $name ), 2 );
+		return array(
+			'' !== $parts[0] ? $parts[0] : '',
+			isset( $parts[1] ) ? $parts[1] : '',
+		);
+	}
+
+	/**
+	 * Free email providers: their domains are not a company.
+	 *
+	 * @return string[]
+	 */
+	public static function free_mail_domains() {
+		$list = array( 'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.in', 'yahoo.co.uk', 'yahoo.fr', 'yahoo.de', 'yahoo.es', 'yahoo.it', 'yahoo.ca', 'yahoo.com.au', 'yahoo.com.br', 'ymail.com', 'rocketmail.com', 'outlook.com', 'outlook.in', 'hotmail.com', 'hotmail.co.uk', 'hotmail.fr', 'hotmail.de', 'hotmail.it', 'hotmail.es', 'live.com', 'live.in', 'live.co.uk', 'msn.com', 'passport.com', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'aim.com', 'proton.me', 'protonmail.com', 'protonmail.ch', 'pm.me', 'tutanota.com', 'tuta.io', 'zoho.com', 'zohomail.com', 'zohomail.in', 'yandex.com', 'yandex.ru', 'ya.ru', 'mail.ru', 'bk.ru', 'inbox.ru', 'list.ru', 'gmx.com', 'gmx.net', 'gmx.de', 'web.de', 't-online.de', 'mail.com', 'email.com', 'usa.com', 'rediffmail.com', 'rediff.com', 'qq.com', '163.com', '126.com', 'sina.com', 'naver.com', 'daum.net', 'hanmail.net', 'fastmail.com', 'fastmail.fm', 'hey.com', 'duck.com', 'hushmail.com', 'mailinator.com', 'orange.fr', 'free.fr', 'laposte.net', 'sfr.fr', 'libero.it', 'virgilio.it', 'btinternet.com', 'sky.com', 'comcast.net', 'verizon.net', 'att.net', 'sbcglobal.net', 'bellsouth.net', 'cox.net', 'charter.net', 'shaw.ca', 'rogers.com', 'bigpond.com', 'optusnet.com.au', 'xtra.co.nz', 'seznam.cz', 'wp.pl', 'o2.pl', 'interia.pl', 'onet.pl', 'uol.com.br', 'bol.com.br', 'terra.com.br' );
+		/**
+		 * Email domains that belong to free email providers, not companies.
+		 *
+		 * @param string[] $list Domains.
+		 */
+		return (array) apply_filters( 'parichaya_free_mail_domains', $list );
+	}
+
+	/**
+	 * Company website from a work email (or Google's hosted domain).
+	 *
+	 * @param string $email Email.
+	 * @param string $hd    Google Workspace domain, when Google gave one.
+	 * @return string Domain, '' for free email providers.
+	 */
+	public static function company( $email, $hd = '' ) {
+		$domain = '' !== $hd ? $hd : substr( (string) strrchr( (string) $email, '@' ), 1 );
+		$domain = strtolower( trim( $domain ) );
+		if ( '' === $domain || ! preg_match( '/^[a-z0-9.-]+\.[a-z]{2,}$/', $domain ) || in_array( $domain, self::free_mail_domains(), true ) ) {
+			return '';
+		}
+		return substr( $domain, 0, 191 );
+	}
+
+	/**
+	 * Clean a phone number (digits, spaces, + ( ) - . only).
+	 *
+	 * @param string $phone Phone.
+	 * @return string
+	 */
+	public static function phone( $phone ) {
+		$phone = trim( preg_replace( '/[^0-9+()\-. ]/', '', (string) $phone ) );
+		return strlen( preg_replace( '/\D/', '', $phone ) ) >= 6 ? substr( $phone, 0, 40 ) : '';
+	}
+
+	/**
 	 * Save (or update) a visitor who allowed it.
 	 *
-	 * @param array $data email, name, source, verified, user_id, google_sub, page.
+	 * @param array $data email, name, first_name, last_name, phone, hd, source, verified, user_id, google_sub, page.
 	 * @return int Visitor ID, 0 on failure.
 	 */
 	public static function save_visitor( $data ) {
@@ -48,10 +104,34 @@ class Parichaya_Store {
 		if ( ! is_email( $email ) ) {
 			return 0;
 		}
-		$email   = strtolower( $email );
-		$table   = Parichaya_Install::table( 'visitors' );
-		$now     = current_time( 'mysql', true );
-		$name    = substr( sanitize_text_field( isset( $data['name'] ) ? $data['name'] : '' ), 0, 191 );
+		$email = strtolower( $email );
+		$table = Parichaya_Install::table( 'visitors' );
+		$now   = current_time( 'mysql', true );
+		$name  = substr( sanitize_text_field( isset( $data['name'] ) ? $data['name'] : '' ), 0, 191 );
+		$first = sanitize_text_field( isset( $data['first_name'] ) ? $data['first_name'] : '' );
+		$last  = sanitize_text_field( isset( $data['last_name'] ) ? $data['last_name'] : '' );
+		if ( '' === $first && '' === $last && '' !== $name ) {
+			list( $first, $last ) = self::split_name( $name );
+		}
+		if ( '' === $name ) {
+			$name = substr( trim( $first . ' ' . $last ), 0, 191 );
+		}
+		$extra = array(
+			'first_name' => mb_substr( $first, 0, 100 ),
+			'last_name'  => mb_substr( $last, 0, 100 ),
+			'phone'      => Parichaya_Settings::get( 'store_phone' ) ? self::phone( isset( $data['phone'] ) ? $data['phone'] : '' ) : '',
+			'company'    => Parichaya_Settings::get( 'store_company' ) ? self::company( $email, isset( $data['hd'] ) ? (string) $data['hd'] : '' ) : '',
+		);
+		// IP address and approximate location, as the owner's settings allow.
+		$geo     = array_merge(
+			array(
+				'ip'      => '',
+				'city'    => '',
+				'region'  => '',
+				'country' => '',
+			),
+			Parichaya_Geo::visitor()
+		);
 		$source  = isset( $data['source'] ) && isset( self::sources()[ $data['source'] ] ) ? $data['source'] : '';
 		$version = Parichaya_Settings::consent_version();
 		$page    = substr( esc_url_raw( isset( $data['page'] ) ? $data['page'] : '' ), 0, 255 );
@@ -65,6 +145,16 @@ class Parichaya_Store {
 			);
 			if ( '' !== $name ) {
 				$update['name'] = $name;
+			}
+			// Keep what we had when this source has nothing for a field.
+			foreach ( $extra as $k => $v ) {
+				if ( '' !== $v ) {
+					$update[ $k ] = $v;
+				}
+			}
+			// IP address and location are the latest ones.
+			foreach ( $geo as $k => $v ) {
+				$update[ $k ] = $v;
 			}
 			// A verified source replaces an unverified one.
 			if ( ! empty( $data['verified'] ) || ! (int) $row->verified ) {
@@ -82,18 +172,22 @@ class Parichaya_Store {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Own table.
 			$wpdb->insert(
 				$table,
-				array(
-					'email'           => $email,
-					'name'            => $name,
-					'source'          => $source,
-					'verified'        => empty( $data['verified'] ) ? 0 : 1,
-					'user_id'         => isset( $data['user_id'] ) ? (int) $data['user_id'] : 0,
-					'google_sub'      => isset( $data['google_sub'] ) ? substr( (string) $data['google_sub'], 0, 64 ) : '',
-					'consent_version' => $version,
-					'consent_page'    => $page,
-					'first_seen'      => $now,
-					'last_seen'       => $now,
-					'visits'          => 1,
+				array_merge(
+					$extra,
+					$geo,
+					array(
+						'email'           => $email,
+						'name'            => $name,
+						'source'          => $source,
+						'verified'        => empty( $data['verified'] ) ? 0 : 1,
+						'user_id'         => isset( $data['user_id'] ) ? (int) $data['user_id'] : 0,
+						'google_sub'      => isset( $data['google_sub'] ) ? substr( (string) $data['google_sub'], 0, 64 ) : '',
+						'consent_version' => $version,
+						'consent_page'    => $page,
+						'first_seen'      => $now,
+						'last_seen'       => $now,
+						'visits'          => 1,
+					)
 				)
 			);
 			$id = (int) $wpdb->insert_id;
@@ -202,9 +296,8 @@ class Parichaya_Store {
 		$vals  = array( 0 );
 		if ( '' !== $args['search'] ) {
 			$like    = '%' . $wpdb->esc_like( $args['search'] ) . '%';
-			$where[] = '(email LIKE %s OR name LIKE %s)';
-			$vals[]  = $like;
-			$vals[]  = $like;
+			$where[] = '(email LIKE %s OR name LIKE %s OR company LIKE %s OR phone LIKE %s OR city LIKE %s OR region LIKE %s OR country LIKE %s)';
+			$vals    = array_merge( $vals, array_fill( 0, 7, $like ) );
 		}
 		if ( '' !== $args['source'] ) {
 			$where[] = 'source = %s';
@@ -239,11 +332,11 @@ class Parichaya_Store {
 		$c     = Parichaya_Install::table( 'consents' );
 		$since = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own tables.
-		$choices   = $wpdb->get_results( $wpdb->prepare( "SELECT choice, COUNT(*) n FROM {$c} WHERE created >= %s GROUP BY choice", $since ), OBJECT_K );
-		$sources   = $wpdb->get_results( "SELECT source, COUNT(*) n FROM {$v} GROUP BY source", OBJECT_K );
-		$total     = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$v}" );
-		$new       = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$v} WHERE first_seen >= %s", $since ) );
-		$daily     = $wpdb->get_results( $wpdb->prepare( "SELECT DATE(created) d, SUM(choice='allow') a, SUM(choice='deny') n FROM {$c} WHERE created >= %s GROUP BY DATE(created) ORDER BY d", $since ) );
+		$choices = $wpdb->get_results( $wpdb->prepare( "SELECT choice, COUNT(*) n FROM {$c} WHERE created >= %s GROUP BY choice", $since ), OBJECT_K );
+		$sources = $wpdb->get_results( "SELECT source, COUNT(*) n FROM {$v} GROUP BY source", OBJECT_K );
+		$total   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$v}" );
+		$new     = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$v} WHERE first_seen >= %s", $since ) );
+		$daily   = $wpdb->get_results( $wpdb->prepare( "SELECT DATE(created) d, SUM(choice='allow') a, SUM(choice='deny') n FROM {$c} WHERE created >= %s GROUP BY DATE(created) ORDER BY d", $since ) );
 		// phpcs:enable
 		$allow = isset( $choices['allow'] ) ? (int) $choices['allow']->n : 0;
 		$deny  = isset( $choices['deny'] ) ? (int) $choices['deny']->n : 0;

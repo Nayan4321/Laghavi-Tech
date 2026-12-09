@@ -174,7 +174,7 @@ class Parichaya_Google {
 	 * Check an ID token and return its details.
 	 *
 	 * @param string $jwt Token.
-	 * @return array|WP_Error email, name, sub.
+	 * @return array|WP_Error email, name, first_name, last_name, hd, sub.
 	 */
 	public static function verify( $jwt ) {
 		$fail  = new WP_Error( 'parichaya_token', __( 'The Google answer could not be checked. Nothing was saved.', 'parichaya' ) );
@@ -222,6 +222,8 @@ class Parichaya_Google {
 			'email'      => (string) $body['email'],
 			'name'       => $name,
 			'first_name' => isset( $body['given_name'] ) ? (string) $body['given_name'] : '',
+			'last_name'  => isset( $body['family_name'] ) ? (string) $body['family_name'] : '',
+			'hd'         => isset( $body['hd'] ) && is_string( $body['hd'] ) ? $body['hd'] : '',
 			'sub'        => (string) $body['sub'],
 		);
 	}

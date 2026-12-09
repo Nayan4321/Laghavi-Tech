@@ -76,3 +76,4 @@
 .parichaya-me .parichaya__btn { flex: 0 1 auto; }
 .parichaya-me__status { margin: 8px 0 0; font-weight: 600; }
 .parichaya-me__status:empty { display: none; }
+.parichaya-me__more { margin: 8px 0 0 1.2em; padding: 0; }
