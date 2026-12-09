@@ -1,0 +1,587 @@
+<?php
+/**
+ * Admin screens: Visitors, Consent log, Settings and the Google setup guide.
+ *
+ * @package Parichaya
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Admin.
+ */
+class Parichaya_Admin {
+
+	const SLUG = 'parichaya';
+	const CAP  = 'manage_options';
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		add_action( 'admin_post_parichaya_save', array( __CLASS__, 'save' ) );
+		add_action( 'admin_post_parichaya_export', array( __CLASS__, 'export' ) );
+		add_action( 'admin_post_parichaya_delete', array( __CLASS__, 'delete' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( PARICHAYA_FILE ), array( __CLASS__, 'links' ) );
+	}
+
+	/**
+	 * Menu.
+	 */
+	public static function menu() {
+		add_menu_page( __( 'Parichaya', 'parichaya' ), __( 'Parichaya', 'parichaya' ), self::CAP, self::SLUG, array( __CLASS__, 'visitors_page' ), 'dashicons-id', 71 );
+		add_submenu_page( self::SLUG, __( 'Visitors', 'parichaya' ), __( 'Visitors', 'parichaya' ), self::CAP, self::SLUG, array( __CLASS__, 'visitors_page' ) );
+		add_submenu_page( self::SLUG, __( 'Consent log', 'parichaya' ), __( 'Consent log', 'parichaya' ), self::CAP, 'parichaya-log', array( __CLASS__, 'log_page' ) );
+		add_submenu_page( self::SLUG, __( 'Settings', 'parichaya' ), __( 'Settings', 'parichaya' ), self::CAP, 'parichaya-settings', array( __CLASS__, 'settings_page' ) );
+		add_submenu_page( self::SLUG, __( 'Google setup', 'parichaya' ), __( 'Google setup', 'parichaya' ), self::CAP, 'parichaya-google', array( __CLASS__, 'google_page' ) );
+	}
+
+	/**
+	 * Settings link on the Plugins screen.
+	 *
+	 * @param array $links Links.
+	 * @return array
+	 */
+	public static function links( $links ) {
+		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=parichaya-settings' ) ) . '">' . esc_html__( 'Settings', 'parichaya' ) . '</a>' );
+		return $links;
+	}
+
+	/**
+	 * Is this one of our screens?
+	 *
+	 * @return bool
+	 */
+	private static function ours() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Screen detection only.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		return in_array( $page, array( self::SLUG, 'parichaya-log', 'parichaya-settings', 'parichaya-google' ), true );
+	}
+
+	/**
+	 * Admin assets.
+	 */
+	public static function assets() {
+		if ( ! self::ours() ) {
+			return;
+		}
+		wp_enqueue_style( 'parichaya-admin', PARICHAYA_URL . 'assets/css/admin.css', array(), parichaya_asset_version( 'assets/css/admin.css' ) );
+		wp_enqueue_style( 'parichaya', PARICHAYA_URL . 'assets/css/parichaya.css', array(), parichaya_asset_version( 'assets/css/parichaya.css' ) );
+		wp_enqueue_script( 'parichaya-admin', PARICHAYA_URL . 'assets/js/admin.js', array(), parichaya_asset_version( 'assets/js/admin.js' ), true );
+		wp_add_inline_script( 'parichaya-admin', 'window.parichayaAdmin = ' . wp_json_encode( array( 'defaults' => Parichaya_Settings::default_texts() ) ) . ';', 'before' );
+	}
+
+	/**
+	 * Page header with tabs.
+	 *
+	 * @param string $current Current page slug.
+	 * @param string $title   Heading.
+	 */
+	private static function header( $current, $title ) {
+		$tabs = array(
+			self::SLUG           => __( 'Visitors', 'parichaya' ),
+			'parichaya-log'      => __( 'Consent log', 'parichaya' ),
+			'parichaya-settings' => __( 'Settings', 'parichaya' ),
+			'parichaya-google'   => __( 'Google setup', 'parichaya' ),
+		);
+		echo '<div class="wrap parichaya-admin"><h1>' . esc_html( $title ) . '</h1>';
+		echo '<nav class="nav-tab-wrapper">';
+		foreach ( $tabs as $slug => $label ) {
+			printf( '<a class="nav-tab%s" href="%s">%s</a>', $slug === $current ? ' nav-tab-active' : '', esc_url( admin_url( 'admin.php?page=' . $slug ) ), esc_html( $label ) );
+		}
+		echo '</nav>';
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Display of a message after redirect.
+		$msg = isset( $_GET['parichaya_msg'] ) ? sanitize_key( wp_unslash( $_GET['parichaya_msg'] ) ) : '';
+		// phpcs:enable
+		$msgs = array(
+			'saved'   => __( 'Settings saved.', 'parichaya' ),
+			'deleted' => __( 'Visitor deleted.', 'parichaya' ),
+		);
+		if ( isset( $msgs[ $msg ] ) ) {
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $msgs[ $msg ] ) . '</p></div>';
+		}
+		if ( Parichaya_Settings::get( 'src_google' ) && '' === Parichaya_Settings::get( 'google_client' ) && 'parichaya-google' !== $current ) {
+			echo '<div class="notice notice-info"><p>' . esc_html__( 'Google is switched on but has no Client ID yet, so only visitors your site already knows can be saved.', 'parichaya' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=parichaya-google' ) ) . '">' . esc_html__( 'Set up Google (5 minutes)', 'parichaya' ) . '</a></p></div>';
+		}
+	}
+
+	/**
+	 * Date in site time.
+	 *
+	 * @param string $gmt GMT datetime.
+	 * @return string
+	 */
+	private static function date( $gmt ) {
+		if ( ! $gmt || '0000-00-00 00:00:00' === $gmt ) {
+			return '—';
+		}
+		return mysql2date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), get_date_from_gmt( $gmt ) );
+	}
+
+	/**
+	 * Visitors screen.
+	 */
+	public static function visitors_page() {
+		if ( ! current_user_can( self::CAP ) ) {
+			return;
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
+		$search = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
+		$source = isset( $_GET['source'] ) ? sanitize_key( wp_unslash( $_GET['source'] ) ) : '';
+		$paged  = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
+		// phpcs:enable
+		$sources = Parichaya_Store::sources();
+		if ( ! isset( $sources[ $source ] ) ) {
+			$source = '';
+		}
+		$stats = Parichaya_Store::stats( 30 );
+		$list  = Parichaya_Store::query(
+			array(
+				'search' => $search,
+				'source' => $source,
+				'page'   => $paged,
+			)
+		);
+		self::header( self::SLUG, __( 'Parichaya visitors', 'parichaya' ) );
+		?>
+		<div class="parichaya-cards">
+			<div class="parichaya-card"><span class="parichaya-card__n"><?php echo esc_html( number_format_i18n( $stats['total'] ) ); ?></span><span><?php esc_html_e( 'Visitors who shared their details', 'parichaya' ); ?></span></div>
+			<div class="parichaya-card"><span class="parichaya-card__n"><?php echo esc_html( number_format_i18n( $stats['new'] ) ); ?></span><span><?php esc_html_e( 'New in the last 30 days', 'parichaya' ); ?></span></div>
+			<div class="parichaya-card"><span class="parichaya-card__n"><?php echo esc_html( $stats['rate'] ); ?>%</span><span>
+				<?php
+				/* translators: 1: number allowed, 2: number denied. */
+				echo esc_html( sprintf( __( 'Said Allow (30 days): %1$s allowed, %2$s denied', 'parichaya' ), number_format_i18n( $stats['allow'] ), number_format_i18n( $stats['deny'] ) ) );
+				?>
+			</span></div>
+			<div class="parichaya-card parichaya-card--sources">
+				<?php foreach ( $sources as $k => $label ) : ?>
+					<a href="<?php echo esc_url( add_query_arg( array( 'page' => self::SLUG, 'source' => $k ), admin_url( 'admin.php' ) ) ); ?>"><?php echo esc_html( $label ); ?> <strong><?php echo esc_html( number_format_i18n( $stats['sources'][ $k ] ) ); ?></strong></a>
+				<?php endforeach; ?>
+			</div>
+		</div>
+
+		<form method="get" class="parichaya-filters">
+			<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>" />
+			<label class="screen-reader-text" for="parichaya-s"><?php esc_html_e( 'Search visitors', 'parichaya' ); ?></label>
+			<input type="search" id="parichaya-s" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Name or email', 'parichaya' ); ?>" />
+			<label class="screen-reader-text" for="parichaya-source"><?php esc_html_e( 'Where it came from', 'parichaya' ); ?></label>
+			<select id="parichaya-source" name="source">
+				<option value=""><?php esc_html_e( 'All sources', 'parichaya' ); ?></option>
+				<?php foreach ( $sources as $k => $label ) : ?>
+					<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $source, $k ); ?>><?php echo esc_html( $label ); ?></option>
+				<?php endforeach; ?>
+			</select>
+			<button class="button"><?php esc_html_e( 'Filter', 'parichaya' ); ?></button>
+			<a class="button button-primary parichaya-export" href="<?php echo esc_url( wp_nonce_url( add_query_arg( array( 'action' => 'parichaya_export', 's' => $search, 'source' => $source ), admin_url( 'admin-post.php' ) ), 'parichaya_export' ) ); ?>"><?php esc_html_e( 'Download CSV', 'parichaya' ); ?></a>
+		</form>
+
+		<table class="widefat striped parichaya-table">
+			<thead><tr>
+				<th scope="col"><?php esc_html_e( 'Name', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Email', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Shared from', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Allowed on', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Last visit', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Visits', 'parichaya' ); ?></th>
+				<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'parichaya' ); ?></span></th>
+			</tr></thead>
+			<tbody>
+			<?php if ( ! $list['rows'] ) : ?>
+				<tr><td colspan="7"><?php echo $search || $source ? esc_html__( 'No visitors match.', 'parichaya' ) : esc_html__( 'No visitors yet. When visitors click Allow in the popup, they appear here.', 'parichaya' ); ?></td></tr>
+			<?php endif; ?>
+			<?php foreach ( $list['rows'] as $row ) : ?>
+				<tr>
+					<td data-label="<?php esc_attr_e( 'Name', 'parichaya' ); ?>"><?php echo esc_html( '' !== $row->name ? $row->name : '—' ); ?>
+						<?php if ( (int) $row->user_id && get_userdata( (int) $row->user_id ) ) : ?>
+							<a class="parichaya-user" href="<?php echo esc_url( get_edit_user_link( (int) $row->user_id ) ); ?>"><?php esc_html_e( 'account', 'parichaya' ); ?></a>
+						<?php endif; ?>
+					</td>
+					<td data-label="<?php esc_attr_e( 'Email', 'parichaya' ); ?>"><a href="mailto:<?php echo esc_attr( $row->email ); ?>"><?php echo esc_html( $row->email ); ?></a></td>
+					<td data-label="<?php esc_attr_e( 'Shared from', 'parichaya' ); ?>">
+						<?php echo esc_html( isset( $sources[ $row->source ] ) ? $sources[ $row->source ] : $row->source ); ?>
+						<?php if ( (int) $row->verified ) : ?>
+							<span class="parichaya-badge parichaya-badge--ok" title="<?php esc_attr_e( 'Confirmed by Google or by the visitor\'s login', 'parichaya' ); ?>"><?php esc_html_e( 'confirmed', 'parichaya' ); ?></span>
+						<?php else : ?>
+							<span class="parichaya-badge" title="<?php esc_attr_e( 'Taken from a cookie or link; the address was not confirmed', 'parichaya' ); ?>"><?php esc_html_e( 'not confirmed', 'parichaya' ); ?></span>
+						<?php endif; ?>
+					</td>
+					<td data-label="<?php esc_attr_e( 'Allowed on', 'parichaya' ); ?>"><?php echo esc_html( self::date( $row->first_seen ) ); ?></td>
+					<td data-label="<?php esc_attr_e( 'Last visit', 'parichaya' ); ?>"><?php echo esc_html( self::date( $row->last_seen ) ); ?></td>
+					<td data-label="<?php esc_attr_e( 'Visits', 'parichaya' ); ?>"><?php echo esc_html( number_format_i18n( (int) $row->visits ) ); ?></td>
+					<td>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="parichaya-delete">
+							<?php wp_nonce_field( 'parichaya_delete' ); ?>
+							<input type="hidden" name="action" value="parichaya_delete" />
+							<input type="hidden" name="id" value="<?php echo esc_attr( (int) $row->id ); ?>" />
+							<button class="button-link button-link-delete" data-confirm="<?php esc_attr_e( 'Delete this visitor\'s details?', 'parichaya' ); ?>"><?php esc_html_e( 'Delete', 'parichaya' ); ?></button>
+						</form>
+					</td>
+				</tr>
+			<?php endforeach; ?>
+			</tbody>
+		</table>
+		<?php
+		self::pagination( $list['total'], $paged, 50 );
+		echo '</div>';
+	}
+
+	/**
+	 * Page links.
+	 *
+	 * @param int $total Rows.
+	 * @param int $paged Current page.
+	 * @param int $per   Per page.
+	 */
+	private static function pagination( $total, $paged, $per ) {
+		$pages = (int) ceil( $total / $per );
+		if ( $pages < 2 ) {
+			return;
+		}
+		$links = paginate_links(
+			array(
+				'base'    => add_query_arg( 'paged', '%#%' ),
+				'format'  => '',
+				'current' => $paged,
+				'total'   => $pages,
+			)
+		);
+		echo '<div class="tablenav"><div class="tablenav-pages">' . wp_kses_post( $links ) . '</div></div>';
+	}
+
+	/**
+	 * Consent log screen.
+	 */
+	public static function log_page() {
+		if ( ! current_user_can( self::CAP ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Paging.
+		$paged   = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
+		$log     = Parichaya_Store::log_rows( $paged, 50 );
+		$sources = Parichaya_Store::sources();
+		$choices = array(
+			'allow'    => __( 'Allowed', 'parichaya' ),
+			'deny'     => __( 'Denied', 'parichaya' ),
+			'withdraw' => __( 'Withdrew', 'parichaya' ),
+			'none'     => __( 'Allowed, nothing to share', 'parichaya' ),
+		);
+		self::header( 'parichaya-log', __( 'Consent log', 'parichaya' ) );
+		echo '<p class="description">' . esc_html__( 'Every answer to the popup, with the version of the wording the visitor saw. Denials and withdrawals hold no personal details.', 'parichaya' ) . ' ' . esc_html(
+			/* translators: %s: version code. */
+			sprintf( __( 'Current wording version: %s', 'parichaya' ), Parichaya_Settings::consent_version() )
+		) . '</p>';
+		?>
+		<table class="widefat striped parichaya-table">
+			<thead><tr>
+				<th scope="col"><?php esc_html_e( 'When', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Answer', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Visitor', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Shared from', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Wording version', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Page', 'parichaya' ); ?></th>
+			</tr></thead>
+			<tbody>
+			<?php if ( ! $log['rows'] ) : ?>
+				<tr><td colspan="6"><?php esc_html_e( 'No answers yet.', 'parichaya' ); ?></td></tr>
+			<?php endif; ?>
+			<?php foreach ( $log['rows'] as $row ) : ?>
+				<tr>
+					<td data-label="<?php esc_attr_e( 'When', 'parichaya' ); ?>"><?php echo esc_html( self::date( $row->created ) ); ?></td>
+					<td data-label="<?php esc_attr_e( 'Answer', 'parichaya' ); ?>"><span class="parichaya-choice parichaya-choice--<?php echo esc_attr( $row->choice ); ?>"><?php echo esc_html( isset( $choices[ $row->choice ] ) ? $choices[ $row->choice ] : $row->choice ); ?></span></td>
+					<td data-label="<?php esc_attr_e( 'Visitor', 'parichaya' ); ?>"><?php echo esc_html( $row->email ? $row->email : '—' ); ?></td>
+					<td data-label="<?php esc_attr_e( 'Shared from', 'parichaya' ); ?>"><?php echo esc_html( isset( $sources[ $row->source ] ) ? $sources[ $row->source ] : '—' ); ?></td>
+					<td data-label="<?php esc_attr_e( 'Wording version', 'parichaya' ); ?>"><code><?php echo esc_html( $row->consent_version ); ?></code></td>
+					<td data-label="<?php esc_attr_e( 'Page', 'parichaya' ); ?>"><?php echo $row->page ? '<a href="' . esc_url( $row->page ) . '">' . esc_html( wp_parse_url( $row->page, PHP_URL_PATH ) ? wp_parse_url( $row->page, PHP_URL_PATH ) : '/' ) . '</a>' : '—'; ?></td>
+				</tr>
+			<?php endforeach; ?>
+			</tbody>
+		</table>
+		<?php
+		self::pagination( $log['total'], $paged, 50 );
+		echo '</div>';
+	}
+
+	/**
+	 * A checkbox row.
+	 *
+	 * @param string $key   Setting.
+	 * @param string $label Label.
+	 * @param string $help  Help.
+	 */
+	private static function check( $key, $label, $help = '' ) {
+		printf(
+			'<label class="parichaya-check"><input type="checkbox" name="parichaya[%1$s]" value="1" %2$s /> %3$s</label>%4$s',
+			esc_attr( $key ),
+			checked( (int) Parichaya_Settings::get( $key ), 1, false ),
+			esc_html( $label ),
+			$help ? '<span class="description parichaya-help">' . esc_html( $help ) . '</span>' : ''
+		);
+	}
+
+	/**
+	 * Settings screen.
+	 */
+	public static function settings_page() {
+		if ( ! current_user_can( self::CAP ) ) {
+			return;
+		}
+		$s = Parichaya_Settings::all();
+		$d = Parichaya_Settings::default_texts();
+		self::header( 'parichaya-settings', __( 'Parichaya settings', 'parichaya' ) );
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="parichaya-settings">
+			<?php wp_nonce_field( 'parichaya_save' ); ?>
+			<input type="hidden" name="action" value="parichaya_save" />
+			<div class="parichaya-cols">
+				<div class="parichaya-col">
+					<h2><?php esc_html_e( 'Popup', 'parichaya' ); ?></h2>
+					<?php self::check( 'enabled', __( 'Show the popup to visitors', 'parichaya' ) ); ?>
+					<p><label for="parichaya-title"><?php esc_html_e( 'Title', 'parichaya' ); ?></label>
+					<input type="text" class="large-text" id="parichaya-title" name="parichaya[title]" value="<?php echo esc_attr( $s['title'] ); ?>" placeholder="<?php echo esc_attr( $d['title'] ); ?>" data-preview="title" /></p>
+					<p><label for="parichaya-message"><?php esc_html_e( 'Message', 'parichaya' ); ?></label>
+					<textarea class="large-text" rows="5" id="parichaya-message" name="parichaya[message]" placeholder="<?php echo esc_attr( $d['message'] ); ?>" data-preview="message"><?php echo esc_textarea( $s['message'] ); ?></textarea>
+					<span class="description parichaya-help"><?php esc_html_e( 'Say plainly that you collect name and email, where they come from, and that no account is created. Clear wording is what makes the consent valid.', 'parichaya' ); ?></span></p>
+					<div class="parichaya-row">
+						<p><label for="parichaya-allow"><?php esc_html_e( 'Allow button', 'parichaya' ); ?></label>
+						<input type="text" id="parichaya-allow" name="parichaya[allow_label]" value="<?php echo esc_attr( $s['allow_label'] ); ?>" placeholder="<?php echo esc_attr( $d['allow_label'] ); ?>" data-preview="allow" /></p>
+						<p><label for="parichaya-deny"><?php esc_html_e( 'Deny button', 'parichaya' ); ?></label>
+						<input type="text" id="parichaya-deny" name="parichaya[deny_label]" value="<?php echo esc_attr( $s['deny_label'] ); ?>" placeholder="<?php echo esc_attr( $d['deny_label'] ); ?>" data-preview="deny" /></p>
+					</div>
+					<p><label for="parichaya-thanks"><?php /* translators: %s stays as it is: it stands for the visitor's first name. */ esc_html_e( 'Thank-you line (%s is the first name)', 'parichaya' ); ?></label>
+					<input type="text" class="large-text" id="parichaya-thanks" name="parichaya[thanks]" value="<?php echo esc_attr( $s['thanks'] ); ?>" placeholder="<?php echo esc_attr( $d['thanks'] ); ?>" /></p>
+
+					<h2><?php esc_html_e( 'Design', 'parichaya' ); ?></h2>
+					<p><label for="parichaya-position"><?php esc_html_e( 'Position', 'parichaya' ); ?></label>
+					<select id="parichaya-position" name="parichaya[position]" data-preview="position">
+						<?php
+						foreach ( array(
+							'bottom-left'  => __( 'Bottom left card', 'parichaya' ),
+							'bottom-right' => __( 'Bottom right card', 'parichaya' ),
+							'center'       => __( 'Centre of the screen', 'parichaya' ),
+							'bottom-bar'   => __( 'Bar along the bottom', 'parichaya' ),
+						) as $k => $label ) {
+							printf( '<option value="%s" %s>%s</option>', esc_attr( $k ), selected( $s['position'], $k, false ), esc_html( $label ) );
+						}
+						?>
+					</select></p>
+					<div class="parichaya-row">
+						<p><label for="parichaya-accent"><?php esc_html_e( 'Button colour', 'parichaya' ); ?></label><input type="color" id="parichaya-accent" name="parichaya[accent]" value="<?php echo esc_attr( $s['accent'] ); ?>" data-preview="accent" /></p>
+						<p><label for="parichaya-bg"><?php esc_html_e( 'Background', 'parichaya' ); ?></label><input type="color" id="parichaya-bg" name="parichaya[background]" value="<?php echo esc_attr( $s['background'] ); ?>" data-preview="bg" /></p>
+						<p><label for="parichaya-text"><?php esc_html_e( 'Text', 'parichaya' ); ?></label><input type="color" id="parichaya-text" name="parichaya[text_color]" value="<?php echo esc_attr( $s['text_color'] ); ?>" data-preview="text" /></p>
+						<p><label for="parichaya-radius"><?php esc_html_e( 'Corners (px)', 'parichaya' ); ?></label><input type="number" min="0" max="32" id="parichaya-radius" name="parichaya[radius]" value="<?php echo esc_attr( $s['radius'] ); ?>" data-preview="radius" class="small-text" /></p>
+					</div>
+					<div class="parichaya-row">
+						<p><label for="parichaya-delay"><?php esc_html_e( 'Show after (seconds)', 'parichaya' ); ?></label><input type="number" min="0" max="120" id="parichaya-delay" name="parichaya[delay]" value="<?php echo esc_attr( $s['delay'] ); ?>" class="small-text" /></p>
+						<p><label for="parichaya-reask"><?php esc_html_e( 'Ask again after Deny (days)', 'parichaya' ); ?></label><input type="number" min="1" max="365" id="parichaya-reask" name="parichaya[reask_days]" value="<?php echo esc_attr( $s['reask_days'] ); ?>" class="small-text" /></p>
+					</div>
+					<p><label for="parichaya-exclude"><?php esc_html_e( 'Do not show on these pages (IDs, comma separated)', 'parichaya' ); ?></label>
+					<input type="text" id="parichaya-exclude" name="parichaya[exclude]" value="<?php echo esc_attr( $s['exclude'] ); ?>" class="regular-text" /></p>
+					<?php self::check( 'privacy_link', __( 'Link to your privacy policy page in the popup', 'parichaya' ) ); ?>
+				</div>
+
+				<div class="parichaya-col parichaya-col--preview">
+					<h2><?php esc_html_e( 'Preview', 'parichaya' ); ?></h2>
+					<div class="parichaya-stage" id="parichaya-stage">
+						<div class="parichaya is-in parichaya--preview" id="parichaya-preview" style="--parichaya-accent:<?php echo esc_attr( $s['accent'] ); ?>;--parichaya-bg:<?php echo esc_attr( $s['background'] ); ?>;--parichaya-text:<?php echo esc_attr( $s['text_color'] ); ?>;--parichaya-radius:<?php echo esc_attr( $s['radius'] ); ?>px">
+							<button type="button" class="parichaya__close" tabindex="-1" aria-hidden="true">&times;</button>
+							<div class="parichaya__body">
+								<p class="parichaya__title" data-show="title"><?php echo esc_html( Parichaya_Settings::text( 'title' ) ); ?></p>
+								<p class="parichaya__message" data-show="message"><?php echo esc_html( Parichaya_Settings::text( 'message' ) ); ?></p>
+							</div>
+							<div class="parichaya__actions">
+								<button type="button" class="parichaya__btn parichaya__btn--allow" tabindex="-1" data-show="allow"><?php echo esc_html( Parichaya_Settings::text( 'allow_label' ) ); ?></button>
+								<button type="button" class="parichaya__btn parichaya__btn--deny" tabindex="-1" data-show="deny"><?php echo esc_html( Parichaya_Settings::text( 'deny_label' ) ); ?></button>
+							</div>
+						</div>
+					</div>
+					<p class="description"><?php esc_html_e( 'Allow and Deny are the same size on purpose: refusing must be as easy as agreeing.', 'parichaya' ); ?></p>
+				</div>
+			</div>
+
+			<h2><?php esc_html_e( 'Where names and emails come from (after Allow)', 'parichaya' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'Parichaya tries these in order and stops at the first one that has the visitor\'s details. Nothing is read or sent before the visitor clicks Allow.', 'parichaya' ); ?></p>
+			<div class="parichaya-sources">
+				<?php
+				self::check( 'src_account', __( 'Their account on this website (logged-in visitors)', 'parichaya' ) );
+				self::check( 'src_woocommerce', __( 'WooCommerce: the billing details a guest already entered in this browser', 'parichaya' ) );
+				self::check( 'src_comment', __( 'Saved comment details (WordPress\'s "Save my name and email" cookie)', 'parichaya' ) );
+				self::check( 'src_email_link', __( 'Newsletter links that carry the reader\'s email', 'parichaya' ) );
+				?>
+				<p class="parichaya-indent">
+					<label for="parichaya-email-param"><?php esc_html_e( 'Link parameter for email', 'parichaya' ); ?></label> <input type="text" id="parichaya-email-param" name="parichaya[email_param]" value="<?php echo esc_attr( $s['email_param'] ); ?>" class="parichaya-param" />
+					<label for="parichaya-name-param"><?php esc_html_e( 'for name', 'parichaya' ); ?></label> <input type="text" id="parichaya-name-param" name="parichaya[name_param]" value="<?php echo esc_attr( $s['name_param'] ); ?>" class="parichaya-param" />
+					<span class="description parichaya-help">
+						<?php
+						/* translators: %s: example link. */
+						echo esc_html( sprintf( __( 'Example for Mailchimp: %s. The address is taken out of the address bar straight away and is only used if the reader clicks Allow. Anyone can type such a link, so these addresses are marked "not confirmed".', 'parichaya' ), home_url( '/?' . $s['email_param'] . '=*|EMAIL|*&' . $s['name_param'] . '=*|FNAME|*' ) ) );
+						?>
+					</span>
+				</p>
+				<?php self::check( 'src_google', __( 'Google: ask Google to share the visitor\'s name and email (needs the Google setup)', 'parichaya' ), __( 'Google shows its own small window, "Use this site with Google", where the visitor picks their account. Google confirms the email address.', 'parichaya' ) ); ?>
+			</div>
+
+			<h2><?php esc_html_e( 'Accounts', 'parichaya' ); ?></h2>
+			<?php self::check( 'create_accounts', __( 'Create a website account for visitors who share through Google, and log them in', 'parichaya' ), __( 'Off by default: Parichaya only saves name and email. When on, new visitors get a Subscriber (or WooCommerce Customer) account with no password to remember. Existing accounts that can edit content are never logged in this way.', 'parichaya' ) ); ?>
+
+			<h2><?php esc_html_e( 'Privacy', 'parichaya' ); ?></h2>
+			<?php self::check( 'respect_gpc', __( 'Do not ask visitors whose browser sends "Global Privacy Control" (they already said no to data sharing)', 'parichaya' ) ); ?>
+			<p><label for="parichaya-retention"><?php esc_html_e( 'Delete visitors not seen for (days, 0 = keep)', 'parichaya' ); ?></label>
+			<input type="number" min="0" max="3650" id="parichaya-retention" name="parichaya[retention_days]" value="<?php echo esc_attr( $s['retention_days'] ); ?>" class="small-text" /></p>
+			<?php self::check( 'delete_data', __( 'Delete all Parichaya data when the plugin is deleted', 'parichaya' ) ); ?>
+			<p class="description parichaya-help">
+				<?php
+				/* translators: %s: shortcode. */
+				echo esc_html( sprintf( __( 'Add %s to your privacy policy page: it shows visitors what you hold about them, with "Remove my details" and "Ask me again" buttons. Visitors can also ask you through WordPress\'s Tools › Export/Erase Personal Data, which include Parichaya.', 'parichaya' ), '[parichaya_privacy]' ) );
+				?>
+			</p>
+			<?php submit_button(); ?>
+		</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Save settings.
+	 */
+	public static function save() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'parichaya' ) );
+		}
+		check_admin_referer( 'parichaya_save' );
+		$in = isset( $_POST['parichaya'] ) && is_array( $_POST['parichaya'] ) ? wp_unslash( $_POST['parichaya'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in Parichaya_Settings::sanitize().
+		// The Google Client ID lives on the Google setup screen; keep it.
+		if ( ! isset( $in['google_client'] ) ) {
+			$in['google_client'] = Parichaya_Settings::get( 'google_client' );
+		}
+		Parichaya_Settings::save( $in );
+		$back = isset( $_POST['parichaya_back'] ) ? sanitize_key( wp_unslash( $_POST['parichaya_back'] ) ) : 'parichaya-settings';
+		wp_safe_redirect( admin_url( 'admin.php?page=' . ( 'parichaya-google' === $back ? 'parichaya-google' : 'parichaya-settings' ) . '&parichaya_msg=saved' ) );
+		exit;
+	}
+
+	/**
+	 * Google setup guide.
+	 */
+	public static function google_page() {
+		if ( ! current_user_can( self::CAP ) ) {
+			return;
+		}
+		$s      = Parichaya_Settings::all();
+		$origin = untrailingslashit( home_url() );
+		$parts  = wp_parse_url( $origin );
+		$origin = $parts['scheme'] . '://' . $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
+		self::header( 'parichaya-google', __( 'Google setup', 'parichaya' ) );
+		?>
+		<div class="parichaya-guide">
+			<p><?php esc_html_e( 'Google needs to know your website before it will share a visitor\'s name and email with it. This is free and takes about 5 minutes. You only do it once.', 'parichaya' ); ?></p>
+			<ol>
+				<li><?php echo wp_kses_post( __( 'Open the <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud console</a> and create a project (any name, for example your site name).', 'parichaya' ) ); ?></li>
+				<li><?php echo wp_kses_post( __( 'Go to <a href="https://console.cloud.google.com/auth/branding" target="_blank" rel="noopener">Google Auth Platform › Branding</a>. Enter your site name, support email and logo, and add your privacy policy link. Under <strong>Audience</strong> choose <strong>External</strong> and press <strong>Publish app</strong>. Name, email and profile need no Google review.', 'parichaya' ) ); ?></li>
+				<li><?php echo wp_kses_post( __( 'Go to <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clients</a> › <strong>Create client</strong>, and choose <strong>Web application</strong>.', 'parichaya' ) ); ?></li>
+				<li>
+					<?php echo wp_kses_post( __( 'Under <strong>Authorized JavaScript origins</strong> add this address exactly:', 'parichaya' ) ); ?>
+					<code class="parichaya-copy"><?php echo esc_html( $origin ); ?></code>
+					<?php esc_html_e( 'If your site also opens without "www" (or with it), add that address too. No redirect address is needed.', 'parichaya' ); ?>
+				</li>
+				<li><?php echo wp_kses_post( __( 'Press <strong>Create</strong>, copy the <strong>Client ID</strong> (it ends in <code>.apps.googleusercontent.com</code>) and paste it below. You do not need the client secret.', 'parichaya' ) ); ?></li>
+			</ol>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'parichaya_save' ); ?>
+				<input type="hidden" name="action" value="parichaya_save" />
+				<input type="hidden" name="parichaya_back" value="parichaya-google" />
+				<?php
+				// Keep every other setting as it is.
+				foreach ( $s as $k => $v ) {
+					if ( 'google_client' !== $k ) {
+						printf( '<input type="hidden" name="parichaya[%s]" value="%s" />', esc_attr( $k ), esc_attr( (string) $v ) );
+					}
+				}
+				?>
+				<p><label for="parichaya-client"><strong><?php esc_html_e( 'Google Client ID', 'parichaya' ); ?></strong></label><br />
+				<input type="text" class="large-text code" id="parichaya-client" name="parichaya[google_client]" value="<?php echo esc_attr( $s['google_client'] ); ?>" placeholder="1234567890-abc123.apps.googleusercontent.com" /></p>
+				<?php if ( '' !== $s['google_client'] ) : ?>
+					<p class="parichaya-ok">&#10003; <?php esc_html_e( 'Google is set up. Visitors who click Allow and are signed in to Google in their browser will see Google\'s small "Use this site with Google" window.', 'parichaya' ); ?></p>
+				<?php endif; ?>
+				<?php if ( ! function_exists( 'openssl_verify' ) ) : ?>
+					<p class="notice notice-error inline"><?php esc_html_e( 'Your server\'s PHP has no OpenSSL extension, so Google answers cannot be checked. Ask your host to enable it.', 'parichaya' ); ?></p>
+				<?php endif; ?>
+				<?php submit_button( __( 'Save Client ID', 'parichaya' ) ); ?>
+			</form>
+			<h2><?php esc_html_e( 'What visitors see', 'parichaya' ); ?></h2>
+			<ol>
+				<li><?php esc_html_e( 'Your Parichaya popup with Allow and Deny.', 'parichaya' ); ?></li>
+				<li><?php esc_html_e( 'After Allow, if your site does not know them yet: Google\'s own small window, "Use [your site] with Google", with their account. One tap shares name and email.', 'parichaya' ); ?></li>
+				<li><?php esc_html_e( 'A short thank-you line. No account is created unless you switched that on.', 'parichaya' ); ?></li>
+			</ol>
+			<p class="description"><?php esc_html_e( 'Google\'s window only appears for visitors signed in to Google in that browser. Others see a short "nothing was shared" note, and you can ask them again later.', 'parichaya' ); ?></p>
+		</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * CSV download.
+	 */
+	public static function export() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'parichaya' ) );
+		}
+		check_admin_referer( 'parichaya_export' );
+		$search  = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
+		$source  = isset( $_GET['source'] ) ? sanitize_key( wp_unslash( $_GET['source'] ) ) : '';
+		$sources = Parichaya_Store::sources();
+		$list    = Parichaya_Store::query(
+			array(
+				'search' => $search,
+				'source' => isset( $sources[ $source ] ) ? $source : '',
+				'all'    => true,
+			)
+		);
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename=parichaya-visitors-' . gmdate( 'Y-m-d' ) . '.csv' );
+		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streaming the download.
+		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- UTF-8 mark for Excel.
+		fputcsv( $out, array( 'Name', 'Email', 'Source', 'Confirmed', 'Allowed on (UTC)', 'Last visit (UTC)', 'Visits', 'Wording version', 'Consent page' ) );
+		foreach ( $list['rows'] as $r ) {
+			fputcsv(
+				$out,
+				array_map(
+					array( __CLASS__, 'cell' ),
+					array( $r->name, $r->email, isset( $sources[ $r->source ] ) ? $sources[ $r->source ] : $r->source, (int) $r->verified ? 'yes' : 'no', $r->first_seen, $r->last_seen, (int) $r->visits, $r->consent_version, $r->consent_page )
+				)
+			);
+		}
+		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Streaming the download.
+		exit;
+	}
+
+	/**
+	 * Stop spreadsheet formulas in exported cells.
+	 *
+	 * @param mixed $v Value.
+	 * @return string
+	 */
+	public static function cell( $v ) {
+		$v = (string) $v;
+		return '' !== $v && in_array( $v[0], array( '=', '+', '-', '@', "\t", "\r" ), true ) ? "'" . $v : $v;
+	}
+
+	/**
+	 * Delete one visitor.
+	 */
+	public static function delete() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'parichaya' ) );
+		}
+		check_admin_referer( 'parichaya_delete' );
+		$id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		if ( $id ) {
+			Parichaya_Store::delete( $id );
+		}
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '&parichaya_msg=deleted' ) );
+		exit;
+	}
+}

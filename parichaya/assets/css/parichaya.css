@@ -1,0 +1,78 @@
+/* Parichaya Visitor Consent – popup */
+.parichaya {
+	position: fixed;
+	z-index: 2147483000;
+	box-sizing: border-box;
+	width: 380px;
+	max-width: calc(100vw - 32px);
+	padding: 20px 20px 16px;
+	background: var(--parichaya-bg, #fff);
+	color: var(--parichaya-text, #1f2937);
+	border-radius: var(--parichaya-radius, 14px);
+	box-shadow: 0 20px 60px rgba(15, 23, 42, .22), 0 2px 8px rgba(15, 23, 42, .08);
+	font: 400 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	opacity: 0;
+	transform: translateY(14px);
+	transition: opacity .25s ease, transform .25s ease;
+	text-align: left;
+}
+.parichaya, .parichaya * { box-sizing: border-box; }
+.parichaya.is-in { opacity: 1; transform: none; }
+.parichaya.is-leaving { opacity: 0; transform: translateY(14px); }
+.parichaya--bottom-left { left: 16px; bottom: 16px; }
+.parichaya--bottom-right { right: 16px; bottom: 16px; }
+.parichaya--center { left: 50%; top: 50%; transform: translate(-50%, calc(-50% + 14px)); width: 440px; }
+.parichaya--center.is-in { transform: translate(-50%, -50%); }
+.parichaya--center.is-leaving { transform: translate(-50%, calc(-50% + 14px)); }
+.parichaya--bottom-bar { left: 0; right: 0; bottom: 0; width: auto; max-width: none; border-radius: var(--parichaya-radius, 14px) var(--parichaya-radius, 14px) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 16px max(20px, calc((100vw - 1100px) / 2)); }
+.parichaya--bottom-bar .parichaya__body { flex: 1 1 420px; }
+.parichaya--bottom-bar .parichaya__status { flex-basis: 100%; }
+.parichaya-backdrop { position: fixed; inset: 0; z-index: 2147482999; background: rgba(15, 23, 42, .45); animation: parichaya-fade .25s ease both; }
+.parichaya__title { margin: 0 28px 6px 0; font-size: 17px; font-weight: 700; line-height: 1.3; color: inherit; }
+.parichaya__message { margin: 0 0 8px; font-size: 14px; color: inherit; opacity: .86; }
+.parichaya__privacy { display: inline-block; margin: 0 0 4px; font-size: 13px; color: var(--parichaya-accent, #2563eb) !important; text-decoration: underline; }
+.parichaya__actions, .parichaya-me__actions { display: flex; gap: 10px; margin: 12px 0 0; }
+.parichaya__btn {
+	flex: 1 1 0;
+	min-height: 44px;
+	margin: 0;
+	padding: 10px 16px;
+	border: 2px solid var(--parichaya-accent, #2563eb);
+	border-radius: calc(var(--parichaya-radius, 14px) * .6);
+	background: transparent;
+	color: var(--parichaya-accent, #2563eb);
+	font: 600 15px/1.2 inherit;
+	font-family: inherit;
+	text-transform: none;
+	letter-spacing: normal;
+	box-shadow: none;
+	cursor: pointer;
+	transition: filter .15s ease, background .15s ease;
+}
+.parichaya__btn--allow { background: var(--parichaya-accent, #2563eb); color: #fff; }
+.parichaya__btn:hover { filter: brightness(1.08); }
+.parichaya__btn:focus-visible, .parichaya__close:focus-visible, .parichaya__privacy:focus-visible { outline: 3px solid var(--parichaya-accent, #2563eb); outline-offset: 2px; }
+.parichaya__btn[disabled] { opacity: .55; cursor: default; }
+.parichaya__close { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; padding: 0; margin: 0; border: 0; background: none; color: inherit; opacity: .6; font-size: 22px; line-height: 1; cursor: pointer; box-shadow: none; }
+.parichaya__close:hover { opacity: 1; background: none; }
+.parichaya__status { margin: 10px 0 0; font-size: 14px; font-weight: 600; min-height: 0; }
+.parichaya__status:empty { display: none; }
+.parichaya.is-done .parichaya__actions, .parichaya.is-done .parichaya__message, .parichaya.is-done .parichaya__privacy { display: none; }
+.parichaya.is-busy .parichaya__btn--allow { cursor: progress; }
+@media (max-width: 600px) {
+	.parichaya--bottom-left, .parichaya--bottom-right { left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none; }
+	.parichaya--center { width: calc(100vw - 24px); }
+	.parichaya--bottom-bar { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.parichaya, .parichaya-backdrop { transition: none; animation: none; }
+}
+@keyframes parichaya-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* [parichaya_privacy] box */
+.parichaya-me { padding: 16px 18px; border: 1px solid rgba(0, 0, 0, .12); border-radius: 12px; }
+.parichaya-me__title { margin: 0 0 6px; font-weight: 700; }
+.parichaya-me__text { margin: 0; }
+.parichaya-me .parichaya__btn { flex: 0 1 auto; }
+.parichaya-me__status { margin: 8px 0 0; font-weight: 600; }
+.parichaya-me__status:empty { display: none; }

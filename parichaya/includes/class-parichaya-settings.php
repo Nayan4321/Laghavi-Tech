@@ -1,0 +1,186 @@
+<?php
+/**
+ * Settings.
+ *
+ * @package Parichaya
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Settings store.
+ */
+class Parichaya_Settings {
+
+	const OPTION = 'parichaya_settings';
+
+	/**
+	 * Cache.
+	 *
+	 * @var array|null
+	 */
+	private static $cache = null;
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'update_option_' . self::OPTION, array( __CLASS__, 'flush' ) );
+	}
+
+	/**
+	 * Forget the cache.
+	 */
+	public static function flush() {
+		self::$cache = null;
+	}
+
+	/**
+	 * Defaults. Texts are empty here; the front end falls back to the translated defaults.
+	 *
+	 * @return array
+	 */
+	public static function defaults() {
+		return array(
+			'enabled'         => 1,
+			'title'           => '',
+			'message'         => '',
+			'allow_label'     => '',
+			'deny_label'      => '',
+			'thanks'          => '',
+			'position'        => 'bottom-left',
+			'accent'          => '#2563eb',
+			'background'      => '#ffffff',
+			'text_color'      => '#1f2937',
+			'radius'          => 14,
+			'delay'           => 3,
+			'reask_days'      => 30,
+			'src_account'     => 1,
+			'src_woocommerce' => 1,
+			'src_comment'     => 1,
+			'src_email_link'  => 1,
+			'src_google'      => 1,
+			'email_param'     => 'email',
+			'name_param'      => 'name',
+			'google_client'   => '',
+			'create_accounts' => 0,
+			'respect_gpc'     => 1,
+			'exclude'         => '',
+			'privacy_link'    => 1,
+			'retention_days'  => 0,
+			'delete_data'     => 0,
+		);
+	}
+
+	/**
+	 * Translated default texts.
+	 *
+	 * @return array
+	 */
+	public static function default_texts() {
+		return array(
+			/* translators: %s: site name. */
+			'title'       => sprintf( __( 'Can %s say hello?', 'parichaya' ), get_bloginfo( 'name' ) ),
+			'message'     => __( 'We would like to know your name and email address, so we know who is visiting and can stay in touch. If you allow it, we use details you already gave this website, or ask Google to share your name and email with us. No account is created, and you can withdraw at any time.', 'parichaya' ),
+			'allow_label' => __( 'Allow', 'parichaya' ),
+			'deny_label'  => __( 'Deny', 'parichaya' ),
+			/* translators: %s: visitor's first name (may be empty). */
+			'thanks'      => __( 'Thank you %s, nice to meet you!', 'parichaya' ),
+		);
+	}
+
+	/**
+	 * All settings.
+	 *
+	 * @return array
+	 */
+	public static function all() {
+		if ( null === self::$cache ) {
+			$saved       = get_option( self::OPTION, array() );
+			self::$cache = array_merge( self::defaults(), is_array( $saved ) ? $saved : array() );
+		}
+		return self::$cache;
+	}
+
+	/**
+	 * One setting.
+	 *
+	 * @param string $key Key.
+	 * @return mixed
+	 */
+	public static function get( $key ) {
+		$all = self::all();
+		return isset( $all[ $key ] ) ? $all[ $key ] : null;
+	}
+
+	/**
+	 * A popup text, with the translated default when empty.
+	 *
+	 * @param string $key title|message|allow_label|deny_label|thanks.
+	 * @return string
+	 */
+	public static function text( $key ) {
+		$v = (string) self::get( $key );
+		if ( '' !== trim( $v ) ) {
+			return $v;
+		}
+		$d = self::default_texts();
+		return isset( $d[ $key ] ) ? $d[ $key ] : '';
+	}
+
+	/**
+	 * Version of the consent wording, so each record shows which text the visitor saw.
+	 *
+	 * @return string
+	 */
+	public static function consent_version() {
+		return substr( md5( self::text( 'title' ) . '|' . self::text( 'message' ) . '|' . self::text( 'allow_label' ) ), 0, 8 );
+	}
+
+	/**
+	 * Clean posted values.
+	 *
+	 * @param array $in Raw.
+	 * @return array
+	 */
+	public static function sanitize( $in ) {
+		$d   = self::defaults();
+		$out = array();
+		foreach ( array( 'enabled', 'src_account', 'src_woocommerce', 'src_comment', 'src_email_link', 'src_google', 'create_accounts', 'respect_gpc', 'privacy_link', 'delete_data' ) as $k ) {
+			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
+		}
+		foreach ( array( 'title', 'allow_label', 'deny_label', 'thanks' ) as $k ) {
+			$out[ $k ] = isset( $in[ $k ] ) ? sanitize_text_field( $in[ $k ] ) : '';
+		}
+		$out['message']        = isset( $in['message'] ) ? sanitize_textarea_field( $in['message'] ) : '';
+		$pos                   = isset( $in['position'] ) ? sanitize_key( $in['position'] ) : '';
+		$out['position']       = in_array( $pos, array( 'bottom-left', 'bottom-right', 'center', 'bottom-bar' ), true ) ? $pos : $d['position'];
+		foreach ( array( 'accent', 'background', 'text_color' ) as $k ) {
+			$c         = isset( $in[ $k ] ) ? sanitize_hex_color( $in[ $k ] ) : '';
+			$out[ $k ] = $c ? $c : $d[ $k ];
+		}
+		$out['radius']         = isset( $in['radius'] ) ? max( 0, min( 32, (int) $in['radius'] ) ) : $d['radius'];
+		$out['delay']          = isset( $in['delay'] ) ? max( 0, min( 120, (int) $in['delay'] ) ) : $d['delay'];
+		$out['reask_days']     = isset( $in['reask_days'] ) ? max( 1, min( 365, (int) $in['reask_days'] ) ) : $d['reask_days'];
+		$out['retention_days'] = isset( $in['retention_days'] ) ? max( 0, min( 3650, (int) $in['retention_days'] ) ) : 0;
+		foreach ( array( 'email_param', 'name_param' ) as $k ) {
+			$v         = isset( $in[ $k ] ) ? preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $in[ $k ] ) : '';
+			$out[ $k ] = '' !== $v ? substr( $v, 0, 40 ) : $d[ $k ];
+		}
+		$client               = isset( $in['google_client'] ) ? trim( sanitize_text_field( $in['google_client'] ) ) : '';
+		$out['google_client'] = preg_match( '/^[A-Za-z0-9\-_.]+\.apps\.googleusercontent\.com$/', $client ) ? $client : '';
+		$ids                  = isset( $in['exclude'] ) ? array_filter( array_map( 'absint', preg_split( '/[\s,]+/', (string) $in['exclude'] ) ) ) : array();
+		$out['exclude']       = implode( ',', array_unique( $ids ) );
+		return $out;
+	}
+
+	/**
+	 * Save.
+	 *
+	 * @param array $in Raw values.
+	 */
+	public static function save( $in ) {
+		update_option( self::OPTION, self::sanitize( $in ), false );
+		self::flush();
+	}
+}
