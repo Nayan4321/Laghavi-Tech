@@ -41,8 +41,10 @@
 	border-radius: calc(var(--parichaya-radius, 14px) * .6);
 	background: transparent;
 	color: var(--parichaya-accent, #2563eb);
-	font: 600 15px/1.2 inherit;
 	font-family: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
 	text-transform: none;
 	letter-spacing: normal;
 	box-shadow: none;
