@@ -36,6 +36,7 @@ class Parichaya_Admin {
 		add_submenu_page( self::SLUG, __( 'Consent log', 'parichaya' ), __( 'Consent log', 'parichaya' ), self::CAP, 'parichaya-log', array( __CLASS__, 'log_page' ) );
 		add_submenu_page( self::SLUG, __( 'Settings', 'parichaya' ), __( 'Settings', 'parichaya' ), self::CAP, 'parichaya-settings', array( __CLASS__, 'settings_page' ) );
 		add_submenu_page( self::SLUG, __( 'Google setup', 'parichaya' ), __( 'Google setup', 'parichaya' ), self::CAP, 'parichaya-google', array( __CLASS__, 'google_page' ) );
+		add_submenu_page( self::SLUG, __( 'Microsoft, Apple, Yahoo', 'parichaya' ), __( 'Microsoft, Apple, Yahoo', 'parichaya' ), self::CAP, 'parichaya-accounts', array( __CLASS__, 'accounts_page' ) );
 	}
 
 	/**
@@ -85,6 +86,7 @@ class Parichaya_Admin {
 			'parichaya-log'      => __( 'Consent log', 'parichaya' ),
 			'parichaya-settings' => __( 'Settings', 'parichaya' ),
 			'parichaya-google'   => __( 'Google setup', 'parichaya' ),
+			'parichaya-accounts' => __( 'Microsoft, Apple, Yahoo', 'parichaya' ),
 		);
 		echo '<div class="wrap parichaya-admin"><h1>' . esc_html( $title ) . '</h1>';
 		echo '<nav class="nav-tab-wrapper">';
@@ -361,6 +363,12 @@ class Parichaya_Admin {
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="parichaya-settings">
 			<?php wp_nonce_field( 'parichaya_save' ); ?>
 			<input type="hidden" name="action" value="parichaya_save" />
+			<?php
+			// Settings that live on the other screens.
+			foreach ( array( 'google_client', 'src_microsoft', 'src_apple', 'src_yahoo', 'ms_client', 'apple_client', 'apple_team', 'apple_key_id', 'yahoo_client' ) as $parichaya_k ) {
+				printf( '<input type="hidden" name="parichaya[%s]" value="%s" />', esc_attr( $parichaya_k ), esc_attr( (string) $s[ $parichaya_k ] ) );
+			}
+			?>
 			<div class="parichaya-cols">
 				<div class="parichaya-col">
 					<h2><?php esc_html_e( 'Popup', 'parichaya' ); ?></h2>
@@ -512,6 +520,7 @@ class Parichaya_Admin {
 			<?php self::check( 'create_accounts', __( 'Create a website account for visitors who share through Google, and log them in', 'parichaya' ), __( 'Off by default: Parichaya only saves name and email. When on, new visitors get a Subscriber (or WooCommerce Customer) account with no password to remember. Existing accounts that can edit content are never logged in this way.', 'parichaya' ) ); ?>
 
 			<h2><?php esc_html_e( 'Privacy', 'parichaya' ); ?></h2>
+			<?php self::check( 'sync_return', __( 'Visitors who clicked Allow but had no account to share from: try again quietly on later visits (details your site has learned since, then Google)', 'parichaya' ) ); ?>
 			<?php self::check( 'respect_gpc', __( 'Do not ask visitors whose browser sends "Global Privacy Control" (they already said no to data sharing)', 'parichaya' ) ); ?>
 			<p><label for="parichaya-retention"><?php esc_html_e( 'Delete visitors not seen for (days, 0 = keep)', 'parichaya' ); ?></label>
 			<input type="number" min="0" max="3650" id="parichaya-retention" name="parichaya[retention_days]" value="<?php echo esc_attr( $s['retention_days'] ); ?>" class="small-text" /></p>
@@ -548,11 +557,14 @@ class Parichaya_Admin {
 		if ( ! isset( $in['google_client'] ) ) {
 			$in['google_client'] = Parichaya_Settings::get( 'google_client' );
 		}
-		// The licence key is never printed back into the page: empty means keep it.
-		if ( ! empty( $in['maxmind_forget'] ) ) {
-			$in['maxmind_key'] = '';
-		} elseif ( ! isset( $in['maxmind_key'] ) || '' === trim( (string) $in['maxmind_key'] ) ) {
-			$in['maxmind_key'] = Parichaya_Settings::get( 'maxmind_key' );
+		// Secrets are never printed back into the page: empty means keep them.
+		foreach ( Parichaya_Settings::secret_keys() as $k ) {
+			$forget = 'maxmind_key' === $k ? 'maxmind_forget' : $k . '_forget';
+			if ( ! empty( $in[ $forget ] ) ) {
+				$in[ $k ] = '';
+			} elseif ( ! isset( $in[ $k ] ) || '' === trim( (string) $in[ $k ] ) ) {
+				$in[ $k ] = Parichaya_Settings::get( $k );
+			}
 		}
 		$had_key = '' !== Parichaya_Settings::get( 'maxmind_key' );
 		Parichaya_Settings::save( $in );
@@ -561,8 +573,136 @@ class Parichaya_Admin {
 			wp_schedule_single_event( time(), Parichaya_Geo::CRON );
 		}
 		$back = isset( $_POST['parichaya_back'] ) ? sanitize_key( wp_unslash( $_POST['parichaya_back'] ) ) : 'parichaya-settings';
-		wp_safe_redirect( admin_url( 'admin.php?page=' . ( 'parichaya-google' === $back ? 'parichaya-google' : 'parichaya-settings' ) . '&parichaya_msg=saved' ) );
+		$back = in_array( $back, array( 'parichaya-google', 'parichaya-accounts' ), true ) ? $back : 'parichaya-settings';
+		wp_safe_redirect( admin_url( 'admin.php?page=' . $back . '&parichaya_msg=saved' ) );
 		exit;
+	}
+
+	/**
+	 * Keep every other setting as it is when a page saves only some of them (secrets are left
+	 * out: the save keeps them).
+	 *
+	 * @param string[] $except Settings this page has its own fields for.
+	 */
+	private static function hidden_settings( $except ) {
+		$skip = array_merge( $except, Parichaya_Settings::secret_keys() );
+		foreach ( Parichaya_Settings::all() as $k => $v ) {
+			if ( ! in_array( $k, $skip, true ) ) {
+				printf( '<input type="hidden" name="parichaya[%s]" value="%s" />', esc_attr( $k ), esc_attr( (string) $v ) );
+			}
+		}
+	}
+
+	/**
+	 * A text or secret field.
+	 *
+	 * @param string $key    Setting.
+	 * @param string $label  Label.
+	 * @param bool   $secret Never print the value.
+	 * @param bool   $area   Textarea.
+	 */
+	private static function field( $key, $label, $secret = false, $area = false ) {
+		$v  = (string) Parichaya_Settings::get( $key );
+		$id = 'parichaya-' . str_replace( '_', '-', $key );
+		echo '<p><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><br />';
+		$ph = $secret && '' !== $v ? __( 'Saved. Leave empty to keep it.', 'parichaya' ) : '';
+		if ( $area ) {
+			echo '<textarea class="large-text code" rows="5" id="' . esc_attr( $id ) . '" name="parichaya[' . esc_attr( $key ) . ']" placeholder="' . esc_attr( $ph ) . '" autocomplete="off"></textarea>';
+		} else {
+			printf(
+				'<input type="%1$s" class="regular-text code" id="%2$s" name="parichaya[%3$s]" value="%4$s" placeholder="%5$s" autocomplete="%6$s" />',
+				$secret ? 'password' : 'text',
+				esc_attr( $id ),
+				esc_attr( $key ),
+				esc_attr( $secret ? '' : $v ),
+				esc_attr( $ph ),
+				$secret ? 'new-password' : 'off'
+			);
+		}
+		echo '</p>';
+		if ( $secret && '' !== $v ) {
+			self::check( $key . '_forget', __( 'Remove the saved secret', 'parichaya' ) );
+		}
+	}
+
+	/**
+	 * Microsoft, Apple and Yahoo setup.
+	 */
+	public static function accounts_page() {
+		if ( ! current_user_can( self::CAP ) ) {
+			return;
+		}
+		self::header( 'parichaya-accounts', __( 'Microsoft, Apple and Yahoo', 'parichaya' ) );
+		$pretty = '' !== (string) get_option( 'permalink_structure' );
+		$ok     = '<span class="parichaya-ok">&#10003; ' . esc_html__( 'Ready', 'parichaya' ) . '</span>';
+		$no     = '<span class="description">' . esc_html__( 'Not set up', 'parichaya' ) . '</span>';
+		?>
+		<div class="parichaya-guide">
+			<p><?php esc_html_e( 'After a visitor clicks Allow, Parichaya first uses details your site already has, then Google. If Google finds no account, the popup offers these accounts in this order: Microsoft, Apple, Yahoo, with a Skip button. Each one opens its own small window where the visitor chooses to share. If the visitor does nothing, the popup closes by itself and their consent is saved; on later visits Parichaya quietly tries again.', 'parichaya' ); ?></p>
+			<p class="description"><?php esc_html_e( 'These companies only let a website get a visitor\'s details after the visitor clicks and agrees in their window. They also ask websites to label the button "Continue with …".', 'parichaya' ); ?></p>
+			<?php if ( ! $pretty ) : ?>
+				<div class="notice notice-warning inline"><p><?php echo wp_kses_post( __( 'Microsoft and Apple need return addresses without "?" in them. Choose any option except "Plain" under <a href="options-permalink.php">Settings › Permalinks</a> first.', 'parichaya' ) ); ?></p></div>
+			<?php endif; ?>
+			<?php if ( ! is_ssl() ) : ?>
+				<div class="notice notice-warning inline"><p><?php esc_html_e( 'Your site is not using HTTPS. Microsoft, Apple and Yahoo only send visitors back to HTTPS addresses.', 'parichaya' ); ?></p></div>
+			<?php endif; ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'parichaya_save' ); ?>
+				<input type="hidden" name="action" value="parichaya_save" />
+				<input type="hidden" name="parichaya_back" value="parichaya-accounts" />
+				<?php self::hidden_settings( array( 'src_microsoft', 'src_apple', 'src_yahoo', 'ms_client', 'apple_client', 'apple_team', 'apple_key_id', 'yahoo_client' ) ); ?>
+
+				<h2><?php esc_html_e( 'Microsoft (Outlook, Hotmail, Office 365)', 'parichaya' ); ?> <?php echo Parichaya_Oauth::ready( 'microsoft' ) ? wp_kses_post( $ok ) : wp_kses_post( $no ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Free. About 10 minutes. Work accounts also give you the company domain.', 'parichaya' ); ?></p>
+				<ol>
+					<li><?php echo wp_kses_post( __( 'Open <a href="https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade" target="_blank" rel="noopener">Microsoft Entra › App registrations</a> (sign in with any Microsoft account) and press <strong>New registration</strong>.', 'parichaya' ) ); ?></li>
+					<li><?php echo wp_kses_post( __( 'Name: your site name. Supported account types: <strong>Accounts in any organizational directory and personal Microsoft accounts</strong>.', 'parichaya' ) ); ?></li>
+					<li><?php echo wp_kses_post( __( 'Redirect URI: choose <strong>Web</strong> and paste:', 'parichaya' ) ); ?> <code class="parichaya-copy"><?php echo esc_html( Parichaya_Oauth::redirect_uri( 'microsoft' ) ); ?></code></li>
+					<li><?php echo wp_kses_post( __( 'Press <strong>Register</strong> and copy the <strong>Application (client) ID</strong> below.', 'parichaya' ) ); ?></li>
+					<li><?php echo wp_kses_post( __( 'Go to <strong>Certificates &amp; secrets › New client secret</strong>, choose 24 months, and copy the <strong>Value</strong> (not the Secret ID) below. Put a reminder in your calendar: the secret stops working when it expires.', 'parichaya' ) ); ?></li>
+					<li><?php echo wp_kses_post( __( 'Optional: under <strong>Branding &amp; properties</strong> add your logo and privacy policy link, so visitors see your name instead of "unverified".', 'parichaya' ) ); ?></li>
+				</ol>
+				<?php
+				self::check( 'src_microsoft', __( 'Offer Microsoft', 'parichaya' ) );
+				self::field( 'ms_client', __( 'Application (client) ID', 'parichaya' ) );
+				self::field( 'ms_secret', __( 'Client secret value', 'parichaya' ), true );
+				?>
+
+				<h2><?php esc_html_e( 'Apple', 'parichaya' ); ?> <?php echo Parichaya_Oauth::ready( 'apple' ) ? wp_kses_post( $ok ) : wp_kses_post( $no ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Needs an Apple Developer Program membership (99 USD a year). Visitors may choose "Hide my email": you then get a private address @privaterelay.appleid.com that forwards to them, and to email them you must register your sending domain with Apple.', 'parichaya' ); ?></p>
+				<ol>
+					<li><?php echo wp_kses_post( __( 'In <a href="https://developer.apple.com/account/resources/identifiers/list" target="_blank" rel="noopener">Certificates, Identifiers &amp; Profiles</a>, create an <strong>App ID</strong> with <strong>Sign in with Apple</strong> ticked.', 'parichaya' ) ); ?></li>
+					<li><?php echo wp_kses_post( __( 'Create a <strong>Services ID</strong> (for example com.yoursite.web). This is your client ID. Tick <strong>Sign in with Apple</strong>, press <strong>Configure</strong>, pick the App ID, add your domain and this return URL:', 'parichaya' ) ); ?> <code class="parichaya-copy"><?php echo esc_html( Parichaya_Oauth::redirect_uri( 'apple' ) ); ?></code></li>
+					<li><?php echo wp_kses_post( __( 'Under <strong>Keys</strong>, create a key with <strong>Sign in with Apple</strong>, download the .p8 file (only possible once) and note the <strong>Key ID</strong>. Your <strong>Team ID</strong> is at the top right of the developer page.', 'parichaya' ) ); ?></li>
+					<li><?php esc_html_e( 'Open the .p8 file in a text editor and paste all of it, including the BEGIN and END lines, below.', 'parichaya' ); ?></li>
+				</ol>
+				<?php
+				self::check( 'src_apple', __( 'Offer Apple', 'parichaya' ) );
+				self::field( 'apple_client', __( 'Services ID', 'parichaya' ) );
+				self::field( 'apple_team', __( 'Team ID', 'parichaya' ) );
+				self::field( 'apple_key_id', __( 'Key ID', 'parichaya' ) );
+				self::field( 'apple_p8', __( 'Private key (.p8 file contents)', 'parichaya' ), true, true );
+				?>
+
+				<h2><?php esc_html_e( 'Yahoo (also AOL accounts)', 'parichaya' ); ?> <?php echo Parichaya_Oauth::ready( 'yahoo' ) ? wp_kses_post( $ok ) : wp_kses_post( $no ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Free. About 5 minutes.', 'parichaya' ); ?></p>
+				<ol>
+					<li><?php echo wp_kses_post( __( 'Open <a href="https://developer.yahoo.com/apps/create/" target="_blank" rel="noopener">Yahoo Developer › Create an App</a>.', 'parichaya' ) ); ?></li>
+					<li><?php echo wp_kses_post( __( 'Application type: <strong>Web Application</strong>. Redirect URI:', 'parichaya' ) ); ?> <code class="parichaya-copy"><?php echo esc_html( Parichaya_Oauth::redirect_uri( 'yahoo' ) ); ?></code></li>
+					<li><?php echo wp_kses_post( __( 'Under <strong>OpenID Connect Permissions</strong> tick <strong>Email</strong> and <strong>Profile</strong>, create the app, and copy the <strong>Client ID</strong> and <strong>Client Secret</strong> below.', 'parichaya' ) ); ?></li>
+				</ol>
+				<?php
+				self::check( 'src_yahoo', __( 'Offer Yahoo', 'parichaya' ) );
+				self::field( 'yahoo_client', __( 'Client ID', 'parichaya' ) );
+				self::field( 'yahoo_secret', __( 'Client secret', 'parichaya' ), true );
+				submit_button();
+				?>
+			</form>
+			<h2><?php esc_html_e( 'What these companies share', 'parichaya' ); ?></h2>
+			<p><?php esc_html_e( 'Name and email address only. They never share passwords, payment details or phone numbers this way, and no account is created on your website.', 'parichaya' ); ?></p>
+		</div>
+		</div>
+		<?php
 	}
 
 	/**
@@ -596,12 +736,7 @@ class Parichaya_Admin {
 				<input type="hidden" name="action" value="parichaya_save" />
 				<input type="hidden" name="parichaya_back" value="parichaya-google" />
 				<?php
-				// Keep every other setting as it is.
-				foreach ( $s as $k => $v ) {
-					if ( ! in_array( $k, array( 'google_client', 'maxmind_key' ), true ) ) {
-						printf( '<input type="hidden" name="parichaya[%s]" value="%s" />', esc_attr( $k ), esc_attr( (string) $v ) );
-					}
-				}
+				self::hidden_settings( array( 'google_client' ) );
 				?>
 				<p><label for="parichaya-client"><strong><?php esc_html_e( 'Google Client ID', 'parichaya' ); ?></strong></label><br />
 				<input type="text" class="large-text code" id="parichaya-client" name="parichaya[google_client]" value="<?php echo esc_attr( $s['google_client'] ); ?>" placeholder="1234567890-abc123.apps.googleusercontent.com" /></p>

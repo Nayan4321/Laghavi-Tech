@@ -72,6 +72,18 @@ class Parichaya_Settings {
 			'ip_header'       => '',
 			'maxmind_account' => '',
 			'maxmind_key'     => '',
+			'src_microsoft'   => 1,
+			'src_apple'       => 1,
+			'src_yahoo'       => 1,
+			'ms_client'       => '',
+			'ms_secret'       => '',
+			'apple_client'    => '',
+			'apple_team'      => '',
+			'apple_key_id'    => '',
+			'apple_p8'        => '',
+			'yahoo_client'    => '',
+			'yahoo_secret'    => '',
+			'sync_return'     => 1,
 			'google_client'   => '',
 			'create_accounts' => 0,
 			'respect_gpc'     => 1,
@@ -83,6 +95,39 @@ class Parichaya_Settings {
 	}
 
 	/**
+	 * Settings that hold secrets: never printed back into a page, kept when posted empty.
+	 *
+	 * @return string[]
+	 */
+	public static function secret_keys() {
+		return array( 'maxmind_key', 'ms_secret', 'apple_p8', 'yahoo_secret' );
+	}
+
+	/**
+	 * Names of the accounts visitors can share through, as "Google, Microsoft or Apple".
+	 *
+	 * @return string
+	 */
+	public static function account_names() {
+		$names = array();
+		if ( Parichaya_Google::ready() ) {
+			$names[] = 'Google';
+		}
+		foreach ( Parichaya_Oauth::ready_providers() as $p ) {
+			$names[] = Parichaya_Oauth::label( $p );
+		}
+		if ( ! $names ) {
+			$names[] = 'Google';
+		}
+		if ( 1 === count( $names ) ) {
+			return $names[0];
+		}
+		$last = array_pop( $names );
+		/* translators: 1: list like "Google, Microsoft", 2: last name like "Apple". */
+		return sprintf( __( '%1$s or %2$s', 'parichaya' ), implode( ', ', $names ), $last );
+	}
+
+	/**
 	 * Translated default texts.
 	 *
 	 * @return array
@@ -91,7 +136,8 @@ class Parichaya_Settings {
 		return array(
 			/* translators: %s: site name. */
 			'title'       => sprintf( __( 'Can %s say hello?', 'parichaya' ), get_bloginfo( 'name' ) ),
-			'message'     => __( 'We would like to know who you are, so we know who is visiting and can stay in touch. If you allow it, we save your first and last name, email address, company website (from a work email), phone number if you already gave it to us, your IP address and your approximate location (city, region, country). We use details you already gave this website, or ask Google to share your name and email with us. We never ask for passwords or card details. No account is created, and you can withdraw at any time.', 'parichaya' ),
+			/* translators: %s: accounts, like "Google, Microsoft or Apple". */
+			'message'     => sprintf( __( 'We would like to know who you are, so we know who is visiting and can stay in touch. If you allow it, we save your first and last name, email address, company website (from a work email), phone number if you already gave it to us, your IP address and your approximate location (city, region, country). We use details you already gave this website, or ask your %s account to share your name and email with us. We never ask for passwords or card details. No account is created, and you can withdraw at any time.', 'parichaya' ), self::account_names() ),
 			'allow_label' => __( 'Allow', 'parichaya' ),
 			'deny_label'  => __( 'Deny', 'parichaya' ),
 			/* translators: %s: visitor's first name (may be empty). */
@@ -156,7 +202,7 @@ class Parichaya_Settings {
 	public static function sanitize( $in ) {
 		$d   = self::defaults();
 		$out = array();
-		foreach ( array( 'enabled', 'src_account', 'src_woocommerce', 'src_comment', 'src_email_link', 'src_google', 'create_accounts', 'respect_gpc', 'privacy_link', 'delete_data', 'store_phone', 'store_company', 'store_ip', 'store_location' ) as $k ) {
+		foreach ( array( 'enabled', 'src_account', 'src_woocommerce', 'src_comment', 'src_email_link', 'src_google', 'create_accounts', 'respect_gpc', 'privacy_link', 'delete_data', 'store_phone', 'store_company', 'store_ip', 'store_location', 'src_microsoft', 'src_apple', 'src_yahoo', 'sync_return' ) as $k ) {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		}
 		foreach ( array( 'title', 'allow_label', 'deny_label', 'thanks' ) as $k ) {
@@ -183,8 +229,13 @@ class Parichaya_Settings {
 		$out['ip_header']       = in_array( $header, array( 'x-forwarded-for', 'x-real-ip' ), true ) ? $header : '';
 		$out['maxmind_account'] = isset( $in['maxmind_account'] ) ? preg_replace( '/\D/', '', (string) $in['maxmind_account'] ) : '';
 		$out['maxmind_key']     = isset( $in['maxmind_key'] ) ? preg_replace( '/[^A-Za-z0-9_]/', '', (string) $in['maxmind_key'] ) : '';
-		$ids                    = isset( $in['exclude'] ) ? array_filter( array_map( 'absint', preg_split( '/[\s,]+/', (string) $in['exclude'] ) ) ) : array();
-		$out['exclude']         = implode( ',', array_unique( $ids ) );
+		foreach ( array( 'ms_client', 'ms_secret', 'apple_client', 'apple_team', 'apple_key_id', 'yahoo_client', 'yahoo_secret' ) as $k ) {
+			$out[ $k ] = isset( $in[ $k ] ) ? substr( preg_replace( '/[^A-Za-z0-9_.~\-]/', '', (string) $in[ $k ] ), 0, 255 ) : '';
+		}
+		$p8              = isset( $in['apple_p8'] ) ? trim( str_replace( "\r", '', (string) $in['apple_p8'] ) ) : '';
+		$out['apple_p8'] = preg_match( '/^-----BEGIN PRIVATE KEY-----\n[A-Za-z0-9+\/=\n]+\n-----END PRIVATE KEY-----$/', $p8 ) ? $p8 : '';
+		$ids             = isset( $in['exclude'] ) ? array_filter( array_map( 'absint', preg_split( '/[\s,]+/', (string) $in['exclude'] ) ) ) : array();
+		$out['exclude']  = implode( ',', array_unique( $ids ) );
 		return $out;
 	}
 

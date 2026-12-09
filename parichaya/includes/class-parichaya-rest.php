@@ -45,6 +45,7 @@ class Parichaya_Rest {
 					'first'  => array( 'type' => 'string' ),
 					'last'   => array( 'type' => 'string' ),
 					'phone'  => array( 'type' => 'string' ),
+					'sync'   => array( 'type' => 'boolean' ),
 				),
 			)
 		);
@@ -62,6 +63,33 @@ class Parichaya_Rest {
 					),
 					'page'       => array( 'type' => 'string' ),
 				),
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/oauth/start',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $open,
+				'callback'            => array( __CLASS__, 'oauth_start' ),
+				'args'                => array(
+					'provider' => array(
+						'type'     => 'string',
+						'enum'     => array_keys( Parichaya_Oauth::providers() ),
+						'required' => true,
+					),
+					'page'     => array( 'type' => 'string' ),
+					'mode'     => array( 'type' => 'string' ),
+				),
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/oauth/(?P<provider>microsoft|apple|yahoo)',
+			array(
+				'methods'             => array( 'GET', 'POST' ),
+				'permission_callback' => $open,
+				'callback'            => array( __CLASS__, 'oauth_back' ),
 			)
 		);
 		register_rest_route(
@@ -285,16 +313,87 @@ class Parichaya_Rest {
 				);
 			}
 		}
+		$sync   = (bool) $req->get_param( 'sync' );
+		$others = Parichaya_Oauth::ready_providers();
 		if ( Parichaya_Google::ready() ) {
 			return array(
 				'status' => 'google',
 				'client' => Parichaya_Settings::get( 'google_client' ),
 				'nonce'  => Parichaya_Google::nonce(),
 				'script' => Parichaya_Google::SCRIPT,
+				'others' => $sync ? array() : self::others( $others ),
+			);
+		}
+		if ( $sync ) {
+			return array( 'status' => 'none' );
+		}
+		if ( $others ) {
+			return array(
+				'status' => 'others',
+				'others' => self::others( $others ),
 			);
 		}
 		Parichaya_Store::log( 'none', '', $page );
 		return array( 'status' => 'none' );
+	}
+
+	/**
+	 * Other providers for the popup: key and button text.
+	 *
+	 * @param string[] $keys Providers.
+	 * @return array
+	 */
+	private static function others( $keys ) {
+		$out = array();
+		foreach ( $keys as $k ) {
+			$out[] = array(
+				'id'    => $k,
+				/* translators: %s: Microsoft, Apple or Yahoo. */
+				'label' => sprintf( __( 'Continue with %s', 'parichaya' ), Parichaya_Oauth::label( $k ) ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Send the visitor's window to Microsoft, Apple or Yahoo.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function oauth_start( $req ) {
+		$p = (string) $req->get_param( 'provider' );
+		if ( ! Parichaya_Settings::get( 'enabled' ) || ! Parichaya_Oauth::ready( $p ) ) {
+			return new WP_Error( 'parichaya_off', __( 'Not available.', 'parichaya' ), array( 'status' => 403 ) );
+		}
+		if ( self::limited( 'oauth', 30 ) ) {
+			return self::too_many();
+		}
+		$url = Parichaya_Oauth::start( $p, self::page( $req ), (string) $req->get_param( 'mode' ) );
+		$res = new WP_REST_Response( null, 302 );
+		$res->header( 'Location', $url );
+		$res->header( 'Cache-Control', 'no-store' );
+		return $res;
+	}
+
+	/**
+	 * The provider sends the visitor back here.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 */
+	public static function oauth_back( $req ) {
+		$p = (string) $req['provider'];
+		if ( self::limited( 'oauth_back', 30 ) || ! Parichaya_Oauth::ready( $p ) ) {
+			Parichaya_Oauth::respond(
+				array(
+					'status' => 'none',
+					'first'  => '',
+					'page'   => '',
+					'mode'   => 'popup',
+				)
+			);
+		}
+		Parichaya_Oauth::respond( Parichaya_Oauth::finish( $p, $req->get_params() ) );
 	}
 
 	/**
@@ -408,7 +507,7 @@ class Parichaya_Rest {
 		if ( self::limited( 'none', 30 ) ) {
 			return self::too_many();
 		}
-		Parichaya_Store::log( 'none', 'google' );
+		Parichaya_Store::log( 'none' );
 		return array( 'status' => 'ok' );
 	}
 

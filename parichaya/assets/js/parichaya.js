@@ -266,19 +266,129 @@
 		sset( 'parichaya_seen', '1' );
 		sset( 'parichaya_hint', null );
 		var first = res && res.first ? res.first : '';
+		if ( ! box ) {
+			document.dispatchEvent( new CustomEvent( 'parichaya:saved', { detail: { first: first } } ) );
+			return;
+		}
 		var line = ( t.thanks || '' ).replace( '%s', first ).replace( /\s+([,!.])/g, '$1' ).replace( /\s{2,}/g, ' ' );
 		finish( line, 3200 );
 		document.dispatchEvent( new CustomEvent( 'parichaya:saved', { detail: { first: first } } ) );
 	}
 
 	function failed() {
+		if ( ! box ) {
+			return;
+		}
 		busy( false );
 		status( t.error );
 	}
 
+	/* Allowed, but no account was found: keep the consent and try again quietly on later visits. */
 	function nothing( msg ) {
-		setCookie( 'n.' + Date.now() );
-		finish( msg, 4500 );
+		setCookie( 'a.' + cfg.version + '.p' );
+		if ( box ) {
+			finish( msg, 4500 );
+		}
+	}
+
+	/* ---------------- Microsoft, Apple, Yahoo ---------------- */
+	function startUrl( id, mode ) {
+		var u = new URL( cfg.rest + 'oauth/start', location.href );
+		u.searchParams.set( 'provider', id );
+		u.searchParams.set( 'page', location.href );
+		if ( mode ) {
+			u.searchParams.set( 'mode', mode );
+		}
+		return u.toString();
+	}
+	function skipOthers() {
+		if ( ! box || box.root.classList.contains( 'is-done' ) ) {
+			return;
+		}
+		clearTimeout( box.timer );
+		api( 'none', 'POST', {} ).catch( function () {} );
+		nothing( t.pending );
+	}
+	function showOthers( list ) {
+		if ( ! box ) {
+			return;
+		}
+		busy( false );
+		box.root.classList.add( 'is-others' );
+		var actions = box.allow.parentNode;
+		actions.innerHTML = '';
+		actions.classList.add( 'parichaya__actions--others' );
+		var buttons = [];
+		list.forEach( function ( p ) {
+			var b = el( 'button', 'parichaya__btn parichaya__btn--provider parichaya__btn--' + p.id, p.label );
+			b.type = 'button';
+			b.addEventListener( 'click', function () {
+				openProvider( p.id, buttons );
+			} );
+			actions.appendChild( b );
+			buttons.push( b );
+		} );
+		var skip = el( 'button', 'parichaya__btn parichaya__btn--deny', t.skip );
+		skip.type = 'button';
+		skip.addEventListener( 'click', skipOthers );
+		actions.appendChild( skip );
+		buttons.push( skip );
+		box.allow = buttons[ 0 ];
+		box.deny = skip;
+		status( t.others );
+		if ( box.modal ) {
+			buttons[ 0 ].focus();
+		}
+		box.timer = setTimeout( skipOthers, ( cfg.othersWait || 60 ) * 1000 );
+	}
+	function openProvider( id, buttons ) {
+		var url = startUrl( id );
+		var w = window.open( url, 'parichaya_oauth', 'width=520,height=680,menubar=no,toolbar=no' );
+		if ( ! w ) {
+			// Pop-ups blocked: go there in this window and come back.
+			location.href = startUrl( id, 'redirect' );
+			return;
+		}
+		clearTimeout( box.timer );
+		buttons.forEach( function ( b ) {
+			b.disabled = true;
+		} );
+		status( t.othersWorking );
+		var done = false;
+		function again() {
+			if ( ! box ) {
+				return;
+			}
+			buttons.forEach( function ( b ) {
+				b.disabled = false;
+			} );
+			status( t.othersNone );
+			box.timer = setTimeout( skipOthers, ( cfg.othersWait || 60 ) * 1000 );
+		}
+		function onMsg( e ) {
+			if ( e.origin !== location.origin || ! e.data || 'oauth' !== e.data.parichaya ) {
+				return;
+			}
+			done = true;
+			window.removeEventListener( 'message', onMsg );
+			if ( 'saved' === e.data.status ) {
+				saved( { first: e.data.first || '' } );
+			} else {
+				again();
+			}
+		}
+		window.addEventListener( 'message', onMsg );
+		var poll = setInterval( function () {
+			if ( w.closed ) {
+				clearInterval( poll );
+				setTimeout( function () {
+					if ( ! done ) {
+						window.removeEventListener( 'message', onMsg );
+						again();
+					}
+				}, 400 );
+			}
+		}, 500 );
 	}
 
 	function onAllow() {
@@ -291,6 +401,8 @@
 					saved( res );
 				} else if ( 'google' === res.status ) {
 					askGoogle( res );
+				} else if ( 'others' === res.status ) {
+					showOthers( res.others || [] );
 				} else {
 					nothing( t.nothing );
 				}
@@ -316,8 +428,12 @@
 		return googleLoaded;
 	}
 
-	function noGoogle() {
-		if ( ! box || box.root.classList.contains( 'is-done' ) ) {
+	function noGoogle( res ) {
+		if ( ! box || box.root.classList.contains( 'is-done' ) || box.root.classList.contains( 'is-others' ) ) {
+			return;
+		}
+		if ( res && res.others && res.others.length ) {
+			showOthers( res.others );
 			return;
 		}
 		api( 'none', 'POST', {} ).catch( function () {} );
@@ -341,7 +457,7 @@
 					callback: function ( r ) {
 						answered = true;
 						if ( ! r || ! r.credential ) {
-							noGoogle();
+							noGoogle( res );
 							return;
 						}
 						status( t.working );
@@ -356,11 +472,67 @@
 					var notShown = n.isNotDisplayed && n.isNotDisplayed();
 					var dismissed = n.isDismissedMoment && n.isDismissedMoment() && 'credential_returned' !== n.getDismissedReason();
 					if ( skipped || notShown || dismissed ) {
-						noGoogle();
+						noGoogle( res );
 					}
 				} );
 			} )
-			.catch( noGoogle );
+			.catch( function () {
+				noGoogle( res );
+			} );
+		// Browsers using FedCM do not always report "no account": do not wait for ever.
+		setTimeout( function () {
+			if ( ! answered ) {
+				noGoogle( res );
+			}
+		}, res.others && res.others.length ? 10000 : 30000 );
+	}
+
+	/* A visitor who allowed earlier but shared nothing: try again quietly (no popup). */
+	function sync() {
+		var local = store( 'localStorage' );
+		var last = 0;
+		try {
+			last = parseInt( ( local && local.getItem( 'parichaya_sync' ) ) || '0', 10 );
+		} catch ( e ) {}
+		if ( sget( 'parichaya_synced' ) || Date.now() - last < 3 * DAY ) {
+			return;
+		}
+		sset( 'parichaya_synced', '1' );
+		try {
+			if ( local ) {
+				local.setItem( 'parichaya_sync', String( Date.now() ) );
+			}
+		} catch ( e ) {}
+		var h = hint();
+		api( 'decide', 'POST', { choice: 'allow', sync: true, page: location.href, email: h.email || '', name: h.name || '', first: h.first || '', last: h.last || '', phone: h.phone || '' } )
+			.then( function ( res ) {
+				if ( 'saved' === res.status ) {
+					saved( res );
+				} else if ( 'google' === res.status ) {
+					askGoogle( res );
+				}
+			} )
+			.catch( function () {} );
+	}
+
+	/* Back from Microsoft, Apple or Yahoo in this same window (pop-ups were blocked). */
+	function returned() {
+		if ( ! window.URLSearchParams ) {
+			return;
+		}
+		var url = new URL( location.href );
+		var done = url.searchParams.get( 'parichaya_done' );
+		if ( ! done ) {
+			return;
+		}
+		url.searchParams.delete( 'parichaya_done' );
+		if ( window.history && history.replaceState ) {
+			history.replaceState( history.state, '', url.toString() );
+		}
+		setCookie( 'saved' === done ? 'a.' + cfg.version : 'a.' + cfg.version + '.p' );
+		if ( 'saved' !== done ) {
+			api( 'none', 'POST', {} ).catch( function () {} );
+		}
 	}
 
 	/* ---------------- Privacy box ---------------- */
@@ -437,6 +609,7 @@
 	/* ---------------- Start ---------------- */
 	function start() {
 		captureHint();
+		returned();
 		document.querySelectorAll( '[data-parichaya-me]' ).forEach( fill );
 		if ( cfg.boxOnly ) {
 			return;
@@ -452,7 +625,9 @@
 		}
 		var c = getCookie();
 		if ( 0 === c.indexOf( 'a.' ) ) {
-			if ( ! sget( 'parichaya_seen' ) ) {
+			if ( cfg.sync && 'a.' + cfg.version + '.p' === c ) {
+				sync();
+			} else if ( ! sget( 'parichaya_seen' ) ) {
 				sset( 'parichaya_seen', '1' );
 				api( 'seen', 'POST', {} ).catch( function () {} );
 			}

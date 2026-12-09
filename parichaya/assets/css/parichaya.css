@@ -77,3 +77,10 @@
 .parichaya-me__status { margin: 8px 0 0; font-weight: 600; }
 .parichaya-me__status:empty { display: none; }
 .parichaya-me__more { margin: 8px 0 0 1.2em; padding: 0; }
+.parichaya__actions--others { flex-direction: column; }
+.parichaya__btn--provider { background: #fff; color: #1f2937; border: 1px solid #c4c9d0; }
+.parichaya__btn--provider:hover, .parichaya__btn--provider:focus-visible { background: #f3f4f6; }
+.parichaya__btn--apple { background: #000; color: #fff; border-color: #000; }
+.parichaya__btn--apple:hover, .parichaya__btn--apple:focus-visible { background: #222; }
+.parichaya__btn--yahoo { background: #6001d2; color: #fff; border-color: #6001d2; }
+.parichaya__btn--yahoo:hover, .parichaya__btn--yahoo:focus-visible { background: #4d00a8; }
