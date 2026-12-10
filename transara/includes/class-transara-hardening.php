@@ -119,7 +119,7 @@ class Transara_Hardening {
 			add_action( 'template_redirect', array( __CLASS__, 'block_author_scan' ), 1 );
 		}
 		if ( Transara_Settings::on( 'generic_login_error' ) ) {
-			add_filter( 'login_errors', array( __CLASS__, 'login_error' ) );
+			add_filter( 'wp_login_errors', array( __CLASS__, 'login_error' ) );
 		}
 		if ( Transara_Settings::on( 'headers_basic' ) || Transara_Settings::on( 'headers_hsts' ) ) {
 			add_action( 'send_headers', array( __CLASS__, 'headers' ) );
@@ -184,21 +184,25 @@ class Transara_Hardening {
 	}
 
 	/**
-	 * One login error.
+	 * One message for a wrong username, email or password on the log-in form, decided by WordPress's
+	 * error codes (so it works in every language). Other messages stay as they are.
 	 *
-	 * @param string $error Error.
-	 * @return string
+	 * @param WP_Error $errors Errors of the log-in form.
+	 * @return WP_Error
 	 */
-	public static function login_error( $error ) {
-		// Only the log-in form itself; reset, sign-up and password rules (for example Sarala's) keep their own message.
-		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only reads which screen this is.
-		if ( 'login' !== $action ) {
-			return $error;
+	public static function login_error( $errors ) {
+		if ( ! $errors instanceof WP_Error ) {
+			return $errors;
 		}
-		if ( false !== stripos( (string) $error, 'password' ) || false !== stripos( (string) $error, 'username' ) || false !== stripos( (string) $error, 'email' ) ) {
-			return __( '<strong>Error:</strong> The username or password is not correct.', 'laghavi-transara' );
+		$codes = array( 'invalid_username', 'invalid_email', 'incorrect_password' );
+		if ( ! array_intersect( $codes, $errors->get_error_codes() ) ) {
+			return $errors;
 		}
-		return $error;
+		foreach ( $codes as $code ) {
+			$errors->remove( $code );
+		}
+		$errors->add( 'incorrect_password', __( '<strong>Error:</strong> The username or password is not correct.', 'laghavi-transara' ) );
+		return $errors;
 	}
 
 	/**

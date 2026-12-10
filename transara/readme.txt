@@ -4,7 +4,7 @@ Tags: cache, performance, uptime monitor, security, optimization
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,18 @@ Transara only contacts the services below, and only when the feature that needs 
 5. Tools: development mode, settings export and import, and rules for Nginx.
 
 == Changelog ==
+
+= 1.2.1 =
+* Used CSS is now added with wp_enqueue_style(): it is made on a page's first visit and WordPress loads it from the next visit on.
+* Used CSS keeps the same file when a theme adds changing numbers to ids (no new file on every visit).
+* Font preloads are printed by WordPress (wp_preload_resources).
+* Addresses such as "/wp-content/..." are resolved against the site's origin, so sites installed in a subfolder are optimised correctly.
+* Files are found from WordPress's own functions (uploads, themes, plugins); the security scan works when wp-content is outside the WordPress folder.
+* Monitors use WordPress's certificate bundle through the Requests library.
+* Cached page names: "/a+b" and "/a_b" now get different files.
+* "One login error message" uses WordPress's error codes, so it works in every language.
+* Reading the sitemaps for the preload runs as a background task, not while the admin screen that cleared the cache is loading.
+* Fix: pages were not cached or optimised when Elementor was active (it turns WordPress's template buffer off).
 
 = 1.2.0 =
 * New name: Laghavi Transara – Speed, Uptime & Security.

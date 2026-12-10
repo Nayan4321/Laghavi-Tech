@@ -305,18 +305,24 @@ class Transara_Cache {
 	}
 
 	/**
-	 * wp-config.php.
+	 * wp-config.php, found the same way WordPress finds it (wp-load.php): in the WordPress folder, or
+	 * one folder up when that folder is not another WordPress install. No function returns this file.
 	 *
 	 * @return string '' when not found.
 	 */
 	private static function wp_config_path() {
+		$path = '';
 		if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
-			return ABSPATH . 'wp-config.php';
+			$path = ABSPATH . 'wp-config.php';
+		} elseif ( file_exists( dirname( ABSPATH ) . '/wp-config.php' ) && ! file_exists( dirname( ABSPATH ) . '/wp-settings.php' ) ) {
+			$path = dirname( ABSPATH ) . '/wp-config.php';
 		}
-		if ( file_exists( dirname( ABSPATH ) . '/wp-config.php' ) && ! file_exists( dirname( ABSPATH ) . '/wp-settings.php' ) ) {
-			return dirname( ABSPATH ) . '/wp-config.php';
-		}
-		return '';
+		/**
+		 * Location of wp-config.php, where the WP_CACHE line is added.
+		 *
+		 * @param string $path File ('' = not found).
+		 */
+		return (string) apply_filters( 'transara_wp_config_path', $path );
 	}
 
 	/**
@@ -375,6 +381,7 @@ class Transara_Cache {
 		delete_option( 'transara_cache_version' );
 		delete_option( 'transara_preload_queue' );
 		wp_clear_scheduled_hook( 'transara_preload_run' );
+		wp_clear_scheduled_hook( 'transara_preload_build' );
 	}
 
 	/**
@@ -408,7 +415,7 @@ class Transara_Cache {
 	 * @return string[]
 	 */
 	public static function cron_hooks() {
-		return array( 'transara_cache_gc', 'transara_preload_run', 'transara_monitor_run', 'transara_monitor_daily', 'transara_health_run', 'transara_speed_daily', 'transara_speed_run', 'transara_db_cleanup', 'transara_scan_continue', 'transara_scan_daily' );
+		return array( 'transara_cache_gc', 'transara_preload_run', 'transara_preload_build', 'transara_monitor_run', 'transara_monitor_daily', 'transara_health_run', 'transara_speed_daily', 'transara_speed_run', 'transara_db_cleanup', 'transara_scan_continue', 'transara_scan_daily' );
 	}
 
 	/**
@@ -468,6 +475,9 @@ class Transara_Cache {
 			return;
 		}
 		add_filter( 'wp_template_enhancement_output_buffer', array( __CLASS__, 'end_buffer' ), 20 );
+		// Some plugins (Elementor, for example) turn WordPress's template buffer off; the page cache needs
+		// it, so it is turned back on for the pages Transara handles.
+		add_filter( 'wp_should_output_buffer_template_for_enhancement', '__return_true', 100 );
 	}
 
 	/**

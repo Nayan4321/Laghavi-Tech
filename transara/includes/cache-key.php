@@ -92,7 +92,12 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 			if ( '' === $part || '.' === $part || '..' === $part ) {
 				continue;
 			}
-			$dirs[] = preg_replace( '/[^\p{L}\p{N}_\-.~@]/u', '_', $part );
+			$clean = (string) preg_replace( '/[^\p{L}\p{M}\p{N}_\-.~@]/u', '_', $part );
+			if ( $clean !== $part ) {
+				// Characters were replaced: add a short hash of the real name, so "/a+b" and "/a_b" get different files.
+				$clean .= '~' . substr( md5( $part ), 0, 8 );
+			}
+			$dirs[] = $clean;
 		}
 		$name = 'index'
 			. ( ! empty( $config['mobile'] ) && transara_cache_is_mobile( $ua ) ? '-mobile' : '' )

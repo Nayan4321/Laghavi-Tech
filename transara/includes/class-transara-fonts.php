@@ -22,7 +22,7 @@ class Transara_Fonts {
 		add_filter( 'transara_schema', array( __CLASS__, 'schema' ) );
 		add_filter( 'transara_buffer', array( __CLASS__, 'process' ), 10 );
 		add_filter( 'wp_resource_hints', array( __CLASS__, 'hints' ), 10, 2 );
-		add_action( 'wp_head', array( __CLASS__, 'preload' ), 2 );
+		add_filter( 'wp_preload_resources', array( __CLASS__, 'preload' ) );
 		add_action( 'transara_purged_all', array( __CLASS__, 'forget_missing' ) );
 	}
 
@@ -103,14 +103,25 @@ class Transara_Fonts {
 	}
 
 	/**
-	 * Preloaded fonts.
+	 * Preloaded fonts, printed by WordPress (wp_preload_resources).
+	 *
+	 * @param array $resources Resources.
+	 * @return array
 	 */
-	public static function preload() {
-		foreach ( Transara_Settings::lines( 'preload_fonts' ) as $url ) {
-			$ext  = strtolower( pathinfo( (string) wp_parse_url( $url, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
-			$type = in_array( $ext, array( 'woff2', 'woff', 'ttf', 'otf' ), true ) ? 'font/' . $ext : 'font/woff2';
-			echo '<link rel="preload" href="' . esc_url( $url ) . '" as="font" type="' . esc_attr( $type ) . '" crossorigin />' . "\n";
+	public static function preload( $resources ) {
+		if ( ! is_array( $resources ) ) {
+			$resources = array();
 		}
+		foreach ( Transara_Settings::lines( 'preload_fonts' ) as $url ) {
+			$ext         = strtolower( pathinfo( (string) wp_parse_url( $url, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
+			$resources[] = array(
+				'href'        => esc_url_raw( $url ),
+				'as'          => 'font',
+				'type'        => in_array( $ext, array( 'woff2', 'woff', 'ttf', 'otf' ), true ) ? 'font/' . $ext : 'font/woff2',
+				'crossorigin' => 'anonymous',
+			);
+		}
+		return $resources;
 	}
 
 	/**

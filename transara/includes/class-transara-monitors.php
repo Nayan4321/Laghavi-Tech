@@ -357,6 +357,18 @@ class Transara_Monitors {
 	}
 
 	/**
+	 * The certificate bundle WordPress uses for HTTPS requests.
+	 *
+	 * @return string
+	 */
+	private static function ca_bundle() {
+		if ( ! class_exists( 'WP_Http', false ) ) {
+			_wp_http_get_object(); // Loading WP_Http sets WordPress's certificate bundle for Requests.
+		}
+		return (string) \WpOrg\Requests\Requests::get_certificate_path();
+	}
+
+	/**
 	 * Website checks, in parallel.
 	 *
 	 * @param object[] $monitors id => monitor.
@@ -377,7 +389,7 @@ class Transara_Monitors {
 					'connect_timeout'  => min( 10, (int) $m->options['timeout'] ),
 					'follow_redirects' => true,
 					'redirects'        => 5,
-					'verify'           => ABSPATH . WPINC . '/certificates/ca-bundle.crt',
+					'verify'           => self::ca_bundle(),
 				),
 			);
 		}
@@ -477,7 +489,7 @@ class Transara_Monitors {
 					'verify_peer_name'  => true,
 					'SNI_enabled'       => true,
 					'peer_name'         => $host,
-					'cafile'            => ABSPATH . WPINC . '/certificates/ca-bundle.crt',
+					'cafile'            => self::ca_bundle(),
 				),
 			)
 		);

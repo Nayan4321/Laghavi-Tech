@@ -62,11 +62,19 @@ class Transara_Ucss {
 	private static $started = 0.0;
 
 	/**
+	 * Key of the used CSS that WordPress enqueued for this page ('' = none).
+	 *
+	 * @var string
+	 */
+	private static $enqueued = '';
+
+	/**
 	 * Hook up.
 	 */
 	public static function init() {
 		add_filter( 'transara_schema', array( __CLASS__, 'schema' ) );
 		add_filter( 'transara_buffer', array( __CLASS__, 'process' ), 25 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 1 );
 		add_action( 'transara_purged_all', array( __CLASS__, 'clear' ) );
 		add_action( 'transara_cache_gc', array( __CLASS__, 'garbage_collect' ) );
 		add_action( 'transara_tools_cards', array( __CLASS__, 'tools_card' ), 20 );
@@ -130,13 +138,12 @@ class Transara_Ucss {
 	 * @return string
 	 */
 	public static function process( $html ) {
-		$ucss     = Transara_Settings::on( 'ucss_on' );
-		$critical = ! $ucss && Transara_Settings::on( 'critical_on' );
-		if ( ( ! $ucss && ! $critical ) || self::skip( $html ) ) {
+		$mode = self::mode();
+		if ( '' === $mode || self::skip( $html ) ) {
 			return $html;
 		}
 		try {
-			$new = self::run( $html, $ucss ? 'ucss' : 'critical' );
+			$new = self::run( $html, $mode );
 		} catch ( \Throwable $e ) {
 			$new = '';
 		}
@@ -152,17 +159,10 @@ class Transara_Ucss {
 	 * @return bool
 	 */
 	private static function skip( $html ) {
-		if ( is_user_logged_in() || is_admin() || is_feed() || is_preview() || is_customize_preview() ) {
-			return true;
-		}
-		if ( ( function_exists( 'amp_is_request' ) && amp_is_request() ) || ( function_exists( 'is_amp_endpoint' ) && is_amp_endpoint() ) ) {
+		if ( self::request_skipped() ) {
 			return true;
 		}
 		if ( preg_match( '#<html\b[^>]*\s(?:amp|\x{26A1})(?=[\s>=])#iu', substr( $html, 0, 3000 ) ) || false === stripos( $html, '</head>' ) ) {
-			return true;
-		}
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		if ( '' !== $uri && Transara_Html::matches( $uri, Transara_Settings::lines( 'ucss_exclude' ) ) ) {
 			return true;
 		}
 		/**
@@ -172,6 +172,77 @@ class Transara_Ucss {
 		 * @param string $html Page.
 		 */
 		return (bool) apply_filters( 'transara_ucss_skip', false, $html );
+	}
+
+	/**
+	 * Requests that are left alone, known before the page is made.
+	 *
+	 * @return bool
+	 */
+	private static function request_skipped() {
+		if ( is_user_logged_in() || is_admin() || is_feed() || is_preview() || is_customize_preview() || Transara_Cache::builder_preview() ) {
+			return true;
+		}
+		if ( ( function_exists( 'amp_is_request' ) && amp_is_request() ) || ( function_exists( 'is_amp_endpoint' ) && is_amp_endpoint() ) ) {
+			return true;
+		}
+		$uri = self::request_uri();
+		return '' !== $uri && Transara_Html::matches( $uri, Transara_Settings::lines( 'ucss_exclude' ) );
+	}
+
+	/**
+	 * Address of this request (path and query).
+	 *
+	 * @return string
+	 */
+	private static function request_uri() {
+		return isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+	}
+
+	/**
+	 * File that remembers which used CSS belongs to this address and mode.
+	 *
+	 * @param string $mode ucss or critical.
+	 * @return string
+	 */
+	private static function map_file( $mode ) {
+		return self::dir() . '/map/' . md5( $mode . '|' . self::request_uri() ) . '.txt';
+	}
+
+	/**
+	 * The current mode ('' = off).
+	 *
+	 * @return string
+	 */
+	private static function mode() {
+		if ( Transara_Settings::on( 'ucss_on' ) ) {
+			return 'ucss';
+		}
+		return Transara_Settings::on( 'critical_on' ) ? 'critical' : '';
+	}
+
+	/**
+	 * Enqueue the used CSS made for this address on an earlier visit, so WordPress prints it before
+	 * the other stylesheets. The page is checked again when it is made: the full stylesheets are only
+	 * loaded without blocking when the enqueued CSS still matches the page.
+	 */
+	public static function enqueue() {
+		$mode = self::mode();
+		if ( '' === $mode || self::request_skipped() ) {
+			return;
+		}
+		$map = self::map_file( $mode );
+		if ( ! is_file( $map ) ) {
+			return;
+		}
+		$key  = trim( (string) Transara_Cache::fs()->get_contents( $map ) );
+		$file = self::dir() . '/' . $key . '.css';
+		$base = Transara_Cache::url();
+		if ( ! preg_match( '/^[a-f0-9]{32}$/', $key ) || '' === $base || ! is_file( $file ) || ! filesize( $file ) ) {
+			return;
+		}
+		wp_enqueue_style( 'transara-ucss', $base . '/ucss/' . $key . '.css', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- The file name is a hash of its content.
+		self::$enqueued = $key;
 	}
 
 	/**
@@ -199,7 +270,9 @@ class Transara_Ucss {
 			return '';
 		}
 
-		$scope = 'ucss' === $mode ? $html : self::first_screen( $html );
+		// The page as it is without the enqueued used CSS, so the key is the same with or without it.
+		$plain = (string) preg_replace( '#<link\b[^>]*\bid=[\'"]transara-ucss-css[\'"][^>]*>\s*#i', '', $html );
+		$scope = 'ucss' === $mode ? $plain : self::first_screen( $plain );
 		if ( '' === $scope ) {
 			Transara_Html::restore( $work );
 			return '';
@@ -221,8 +294,8 @@ class Transara_Ucss {
 				array(
 					$mode,
 					self::$page['tags'],
-					self::$page['classes'],
-					self::$page['ids'],
+					self::stable_names( self::$page['classes'] ),
+					self::stable_names( self::$page['ids'] ),
 					$parts,
 					Transara_Settings::lines( 'ucss_safelist' ),
 					TRANSARA_VERSION,
@@ -234,32 +307,59 @@ class Transara_Ucss {
 		if ( null === $css ) {
 			$css = self::build( $sheets );
 			self::write_cache( $key, $css );
+		} elseif ( filemtime( self::dir() . '/' . $key . '.css' ) < time() - DAY_IN_SECONDS ) {
+			// Still in use: keep it from the weekly clean-up.
+			Transara_Cache::fs()->touch( self::dir() . '/' . $key . '.css' );
 		}
-		// The used CSS is served as a stylesheet file from the cache folder.
-		$base = Transara_Cache::url();
-		if ( '' === trim( $css ) || '' === $base || ! is_file( self::dir() . '/' . $key . '.css' ) ) {
+		if ( '' === trim( $css ) || ! is_file( self::dir() . '/' . $key . '.css' ) ) {
+			Transara_Html::restore( $work );
+			return '';
+		}
+		// Remember the used CSS for this address; WordPress enqueues it on the next visit.
+		$map = self::map_file( $mode );
+		$old = is_file( $map ) ? trim( (string) Transara_Cache::fs()->get_contents( $map ) ) : '';
+		if ( ( $old !== $key || filemtime( $map ) < time() - DAY_IN_SECONDS ) && wp_mkdir_p( dirname( $map ) ) ) {
+			Transara_Cache::fs()->put_contents( $map, $key );
+		}
+		if ( self::$enqueued !== $key ) {
+			// The used CSS is not on this page yet: keep the stylesheets as they are. When none was
+			// enqueued (a page seen for the first time, or its CSS file was cleaned up), the page is not
+			// saved in the cache, so the next visit saves it with the used CSS.
+			if ( '' === self::$enqueued && ( '' === $old || $old === $key ) && ! defined( 'DONOTCACHEPAGE' ) ) {
+				define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard constant that cache plugins read.
+			}
 			Transara_Html::restore( $work );
 			return '';
 		}
 
-		$href = $base . '/ucss/' . $key . '.css';
-		$done = false;
 		$work = (string) preg_replace_callback(
 			'#<link\b[^>]*>#i',
-			static function ( $m ) use ( $links, $href, &$done ) {
+			static function ( $m ) use ( $links ) {
 				if ( ! isset( $links[ $m[0] ] ) ) {
 					return $m[0];
 				}
-				$out = '';
-				if ( ! $done ) {
-					$out  = '<link rel="stylesheet" id="transara-ucss-css" href="' . esc_url( $href ) . '" media="all" />';
-					$done = true;
-				}
-				return $out . self::async_tag( $m[0], $links[ $m[0] ]['media'] );
+				return self::async_tag( $m[0], $links[ $m[0] ]['media'] );
 			},
 			$work
 		);
 		return Transara_Html::restore( $work );
+	}
+
+	/**
+	 * Class or id names for the cache key, with numbers left out: themes and plugins often add a
+	 * random or counting number to ids (a form id that changes on every visit), which would otherwise
+	 * give every visit its own key.
+	 *
+	 * @param array $names Names (as keys).
+	 * @return string[]
+	 */
+	private static function stable_names( $names ) {
+		$out = array();
+		foreach ( array_keys( (array) $names ) as $name ) {
+			$out[ (string) preg_replace( '/\d+/', '0', (string) $name ) ] = true;
+		}
+		ksort( $out );
+		return array_keys( $out );
 	}
 
 	/**
@@ -276,6 +376,9 @@ class Transara_Ucss {
 		}
 		$href  = trim( (string) Transara_Html::attr( $tag, 'href' ) );
 		$media = strtolower( trim( (string) Transara_Html::attr( $tag, 'media' ) ) );
+		if ( 'transara-ucss-css' === Transara_Html::attr( $tag, 'id' ) ) {
+			return null;
+		}
 		if ( '' === $href || 'print' === $media || Transara_Html::has( $tag, 'onload' ) || Transara_Html::has( $tag, 'disabled' ) || Transara_Html::has( $tag, 'data-transara-skip' ) || Transara_Html::has( $tag, 'data-transara-ucss' ) ) {
 			return null;
 		}
@@ -287,11 +390,7 @@ class Transara_Ucss {
 		if ( '' === $path || '.css' !== strtolower( substr( $path, -4 ) ) ) {
 			return null;
 		}
-		if ( 0 === strpos( $href, '//' ) ) {
-			$href = ( is_ssl() ? 'https:' : 'http:' ) . $href;
-		} elseif ( 0 === strpos( $href, '/' ) ) {
-			$href = home_url( $href );
-		}
+		$href = Transara_Html::absolute( $href );
 		return array(
 			'path'  => $path,
 			'base'  => (string) strtok( $href, '?#' ),
@@ -895,7 +994,7 @@ class Transara_Ucss {
 	 */
 	public static function garbage_collect() {
 		$limit = time() - WEEK_IN_SECONDS;
-		$files = array_merge( (array) glob( self::dir() . '/*.css' ), (array) glob( self::dir() . '/*.tmp' ) );
+		$files = array_merge( (array) glob( self::dir() . '/*.css' ), (array) glob( self::dir() . '/*.tmp' ), (array) glob( self::dir() . '/map/*.txt' ) );
 		foreach ( $files as $file ) {
 			if ( is_file( $file ) && filemtime( $file ) < $limit ) {
 				wp_delete_file( $file );

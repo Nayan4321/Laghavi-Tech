@@ -398,7 +398,7 @@ class Transara_Admin {
 			)
 		);
 		if ( ! is_admin() ) {
-			$url = home_url( add_query_arg( array() ) );
+			$url = Transara_Html::absolute( add_query_arg( array() ) );
 			$bar->add_node(
 				array(
 					'parent' => 'transara',

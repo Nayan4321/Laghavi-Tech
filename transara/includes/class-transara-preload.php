@@ -23,6 +23,7 @@ class Transara_Preload {
 	public static function init() {
 		add_filter( 'cron_schedules', array( __CLASS__, 'schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- One minute, for the background preload only while it has work.
 		add_action( 'transara_preload_run', array( __CLASS__, 'run' ) );
+		add_action( 'transara_preload_build', array( __CLASS__, 'build' ) );
 		add_action( 'admin_post_transara_preload', array( __CLASS__, 'handle_start' ) );
 		add_action( 'transara_settings_saved', array( __CLASS__, 'start' ) );
 		add_filter( 'wp_speculation_rules_configuration', array( __CLASS__, 'speculation' ) );
@@ -123,7 +124,22 @@ class Transara_Preload {
 			self::save( array() );
 			return;
 		}
-		self::save( array_merge( array( home_url( '/' ) ), self::sitemap_urls() ) );
+		// Reading the sitemaps can take a while: it is done in a background task, not during the
+		// request that cleared the cache (often an admin screen).
+		self::save( array( home_url( '/' ) ) );
+		if ( ! wp_next_scheduled( 'transara_preload_build' ) ) {
+			wp_schedule_single_event( time(), 'transara_preload_build' );
+		}
+	}
+
+	/**
+	 * Background task: queue the pages from the sitemaps.
+	 */
+	public static function build() {
+		if ( ! Transara_Settings::on( 'preload_enabled' ) || ! Transara_Settings::on( 'cache_enabled' ) ) {
+			return;
+		}
+		self::save( array_merge( self::queue(), array( home_url( '/' ) ), self::sitemap_urls() ) );
 	}
 
 	/**

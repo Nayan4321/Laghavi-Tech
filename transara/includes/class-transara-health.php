@@ -168,7 +168,7 @@ class Transara_Health {
 	 */
 	private static function disk() {
 		$label = __( 'Disk space', 'laghavi-transara' );
-		$free  = function_exists( 'disk_free_space' ) ? @disk_free_space( ABSPATH ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Often disabled by hosts.
+		$free  = function_exists( 'disk_free_space' ) ? @disk_free_space( wp_upload_dir( null, false )['basedir'] ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Often disabled by hosts.
 		if ( false === $free ) {
 			return array( 'info', $label, __( 'Your host does not report free space.', 'laghavi-transara' ) );
 		}

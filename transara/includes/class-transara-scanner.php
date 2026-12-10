@@ -582,6 +582,18 @@ class Transara_Scanner {
 	 */
 
 	/**
+	 * Name of a file in the content folder as it is shown and remembered: "wp-content/" and its place in
+	 * that folder, wherever the folder is on the server.
+	 *
+	 * @param string $path Normalised path.
+	 * @return string
+	 */
+	private static function content_rel( $path ) {
+		$root = trailingslashit( wp_normalize_path( WP_CONTENT_DIR ) );
+		return 0 === strpos( $path, $root ) ? 'wp-content/' . substr( $path, strlen( $root ) ) : ltrim( $path, '/' );
+	}
+
+	/**
 	 * Files in wp-content that can carry code.
 	 *
 	 * @return string[]
@@ -678,7 +690,7 @@ class Transara_Scanner {
 			if ( ! is_readable( $path ) ) {
 				continue;
 			}
-			$rel    = ltrim( substr( $path, strlen( wp_normalize_path( ABSPATH ) ) ), '/' );
+			$rel    = self::content_rel( $path );
 			$code   = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading local files to scan them.
 			$hash[] = md5( $code ) . ' ' . $rel;
 			if ( 0 === strpos( $path, $up ) && preg_match( '/\.(php\d?|phtml|phar)$/i', $path ) && ! preg_match( '#^<\?php\s*(//[^\n]*\s*)?$#', trim( $code ) ) ) {
@@ -777,7 +789,7 @@ class Transara_Scanner {
 		$new      = self::read_snapshot( $new_file );
 		$was      = get_option( 'transara_scan_versions', array() );
 		$now      = self::versions();
-		$content  = ltrim( substr( wp_normalize_path( WP_CONTENT_DIR ), strlen( wp_normalize_path( ABSPATH ) ) ), '/' ) . '/';
+		$content  = 'wp-content/';
 		if ( $old && is_array( $was ) ) {
 			$added   = 0;
 			$changed = 0;

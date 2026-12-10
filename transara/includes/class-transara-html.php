@@ -131,37 +131,80 @@ class Transara_Html {
 	}
 
 	/**
+	 * Full URL for an address found in a page: protocol-relative and root-relative addresses are
+	 * resolved against the site's origin (so a site in a subfolder doesn't get its path twice).
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	public static function absolute( $url ) {
+		$url = (string) $url;
+		if ( '' === $url || preg_match( '#^[a-z][a-z0-9+.\-]*:#i', $url ) ) {
+			return $url;
+		}
+		if ( ! class_exists( 'WP_Http', false ) ) {
+			_wp_http_get_object();
+		}
+		return WP_Http::make_absolute_url( $url, home_url( '/' ) );
+	}
+
+	/**
+	 * Folders this plugin may read files from, with their web addresses: uploads, themes, plugins,
+	 * must-use plugins, the content folder and WordPress's own scripts and styles.
+	 *
+	 * @return array URL path => folder, most specific first.
+	 */
+	private static function roots() {
+		static $roots = null;
+		if ( null !== $roots ) {
+			return $roots;
+		}
+		$uploads = wp_upload_dir( null, false );
+		$list    = array(
+			array( $uploads['baseurl'], $uploads['basedir'] ),
+			array( get_theme_root_uri(), get_theme_root() ),
+			array( plugins_url(), WP_PLUGIN_DIR ),
+			array( plugins_url( '', WPMU_PLUGIN_DIR . '/index.php' ), WPMU_PLUGIN_DIR ),
+			array( content_url(), WP_CONTENT_DIR ),
+			array( includes_url(), ABSPATH . WPINC ), // WordPress core: no function returns this folder.
+		);
+		$roots = array();
+		foreach ( $list as $item ) {
+			$path = untrailingslashit( (string) wp_parse_url( (string) $item[0], PHP_URL_PATH ) );
+			if ( '' !== $path && ! isset( $roots[ $path ] ) && '' !== (string) $item[1] ) {
+				$roots[ $path ] = untrailingslashit( wp_normalize_path( (string) $item[1] ) );
+			}
+		}
+		uksort(
+			$roots,
+			static function ( $a, $b ) {
+				return strlen( $b ) - strlen( $a );
+			}
+		);
+		return $roots;
+	}
+
+	/**
 	 * Local file for a URL of this site, or ''.
 	 *
 	 * @param string $url URL.
 	 * @return string
 	 */
 	public static function local_path( $url ) {
-		$url = html_entity_decode( (string) $url, ENT_QUOTES );
-		if ( 0 === strpos( $url, '//' ) ) {
-			$url = ( is_ssl() ? 'https:' : 'http:' ) . $url;
-		} elseif ( 0 === strpos( $url, '/' ) ) {
-			$url = home_url( $url );
-		}
-		$url  = strtok( $url, '?#' );
+		$url  = self::absolute( html_entity_decode( (string) $url, ENT_QUOTES ) );
+		$url  = (string) strtok( $url, '?#' );
 		$host = wp_parse_url( $url, PHP_URL_HOST );
 		if ( ! $host || strtolower( $host ) !== strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ) {
 			return '';
 		}
-		$path  = (string) wp_parse_url( $url, PHP_URL_PATH );
-		$roots = array(
-			(string) wp_parse_url( content_url(), PHP_URL_PATH )  => WP_CONTENT_DIR,
-			(string) wp_parse_url( includes_url(), PHP_URL_PATH ) => ABSPATH . WPINC . '/',
-			(string) wp_parse_url( site_url( '/' ), PHP_URL_PATH ) => ABSPATH,
-		);
-		foreach ( $roots as $prefix => $dir ) {
-			if ( '' !== $prefix && 0 === strpos( $path, $prefix ) ) {
-				$file = trailingslashit( $dir ) . ltrim( rawurldecode( substr( $path, strlen( $prefix ) ) ), '/' );
-				$real = realpath( $file );
-				if ( ! $real || ! is_file( $real ) ) {
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+		foreach ( self::roots() as $prefix => $dir ) {
+			if ( 0 === strpos( $path, $prefix . '/' ) ) {
+				$real = realpath( $dir . '/' . ltrim( rawurldecode( substr( $path, strlen( $prefix ) ) ), '/' ) );
+				if ( ! $real || ! is_file( $real ) || ! self::inside( $real, $dir ) ) {
 					return '';
 				}
-				return self::inside( $real, ABSPATH ) || self::inside( $real, WP_CONTENT_DIR ) ? $real : '';
+				return $real;
 			}
 		}
 		return '';
