@@ -164,6 +164,14 @@ class Parichaya_Admin {
 				echo esc_html( sprintf( __( 'Said Allow (30 days): %1$s allowed, %2$s denied', 'parichaya' ), number_format_i18n( $stats['allow'] ), number_format_i18n( $stats['deny'] ) ) );
 				?>
 			</span></div>
+			<div class="parichaya-card"><span class="parichaya-card__n"><?php echo esc_html( number_format_i18n( $stats['shown'] ) ); ?></span><span>
+				<?php
+				$parichaya_answered = $stats['answered'];
+				/* translators: 1: answered, 2: closed with the X, 3: left without answering. */
+				echo esc_html( sprintf( __( 'Popup shown (30 days): %1$s answered, %2$s closed it, %3$s left without answering', 'parichaya' ), number_format_i18n( $parichaya_answered ), number_format_i18n( $stats['closed'] ), number_format_i18n( max( 0, $stats['shown'] - $parichaya_answered - $stats['closed'] ) ) ) );
+				?>
+			</span></div>
+			<div class="parichaya-card"><span class="parichaya-card__n"><?php echo esc_html( number_format_i18n( $stats['none'] ) ); ?></span><span><?php esc_html_e( 'Allowed but shared nothing (30 days). Parichaya tries again quietly on their next visits.', 'parichaya' ); ?></span></div>
 			<div class="parichaya-card parichaya-card--sources">
 				<?php foreach ( $sources as $k => $label ) : ?>
 					<a href="<?php echo esc_url( add_query_arg( array( 'page' => self::SLUG, 'source' => $k ), admin_url( 'admin.php' ) ) ); ?>"><?php echo esc_html( $label ); ?> <strong><?php echo esc_html( number_format_i18n( $stats['sources'][ $k ] ) ); ?></strong></a>

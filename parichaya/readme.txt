@@ -4,7 +4,7 @@ Tags: visitor details, consent, gdpr, google one tap, sign in with apple
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -135,6 +135,12 @@ No other outside services are used.
 7. Microsoft, Apple and Yahoo setup.
 
 == Changelog ==
+
+= 1.3.0 =
+* Google sign-in uses FedCM only: the popup no longer relies on Google's retired display checks, so "no Google account" is detected straight away.
+* Insights: how many times the popup was shown, answered, closed, or left without an answer (only a daily number is kept, no visitor data).
+* "Allowed but shared nothing" entries now record the page.
+* Fixed the popup button font so themes cannot enlarge the buttons.
 
 = 1.2.0 =
 * Microsoft, Apple and Yahoo accounts, offered in that order when Google finds no account, with a Skip button.

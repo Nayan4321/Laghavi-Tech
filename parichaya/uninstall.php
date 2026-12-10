@@ -32,7 +32,7 @@ if ( empty( $parichaya_settings['delete_data'] ) ) {
 	return;
 }
 
-foreach ( array( 'visitors', 'consents' ) as $parichaya_table ) {
+foreach ( array( 'visitors', 'consents', 'counts' ) as $parichaya_table ) {
 	$wpdb->query( 'DROP TABLE IF EXISTS `' . esc_sql( $wpdb->prefix . 'parichaya_' . $parichaya_table ) . '`' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.NotPrepared -- Uninstall; fixed table names.
 }
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup.

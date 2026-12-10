@@ -103,6 +103,21 @@ class Parichaya_Rest {
 		);
 		register_rest_route(
 			self::NS,
+			'/view',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $open,
+				'callback'            => array( __CLASS__, 'view' ),
+				'args'                => array(
+					'kind' => array(
+						'type' => 'string',
+						'enum' => array( 'shown', 'closed' ),
+					),
+				),
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/seen',
 			array(
 				'methods'             => 'POST',
@@ -297,6 +312,9 @@ class Parichaya_Rest {
 			return self::too_many();
 		}
 		$page = self::page( $req );
+		if ( ! $req->get_param( 'sync' ) ) {
+			Parichaya_Store::count( 'answered' );
+		}
 		if ( 'deny' === $req->get_param( 'choice' ) ) {
 			Parichaya_Store::log( 'deny', '', $page );
 			return array( 'status' => 'denied' );
@@ -501,13 +519,28 @@ class Parichaya_Rest {
 	/**
 	 * Allowed, but there was nothing to share (no Google account in the browser).
 	 *
+	 * @param WP_REST_Request $req Request.
 	 * @return array|WP_Error
 	 */
-	public static function none() {
+	public static function none( $req ) {
 		if ( self::limited( 'none', 30 ) ) {
 			return self::too_many();
 		}
-		Parichaya_Store::log( 'none' );
+		Parichaya_Store::log( 'none', '', self::page( $req ) );
+		return array( 'status' => 'ok' );
+	}
+
+	/**
+	 * The popup was shown, or closed without an answer. Only a daily number is kept.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return array
+	 */
+	public static function view( $req ) {
+		$kind = (string) $req->get_param( 'kind' );
+		if ( ! self::limited( 'view', 60 ) ) {
+			Parichaya_Store::count( $kind );
+		}
 		return array( 'status' => 'ok' );
 	}
 

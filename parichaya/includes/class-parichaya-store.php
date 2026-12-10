@@ -233,6 +233,21 @@ class Parichaya_Store {
 	}
 
 	/**
+	 * Count a popup view or a close without an answer (one number per day, no visitor data).
+	 *
+	 * @param string $kind shown|answered|closed.
+	 */
+	public static function count( $kind ) {
+		global $wpdb;
+		if ( ! in_array( $kind, array( 'shown', 'answered', 'closed' ), true ) ) {
+			return;
+		}
+		$t = Parichaya_Install::table( 'counts' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+		$wpdb->query( $wpdb->prepare( "INSERT INTO {$t} (day, kind, n) VALUES (%s, %s, 1) ON DUPLICATE KEY UPDATE n = n + 1", gmdate( 'Y-m-d' ), $kind ) );
+	}
+
+	/**
 	 * One visitor.
 	 *
 	 * @param int $id ID.
@@ -340,6 +355,8 @@ class Parichaya_Store {
 		$total   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$v}" );
 		$new     = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$v} WHERE first_seen >= %s", $since ) );
 		$daily   = $wpdb->get_results( $wpdb->prepare( "SELECT DATE(created) d, SUM(choice='allow') a, SUM(choice='deny') n FROM {$c} WHERE created >= %s GROUP BY DATE(created) ORDER BY d", $since ) );
+		$k       = Parichaya_Install::table( 'counts' );
+		$views   = $wpdb->get_results( $wpdb->prepare( "SELECT kind, SUM(n) n FROM {$k} WHERE day >= %s GROUP BY kind", substr( $since, 0, 10 ) ), OBJECT_K );
 		// phpcs:enable
 		$allow = isset( $choices['allow'] ) ? (int) $choices['allow']->n : 0;
 		$deny  = isset( $choices['deny'] ) ? (int) $choices['deny']->n : 0;
@@ -351,6 +368,9 @@ class Parichaya_Store {
 			'none'     => isset( $choices['none'] ) ? (int) $choices['none']->n : 0,
 			'withdraw' => isset( $choices['withdraw'] ) ? (int) $choices['withdraw']->n : 0,
 			'rate'     => $allow + $deny ? round( 100 * $allow / ( $allow + $deny ) ) : 0,
+			'shown'    => isset( $views['shown'] ) ? (int) $views['shown']->n : 0,
+			'answered' => isset( $views['answered'] ) ? (int) $views['answered']->n : 0,
+			'closed'   => isset( $views['closed'] ) ? (int) $views['closed']->n : 0,
 			'sources'  => array(),
 			'daily'    => (array) $daily,
 		);
@@ -453,6 +473,8 @@ class Parichaya_Store {
 		$c     = Parichaya_Install::table( 'consents' );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own tables.
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$v} WHERE last_seen < %s", $since ) );
+		$k = Parichaya_Install::table( 'counts' );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$k} WHERE day < %s", substr( $since, 0, 10 ) ) );
 		$wpdb->query( $wpdb->prepare( "UPDATE {$c} c LEFT JOIN {$v} v ON v.id = c.visitor_id SET c.visitor_id = 0 WHERE c.visitor_id > 0 AND v.id IS NULL AND c.created < %s", $since ) );
 		// phpcs:enable
 	}

@@ -147,6 +147,9 @@
 		}
 		if ( later ) {
 			sset( 'parichaya_later', '1' );
+			if ( ! box.answered ) {
+				api( 'view', 'POST', { kind: 'closed' } ).catch( function () {} );
+			}
 		}
 		var root = box.root;
 		var back = box.back;
@@ -246,6 +249,7 @@
 		document.body.appendChild( root );
 		box = { root: root, back: back, allow: allow, deny: deny, status: st, modal: modal, before: document.activeElement };
 		document.addEventListener( 'keydown', onKey );
+		api( 'view', 'POST', { kind: 'shown' } ).catch( function () {} );
 		requestAnimationFrame( function () {
 			root.classList.add( 'is-in' );
 			if ( modal ) {
@@ -255,6 +259,7 @@
 	}
 
 	function onDeny() {
+		box.answered = true;
 		busy( true );
 		setCookie( 'd.' + Date.now() );
 		api( 'decide', 'POST', { choice: 'deny', page: location.href } ).catch( function () {} );
@@ -306,7 +311,7 @@
 			return;
 		}
 		clearTimeout( box.timer );
-		api( 'none', 'POST', {} ).catch( function () {} );
+		api( 'none', 'POST', { page: location.href } ).catch( function () {} );
 		nothing( t.pending );
 	}
 	function showOthers( list ) {
@@ -392,6 +397,7 @@
 	}
 
 	function onAllow() {
+		box.answered = true;
 		busy( true );
 		status( t.working );
 		var h = hint();
@@ -436,7 +442,7 @@
 			showOthers( res.others );
 			return;
 		}
-		api( 'none', 'POST', {} ).catch( function () {} );
+		api( 'none', 'POST', { page: location.href } ).catch( function () {} );
 		nothing( t.nogoogle );
 	}
 
@@ -452,7 +458,6 @@
 					context: 'use',
 					auto_select: false,
 					cancel_on_tap_outside: false,
-					itp_support: true,
 					use_fedcm_for_prompt: true,
 					callback: function ( r ) {
 						answered = true;
@@ -464,14 +469,14 @@
 						api( 'google', 'POST', { credential: r.credential, page: location.href } ).then( saved ).catch( failed );
 					},
 				} );
+				// With FedCM Google only reports "skipped" (no account, or the visitor closed it)
+				// and "dismissed" moments; the old display-moment methods are not used.
 				id.prompt( function ( n ) {
-					if ( answered || ! n ) {
+					if ( answered || ! n || ! n.getMomentType ) {
 						return;
 					}
-					var skipped = n.isSkippedMoment && n.isSkippedMoment();
-					var notShown = n.isNotDisplayed && n.isNotDisplayed();
-					var dismissed = n.isDismissedMoment && n.isDismissedMoment() && 'credential_returned' !== n.getDismissedReason();
-					if ( skipped || notShown || dismissed ) {
+					var type = n.getMomentType();
+					if ( 'skipped' === type || ( 'dismissed' === type && 'credential_returned' !== n.getDismissedReason() ) ) {
 						noGoogle( res );
 					}
 				} );
@@ -531,7 +536,7 @@
 		}
 		setCookie( 'saved' === done ? 'a.' + cfg.version : 'a.' + cfg.version + '.p' );
 		if ( 'saved' !== done ) {
-			api( 'none', 'POST', {} ).catch( function () {} );
+			api( 'none', 'POST', { page: location.href } ).catch( function () {} );
 		}
 	}
 

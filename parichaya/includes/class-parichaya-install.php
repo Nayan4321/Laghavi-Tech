@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Parichaya_Install {
 
-	const DB_VERSION = '2';
+	const DB_VERSION = '3';
 
 	/**
 	 * Hooks.
@@ -29,7 +29,7 @@ class Parichaya_Install {
 	/**
 	 * Full table name.
 	 *
-	 * @param string $name visitors|consents.
+	 * @param string $name visitors|consents|counts.
 	 * @return string
 	 */
 	public static function table( $name ) {
@@ -46,6 +46,7 @@ class Parichaya_Install {
 		$c        = $wpdb->get_charset_collate();
 		$visitors = self::table( 'visitors' );
 		$consents = self::table( 'consents' );
+		$counts   = self::table( 'counts' );
 		dbDelta(
 			"CREATE TABLE {$visitors} (
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -87,6 +88,12 @@ class Parichaya_Install {
 				KEY visitor_id (visitor_id),
 				KEY choice (choice),
 				KEY created (created)
+			) {$c};
+			CREATE TABLE {$counts} (
+				day date NOT NULL DEFAULT '0000-00-00',
+				kind varchar(10) NOT NULL DEFAULT '',
+				n int(10) unsigned NOT NULL DEFAULT 0,
+				PRIMARY KEY  (day,kind)
 			) {$c};"
 		);
 		update_option( 'parichaya_db_version', self::DB_VERSION, false );
