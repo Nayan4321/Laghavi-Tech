@@ -137,7 +137,9 @@
 	function busy( on ) {
 		if ( box ) {
 			box.allow.disabled = on;
-			box.deny.disabled = on;
+			if ( box.deny ) {
+				box.deny.disabled = on;
+			}
 			box.root.classList.toggle( 'is-busy', !! on );
 		}
 	}
@@ -233,7 +235,12 @@
 		allow.addEventListener( 'click', onAllow );
 		deny.addEventListener( 'click', onDeny );
 		actions.appendChild( allow );
-		actions.appendChild( deny );
+		if ( false !== cfg.showDeny ) {
+			actions.appendChild( deny );
+		} else {
+			deny = null;
+			actions.classList.add( 'parichaya__actions--single' );
+		}
 		var st = el( 'p', 'parichaya__status' );
 		st.setAttribute( 'role', 'status' );
 		st.setAttribute( 'aria-live', 'polite' );

@@ -47,6 +47,7 @@ class Parichaya_Settings {
 			'message'         => '',
 			'allow_label'     => '',
 			'deny_label'      => '',
+			'show_deny'       => 1,
 			'thanks'          => '',
 			'position'        => 'bottom-left',
 			'accent'          => '#2563eb',
@@ -202,7 +203,7 @@ class Parichaya_Settings {
 	public static function sanitize( $in ) {
 		$d   = self::defaults();
 		$out = array();
-		foreach ( array( 'enabled', 'src_account', 'src_woocommerce', 'src_comment', 'src_email_link', 'src_google', 'create_accounts', 'respect_gpc', 'privacy_link', 'delete_data', 'store_phone', 'store_company', 'store_ip', 'store_location', 'src_microsoft', 'src_apple', 'src_yahoo', 'sync_return' ) as $k ) {
+		foreach ( array( 'enabled', 'src_account', 'src_woocommerce', 'src_comment', 'src_email_link', 'src_google', 'create_accounts', 'respect_gpc', 'privacy_link', 'delete_data', 'store_phone', 'store_company', 'store_ip', 'store_location', 'src_microsoft', 'src_apple', 'src_yahoo', 'sync_return', 'show_deny' ) as $k ) {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		}
 		foreach ( array( 'title', 'allow_label', 'deny_label', 'thanks' ) as $k ) {

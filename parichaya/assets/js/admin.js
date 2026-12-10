@@ -33,6 +33,15 @@
 			}
 		} );
 	}
+	var showDeny = document.querySelector( 'input[name="parichaya[show_deny]"]' );
+	if ( preview && showDeny ) {
+		showDeny.addEventListener( 'change', function () {
+			var b = preview.querySelector( '[data-show="deny"]' );
+			if ( b ) {
+				b.hidden = ! showDeny.checked;
+			}
+		} );
+	}
 	document.addEventListener( 'click', function ( e ) {
 		var b = e.target.closest( '[data-confirm]' );
 		if ( b && ! window.confirm( b.getAttribute( 'data-confirm' ) ) ) {

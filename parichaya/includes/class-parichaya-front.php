@@ -57,6 +57,7 @@ class Parichaya_Front {
 			'reask'       => (int) $s['reask_days'],
 			'gpc'         => (bool) $s['respect_gpc'],
 			'position'    => $s['position'],
+			'showDeny'    => (bool) $s['show_deny'],
 			'version'     => Parichaya_Settings::consent_version(),
 			'emailParam'  => $s['src_email_link'] ? $s['email_param'] : '',
 			'nameParam'   => $s['src_email_link'] ? $s['name_param'] : '',

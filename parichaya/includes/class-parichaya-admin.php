@@ -422,6 +422,7 @@ class Parichaya_Admin {
 					<p><label for="parichaya-exclude"><?php esc_html_e( 'Do not show on these pages (IDs, comma separated)', 'parichaya' ); ?></label>
 					<input type="text" id="parichaya-exclude" name="parichaya[exclude]" value="<?php echo esc_attr( $s['exclude'] ); ?>" class="regular-text" /></p>
 					<?php self::check( 'privacy_link', __( 'Link to your privacy policy page in the popup', 'parichaya' ) ); ?>
+					<?php self::check( 'show_deny', __( 'Show the Deny button', 'parichaya' ), __( 'When off, the popup shows only Allow and the × close button. Visitors in the EU and UK must be able to refuse as easily as they accept, so keep it on if you have visitors there.', 'parichaya' ) ); ?>
 				</div>
 
 				<div class="parichaya-col parichaya-col--preview">
@@ -435,7 +436,7 @@ class Parichaya_Admin {
 							</div>
 							<div class="parichaya__actions">
 								<button type="button" class="parichaya__btn parichaya__btn--allow" tabindex="-1" data-show="allow"><?php echo esc_html( Parichaya_Settings::text( 'allow_label' ) ); ?></button>
-								<button type="button" class="parichaya__btn parichaya__btn--deny" tabindex="-1" data-show="deny"><?php echo esc_html( Parichaya_Settings::text( 'deny_label' ) ); ?></button>
+								<button type="button" class="parichaya__btn parichaya__btn--deny" tabindex="-1" data-show="deny"<?php echo Parichaya_Settings::get( 'show_deny' ) ? '' : ' hidden'; ?>><?php echo esc_html( Parichaya_Settings::text( 'deny_label' ) ); ?></button>
 							</div>
 						</div>
 					</div>
