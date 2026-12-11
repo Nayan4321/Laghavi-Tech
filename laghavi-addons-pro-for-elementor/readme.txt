@@ -60,7 +60,7 @@ No. Laghavi Addons Pro for Elementor is made by Laghavi Digital and is not made,
 
 = What happens if my license expires? =
 
-Pro features stop working until the license is renewed. Your pages, templates, popups and form entries stay in your database.
+Pro keeps working, but you no longer get updates until you renew. If a license is deactivated or refunded, Pro features switch off; your pages, templates, popups and form entries stay in your database.
 
 = What happens when I delete the plugin? =
 
