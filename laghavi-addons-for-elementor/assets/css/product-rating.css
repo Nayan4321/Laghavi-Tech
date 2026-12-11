@@ -1,0 +1,16 @@
+/* Product Rating – star markup shared with the product grid, carousel, list and compare widgets. */
+.lgae-product-rating__stars {
+	position: relative; display: inline-block; vertical-align: middle; white-space: nowrap;
+	font-family: Arial, Helvetica, sans-serif; font-size: var(--lgae-star-size, 15px); line-height: 1; letter-spacing: .12em;
+	color: var(--lgae-star-empty, #d1d5db);
+}
+.lgae-product-rating__stars::before { content: "\2605\2605\2605\2605\2605"; }
+.lgae-product-rating__stars::after {
+	content: "\2605\2605\2605\2605\2605"; position: absolute; top: 0; left: 0; width: var(--lgae-rating, 0%); overflow: hidden;
+	color: var(--lgae-star, #f59e0b);
+}
+[dir="rtl"] .lgae-product-rating__stars::after { left: auto; right: 0; }
+.lgae-product-rating { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lgae-rating-gap, 10px); justify-content: var(--lgae-rating-align, flex-start); }
+.lgae-product-rating__count { font-size: .9rem; color: var(--lgae-rating-text, #6b7280); text-decoration: none; }
+a.lgae-product-rating__count:hover, a.lgae-product-rating__count:focus { text-decoration: underline; }
+.lgae-product-rating__value { font-weight: 600; }

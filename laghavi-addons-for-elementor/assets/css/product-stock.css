@@ -1,0 +1,8 @@
+/* Product Stock */
+.lgae-product-stock { --lgae-stock-c: var(--lgae-stock-in, #15803d); }
+.lgae-product-stock--out { --lgae-stock-c: var(--lgae-stock-out, #b91c1c); }
+.lgae-product-stock--back { --lgae-stock-c: var(--lgae-stock-back, #b45309); }
+.lgae-product-stock__text { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: .95rem; font-weight: 600; line-height: 1.4; color: var(--lgae-stock-c); }
+.lgae-product-stock__icon { width: var(--lgae-stock-icon, 18px); height: var(--lgae-stock-icon, 18px); flex: none; }
+.lgae-product-stock__bar { margin-top: 8px; height: var(--lgae-stock-bar-h, 6px); border-radius: 999px; overflow: hidden; background: var(--lgae-stock-bar-bg, #e5e7eb); }
+.lgae-product-stock__bar span { display: block; height: 100%; border-radius: inherit; background: var(--lgae-stock-c); }

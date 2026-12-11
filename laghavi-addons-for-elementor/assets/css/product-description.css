@@ -1,0 +1,5 @@
+/* Product Description */
+.lgae-product-description { line-height: 1.7; }
+.lgae-product-description > :first-child { margin-top: 0; }
+.lgae-product-description > :last-child { margin-bottom: 0; }
+.lgae-product-description img { height: auto; }

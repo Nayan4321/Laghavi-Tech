@@ -1,0 +1,51 @@
+/* Product Compare */
+.lgae-product-compare { min-width: 0; max-width: 100%; }
+.lgae-product-compare__scroll {
+	position: relative; contain: inline-size; max-width: 100%;
+	overflow-x: auto; border: 1px solid var(--lgae-cmp-line, #e5e7eb); border-radius: var(--lgae-cmp-radius, 14px); background: var(--lgae-cmp-bg, #fff);
+	-webkit-overflow-scrolling: touch; scrollbar-width: thin;
+}
+.lgae-product-compare__scroll:focus-visible { outline: 2px solid #111827; outline-offset: 2px; }
+.lgae-product-compare__table {
+	width: 100%; min-width: calc(var(--lgae-cmp-label-w, 150px) + var(--lgae-cmp-n, 3) * var(--lgae-cmp-col-w, 190px));
+	margin: 0; border: 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: .95rem; line-height: 1.5;
+}
+.lgae-product-compare__table th, .lgae-product-compare__table td {
+	padding: var(--lgae-cmp-pad, 16px); border: 0; border-top: 1px solid var(--lgae-cmp-line, #e5e7eb); text-align: center; vertical-align: middle; background: transparent;
+}
+.lgae-product-compare__table thead th, .lgae-product-compare__table thead td { border-top: 0; vertical-align: bottom; }
+.lgae-product-compare__table tbody th, .lgae-product-compare__corner {
+	position: sticky; left: 0; z-index: 1; width: var(--lgae-cmp-label-w, 150px); text-align: left; font-weight: 600;
+	background: var(--lgae-cmp-label-bg, #f9fafb); color: var(--lgae-cmp-label, #374151); box-shadow: 1px 0 0 var(--lgae-cmp-line, #e5e7eb);
+}
+.lgae-product-compare__corner { font-size: 1.1rem; font-weight: 700; color: var(--lgae-cmp-title, #111827); }
+.lgae-product-compare__table tbody tr:nth-child(even) td { background: var(--lgae-cmp-stripe, #fcfcfd); }
+.lgae-product-compare__row.is-different td { background: var(--lgae-cmp-diff, #fff7e6) !important; }
+.lgae-product-compare__product { font-weight: 400; }
+.lgae-product-compare__image { display: block; max-width: 160px; margin: 0 auto 12px; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #f3f4f6; }
+.lgae-product-compare__image img { display: block; width: 100%; height: 100%; object-fit: cover; margin: 0; }
+.lgae-product-compare__name { display: block; font-weight: 700; font-size: 1.02rem; line-height: 1.35; color: var(--lgae-cmp-title, #111827); text-decoration: none; }
+.lgae-product-compare__name:hover, .lgae-product-compare__name:focus { text-decoration: underline; }
+.lgae-product-compare__price { font-weight: 700; font-size: 1.05rem; color: var(--lgae-cmp-price, #111827); }
+.lgae-product-compare__price del { color: #9ca3af; font-weight: 400; margin-right: 4px; }
+.lgae-product-compare__price ins { text-decoration: none; background: none; }
+.lgae-product-compare__count { font-size: .85em; color: #6b7280; }
+.lgae-product-compare__stock { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .85em; font-weight: 600; }
+.lgae-product-compare__stock.is-in { background: #dcfce7; color: #166534; }
+.lgae-product-compare__stock.is-out { background: #fee2e2; color: #991b1b; }
+.lgae-product-compare__stock.is-back { background: #fef3c7; color: #92400e; }
+.lgae-product-compare__none { color: #9ca3af; }
+.lgae-product-compare__row--description td { font-size: .9em; color: #4b5563; }
+.lgae-product-compare[class] .lgae-product-compare__cart .button {
+	display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 10px 18px; min-height: 40px; border: 0;
+	border-radius: var(--lgae-cmp-btn-radius, 8px); background: var(--lgae-cmp-btn-bg, #111827); color: var(--lgae-cmp-btn, #fff);
+	font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; box-shadow: none; cursor: pointer;
+}
+.lgae-product-compare[class] .lgae-product-compare__cart .button:hover, .lgae-product-compare[class] .lgae-product-compare__cart .button:focus-visible { background: var(--lgae-cmp-btn-hover-bg, #e2156b); color: var(--lgae-cmp-btn, #fff); }
+.lgae-product-compare__cart .button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.lgae-product-compare__cart .button.loading { opacity: .6; }
+.lgae-product-compare__cart .added_to_cart { display: block; margin-top: 6px; font-size: .85em; }
+@media (max-width: 600px) {
+	.lgae-product-compare__table { min-width: calc(110px + var(--lgae-cmp-n, 3) * 150px); }
+	.lgae-product-compare__table tbody th, .lgae-product-compare__corner { width: 110px; font-size: .85rem; }
+}
