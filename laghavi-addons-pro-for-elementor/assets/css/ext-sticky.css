@@ -1,0 +1,22 @@
+/* Laghavi Addons Pro – Sticky Elements. */
+.lgaep-sticky-top,
+.lgaep-sticky-bottom {
+	transition: background-color 0.3s ease, padding 0.3s ease, box-shadow 0.3s ease;
+}
+.lgaep-sticky--fixed {
+	position: fixed !important;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+	box-sizing: border-box;
+}
+.lgaep-sticky__spacer {
+	visibility: hidden;
+	pointer-events: none;
+	flex-shrink: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+	.lgaep-sticky-top,
+	.lgaep-sticky-bottom {
+		transition: none;
+	}
+}

@@ -1,0 +1,14 @@
+/* Laghavi Addons Pro – Particles. The canvas sits above the element's background and below its content. */
+.lgaep-particles-yes {
+	position: relative;
+	isolation: isolate;
+}
+.lgaep-particles-yes > .lgaep-particles {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	z-index: -1;
+	pointer-events: none;
+	display: block;
+}

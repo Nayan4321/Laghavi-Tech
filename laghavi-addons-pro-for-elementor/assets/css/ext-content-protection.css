@@ -1,0 +1,34 @@
+/* Laghavi Addons Pro – Content Protection. */
+body.lgaep-protect-select {
+	-webkit-user-select: none;
+	user-select: none;
+}
+body.lgaep-protect-select input,
+body.lgaep-protect-select textarea,
+body.lgaep-protect-select [contenteditable="true"] {
+	-webkit-user-select: text;
+	user-select: text;
+}
+body.lgaep-protect-drag img {
+	-webkit-user-drag: none;
+}
+.lgaep-protect-note {
+	position: fixed;
+	left: 50%;
+	bottom: 24px;
+	z-index: 2147483000;
+	max-width: min(420px, calc(100vw - 32px));
+	padding: 10px 16px;
+	border-radius: 8px;
+	background: #111827;
+	color: #fff;
+	font: 500 14px/1.4 system-ui, sans-serif;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+	transform: translateX(-50%);
+	opacity: 0;
+	transition: opacity 0.2s ease;
+	pointer-events: none;
+}
+.lgaep-protect-note.is-shown {
+	opacity: 1;
+}

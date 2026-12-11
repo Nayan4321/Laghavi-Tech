@@ -1,0 +1,22 @@
+/* Laghavi Addons Pro – Parallax Layers. Layers sit above the element's background and below its content. */
+.lgaep-parallax-yes {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+}
+.lgaep-parallax-yes > .lgaep-parallax {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+}
+.lgaep-parallax__layer {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	background-repeat: no-repeat;
+	will-change: transform;
+}

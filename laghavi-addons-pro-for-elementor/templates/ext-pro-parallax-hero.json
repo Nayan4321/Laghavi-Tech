@@ -1,0 +1,374 @@
+{
+ "title": "Hero \u2013 parallax layers with scroll effects",
+ "category": "Pro extensions",
+ "widgets": [],
+ "content": [
+  {
+   "id": "xp00001",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 860,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_justify_content": "center",
+    "min_height": {
+     "unit": "vh",
+     "size": 92,
+     "sizes": []
+    },
+    "min_height_mobile": {
+     "unit": "vh",
+     "size": 80,
+     "sizes": []
+    },
+    "padding": {
+     "unit": "px",
+     "top": "120",
+     "right": "20",
+     "bottom": "220",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "80",
+     "right": "20",
+     "bottom": "160",
+     "left": "20",
+     "isLinked": false
+    },
+    "flex_gap": {
+     "unit": "px",
+     "size": 16,
+     "column": "16",
+     "row": "16"
+    },
+    "background_background": "classic",
+    "background_color": "#1E1B4B",
+    "lgaep_parallax": "yes",
+    "lgaep_parallax_layers": [
+     {
+      "_id": "xp00002",
+      "image": {
+       "url": "{{LGAEP_URL}}/assets/img/extensions-pro-sky.svg",
+       "id": "",
+       "alt": "",
+       "source": "library"
+      },
+      "speed": {
+       "unit": "px",
+       "size": 60,
+       "sizes": []
+      },
+      "mouse": {
+       "unit": "px",
+       "size": 10,
+       "sizes": []
+      },
+      "size": "cover",
+      "position": "center center",
+      "opacity": {
+       "unit": "px",
+       "size": 1,
+       "sizes": []
+      }
+     },
+     {
+      "_id": "xp00003",
+      "image": {
+       "url": "{{LGAEP_URL}}/assets/img/extensions-pro-clouds.svg",
+       "id": "",
+       "alt": "",
+       "source": "library"
+      },
+      "speed": {
+       "unit": "px",
+       "size": 45,
+       "sizes": []
+      },
+      "mouse": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      },
+      "size": "cover",
+      "position": "center center",
+      "opacity": {
+       "unit": "px",
+       "size": 0.6,
+       "sizes": []
+      }
+     },
+     {
+      "_id": "xp00004",
+      "image": {
+       "url": "{{LGAEP_URL}}/assets/img/extensions-pro-hills-back.svg",
+       "id": "",
+       "alt": "",
+       "source": "library"
+      },
+      "speed": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      },
+      "mouse": {
+       "unit": "px",
+       "size": 20,
+       "sizes": []
+      },
+      "size": "cover",
+      "position": "center bottom",
+      "opacity": {
+       "unit": "px",
+       "size": 1,
+       "sizes": []
+      }
+     },
+     {
+      "_id": "xp00005",
+      "image": {
+       "url": "{{LGAEP_URL}}/assets/img/extensions-pro-hills-front.svg",
+       "id": "",
+       "alt": "",
+       "source": "library"
+      },
+      "speed": {
+       "unit": "px",
+       "size": 8,
+       "sizes": []
+      },
+      "mouse": {
+       "unit": "px",
+       "size": 40,
+       "sizes": []
+      },
+      "size": "cover",
+      "position": "center bottom",
+      "opacity": {
+       "unit": "px",
+       "size": 1,
+       "sizes": []
+      }
+     }
+    ],
+    "lgaep_parallax_devices": [
+     "desktop",
+     "tablet",
+     "mobile"
+    ]
+   },
+   "elements": [
+    {
+     "id": "xp00006",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "NEW SEASON",
+      "header_size": "p",
+      "align": "center",
+      "title_color": "#FDE68A",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "typography_font_weight": "700",
+      "typography_letter_spacing": {
+       "unit": "px",
+       "size": 3,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "xp00007",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "Go further than the map",
+      "header_size": "h1",
+      "align": "center",
+      "title_color": "#FFFFFF",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 64,
+       "sizes": []
+      },
+      "typography_font_weight": "800",
+      "typography_font_size_mobile": {
+       "unit": "px",
+       "size": 38,
+       "sizes": []
+      },
+      "typography_line_height": {
+       "unit": "em",
+       "size": 1.1,
+       "sizes": []
+      },
+      "lgaep_mfx_scroll": "yes",
+      "lgaep_mfx_y": "yes",
+      "lgaep_mfx_y_dir": "down",
+      "lgaep_mfx_y_speed": {
+       "unit": "px",
+       "size": 4,
+       "sizes": []
+      },
+      "lgaep_mfx_fade": "yes",
+      "lgaep_mfx_fade_dir": "out",
+      "lgaep_mfx_fade_speed": {
+       "unit": "px",
+       "size": 10,
+       "sizes": []
+      },
+      "lgaep_mfx_range": {
+       "unit": "%",
+       "size": "",
+       "sizes": {
+        "start": 40,
+        "end": 100
+       }
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "xp00008",
+     "elType": "widget",
+     "widgetType": "text-editor",
+     "settings": {
+      "editor": "<p style=\"text-align:center\">Guided trips into quiet valleys and wild ridges. Small groups, local guides, no rush.</p>",
+      "text_color": "#E0E7FF",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 18,
+       "sizes": []
+      },
+      "typography_line_height": {
+       "unit": "em",
+       "size": 1.6,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "xp0000b",
+     "elType": "container",
+     "isInner": true,
+     "settings": {
+      "content_width": "full",
+      "flex_direction": "row",
+      "flex_justify_content": "center",
+      "flex_wrap": "wrap",
+      "flex_gap": {
+       "unit": "px",
+       "size": 14,
+       "column": "14",
+       "row": "14"
+      },
+      "padding": {
+       "unit": "px",
+       "top": "10",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": [
+      {
+       "id": "xp00009",
+       "elType": "widget",
+       "widgetType": "button",
+       "settings": {
+        "text": "Plan a trip",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "align": "center",
+        "background_color": "#FBBF24",
+        "button_text_color": "#1E1B4B",
+        "border_radius": {
+         "unit": "px",
+         "top": "999",
+         "right": "999",
+         "bottom": "999",
+         "left": "999",
+         "isLinked": true
+        },
+        "text_padding": {
+         "unit": "px",
+         "top": "16",
+         "right": "32",
+         "bottom": "16",
+         "left": "32",
+         "isLinked": false
+        },
+        "typography_typography": "custom",
+        "typography_font_weight": "700"
+       },
+       "elements": []
+      },
+      {
+       "id": "xp0000a",
+       "elType": "widget",
+       "widgetType": "button",
+       "settings": {
+        "text": "See the routes",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "align": "center",
+        "background_color": "rgba(255,255,255,0.12)",
+        "button_text_color": "#FFFFFF",
+        "border_radius": {
+         "unit": "px",
+         "top": "999",
+         "right": "999",
+         "bottom": "999",
+         "left": "999",
+         "isLinked": true
+        },
+        "text_padding": {
+         "unit": "px",
+         "top": "16",
+         "right": "32",
+         "bottom": "16",
+         "left": "32",
+         "isLinked": false
+        },
+        "typography_typography": "custom",
+        "typography_font_weight": "700",
+        "border_border": "solid",
+        "border_width": {
+         "unit": "px",
+         "top": "1",
+         "right": "1",
+         "bottom": "1",
+         "left": "1",
+         "isLinked": true
+        },
+        "border_color": "rgba(255,255,255,0.5)"
+       },
+       "elements": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,232 @@
+{
+ "title": "Header band \u2013 particles network",
+ "category": "Pro extensions",
+ "widgets": [],
+ "content": [
+  {
+   "id": "xp0000c",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 960,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_justify_content": "center",
+    "min_height": {
+     "unit": "px",
+     "size": 440,
+     "sizes": []
+    },
+    "padding": {
+     "unit": "px",
+     "top": "90",
+     "right": "20",
+     "bottom": "90",
+     "left": "20",
+     "isLinked": false
+    },
+    "flex_gap": {
+     "unit": "px",
+     "size": 14,
+     "column": "14",
+     "row": "14"
+    },
+    "background_background": "gradient",
+    "background_color": "#0F172A",
+    "background_color_b": "#4C1D95",
+    "background_gradient_type": "linear",
+    "background_gradient_angle": {
+     "unit": "deg",
+     "size": 135,
+     "sizes": []
+    },
+    "lgaep_particles": "yes",
+    "lgaep_particles_preset": "links",
+    "lgaep_particles_color": "#C4B5FD",
+    "lgaep_particles_line": "#A78BFA",
+    "lgaep_particles_count": {
+     "unit": "px",
+     "size": 90,
+     "sizes": []
+    },
+    "lgaep_particles_size": {
+     "unit": "px",
+     "size": 2.5,
+     "sizes": []
+    },
+    "lgaep_particles_speed": {
+     "unit": "px",
+     "size": 0.8,
+     "sizes": []
+    },
+    "lgaep_particles_opacity": {
+     "unit": "px",
+     "size": 0.85,
+     "sizes": []
+    },
+    "lgaep_particles_mouse": "attract",
+    "lgaep_particles_mobile": "yes"
+   },
+   "elements": [
+    {
+     "id": "xp0000d",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "Built for teams that ship",
+      "header_size": "h2",
+      "align": "center",
+      "title_color": "#FFFFFF",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 52,
+       "sizes": []
+      },
+      "typography_font_weight": "800",
+      "typography_font_size_mobile": {
+       "unit": "px",
+       "size": 32,
+       "sizes": []
+      },
+      "typography_line_height": {
+       "unit": "em",
+       "size": 1.15,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "xp0000e",
+     "elType": "widget",
+     "widgetType": "text-editor",
+     "settings": {
+      "editor": "<p style=\"text-align:center\">Plan, build and launch together. Everything your team needs in one calm place.</p>",
+      "text_color": "#DDD6FE",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 18,
+       "sizes": []
+      },
+      "typography_line_height": {
+       "unit": "em",
+       "size": 1.6,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "xp00011",
+     "elType": "container",
+     "isInner": true,
+     "settings": {
+      "content_width": "full",
+      "flex_direction": "row",
+      "flex_justify_content": "center",
+      "flex_wrap": "wrap",
+      "flex_gap": {
+       "unit": "px",
+       "size": 14,
+       "column": "14",
+       "row": "14"
+      },
+      "padding": {
+       "unit": "px",
+       "top": "10",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": [
+      {
+       "id": "xp0000f",
+       "elType": "widget",
+       "widgetType": "button",
+       "settings": {
+        "text": "Start free",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "align": "center",
+        "background_color": "#A78BFA",
+        "button_text_color": "#0F172A",
+        "border_radius": {
+         "unit": "px",
+         "top": "999",
+         "right": "999",
+         "bottom": "999",
+         "left": "999",
+         "isLinked": true
+        },
+        "text_padding": {
+         "unit": "px",
+         "top": "16",
+         "right": "32",
+         "bottom": "16",
+         "left": "32",
+         "isLinked": false
+        },
+        "typography_typography": "custom",
+        "typography_font_weight": "700",
+        "lgaep_mfx_mouse": "yes",
+        "lgaep_mfx_tilt": "yes",
+        "lgaep_mfx_tilt_speed": {
+         "unit": "px",
+         "size": 4,
+         "sizes": []
+        }
+       },
+       "elements": []
+      },
+      {
+       "id": "xp00010",
+       "elType": "widget",
+       "widgetType": "button",
+       "settings": {
+        "text": "Book a demo",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "align": "center",
+        "background_color": "rgba(255,255,255,0.1)",
+        "button_text_color": "#FFFFFF",
+        "border_radius": {
+         "unit": "px",
+         "top": "999",
+         "right": "999",
+         "bottom": "999",
+         "left": "999",
+         "isLinked": true
+        },
+        "text_padding": {
+         "unit": "px",
+         "top": "16",
+         "right": "32",
+         "bottom": "16",
+         "left": "32",
+         "isLinked": false
+        },
+        "typography_typography": "custom",
+        "typography_font_weight": "700"
+       },
+       "elements": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

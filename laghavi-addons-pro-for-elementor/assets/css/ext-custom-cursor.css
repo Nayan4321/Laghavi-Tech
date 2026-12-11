@@ -1,0 +1,92 @@
+/* Laghavi Addons Pro – Custom Cursor. */
+html.lgaep-cursor-site,
+html.lgaep-cursor-site body,
+html.lgaep-cursor-site a,
+html.lgaep-cursor-site button,
+html.lgaep-cursor-site [role="button"],
+html.lgaep-cursor-ready [class*="lgaep-cursor-el-"]:not(.lgaep-cursor-el-native),
+html.lgaep-cursor-ready [class*="lgaep-cursor-el-"]:not(.lgaep-cursor-el-native) * {
+	cursor: none;
+}
+html.lgaep-cursor-ready input,
+html.lgaep-cursor-ready textarea,
+html.lgaep-cursor-ready select,
+html.lgaep-cursor-ready [contenteditable="true"] {
+	cursor: auto;
+}
+html.lgaep-cursor-ready .lgaep-cursor-el-native,
+html.lgaep-cursor-ready .lgaep-cursor-el-native * {
+	cursor: auto;
+}
+html.lgaep-cursor-ready .lgaep-cursor-el-native a,
+html.lgaep-cursor-ready .lgaep-cursor-el-native button {
+	cursor: pointer;
+}
+.lgaep-cursor {
+	--lgaep-cursor-c: #7c3aed;
+	--lgaep-cursor-s: 36px;
+	position: fixed;
+	left: 0;
+	top: 0;
+	z-index: 2147483600;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.2s ease;
+}
+.lgaep-cursor.is-visible { opacity: 1; }
+.lgaep-cursor.is-blend { mix-blend-mode: difference; }
+.lgaep-cursor > * {
+	position: fixed;
+	left: 0;
+	top: 0;
+	display: none;
+	box-sizing: border-box;
+	will-change: transform;
+}
+.lgaep-cursor__dot {
+	width: 8px;
+	height: 8px;
+	margin: -4px 0 0 -4px;
+	border-radius: 50%;
+	background: var(--lgaep-cursor-c);
+}
+.lgaep-cursor__ring {
+	width: var(--lgaep-cursor-s);
+	height: var(--lgaep-cursor-s);
+	margin: calc(var(--lgaep-cursor-s) / -2) 0 0 calc(var(--lgaep-cursor-s) / -2);
+	border: 2px solid var(--lgaep-cursor-c);
+	border-radius: 50%;
+	transition: width 0.2s ease, height 0.2s ease, margin 0.2s ease, background-color 0.2s ease;
+}
+.lgaep-cursor.is-type-dot .lgaep-cursor__dot { width: var(--lgaep-cursor-s); height: var(--lgaep-cursor-s); margin: calc(var(--lgaep-cursor-s) / -2) 0 0 calc(var(--lgaep-cursor-s) / -2); }
+.lgaep-cursor.is-type-dot .lgaep-cursor__dot,
+.lgaep-cursor.is-type-dot-ring .lgaep-cursor__dot,
+.lgaep-cursor.is-type-ring .lgaep-cursor__ring,
+.lgaep-cursor.is-type-dot-ring .lgaep-cursor__ring { display: block; }
+.lgaep-cursor.is-type-dot .lgaep-cursor__dot { transition: width 0.2s ease, height 0.2s ease, margin 0.2s ease; }
+.lgaep-cursor.is-hover .lgaep-cursor__ring {
+	--lgaep-cursor-s: calc(var(--lgaep-cursor-base, 36px) * 1.6);
+	background-color: color-mix(in srgb, var(--lgaep-cursor-c) 15%, transparent);
+}
+.lgaep-cursor.is-hover.is-type-dot .lgaep-cursor__dot { --lgaep-cursor-s: calc(var(--lgaep-cursor-base, 36px) * 1.6); }
+.lgaep-cursor__image {
+	width: var(--lgaep-cursor-s);
+	height: auto;
+	margin: 0;
+	translate: -50% -50%;
+}
+.lgaep-cursor.is-type-image .lgaep-cursor__image { display: block; }
+.lgaep-cursor__label {
+	min-width: var(--lgaep-cursor-s);
+	min-height: var(--lgaep-cursor-s);
+	padding: 0.6em;
+	translate: -50% -50%;
+	border-radius: 999px;
+	background: var(--lgaep-cursor-c);
+	color: #fff;
+	font: 600 13px/1.1 system-ui, sans-serif;
+	text-align: center;
+	align-items: center;
+	justify-content: center;
+}
+.lgaep-cursor.is-type-text .lgaep-cursor__label { display: flex; }
