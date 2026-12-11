@@ -1,0 +1,49 @@
+/* My Account: side navigation or tabs around WooCommerce's account content. */
+.lgaep-my-account { display: grid; gap: 28px; grid-template-columns: minmax(0, var(--lgaep-ma-nav-w, 260px)) minmax(0, 1fr); align-items: start; color: var(--lgaep-ma-text, inherit); }
+.lgaep-my-account--tabs { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.lgaep-my-account--login { display: block; }
+.lgaep-my-account__nav { background: var(--lgaep-ma-nav-bg, #f6f5fb); border-radius: var(--lgaep-ma-radius, 14px); padding: 14px; min-width: 0; }
+.lgaep-my-account--tabs .lgaep-my-account__nav { padding: 6px; }
+.lgaep-my-account__hello { display: flex; align-items: center; gap: 12px; padding: 6px 8px 14px; margin: 0 0 8px; border-bottom: 1px solid rgba(17, 24, 39, .08); font-weight: 600; line-height: 1.35; word-break: break-word; }
+.lgaep-my-account__hello--inline { border-bottom: 0; padding: 0; margin: 0 0 16px; }
+.lgaep-my-account .lgaep-my-account__avatar { border-radius: 50%; flex: none; width: 44px; height: 44px; }
+.lgaep-my-account__menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.lgaep-my-account--tabs .lgaep-my-account__menu { flex-direction: row; flex-wrap: wrap; }
+.lgaep-my-account__entry { margin: 0; padding: 0; }
+.lgaep-my-account .lgaep-my-account__link {
+	display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: calc(var(--lgaep-ma-radius, 14px) - 4px);
+	color: var(--lgaep-ma-item, #374151); text-decoration: none; font-weight: 500; line-height: 1.3; transition: background-color .2s ease, color .2s ease;
+}
+.lgaep-my-account .lgaep-my-account__link:hover { background: rgba(17, 24, 39, .06); color: var(--lgaep-ma-item, #111827); }
+.lgaep-my-account .lgaep-my-account__link[aria-current="page"] { background: var(--lgaep-ma-active-bg, #1b1449); color: var(--lgaep-ma-active, #fff); }
+.lgaep-my-account .lgaep-my-account__link:focus-visible { outline: 3px solid var(--lgaep-ma-accent, #e2156b); outline-offset: 2px; }
+.lgaep-my-account__icon { flex: none; }
+.lgaep-my-account__entry--customer-logout { margin-top: 6px; }
+.lgaep-my-account--side .lgaep-my-account__entry--customer-logout { border-top: 1px solid rgba(17, 24, 39, .08); padding-top: 6px; }
+.lgaep-my-account--tabs .lgaep-my-account__entry--customer-logout { margin-top: 0; margin-left: auto; }
+.lgaep-my-account__content { min-width: 0; background: var(--lgaep-ma-panel-bg, transparent); border-radius: var(--lgaep-ma-radius, 14px); }
+.lgaep-my-account__content a:not(.button) { color: var(--lgaep-ma-accent, #e2156b); }
+.lgaep-my-account__content .button, .lgaep-my-account__login .button { background: var(--lgaep-ma-accent, #1b1449); color: #fff; border-radius: 999px; border: 0; padding: .7em 1.4em; }
+.lgaep-my-account__content table { width: 100%; max-width: 100%; }
+.lgaep-my-account__content .woocommerce-orders-table { display: block; overflow-x: auto; }
+.lgaep-my-account__content mark { background: rgba(226, 21, 107, .1); color: inherit; padding: 0 .2em; border-radius: 3px; }
+/* Address cards side by side */
+.lgaep-my-account__content .woocommerce-Addresses { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.lgaep-my-account__content .woocommerce-Addresses::before, .lgaep-my-account__content .woocommerce-Addresses::after { content: none; }
+.lgaep-my-account__content .woocommerce-Addresses .woocommerce-Address { width: auto; float: none; max-width: none; }
+/* Login and registration */
+.lgaep-my-account__login .u-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; }
+.lgaep-my-account__login .u-columns::before, .lgaep-my-account__login .u-columns::after { content: none; }
+.lgaep-my-account__login .u-column1, .lgaep-my-account__login .u-column2 { width: auto; float: none; max-width: none; }
+.lgaep-my-account__login form { border: 1px solid #e5e7eb; border-radius: var(--lgaep-ma-radius, 14px); padding: 24px; margin: 0; }
+.lgaep-my-account__login input.input-text { width: 100%; max-width: 100%; box-sizing: border-box; }
+.lgaep-my-account__login .button:not(#lgaep) { background: var(--lgaep-ma-accent, #1b1449); color: #fff; }
+@media (max-width: 767px) {
+	.lgaep-my-account { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+	.lgaep-my-account__menu, .lgaep-my-account--tabs .lgaep-my-account__menu { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+	.lgaep-my-account .lgaep-my-account__link { white-space: nowrap; padding: 9px 12px; }
+	.lgaep-my-account--side .lgaep-my-account__entry--customer-logout { border-top: 0; padding-top: 0; margin-top: 0; }
+	.lgaep-my-account__login form { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .lgaep-my-account .lgaep-my-account__link { transition: none; } }
+.e-con .elementor-widget-lgae-my-account { width: 100%; }

@@ -1,0 +1,49 @@
+/* Loop Carousel: a scroll-snap track. Settings arrive as custom properties. */
+.lgaep-loop-carousel { position: relative; }
+.lgaep-loop-carousel__track {
+	display: grid; grid-auto-flow: column; gap: var(--lgaep-lc-gap, 24px);
+	grid-auto-columns: calc((100% - (var(--lgaep-lc-view, 3) - 1) * var(--lgaep-lc-gap, 24px)) / var(--lgaep-lc-view, 3));
+	overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px 2px 18px;
+}
+.lgaep-loop-carousel__track::-webkit-scrollbar { display: none; }
+.lgaep-loop-carousel__track:focus-visible { outline: 3px solid var(--lgaep-lc-dot-active, #1b1449); outline-offset: 4px; border-radius: 6px; }
+.lgaep-loop-carousel__track > style { display: none; }
+.lgaep-loop-carousel__slide { scroll-snap-align: start; min-width: 0; }
+.lgaep-loop-carousel__slide > .elementor, .lgaep-loop-carousel__slide > .elementor > .e-con, .lgaep-loop-carousel__slide > .lgaep-loop-card { height: 100%; }
+.lgaep-loop-carousel button.lgaep-loop-carousel__arrow:not(#lgaep) {
+	position: absolute; top: calc(50% - 30px); z-index: 2; display: inline-flex; align-items: center; justify-content: center;
+	width: 44px; height: 44px; padding: 0; margin: 0; border: 0; border-radius: 50%; cursor: pointer;
+	background: var(--lgaep-lc-arrow-bg, #fff); color: var(--lgaep-lc-arrow, #111827); box-shadow: 0 6px 18px rgba(17, 24, 39, .18);
+	transition: transform .2s ease, opacity .2s ease;
+}
+.lgaep-loop-carousel button.lgaep-loop-carousel__arrow:not(#lgaep)[hidden] { display: none; }
+.lgaep-loop-carousel button.lgaep-loop-carousel__arrow:not(#lgaep):disabled { opacity: .35; cursor: default; }
+.lgaep-loop-carousel button.lgaep-loop-carousel__arrow:not(#lgaep):hover:not(:disabled) { transform: scale(1.06); }
+.lgaep-loop-carousel button.lgaep-loop-carousel__arrow:not(#lgaep):focus-visible { outline: 3px solid var(--lgaep-lc-dot-active, #1b1449); outline-offset: 2px; }
+.lgaep-loop-carousel__arrow--prev { left: -12px; }
+.lgaep-loop-carousel__arrow--next { right: -12px; }
+[dir="rtl"] .lgaep-loop-carousel__arrow--prev { left: auto; right: -12px; transform: scaleX(-1); }
+[dir="rtl"] .lgaep-loop-carousel__arrow--next { right: auto; left: -12px; transform: scaleX(-1); }
+.lgaep-loop-carousel__dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.lgaep-loop-carousel__dots[hidden] { display: none; }
+.lgaep-loop-carousel button.lgaep-loop-carousel__dot:not(#lgaep) {
+	width: 28px; height: 28px; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.lgaep-loop-carousel button.lgaep-loop-carousel__dot:not(#lgaep)::before {
+	content: ""; width: 9px; height: 9px; border-radius: 99px; background: var(--lgaep-lc-dot, #cbd5e1); transition: width .25s ease, background-color .25s ease;
+}
+.lgaep-loop-carousel button.lgaep-loop-carousel__dot[aria-current="true"]:not(#lgaep)::before { width: 24px; background: var(--lgaep-lc-dot-active, #1b1449); }
+.lgaep-loop-carousel button.lgaep-loop-carousel__dot:not(#lgaep):focus-visible { outline: 2px solid var(--lgaep-lc-dot-active, #1b1449); border-radius: 6px; }
+.lgaep-loop-carousel button.lgaep-loop-carousel__pause:not(#lgaep) {
+	display: block; margin: 4px auto 0; padding: 4px 12px; border: 1px solid #d1d5db; border-radius: 99px; background: transparent; color: #4b5563; font: inherit; font-size: 13px; line-height: 1.4; cursor: pointer;
+}
+.lgaep-loop-carousel__empty { margin: 0; padding: 24px; text-align: center; color: #6b7280; }
+@media (min-width: 1200px) {
+	.lgaep-loop-carousel__arrow--prev { left: -22px; }
+	.lgaep-loop-carousel__arrow--next { right: -22px; }
+}
+@media (max-width: 767px) {
+	.lgaep-loop-carousel__arrow--prev { left: 4px; }
+	.lgaep-loop-carousel__arrow--next { right: 4px; }
+}
+.e-con .elementor-widget-lgae-loop-carousel, .e-con .elementor-widget-lgae-loop-grid { width: 100%; }

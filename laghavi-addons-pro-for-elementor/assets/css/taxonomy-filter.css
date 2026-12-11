@@ -1,0 +1,19 @@
+/* Taxonomy Filter. */
+.lgaep-taxonomy-filter { display: flex; justify-content: var(--lgaep-tf-align, center); }
+.lgaep-taxonomy-filter__list { display: flex; flex-wrap: wrap; justify-content: var(--lgaep-tf-align, center); gap: var(--lgaep-tf-gap, 10px); }
+.lgaep-taxonomy-filter button.lgaep-taxonomy-filter__btn:not(#lgaep) {
+	display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 9px 18px; border: 1px solid transparent; cursor: pointer;
+	border-radius: var(--lgaep-tf-radius, 999px); background: var(--lgaep-tf-bg, #f3f4f6); color: var(--lgaep-tf-color, #374151);
+	font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; text-transform: none; letter-spacing: normal; box-shadow: none;
+	transition: background-color .2s ease, color .2s ease;
+}
+.lgaep-taxonomy-filter button.lgaep-taxonomy-filter__btn:not(#lgaep):hover { background: var(--lgaep-tf-active-bg, #1b1449); color: var(--lgaep-tf-active, #fff); opacity: .85; }
+.lgaep-taxonomy-filter button.lgaep-taxonomy-filter__btn[aria-pressed="true"]:not(#lgaep) { background: var(--lgaep-tf-active-bg, #1b1449); color: var(--lgaep-tf-active, #fff); opacity: 1; }
+.lgaep-taxonomy-filter button.lgaep-taxonomy-filter__btn:not(#lgaep):focus-visible, .lgaep-taxonomy-filter__select:focus-visible { outline: 3px solid var(--lgaep-tf-active-bg, #1b1449); outline-offset: 2px; }
+.lgaep-taxonomy-filter__count { font-size: .8em; opacity: .7; }
+.lgaep-taxonomy-filter__select {
+	min-width: 220px; max-width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: var(--lgaep-tf-radius, 10px);
+	background: var(--lgaep-tf-bg, #fff); color: var(--lgaep-tf-color, #111827); font: inherit;
+}
+.lgaep-taxonomy-filter__note { margin: 0; color: #6b7280; font-size: 14px; }
+.e-con .elementor-widget-lgae-taxonomy-filter { width: 100%; }

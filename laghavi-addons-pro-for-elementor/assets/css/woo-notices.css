@@ -1,0 +1,23 @@
+/* Store Notices. */
+.lgaep-woo-notices { display: flex; flex-direction: column; gap: 10px; }
+.lgaep-woo-notices:empty { display: none; }
+.lgaep-woo-notices__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.lgaep-woo-notices__item {
+	--lgaep-wn-bg: var(--lgaep-wn-info-bg, #eff6ff); --lgaep-wn-text: var(--lgaep-wn-info-text, #1e3a8a); --lgaep-wn-accent: var(--lgaep-wn-info-accent, #2563eb);
+	display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 14px 16px; line-height: 1.5;
+	background: var(--lgaep-wn-bg); color: var(--lgaep-wn-text); border-radius: var(--lgaep-wn-radius, 12px); border-left: 4px solid var(--lgaep-wn-accent);
+}
+.lgaep-woo-notices__item--success { --lgaep-wn-bg: var(--lgaep-wn-success-bg, #ecfdf5); --lgaep-wn-text: var(--lgaep-wn-success-text, #065f46); --lgaep-wn-accent: var(--lgaep-wn-success-accent, #059669); }
+.lgaep-woo-notices__item--error { --lgaep-wn-bg: var(--lgaep-wn-error-bg, #fef2f2); --lgaep-wn-text: var(--lgaep-wn-error-text, #991b1b); --lgaep-wn-accent: var(--lgaep-wn-error-accent, #dc2626); }
+.lgaep-woo-notices__icon { flex: none; color: var(--lgaep-wn-accent); margin-top: 1px; }
+.lgaep-woo-notices__text { flex: 1 1 auto; min-width: 0; word-break: break-word; }
+.lgaep-woo-notices__text a { color: inherit; font-weight: 600; }
+.lgaep-woo-notices__text .button { float: right; margin-left: 12px; padding: .35em 1em; border-radius: 999px; background: var(--lgaep-wn-accent); color: #fff; text-decoration: none; font-size: .9em; }
+.lgaep-woo-notices button.lgaep-woo-notices__close:not(#lgaep) {
+	flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; margin: -2px -4px 0 0;
+	border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; opacity: .7;
+}
+.lgaep-woo-notices button.lgaep-woo-notices__close:not(#lgaep):hover { opacity: 1; background: rgba(0, 0, 0, .06); }
+.lgaep-woo-notices button.lgaep-woo-notices__close:not(#lgaep):focus-visible { outline: 2px solid var(--lgaep-wn-accent); outline-offset: 1px; opacity: 1; }
+@media (max-width: 480px) { .lgaep-woo-notices__text .button { float: none; display: inline-block; margin: 8px 0 0; } }
+.e-con .elementor-widget-lgae-woo-notices { width: 100%; }
