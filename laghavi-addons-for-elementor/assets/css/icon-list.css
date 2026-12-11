@@ -1,0 +1,52 @@
+/* Styled List */
+.lgae-icon-list {
+	--lgae-il-gap: 12px; --lgae-il-justify: flex-start; --lgae-il-text: #374151; --lgae-il-text-h: #e2156b;
+	--lgae-il-icon: 14px; --lgae-il-box: 26px; --lgae-il-icon-c: #e2156b; --lgae-il-icon-bg: #fde7f0; --lgae-il-icon-gap: 12px;
+	--lgae-il-div: #e5e7eb; --lgae-il-div-w: 1px; --lgae-il-div-style: solid; --lgae-il-badge-bg: #e2156b;
+	list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column;
+}
+.lgae-icon-list__item { margin: 0; padding: calc(var(--lgae-il-gap) / 2) 0; min-width: 0; }
+.lgae-icon-list__item:first-child { padding-top: 0; }
+.lgae-icon-list__item:last-child { padding-bottom: 0; }
+.lgae-icon-list--divider .lgae-icon-list__item + .lgae-icon-list__item { border-top: var(--lgae-il-div-w) var(--lgae-il-div-style) var(--lgae-il-div); }
+.lgae-icon-list__row {
+	display: flex; align-items: center; justify-content: var(--lgae-il-justify); gap: var(--lgae-il-icon-gap); min-width: 0;
+	color: var(--lgae-il-text); text-decoration: none; line-height: 1.5; transition: color .25s ease, background-color .25s ease;
+}
+.lgae-icon-list__row--link:is(:hover, :focus-visible) { color: var(--lgae-il-text-h); }
+.lgae-icon-list__row--link:focus-visible { outline: 2px solid var(--lgae-il-text-h); outline-offset: 3px; }
+.lgae-icon-list__text { min-width: 0; overflow-wrap: anywhere; }
+.lgae-icon-list__bullet {
+	flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+	min-width: var(--lgae-il-box); height: var(--lgae-il-box); padding: 0 4px; border-radius: 50%;
+	font-size: var(--lgae-il-icon); line-height: 1; font-weight: 700; color: var(--lgae-il-icon-c); background: var(--lgae-il-icon-bg);
+	transition: transform .25s ease;
+}
+.lgae-icon-list__bullet--image { padding: 0; width: var(--lgae-il-box); overflow: hidden; }
+.lgae-icon-list__bullet img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lgae-icon-list__bullet svg { width: 1em; height: 1em; fill: currentColor; }
+.lgae-icon-list--plain .lgae-icon-list__bullet { min-width: 0; height: auto; padding: 0; background: none; border-radius: 0; }
+.lgae-icon-list--plain .lgae-icon-list__bullet--image { width: 1.6em; height: 1.6em; }
+.lgae-icon-list__row--link:hover .lgae-icon-list__bullet { transform: scale(1.1); }
+.lgae-icon-list__badge { flex: none; display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; line-height: 1.4; color: #fff; background: var(--lgae-il-badge-bg); }
+
+/* Side by side */
+.lgae-il-horizontal .lgae-icon-list { flex-direction: row; flex-wrap: wrap; justify-content: var(--lgae-il-justify); row-gap: var(--lgae-il-gap); }
+.lgae-il-horizontal .lgae-icon-list__item { padding: 0 calc(var(--lgae-il-gap) / 2 + 4px); }
+.lgae-il-horizontal .lgae-icon-list__item:first-child { padding-left: 0; }
+.lgae-il-horizontal .lgae-icon-list__item:last-child { padding-right: 0; }
+.lgae-il-horizontal .lgae-icon-list--divider .lgae-icon-list__item + .lgae-icon-list__item { border-top: 0; border-left: var(--lgae-il-div-w) var(--lgae-il-div-style) var(--lgae-il-div); }
+@media (max-width: 1024px) {
+	.lgae-il-tablet-vertical .lgae-icon-list { flex-direction: column; row-gap: 0; }
+	.lgae-il-tablet-vertical .lgae-icon-list__item { padding: calc(var(--lgae-il-gap) / 2) 0; border-left: 0 !important; }
+	.lgae-il-tablet-vertical .lgae-icon-list--divider .lgae-icon-list__item + .lgae-icon-list__item { border-top: var(--lgae-il-div-w) var(--lgae-il-div-style) var(--lgae-il-div); }
+	.lgae-il-tablet-horizontal .lgae-icon-list { flex-direction: row; flex-wrap: wrap; justify-content: var(--lgae-il-justify); row-gap: var(--lgae-il-gap); }
+	.lgae-il-tablet-horizontal .lgae-icon-list__item { padding: 0 calc(var(--lgae-il-gap) / 2 + 4px); }
+}
+@media (max-width: 767px) {
+	.lgae-il-mobile-vertical .lgae-icon-list { flex-direction: column; row-gap: 0; }
+	.lgae-il-mobile-vertical .lgae-icon-list__item { padding: calc(var(--lgae-il-gap) / 2) 0; border-left: 0 !important; }
+	.lgae-il-mobile-vertical .lgae-icon-list--divider .lgae-icon-list__item + .lgae-icon-list__item { border-top: var(--lgae-il-div-w) var(--lgae-il-div-style) var(--lgae-il-div); }
+	.lgae-il-mobile-horizontal .lgae-icon-list { flex-direction: row; flex-wrap: wrap; justify-content: var(--lgae-il-justify); row-gap: var(--lgae-il-gap); }
+	.lgae-il-mobile-horizontal .lgae-icon-list__item { padding: 0 calc(var(--lgae-il-gap) / 2 + 4px); }
+}

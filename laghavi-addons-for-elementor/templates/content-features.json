@@ -1,0 +1,264 @@
+{
+ "title": "Features \u2013 heading with three info boxes",
+ "category": "Content",
+ "widgets": [
+  "dual-heading",
+  "info-box"
+ ],
+ "content": [
+  {
+   "id": "lc00012",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1140,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 16,
+     "column": "16",
+     "row": "16"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "90",
+     "right": "20",
+     "bottom": "90",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "60",
+     "right": "16",
+     "bottom": "60",
+     "left": "16",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#F6F7FB"
+   },
+   "elements": [
+    {
+     "id": "lc0000d",
+     "elType": "widget",
+     "widgetType": "lgae-dual-heading",
+     "settings": {
+      "first": "Everything you need",
+      "second": "to grow",
+      "subtitle": "Simple tools that work together, so your site looks sharp and loads fast.",
+      "bg_text": "FEATURES",
+      "sep": "line",
+      "sep_pos": "middle",
+      "first_color": "#1B1449",
+      "second_color": "#E2156B",
+      "second_color2": "#5B3DF5",
+      "title_type_typography": "custom",
+      "title_type_font_size": {
+       "unit": "px",
+       "size": 44,
+       "sizes": []
+      },
+      "title_type_font_size_mobile": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      },
+      "bg_type_typography": "custom",
+      "bg_type_font_size": {
+       "unit": "px",
+       "size": 130,
+       "sizes": []
+      },
+      "bg_type_font_size_mobile": {
+       "unit": "px",
+       "size": 64,
+       "sizes": []
+      },
+      "bg_type_font_weight": "900",
+      "_margin": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "36",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "lc00011",
+     "elType": "container",
+     "isInner": true,
+     "settings": {
+      "container_type": "grid",
+      "content_width": "full",
+      "grid_columns_grid": {
+       "unit": "fr",
+       "size": 3,
+       "sizes": []
+      },
+      "grid_columns_grid_mobile": {
+       "unit": "fr",
+       "size": 1,
+       "sizes": []
+      },
+      "grid_rows_grid": {
+       "unit": "fr",
+       "size": 1,
+       "sizes": []
+      },
+      "grid_gaps": {
+       "unit": "px",
+       "size": 24,
+       "column": "24",
+       "row": "24",
+       "isLinked": true
+      },
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "grid_columns_grid_tablet": {
+       "unit": "fr",
+       "size": 1,
+       "sizes": []
+      }
+     },
+     "elements": [
+      {
+       "id": "lc0000e",
+       "elType": "widget",
+       "widgetType": "lgae-info-box",
+       "settings": {
+        "icon": {
+         "value": "fas fa-rocket",
+         "library": "fa-solid"
+        },
+        "title": "Launch faster",
+        "text": "Ready-made sections that look right on every screen, so you can spend time on content.",
+        "hover": "lift",
+        "shape": "rounded",
+        "equal_height": "yes",
+        "icon_color": "#E2156B",
+        "icon_bg": "#FDE7F0",
+        "icon_color_h": "#FFFFFF",
+        "icon_bg_h": "#E2156B",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "button_text": "Learn more",
+        "box_radius": {
+         "unit": "px",
+         "size": 18,
+         "sizes": []
+        },
+        "padding": {
+         "unit": "px",
+         "top": "40",
+         "right": "30",
+         "bottom": "36",
+         "left": "30",
+         "isLinked": false
+        }
+       },
+       "elements": []
+      },
+      {
+       "id": "lc0000f",
+       "elType": "widget",
+       "widgetType": "lgae-info-box",
+       "settings": {
+        "icon": {
+         "value": "fas fa-mobile-alt",
+         "library": "fa-solid"
+        },
+        "title": "Mobile first",
+        "text": "Every block adapts to phones and tablets without extra settings or custom code.",
+        "hover": "lift",
+        "shape": "rounded",
+        "equal_height": "yes",
+        "icon_color": "#E2156B",
+        "icon_bg": "#FDE7F0",
+        "icon_color_h": "#FFFFFF",
+        "icon_bg_h": "#E2156B",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "button_text": "Learn more",
+        "box_radius": {
+         "unit": "px",
+         "size": 18,
+         "sizes": []
+        },
+        "padding": {
+         "unit": "px",
+         "top": "40",
+         "right": "30",
+         "bottom": "36",
+         "left": "30",
+         "isLinked": false
+        }
+       },
+       "elements": []
+      },
+      {
+       "id": "lc00010",
+       "elType": "widget",
+       "widgetType": "lgae-info-box",
+       "settings": {
+        "icon": {
+         "value": "fas fa-headset",
+         "library": "fa-solid"
+        },
+        "title": "Friendly help",
+        "text": "Real people who answer quickly and explain things in plain words.",
+        "hover": "lift",
+        "shape": "rounded",
+        "equal_height": "yes",
+        "icon_color": "#E2156B",
+        "icon_bg": "#FDE7F0",
+        "icon_color_h": "#FFFFFF",
+        "icon_bg_h": "#E2156B",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "button_text": "Learn more",
+        "box_radius": {
+         "unit": "px",
+         "size": 18,
+         "sizes": []
+        },
+        "padding": {
+         "unit": "px",
+         "top": "40",
+         "right": "30",
+         "bottom": "36",
+         "left": "30",
+         "isLinked": false
+        }
+       },
+       "elements": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "Call to action \u2013 gradient box with two buttons",
+ "category": "Content",
+ "widgets": [
+  "cta-box"
+ ],
+ "content": [
+  {
+   "id": "lc0001a",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1140,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 16,
+     "column": "16",
+     "row": "16"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "70",
+     "right": "20",
+     "bottom": "70",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "46",
+     "right": "16",
+     "bottom": "46",
+     "left": "16",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#FFFFFF"
+   },
+   "elements": [
+    {
+     "id": "lc00019",
+     "elType": "widget",
+     "widgetType": "lgae-cta-box",
+     "settings": {
+      "layout": "flex",
+      "eyebrow": "Start today",
+      "title": "Ready to build something great?",
+      "text": "Join thousands of site owners who build faster pages with less effort.",
+      "btn1_text": "Get started",
+      "btn1_icon": {
+       "value": "fas fa-arrow-right",
+       "library": "fa-solid"
+      },
+      "btn2_text": "Talk to us",
+      "box_bg_background": "gradient",
+      "box_bg_color": "#1B1449",
+      "box_bg_color_b": "#5B3DF5",
+      "box_bg_gradient_angle": {
+       "unit": "deg",
+       "size": 120
+      },
+      "radius": {
+       "unit": "px",
+       "size": 24,
+       "sizes": []
+      },
+      "padding": {
+       "unit": "px",
+       "top": "64",
+       "right": "64",
+       "bottom": "64",
+       "left": "64",
+       "isLinked": false
+      },
+      "padding_mobile": {
+       "unit": "px",
+       "top": "40",
+       "right": "24",
+       "bottom": "40",
+       "left": "24",
+       "isLinked": false
+      },
+      "box_shadow_box_shadow_type": "yes",
+      "box_shadow_box_shadow": {
+       "horizontal": 0,
+       "vertical": 24,
+       "blur": 50,
+       "spread": -20,
+       "color": "rgba(27,20,73,0.45)"
+      },
+      "title_type_typography": "custom",
+      "title_type_font_size": {
+       "unit": "px",
+       "size": 38,
+       "sizes": []
+      },
+      "title_type_font_size_mobile": {
+       "unit": "px",
+       "size": 28,
+       "sizes": []
+      },
+      "title_type_font_weight": "800"
+     },
+     "elements": []
+    }
+   ]
+  }
+ ]
+}

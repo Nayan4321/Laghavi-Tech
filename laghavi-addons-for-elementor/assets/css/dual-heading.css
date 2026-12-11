@@ -1,0 +1,33 @@
+/* Dual Colour Heading */
+.lgae-dual-heading {
+	--lgae-dh-align: center; --lgae-dh-items: center; --lgae-dh-gap: 14px; --lgae-dh-sep: #e2156b; --lgae-dh-sep-w: 60px; --lgae-dh-sep-h: 3px; --lgae-dh-bg-y: 0%;
+	position: relative; isolation: isolate; display: flex; flex-direction: column; gap: var(--lgae-dh-gap);
+	text-align: var(--lgae-dh-align);
+	align-items: var(--lgae-dh-items);
+}
+.lgae-dual-heading > * { max-width: 100%; }
+.lgae-dual-heading__title { margin: 0; font-size: clamp(1.75rem, 4vw, 2.75rem); line-height: 1.15; font-weight: 800; color: #1b1449; overflow-wrap: break-word; }
+.lgae-dual-heading__link { color: inherit; text-decoration: none; }
+.lgae-dual-heading__link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.lgae-dual-heading__part { --lgae-dh-c1: currentColor; --lgae-dh-c2: #5b3df5; --lgae-dh-angle: 90deg; color: var(--lgae-dh-c1); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.lgae-dual-heading__part.lgae-dual-heading--gradient {
+	background-image: linear-gradient(var(--lgae-dh-angle), var(--lgae-dh-c1), var(--lgae-dh-c2));
+	-webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+}
+.lgae-dual-heading--stacked .lgae-dual-heading__part { display: block; }
+.lgae-dual-heading__sub { margin: 0; font-size: 1.05rem; line-height: 1.6; color: #6b7280; max-width: 640px; }
+
+/* Separator */
+.lgae-dual-heading__sep { display: flex; align-items: center; gap: 10px; color: var(--lgae-dh-sep); }
+.lgae-dual-heading__sep-line { display: block; width: var(--lgae-dh-sep-w); height: var(--lgae-dh-sep-h); background: var(--lgae-dh-sep); border-radius: var(--lgae-dh-sep-h); max-width: 40vw; }
+.lgae-dual-heading__sep--icon .lgae-dual-heading__sep-line { width: calc(var(--lgae-dh-sep-w) / 2); }
+.lgae-dual-heading__sep-icon { display: inline-flex; font-size: 16px; line-height: 1; }
+.lgae-dual-heading__sep-icon svg { width: 1em; height: 1em; fill: currentColor; }
+
+/* Background text */
+.lgae-dual-heading__bg {
+	position: absolute; z-index: -1; left: 0; right: 0; top: 50%; transform: translateY(calc(-50% + var(--lgae-dh-bg-y)));
+	font-size: clamp(3.5rem, 12vw, 9rem); font-weight: 900; line-height: 1; color: rgba(27, 20, 73, .06); white-space: nowrap;
+	overflow: hidden; text-align: var(--lgae-dh-align); pointer-events: none; user-select: none;
+}
+.lgae-dual-heading--outline .lgae-dual-heading__bg { -webkit-text-stroke: 1px currentColor; -webkit-text-fill-color: transparent; }

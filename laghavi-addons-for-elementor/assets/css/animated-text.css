@@ -1,0 +1,42 @@
+/* Animated Text */
+.lgae-animated-text { --lgae-at-speed: 500ms; margin: 0; font-size: clamp(1.6rem, 4vw, 2.6rem); line-height: 1.25; font-weight: 800; color: #1b1449; text-align: center; overflow-wrap: break-word; }
+.lgae-animated-text__words {
+	position: relative; display: inline-block; vertical-align: bottom; white-space: nowrap; max-width: 100%;
+	color: #e2156b; text-align: left; transition: width var(--lgae-at-speed) ease;
+}
+.lgae-animated-text__word { display: none; }
+.lgae-animated-text__word.is-active, .lgae-animated-text__word.is-out { display: inline-block; }
+.lgae-animated-text__word.is-out { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+/* Typing */
+.lgae-animated-text--typing .lgae-animated-text__word.is-active { min-width: 1px; }
+.lgae-animated-text__cursor { display: inline-block; margin-left: .04em; font-weight: 400; animation: lgae-at-blink .9s steps(1) infinite; }
+@keyframes lgae-at-blink { 50% { opacity: 0; } }
+
+/* Word swaps */
+.lgae-animated-text--slide-up .lgae-animated-text__words, .lgae-animated-text--slide-down .lgae-animated-text__words { overflow: hidden; vertical-align: bottom; padding-bottom: .08em; }
+.lgae-animated-text--flip .lgae-animated-text__words { perspective: 400px; }
+.lgae-animated-text .is-in { animation: lgae-at-fade-in var(--lgae-at-speed) ease both; }
+.lgae-animated-text .is-out { animation: lgae-at-fade-out var(--lgae-at-speed) ease both; }
+.lgae-animated-text--slide-up .is-in { animation-name: lgae-at-up-in; }
+.lgae-animated-text--slide-up .is-out { animation-name: lgae-at-up-out; }
+.lgae-animated-text--slide-down .is-in { animation-name: lgae-at-down-in; }
+.lgae-animated-text--slide-down .is-out { animation-name: lgae-at-down-out; }
+.lgae-animated-text--zoom .is-in { animation-name: lgae-at-zoom-in; }
+.lgae-animated-text--zoom .is-out { animation-name: lgae-at-zoom-out; }
+.lgae-animated-text--flip .is-in { animation-name: lgae-at-flip-in; transform-origin: 50% 100%; }
+.lgae-animated-text--flip .is-out { animation-name: lgae-at-flip-out; transform-origin: 50% 0; }
+.lgae-animated-text--blur .is-in { animation-name: lgae-at-blur-in; }
+.lgae-animated-text--blur .is-out { animation-name: lgae-at-blur-out; }
+@keyframes lgae-at-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lgae-at-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lgae-at-up-in { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lgae-at-up-out { from { transform: none; opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
+@keyframes lgae-at-down-in { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lgae-at-down-out { from { transform: none; opacity: 1; } to { transform: translateY(100%); opacity: 0; } }
+@keyframes lgae-at-zoom-in { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lgae-at-zoom-out { from { transform: none; opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes lgae-at-flip-in { from { transform: rotateX(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lgae-at-flip-out { from { transform: none; opacity: 1; } to { transform: rotateX(90deg); opacity: 0; } }
+@keyframes lgae-at-blur-in { from { filter: blur(12px); opacity: 0; } to { filter: none; opacity: 1; } }
+@keyframes lgae-at-blur-out { from { filter: none; opacity: 1; } to { filter: blur(12px); opacity: 0; } }

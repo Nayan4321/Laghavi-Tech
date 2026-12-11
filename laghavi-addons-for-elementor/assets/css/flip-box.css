@@ -1,0 +1,61 @@
+/* Flip Box */
+.lgae-flip-box { --lgae-fb-h: 300px; --lgae-fb-speed: 700ms; --lgae-fb-radius: 16px; position: relative; height: var(--lgae-fb-h); perspective: 1400px; }
+.lgae-flip-box__card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform var(--lgae-fb-speed) cubic-bezier(.4, .2, .2, 1); }
+.lgae-flip-box__side {
+	--lgae-fb-overlay: transparent;
+	position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; border-radius: var(--lgae-fb-radius);
+	-webkit-backface-visibility: hidden; backface-visibility: hidden; color: #fff;
+	transition: transform var(--lgae-fb-speed) cubic-bezier(.4, .2, .2, 1), opacity var(--lgae-fb-speed) ease;
+}
+.lgae-flip-box__front { background-color: #1b1449; background-image: linear-gradient(135deg, #1b1449, #5b3df5); }
+.lgae-flip-box__back { background-color: #e2156b; }
+.lgae-flip-box__side::before { content: ""; position: absolute; inset: 0; background: var(--lgae-fb-overlay); pointer-events: none; }
+.lgae-flip-box__layer {
+	position: relative; box-sizing: border-box; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+	padding: 32px 28px; text-align: center; overflow: auto; scrollbar-width: none;
+}
+.lgae-flip-box__icon { font-size: 44px; line-height: 1; margin-bottom: 6px; }
+.lgae-flip-box__icon svg { width: 1em; height: 1em; fill: currentColor; }
+.lgae-flip-box__image img { display: inline-block; width: 90px; height: auto; border-radius: 8px; }
+.lgae-flip-box__title { margin: 0; font-size: 1.35rem; line-height: 1.25; font-weight: 800; color: #fff; overflow-wrap: break-word; }
+.lgae-flip-box__text { margin: 0; font-size: .95rem; line-height: 1.6; color: rgba(255, 255, 255, .88); }
+.lgae-flip-box__btn {
+	display: inline-block; margin-top: 8px; padding: 11px 24px; border: 2px solid #fff; border-radius: 40px;
+	font-size: 14px; font-weight: 700; line-height: 1.2; text-decoration: none; color: #e2156b; background: #fff; transition: color .3s ease, background-color .3s ease;
+}
+.lgae-flip-box__btn:is(:hover, :focus-visible) { color: #fff; background: transparent; }
+.lgae-flip-box__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.lgae-flip-box__toggle {
+	position: absolute; z-index: 5; right: 10px; bottom: 10px; padding: 6px 10px; border: 0; border-radius: 6px; background: #fff; color: #1b1449; font-size: 12px; cursor: pointer;
+	clip-path: inset(50%); opacity: 0;
+}
+.lgae-flip-box__toggle:focus-visible { clip-path: none; opacity: 1; outline: 2px solid #1b1449; outline-offset: 2px; }
+.lgae-flip-box--click .lgae-flip-box__card { cursor: pointer; }
+
+/* Flip */
+.lgae-flip-box--flip .lgae-flip-box__back { transform: rotateY(180deg); }
+.lgae-flip-box--flip.lgae-flip-box--dir-up .lgae-flip-box__back, .lgae-flip-box--flip.lgae-flip-box--dir-down .lgae-flip-box__back { transform: rotateX(180deg); }
+:is(.lgae-flip-box--hover:hover, .lgae-flip-box--hover:focus-within, .lgae-flip-box.is-flipped).lgae-flip-box--flip .lgae-flip-box__card { transform: rotateY(-180deg); }
+:is(.lgae-flip-box--hover:hover, .lgae-flip-box--hover:focus-within, .lgae-flip-box.is-flipped).lgae-flip-box--flip.lgae-flip-box--dir-right .lgae-flip-box__card { transform: rotateY(180deg); }
+:is(.lgae-flip-box--hover:hover, .lgae-flip-box--hover:focus-within, .lgae-flip-box.is-flipped).lgae-flip-box--flip.lgae-flip-box--dir-up .lgae-flip-box__card { transform: rotateX(180deg); }
+:is(.lgae-flip-box--hover:hover, .lgae-flip-box--hover:focus-within, .lgae-flip-box.is-flipped).lgae-flip-box--flip.lgae-flip-box--dir-down .lgae-flip-box__card { transform: rotateX(-180deg); }
+.lgae-flip-box--depth .lgae-flip-box__side { overflow: visible; transform-style: preserve-3d; }
+.lgae-flip-box--depth .lgae-flip-box__layer { transform: translateZ(60px) scale(.88); overflow: visible; }
+
+/* Slide over, push, fade, zoom: no 3D turn, the back moves in */
+.lgae-flip-box:not(.lgae-flip-box--flip) .lgae-flip-box__card { overflow: hidden; border-radius: var(--lgae-fb-radius); transform-style: flat; }
+.lgae-flip-box--slide .lgae-flip-box__back, .lgae-flip-box--push .lgae-flip-box__back { transform: translateX(100%); }
+.lgae-flip-box--slide.lgae-flip-box--dir-right .lgae-flip-box__back, .lgae-flip-box--push.lgae-flip-box--dir-right .lgae-flip-box__back { transform: translateX(-100%); }
+.lgae-flip-box--slide.lgae-flip-box--dir-up .lgae-flip-box__back, .lgae-flip-box--push.lgae-flip-box--dir-up .lgae-flip-box__back { transform: translateY(100%); }
+.lgae-flip-box--slide.lgae-flip-box--dir-down .lgae-flip-box__back, .lgae-flip-box--push.lgae-flip-box--dir-down .lgae-flip-box__back { transform: translateY(-100%); }
+:is(.lgae-flip-box--hover:hover, .lgae-flip-box--hover:focus-within, .lgae-flip-box.is-flipped):is(.lgae-flip-box--slide, .lgae-flip-box--push) .lgae-flip-box__back { transform: none; }
+:is(.lgae-flip-box--hover:hover, .lgae-flip-box--hover:focus-within, .lgae-flip-box.is-flipped).lgae-flip-box--push .lgae-flip-box__front { transform: translateX(-100%); }
+:is(.lgae-flip-box--hover:hover, .lgae-flip-box--hover:focus-within, .lgae-flip-box.is-flipped).lgae-flip-box--push.lgae-flip-box--dir-right .lgae-flip-box__front { transform: translateX(100%); }
+:is(.lgae-flip-box--hover:hover, .lgae-flip-box--hover:focus-within, .lgae-flip-box.is-flipped).lgae-flip-box--push.lgae-flip-box--dir-up .lgae-flip-box__front { transform: translateY(-100%); }
+:is(.lgae-flip-box--hover:hover, .lgae-flip-box--hover:focus-within, .lgae-flip-box.is-flipped).lgae-flip-box--push.lgae-flip-box--dir-down .lgae-flip-box__front { transform: translateY(100%); }
+.lgae-flip-box--fade .lgae-flip-box__back, .lgae-flip-box--zoom-in .lgae-flip-box__back { opacity: 0; }
+.lgae-flip-box--zoom-in .lgae-flip-box__back { transform: scale(.6); }
+:is(.lgae-flip-box--hover:hover, .lgae-flip-box--hover:focus-within, .lgae-flip-box.is-flipped):is(.lgae-flip-box--fade, .lgae-flip-box--zoom-in) .lgae-flip-box__back { opacity: 1; transform: none; }
+.lgae-flip-box--zoom-out .lgae-flip-box__front { z-index: 1; }
+:is(.lgae-flip-box--hover:hover, .lgae-flip-box--hover:focus-within, .lgae-flip-box.is-flipped).lgae-flip-box--zoom-out .lgae-flip-box__front { transform: scale(1.3); opacity: 0; pointer-events: none; }
+:is(.lgae-flip-box--hover:hover, .lgae-flip-box--hover:focus-within, .lgae-flip-box.is-flipped):not(.lgae-flip-box--flip) .lgae-flip-box__back { z-index: 2; }

@@ -1,0 +1,67 @@
+/* Dual Button */
+.lgae-dual-button {
+	--lgae-db-justify: center; --lgae-db-grow: 0; --lgae-db-gap: 16px; --lgae-db-radius: 40px; --lgae-db-bw: 2px; --lgae-db-con: 34px;
+	display: flex; flex-wrap: nowrap; align-items: stretch; justify-content: var(--lgae-db-justify); gap: calc(var(--lgae-db-gap) / 2);
+}
+.lgae-dual-button--joined { gap: 0; }
+.lgae-dual-button__btn {
+	--lgae-db-fg: #fff; --lgae-db-bg: #e2156b; --lgae-db-bd: var(--lgae-db-bg); --lgae-db-fg-h: #fff; --lgae-db-bg-h: #1b1449; --lgae-db-bd-h: var(--lgae-db-bg-h);
+	position: relative; isolation: isolate; overflow: hidden; flex: var(--lgae-db-grow) 1 auto; min-width: 0; box-sizing: border-box;
+	display: inline-flex; align-items: center; justify-content: center; padding: 14px 30px; font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer;
+	color: var(--lgae-db-fg); background-color: var(--lgae-db-bg); border: var(--lgae-db-bw) solid var(--lgae-db-bd); border-radius: var(--lgae-db-radius);
+	transition: color .35s ease, background-color .35s ease, border-color .35s ease, transform .35s ease, box-shadow .35s ease;
+}
+.lgae-dual-button__btn--2 { --lgae-db-fg: #1b1449; --lgae-db-bg: #fff; --lgae-db-bd: #1b1449; }
+.lgae-dual-button__btn:is(:hover, :focus-visible) { color: var(--lgae-db-fg-h); background-color: var(--lgae-db-bg-h); border-color: var(--lgae-db-bd-h); }
+.lgae-dual-button__btn:focus-visible { outline: 2px solid var(--lgae-db-bg-h); outline-offset: 3px; z-index: 3; }
+.lgae-dual-button__inner { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.lgae-dual-button__text { overflow-wrap: anywhere; }
+.lgae-dual-button__icon { display: inline-flex; line-height: 1; }
+.lgae-dual-button__icon svg { width: 1em; height: 1em; fill: currentColor; }
+
+/* Joined corners */
+.lgae-dual-button--joined .lgae-dual-button__btn--1 { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.lgae-dual-button--joined .lgae-dual-button__btn--2 { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: calc(var(--lgae-db-bw) * -1); }
+.lgae-dual-button--joined .lgae-dual-button__btn--1 .lgae-dual-button__inner { margin-right: calc(var(--lgae-db-con) / 4); }
+.lgae-dual-button--joined .lgae-dual-button__btn--2 .lgae-dual-button__inner { margin-left: calc(var(--lgae-db-con) / 4); }
+
+/* Connector: a zero-size item with a circle centred on the join */
+.lgae-dual-button__connector { position: relative; z-index: 2; flex: 0 0 0; width: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.lgae-dual-button__connector span {
+	display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--lgae-db-con); height: var(--lgae-db-con); border-radius: 50%;
+	background: #fff; color: #1b1449; box-shadow: 0 0 0 3px rgba(27, 20, 73, .12); font-size: 12px; font-weight: 700; text-transform: uppercase; line-height: 1;
+}
+.lgae-dual-button__connector svg { width: 1em; height: 1em; fill: currentColor; }
+
+/* Hover effects */
+.lgae-dual-button--fx-fill .lgae-dual-button__btn, .lgae-dual-button--fx-up .lgae-dual-button__btn { background-color: var(--lgae-db-bg) !important; }
+.lgae-dual-button--fx-fill .lgae-dual-button__btn::before, .lgae-dual-button--fx-up .lgae-dual-button__btn::before {
+	content: ""; position: absolute; z-index: 0; inset: 0; background: var(--lgae-db-bg-h); transform: scaleX(0); transform-origin: left; transition: transform .4s cubic-bezier(.6, 0, .3, 1);
+}
+.lgae-dual-button--fx-fill .lgae-dual-button__btn--2::before { transform-origin: right; }
+.lgae-dual-button--fx-up .lgae-dual-button__btn::before { transform: scaleY(0); transform-origin: bottom; }
+.lgae-dual-button--fx-fill .lgae-dual-button__btn:is(:hover, :focus-visible)::before, .lgae-dual-button--fx-up .lgae-dual-button__btn:is(:hover, :focus-visible)::before { transform: none; }
+.lgae-dual-button--fx-lift .lgae-dual-button__btn:is(:hover, :focus-visible) { transform: translateY(-3px); box-shadow: 0 12px 22px -10px rgba(17, 24, 39, .45); z-index: 1; }
+
+/* Stacked */
+.lgae-dual-button--stack-all { flex-direction: column; align-items: stretch; max-width: 100%; }
+.lgae-dual-button--stack-all .lgae-dual-button__connector { width: auto; height: 0; flex-basis: 0; }
+.lgae-dual-button--stack-all.lgae-dual-button--joined .lgae-dual-button__btn--1 { border-radius: min(var(--lgae-db-radius), 20px) min(var(--lgae-db-radius), 20px) 0 0; }
+.lgae-dual-button--stack-all.lgae-dual-button--joined .lgae-dual-button__btn--2 { border-radius: 0 0 min(var(--lgae-db-radius), 20px) min(var(--lgae-db-radius), 20px); margin: calc(var(--lgae-db-bw) * -1) 0 0; }
+.lgae-dual-button--stack-all.lgae-dual-button--joined .lgae-dual-button__inner { margin: 0 !important; }
+.lgae-dual-button--stack-all { gap: calc(var(--lgae-db-gap) / 2); }
+.lgae-dual-button--stack-all.lgae-dual-button--joined { gap: 0; }
+@media (max-width: 1024px) {
+	.lgae-dual-button--stack-tablet { flex-direction: column; align-items: stretch; }
+	.lgae-dual-button--stack-tablet .lgae-dual-button__connector { width: auto; height: 0; flex-basis: 0; }
+	.lgae-dual-button--stack-tablet.lgae-dual-button--joined .lgae-dual-button__btn--1 { border-radius: min(var(--lgae-db-radius), 20px) min(var(--lgae-db-radius), 20px) 0 0; }
+	.lgae-dual-button--stack-tablet.lgae-dual-button--joined .lgae-dual-button__btn--2 { border-radius: 0 0 min(var(--lgae-db-radius), 20px) min(var(--lgae-db-radius), 20px); margin: calc(var(--lgae-db-bw) * -1) 0 0; }
+	.lgae-dual-button--stack-tablet.lgae-dual-button--joined .lgae-dual-button__inner { margin: 0 !important; }
+}
+@media (max-width: 767px) {
+	.lgae-dual-button--stack-mobile { flex-direction: column; align-items: stretch; }
+	.lgae-dual-button--stack-mobile .lgae-dual-button__connector { width: auto; height: 0; flex-basis: 0; }
+	.lgae-dual-button--stack-mobile.lgae-dual-button--joined .lgae-dual-button__btn--1 { border-radius: min(var(--lgae-db-radius), 20px) min(var(--lgae-db-radius), 20px) 0 0; }
+	.lgae-dual-button--stack-mobile.lgae-dual-button--joined .lgae-dual-button__btn--2 { border-radius: 0 0 min(var(--lgae-db-radius), 20px) min(var(--lgae-db-radius), 20px); margin: calc(var(--lgae-db-bw) * -1) 0 0; }
+	.lgae-dual-button--stack-mobile.lgae-dual-button--joined .lgae-dual-button__inner { margin: 0 !important; }
+}

@@ -1,0 +1,285 @@
+{
+ "title": "Services \u2013 heading with flip boxes",
+ "category": "Content",
+ "widgets": [
+  "dual-heading",
+  "flip-box"
+ ],
+ "content": [
+  {
+   "id": "lc00018",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1140,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 16,
+     "column": "16",
+     "row": "16"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "90",
+     "right": "20",
+     "bottom": "90",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "60",
+     "right": "16",
+     "bottom": "60",
+     "left": "16",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#FFFFFF"
+   },
+   "elements": [
+    {
+     "id": "lc00013",
+     "elType": "widget",
+     "widgetType": "lgae-dual-heading",
+     "settings": {
+      "first": "What we",
+      "second": "do best",
+      "subtitle": "Hover a card to see how we can help.",
+      "sep": "icon",
+      "sep_icon": {
+       "value": "fas fa-star",
+       "library": "fa-solid"
+      },
+      "sep_pos": "top",
+      "first_color": "#1B1449",
+      "second_fill": "color",
+      "second_color": "#E2156B",
+      "title_type_typography": "custom",
+      "title_type_font_size": {
+       "unit": "px",
+       "size": 44,
+       "sizes": []
+      },
+      "title_type_font_size_mobile": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      },
+      "_margin": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "36",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "lc00017",
+     "elType": "container",
+     "isInner": true,
+     "settings": {
+      "container_type": "grid",
+      "content_width": "full",
+      "grid_columns_grid": {
+       "unit": "fr",
+       "size": 3,
+       "sizes": []
+      },
+      "grid_columns_grid_mobile": {
+       "unit": "fr",
+       "size": 1,
+       "sizes": []
+      },
+      "grid_rows_grid": {
+       "unit": "fr",
+       "size": 1,
+       "sizes": []
+      },
+      "grid_gaps": {
+       "unit": "px",
+       "size": 24,
+       "column": "24",
+       "row": "24",
+       "isLinked": true
+      },
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "grid_columns_grid_tablet": {
+       "unit": "fr",
+       "size": 1,
+       "sizes": []
+      }
+     },
+     "elements": [
+      {
+       "id": "lc00014",
+       "elType": "widget",
+       "widgetType": "lgae-flip-box",
+       "settings": {
+        "front_icon": {
+         "value": "fas fa-pen-nib",
+         "library": "fa-solid"
+        },
+        "front_title": "Design",
+        "front_text": "Clean layouts and clear colours that put your message first.",
+        "front_media": "icon",
+        "back_title": "Let's talk about design",
+        "back_text": "Tell us what you need and get a clear plan within two days.",
+        "button_text": "Get in touch",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "height": {
+         "unit": "px",
+         "size": 320,
+         "sizes": []
+        },
+        "depth": "",
+        "front_bg_background": "gradient",
+        "front_bg_color": "#1B1449",
+        "front_bg_color_b": "#5B3DF5",
+        "front_bg_gradient_angle": {
+         "unit": "deg",
+         "size": 135
+        },
+        "back_bg_background": "classic",
+        "back_bg_color": "#E2156B",
+        "radius": {
+         "unit": "px",
+         "size": 20,
+         "sizes": []
+        },
+        "front_title_type_typography": "custom",
+        "front_title_type_font_size": {
+         "unit": "px",
+         "size": 26,
+         "sizes": []
+        },
+        "front_title_type_font_weight": "800"
+       },
+       "elements": []
+      },
+      {
+       "id": "lc00015",
+       "elType": "widget",
+       "widgetType": "lgae-flip-box",
+       "settings": {
+        "front_icon": {
+         "value": "fas fa-code",
+         "library": "fa-solid"
+        },
+        "front_title": "Build",
+        "front_text": "Fast, tidy pages that are easy for you to update later.",
+        "front_media": "icon",
+        "back_title": "Let's talk about build",
+        "back_text": "Tell us what you need and get a clear plan within two days.",
+        "button_text": "Get in touch",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "height": {
+         "unit": "px",
+         "size": 320,
+         "sizes": []
+        },
+        "depth": "",
+        "front_bg_background": "gradient",
+        "front_bg_color": "#0F766E",
+        "front_bg_color_b": "#22C55E",
+        "front_bg_gradient_angle": {
+         "unit": "deg",
+         "size": 135
+        },
+        "back_bg_background": "classic",
+        "back_bg_color": "#1B1449",
+        "radius": {
+         "unit": "px",
+         "size": 20,
+         "sizes": []
+        },
+        "front_title_type_typography": "custom",
+        "front_title_type_font_size": {
+         "unit": "px",
+         "size": 26,
+         "sizes": []
+        },
+        "front_title_type_font_weight": "800"
+       },
+       "elements": []
+      },
+      {
+       "id": "lc00016",
+       "elType": "widget",
+       "widgetType": "lgae-flip-box",
+       "settings": {
+        "front_icon": {
+         "value": "fas fa-chart-line",
+         "library": "fa-solid"
+        },
+        "front_title": "Grow",
+        "front_text": "Pages that turn visitors into customers, measured and improved.",
+        "front_media": "icon",
+        "back_title": "Let's talk about grow",
+        "back_text": "Tell us what you need and get a clear plan within two days.",
+        "button_text": "Get in touch",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "height": {
+         "unit": "px",
+         "size": 320,
+         "sizes": []
+        },
+        "depth": "",
+        "front_bg_background": "gradient",
+        "front_bg_color": "#E2156B",
+        "front_bg_color_b": "#FF7A59",
+        "front_bg_gradient_angle": {
+         "unit": "deg",
+         "size": 135
+        },
+        "back_bg_background": "classic",
+        "back_bg_color": "#5B3DF5",
+        "radius": {
+         "unit": "px",
+         "size": 20,
+         "sizes": []
+        },
+        "front_title_type_typography": "custom",
+        "front_title_type_font_size": {
+         "unit": "px",
+         "size": 26,
+         "sizes": []
+        },
+        "front_title_type_font_weight": "800"
+       },
+       "elements": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+/* Divider */
+.lgae-divider {
+	--lgae-dv-width: 100%; --lgae-dv-c1: #e2156b; --lgae-dv-c2: #5b3df5; --lgae-dv-weight: 3px; --lgae-dv-round: 0; --lgae-dv-gap: 16px;
+	display: flex; align-items: center; gap: var(--lgae-dv-gap); box-sizing: border-box; width: var(--lgae-dv-width); max-width: 100%; margin: 0 auto; padding-block: 16px; color: var(--lgae-dv-c1);
+}
+.lgae-divider__line { flex: 1 1 0; min-width: 0; height: 0; border-top: var(--lgae-dv-weight) solid var(--lgae-dv-c1); border-radius: var(--lgae-dv-round); }
+.lgae-divider--dashed .lgae-divider__line { border-top-style: dashed; }
+.lgae-divider--dotted .lgae-divider__line { border-top-style: dotted; }
+.lgae-divider--double .lgae-divider__line { border-top-style: double; border-top-width: max(3px, var(--lgae-dv-weight)); }
+.lgae-divider--gradient .lgae-divider__line, .lgae-divider--fade .lgae-divider__line { border: 0; height: var(--lgae-dv-weight); }
+.lgae-divider--gradient .lgae-divider__line--start { background: linear-gradient(90deg, var(--lgae-dv-c1), var(--lgae-dv-c2)); }
+.lgae-divider--gradient .lgae-divider__line--end { background: linear-gradient(90deg, var(--lgae-dv-c2), var(--lgae-dv-c1)); }
+.lgae-divider--gradient:not(.lgae-divider--pos-center):not([class*="--pos-"]) .lgae-divider__line--start { background: linear-gradient(90deg, var(--lgae-dv-c1), var(--lgae-dv-c2)); }
+.lgae-divider--fade .lgae-divider__line--start { background: linear-gradient(90deg, transparent, var(--lgae-dv-c1)); }
+.lgae-divider--fade .lgae-divider__line--end { background: linear-gradient(90deg, var(--lgae-dv-c1), transparent); }
+.lgae-divider--fade:not([class*="--pos-"]) .lgae-divider__line--start { background: linear-gradient(90deg, transparent, var(--lgae-dv-c1), transparent); }
+.lgae-divider--pos-left .lgae-divider__line--start, .lgae-divider--pos-right .lgae-divider__line--end { flex: 0 0 24px; }
+.lgae-divider__mid { flex: none; display: inline-flex; align-items: center; justify-content: center; max-width: 80%; margin: 0; line-height: 1.2; color: inherit; box-sizing: border-box; }
+.lgae-divider__text { font-size: .85rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #1b1449; overflow-wrap: anywhere; text-align: center; }
+.lgae-divider__icon { font-size: 18px; }
+.lgae-divider__icon svg { width: 1em; height: 1em; fill: currentColor; }
+.lgae-divider__image img { display: block; width: 48px; height: auto; }
