@@ -20,3 +20,4 @@
 .lgae-tpl__foot { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 12px 14px; }
 .lgae-tpl__foot .description { grid-column: 1; }
 .lgae-tpl__foot form { grid-row: 1 / span 2; grid-column: 2; }
+.lgae-pro { background: #1d2327; color: #fff; border-radius: 3px; font-size: 10px; font-weight: 600; padding: 1px 5px; margin-left: 4px; vertical-align: middle; text-transform: uppercase; }

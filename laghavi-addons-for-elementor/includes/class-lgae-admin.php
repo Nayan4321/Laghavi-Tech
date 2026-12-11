@@ -114,7 +114,7 @@ class LGAE_Admin {
 						?>
 						<label class="lgae-item<?php echo $ok ? '' : ' is-missing'; ?>" data-name="<?php echo esc_attr( strtolower( $w['title'] ) ); ?>">
 							<input type="checkbox" name="lgae_widgets[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( LGAE_Settings::widget_on( $key ) ); ?> />
-							<span class="lgae-item__title"><?php echo esc_html( $w['title'] ); ?></span>
+							<span class="lgae-item__title"><?php echo esc_html( $w['title'] ); ?><?php echo empty( $w['pro'] ) ? '' : ' <span class="lgae-pro">' . esc_html__( 'Pro', 'laghavi-addons-for-elementor' ) . '</span>'; ?></span>
 							<?php if ( ! $ok ) : ?>
 								<span class="lgae-item__note">
 									<?php
@@ -136,7 +136,7 @@ class LGAE_Admin {
 					<?php foreach ( $ext as $key => $e ) : ?>
 						<label class="lgae-item" data-name="<?php echo esc_attr( strtolower( $e['title'] ) ); ?>">
 							<input type="checkbox" name="lgae_extensions[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( LGAE_Settings::extension_on( $key ) ); ?> <?php disabled( ! empty( $e['always'] ) ); ?> />
-							<span class="lgae-item__title"><?php echo esc_html( $e['title'] ); ?></span>
+							<span class="lgae-item__title"><?php echo esc_html( $e['title'] ); ?><?php echo empty( $e['pro'] ) ? '' : ' <span class="lgae-pro">' . esc_html__( 'Pro', 'laghavi-addons-for-elementor' ) . '</span>'; ?></span>
 							<?php if ( ! empty( $e['description'] ) ) : ?>
 								<span class="lgae-item__note"><?php echo esc_html( $e['description'] ); ?></span>
 							<?php endif; ?>
@@ -206,7 +206,7 @@ class LGAE_Admin {
 						<?php endif; ?>
 					</div>
 					<div class="lgae-tpl__foot">
-						<strong><?php echo esc_html( $t['title'] ); ?></strong>
+						<strong><?php echo esc_html( $t['title'] ); ?><?php echo empty( $t['pro'] ) ? '' : ' <span class="lgae-pro">' . esc_html__( 'Pro', 'laghavi-addons-for-elementor' ) . '</span>'; ?></strong>
 						<span class="description"><?php echo esc_html( $t['category'] ); ?></span>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 							<?php wp_nonce_field( 'lgae_import' ); ?>

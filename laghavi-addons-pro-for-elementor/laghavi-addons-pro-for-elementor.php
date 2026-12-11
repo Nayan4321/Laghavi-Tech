@@ -82,6 +82,22 @@ function lgaep_registry( $all ) {
 add_filter( 'lgae_registry', 'lgaep_registry' );
 
 /**
+ * Pro widget groups on the free plugin's Widgets screen.
+ *
+ * @param array $groups key => label.
+ * @return array
+ */
+function lgaep_groups( $groups ) {
+	if ( lgaep_active() ) {
+		$groups['theme']     = __( 'Theme builder', 'laghavi-addons-pro-for-elementor' );
+		$groups['marketing'] = __( 'Popups and marketing', 'laghavi-addons-pro-for-elementor' );
+		$groups['creative']  = __( 'Creative', 'laghavi-addons-pro-for-elementor' );
+	}
+	return $groups;
+}
+add_filter( 'lgae_groups', 'lgaep_groups' );
+
+/**
  * Pro section templates.
  *
  * @param array $sources Template folders.

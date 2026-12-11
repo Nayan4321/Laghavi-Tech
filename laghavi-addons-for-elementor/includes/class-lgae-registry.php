@@ -25,7 +25,7 @@ class LGAE_Registry {
 	 * @return array key => label
 	 */
 	public static function groups() {
-		return array(
+		$groups = array(
 			'content'     => __( 'Text and content', 'laghavi-addons-for-elementor' ),
 			'interactive' => __( 'Interactive', 'laghavi-addons-for-elementor' ),
 			'media'       => __( 'Images, video and maps', 'laghavi-addons-for-elementor' ),
@@ -34,6 +34,12 @@ class LGAE_Registry {
 			'forms'       => __( 'Forms', 'laghavi-addons-for-elementor' ),
 			'woo'         => __( 'WooCommerce', 'laghavi-addons-for-elementor' ),
 		);
+		/**
+		 * Filters the widget groups (add-ons may add their own).
+		 *
+		 * @param array $groups key => label.
+		 */
+		return (array) apply_filters( 'lgae_groups', $groups );
 	}
 
 	/**
