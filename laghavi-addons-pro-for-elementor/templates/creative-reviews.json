@@ -1,0 +1,240 @@
+{
+ "title": "Reviews band \u2013 cards on a dark background",
+ "category": "Creative",
+ "widgets": [
+  "reviews-carousel"
+ ],
+ "content": [
+  {
+   "id": "ca00019",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 12,
+     "column": "12",
+     "row": "12"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "80",
+     "right": "20",
+     "bottom": "80",
+     "left": "20",
+     "isLinked": false
+    },
+    "boxed_width": {
+     "unit": "px",
+     "size": 1240,
+     "sizes": []
+    },
+    "background_background": "classic",
+    "background_color": "#1B1449"
+   },
+   "elements": [
+    {
+     "id": "ca00011",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "Kind words",
+      "header_size": "p",
+      "align": "center",
+      "title_color": "#E2156B",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "typography_font_weight": "700",
+      "typography_line_height": {
+       "unit": "em",
+       "size": 1.2,
+       "sizes": []
+      },
+      "typography_letter_spacing": {
+       "unit": "px",
+       "size": 2,
+       "sizes": []
+      },
+      "typography_text_transform": "uppercase"
+     },
+     "elements": []
+    },
+    {
+     "id": "ca00012",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "What our clients say",
+      "header_size": "h2",
+      "align": "center",
+      "title_color": "#FFFFFF",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 42,
+       "sizes": []
+      },
+      "typography_font_weight": "800",
+      "typography_line_height": {
+       "unit": "em",
+       "size": 1.2,
+       "sizes": []
+      },
+      "typography_font_size_mobile": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      },
+      "_margin": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "24",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "ca00018",
+     "elType": "widget",
+     "widgetType": "lgae-reviews-carousel",
+     "settings": {
+      "design": "card",
+      "reviews": [
+       {
+        "_id": "ca00013",
+        "name": "Amara Okafor",
+        "title": "Shop owner",
+        "rating": 5,
+        "text": "Our new site went live in a week. Pages load fast and customers keep telling us how easy it is to book.",
+        "platform": "google",
+        "image": {
+         "url": "{{LGAEP_URL}}/assets/img/creative-a-person-1.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "ca00014",
+        "name": "Tomasz Nowak",
+        "title": "Studio lead",
+        "rating": 5,
+        "text": "The carousels are smooth on phones and the settings are easy to follow. Exactly what we needed.",
+        "platform": "star",
+        "image": {
+         "url": "{{LGAEP_URL}}/assets/img/creative-a-person-2.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "ca00015",
+        "name": "Priya Raman",
+        "title": "Caf\u00e9 owner",
+        "rating": 4,
+        "text": "Changing the menu and the photos takes minutes now. The support team answered on a Sunday!",
+        "platform": "facebook",
+        "image": {
+         "url": "{{LGAEP_URL}}/assets/img/creative-a-person-3.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "ca00016",
+        "name": "Liam Carter",
+        "title": "Photographer",
+        "rating": 5,
+        "text": "Clean, quick and lovely to look at. My gallery finally shows the work the way I wanted.",
+        "platform": "google",
+        "image": {
+         "url": "{{LGAEP_URL}}/assets/img/creative-a-person-4.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "ca00017",
+        "name": "Sofia Mar\u00edn",
+        "title": "Yoga teacher",
+        "rating": 5,
+        "text": "Students find the timetable straight away. Bookings went up in the first month.",
+        "platform": "x",
+        "image": {
+         "url": "{{LGAEP_URL}}/assets/img/creative-a-person-5.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       }
+      ],
+      "car_per_view": 3,
+      "car_per_view_tablet": 2,
+      "car_per_view_mobile": 1,
+      "car_gap": {
+       "unit": "px",
+       "size": 24,
+       "sizes": []
+      },
+      "car_autoplay": "yes",
+      "car_delay": 5,
+      "car_arrows": "yes",
+      "car_arrow_pos": "outside",
+      "car_dots": "yes",
+      "card_bg": "#FFFFFF",
+      "card_radius": {
+       "unit": "px",
+       "size": 18,
+       "sizes": []
+      },
+      "star_color": "#F5B301",
+      "car_dot_color": "rgba(255,255,255,0.35)",
+      "car_dot_active": "#FFFFFF",
+      "car_arrow_bg": "#FFFFFF",
+      "car_arrow_color": "#1B1449",
+      "car_arrow_hbg": "#E2156B",
+      "car_arrow_hcolor": "#FFFFFF"
+     },
+     "elements": []
+    }
+   ]
+  }
+ ]
+}

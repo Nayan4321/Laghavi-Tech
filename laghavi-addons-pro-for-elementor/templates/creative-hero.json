@@ -1,0 +1,153 @@
+{
+ "title": "Hero slider \u2013 full width with zoom",
+ "category": "Creative",
+ "widgets": [
+  "slides"
+ ],
+ "content": [
+  {
+   "id": "ca00005",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "full",
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 12,
+     "column": "12",
+     "row": "12"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    }
+   },
+   "elements": [
+    {
+     "id": "ca00004",
+     "elType": "widget",
+     "widgetType": "lgae-slides",
+     "settings": {
+      "slides": [
+       {
+        "_id": "ca00001",
+        "heading": "Build pages people remember",
+        "text": "Bold slides with a gentle zoom, clear text and one button that matters.",
+        "btn_text": "Get started",
+        "btn_link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "bg_color": "#1B1449",
+        "bg_image": {
+         "url": "{{LGAEP_URL}}/assets/img/creative-a-slide-1.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "overlay": "rgba(17, 12, 46, 0.35)"
+       },
+       {
+        "_id": "ca00002",
+        "heading": "Made for every screen",
+        "text": "Text stays readable from a large monitor down to a small phone.",
+        "btn_text": "See how",
+        "btn_link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "bg_color": "#0F3D3E",
+        "bg_image": {
+         "url": "{{LGAEP_URL}}/assets/img/creative-a-slide-2.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "overlay": "rgba(17, 12, 46, 0.35)",
+        "own_position": "yes",
+        "h_pos": "left",
+        "v_pos": "center",
+        "text_align": "left"
+       },
+       {
+        "_id": "ca00003",
+        "heading": "Ready when you are",
+        "text": "Pick a layout, change the words and publish in minutes.",
+        "btn_text": "Contact us",
+        "btn_link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "bg_color": "#4A1942",
+        "bg_image": {
+         "url": "{{LGAEP_URL}}/assets/img/creative-a-slide-3.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "overlay": "rgba(17, 12, 46, 0.35)",
+        "own_position": "yes",
+        "h_pos": "right",
+        "v_pos": "center",
+        "text_align": "right"
+       }
+      ],
+      "height": {
+       "unit": "px",
+       "size": 620,
+       "sizes": []
+      },
+      "height_tablet": {
+       "unit": "px",
+       "size": 520,
+       "sizes": []
+      },
+      "height_mobile": {
+       "unit": "px",
+       "size": 480,
+       "sizes": []
+      },
+      "heading_tag": "h2",
+      "ken_burns": "yes",
+      "content_anim": "up",
+      "car_autoplay": "yes",
+      "car_delay": 6,
+      "car_arrows": "yes",
+      "car_dots": "yes",
+      "heading_type_typography": "custom",
+      "heading_type_font_size": {
+       "unit": "px",
+       "size": 60,
+       "sizes": []
+      },
+      "heading_type_font_size_mobile": {
+       "unit": "px",
+       "size": 34,
+       "sizes": []
+      },
+      "heading_type_font_weight": "800",
+      "btn_bg": "#E2156B",
+      "btn_border": "#E2156B",
+      "btn_color": "#FFFFFF",
+      "btn_hbg": "#FFFFFF",
+      "btn_hcolor": "#E2156B",
+      "btn_radius": {
+       "unit": "px",
+       "size": 999,
+       "sizes": []
+      }
+     },
+     "elements": []
+    }
+   ]
+  }
+ ]
+}

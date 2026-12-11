@@ -1,0 +1,127 @@
+/* Laghavi Addons Pro – shared carousel styles (used by every Pro carousel widget). */
+.lgaep-car {
+	--lgaep-per: 3; --lgaep-gap: 24px; --lgaep-pad-y: 0px; --lgaep-speed: 600ms;
+	--lgaep-arrow: 44px; --lgaep-arrow-icon: 18px; --lgaep-arrow-c: #1f2937; --lgaep-arrow-bg: #fff; --lgaep-arrow-hc: #fff; --lgaep-arrow-hbg: #e2156b; --lgaep-arrow-r: 50%;
+	--lgaep-arrow-shadow: 0 4px 14px rgba(17, 24, 39, .14);
+	--lgaep-dot: 10px; --lgaep-dot-c: rgba(17, 24, 39, .25); --lgaep-dot-on: #e2156b; --lgaep-dots-gap: 22px;
+	position: relative; box-sizing: border-box; min-width: 0;
+}
+.lgaep-car *, .lgaep-car *::before, .lgaep-car *::after { box-sizing: border-box; }
+.lgaep-car__track {
+	position: relative; display: flex; gap: var(--lgaep-gap); margin: 0; padding: var(--lgaep-pad-y) 0; list-style: none;
+	overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.lgaep-car__track::-webkit-scrollbar { display: none; }
+.lgaep-car__track:focus-visible { outline: 2px solid var(--lgaep-dot-on); outline-offset: 2px; }
+.lgaep-car__track.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.lgaep-car__slide {
+	position: relative; flex: 0 0 calc((100% - (var(--lgaep-per) - 1) * var(--lgaep-gap)) / var(--lgaep-per)); min-width: 0;
+	scroll-snap-align: start;
+}
+.lgaep-car__slide img { -webkit-user-drag: none; }
+@media (hover: hover) and (pointer: fine) {
+	.lgaep-car--slide.is-ready:not(.is-static) .lgaep-car__track:not(.is-dragging) { cursor: grab; }
+}
+
+/* Fade: slides on top of each other */
+.lgaep-car--fade .lgaep-car__track { display: grid; overflow: hidden; scroll-snap-type: none; touch-action: pan-y; }
+.lgaep-car--fade .lgaep-car__slide {
+	grid-area: 1 / 1; opacity: 0; visibility: hidden;
+	transition: opacity var(--lgaep-speed) ease, visibility 0s linear var(--lgaep-speed);
+}
+.lgaep-car--fade .lgaep-car__slide.is-active, .lgaep-car--fade:not(.is-ready) .lgaep-car__slide:first-child {
+	opacity: 1; visibility: visible; z-index: 1; transition: opacity var(--lgaep-speed) ease, visibility 0s;
+}
+
+/* Ticker: steady, endless scroll */
+.lgaep-car--ticker { overflow: hidden; }
+.lgaep-car--ticker .lgaep-car__track { gap: 0; width: max-content; min-width: 100%; overflow: visible; scroll-snap-type: none; }
+.lgaep-car--ticker .lgaep-car__slide { flex: 0 0 auto; padding-inline-end: var(--lgaep-gap); scroll-snap-align: none; }
+.lgaep-car--ticker.is-running .lgaep-car__track { animation: lgaep-ticker var(--lgaep-ticker-t, 30s) linear infinite; will-change: transform; }
+.lgaep-car--ticker.is-reverse .lgaep-car__track { animation-direction: reverse; }
+.lgaep-car--ticker.is-paused .lgaep-car__track { animation-play-state: paused; }
+.lgaep-car--ticker.is-calm, .lgaep-car--ticker.is-calm .lgaep-car__track { overflow-x: auto; }
+.lgaep-car--ticker.is-calm .lgaep-car__track { width: auto; }
+@keyframes lgaep-ticker { from { transform: translateX(0); } to { transform: translateX(calc(-1 * var(--lgaep-ticker-w, 0px))); } }
+[dir="rtl"] .lgaep-car--ticker.is-running .lgaep-car__track { animation-name: lgaep-ticker-rtl; }
+.lgaep-car--ticker.is-running .lgaep-car__track:dir(rtl) { animation-name: lgaep-ticker-rtl; }
+@keyframes lgaep-ticker-rtl { from { transform: translateX(0); } to { transform: translateX(var(--lgaep-ticker-w, 0px)); } }
+
+/* Navigation row: arrows, dots and the pause button */
+.lgaep-car__nav { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: var(--lgaep-dots-gap); }
+.lgaep-car__nav:empty { display: none; }
+.lgaep-car:not(.is-ready) .lgaep-car__nav, .lgaep-car.is-static .lgaep-car__nav { display: none; }
+.lgaep-car__dots { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
+.lgaep-car__dots:empty { display: none; }
+.lgaep-car .lgaep-car__dot:not(#lgaep), .lgaep-car .lgaep-car__arrow:not(#lgaep), .lgaep-car .lgaep-car__play:not(#lgaep) {
+	appearance: none; -webkit-appearance: none; margin: 0; padding: 0; border: 0; min-height: 0; min-width: 0; line-height: 1; font: inherit;
+	text-transform: none; letter-spacing: normal; text-decoration: none; cursor: pointer; box-shadow: none;
+}
+.lgaep-car .lgaep-car__dot:not(#lgaep) {
+	position: relative; width: calc(var(--lgaep-dot) + 14px); height: calc(var(--lgaep-dot) + 14px); background: transparent; border-radius: 50%;
+}
+.lgaep-car .lgaep-car__dot:not(#lgaep)::before {
+	content: ""; position: absolute; inset: 0; margin: auto; width: var(--lgaep-dot); height: var(--lgaep-dot); border-radius: 999px;
+	background: var(--lgaep-dot-c); transition: background-color .25s ease, width .25s ease;
+}
+.lgaep-car .lgaep-car__dot[aria-current="true"]:not(#lgaep)::before { background: var(--lgaep-dot-on); }
+.lgaep-car--dots-line .lgaep-car__dot[aria-current="true"]:not(#lgaep) { width: calc(var(--lgaep-dot) * 3 + 14px); border-radius: 999px; }
+.lgaep-car--dots-line .lgaep-car__dot[aria-current="true"]:not(#lgaep)::before { width: calc(var(--lgaep-dot) * 3); }
+.lgaep-car .lgaep-car__dot:focus-visible:not(#lgaep) { outline: 2px solid var(--lgaep-dot-on); outline-offset: -2px; }
+
+.lgaep-car .lgaep-car__arrow:not(#lgaep) {
+	display: inline-flex; align-items: center; justify-content: center; width: var(--lgaep-arrow); height: var(--lgaep-arrow); border-radius: var(--lgaep-arrow-r);
+	color: var(--lgaep-arrow-c); background: var(--lgaep-arrow-bg); box-shadow: var(--lgaep-arrow-shadow); transition: background-color .2s ease, color .2s ease, opacity .2s ease, transform .2s ease;
+}
+.lgaep-car .lgaep-car__arrow:not(#lgaep):hover, .lgaep-car .lgaep-car__arrow:not(#lgaep):focus-visible { color: var(--lgaep-arrow-hc); background: var(--lgaep-arrow-hbg); }
+.lgaep-car .lgaep-car__arrow:not(#lgaep):focus-visible, .lgaep-car .lgaep-car__play:not(#lgaep):focus-visible { outline: 2px solid var(--lgaep-arrow-hbg); outline-offset: 3px; }
+.lgaep-car .lgaep-car__arrow[aria-disabled="true"]:not(#lgaep) { opacity: .35; cursor: default; }
+.lgaep-car .lgaep-car__arrow:not(#lgaep) svg { width: var(--lgaep-arrow-icon); height: var(--lgaep-arrow-icon); fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .lgaep-car__arrow svg { transform: scaleX(-1); }
+.lgaep-car__arrow svg:dir(rtl) { transform: scaleX(-1); }
+
+.lgaep-car .lgaep-car__play:not(#lgaep) {
+	display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%;
+	color: var(--lgaep-arrow-c); background: transparent; border: 1px solid currentColor; opacity: .7;
+}
+.lgaep-car .lgaep-car__play:not(#lgaep):hover { opacity: 1; }
+.lgaep-car__play svg { width: 12px; height: 12px; fill: currentColor; }
+.lgaep-car__play .lgaep-car__i-play, .lgaep-car__play.is-stopped .lgaep-car__i-pause { display: none; }
+.lgaep-car__play.is-stopped .lgaep-car__i-play { display: block; }
+
+.lgaep-car button:focus:not(:focus-visible) { outline: none; }
+
+/* Arrows over the slides, or beside them */
+.lgaep-car--arrows-inside .lgaep-car__arrow, .lgaep-car--arrows-outside .lgaep-car__arrow {
+	position: absolute; z-index: 3; top: calc((100% - var(--lgaep-nav-h, 0px)) / 2); transform: translateY(-50%);
+}
+.lgaep-car .lgaep-car__arrow--prev:not(#lgaep) { inset-inline-start: 12px; }
+.lgaep-car .lgaep-car__arrow--next:not(#lgaep) { inset-inline-end: 12px; }
+.lgaep-car--arrows-below .lgaep-car__arrow:not(#lgaep) { position: static; transform: none; }
+.lgaep-car--arrows-below .lgaep-car__nav { gap: 14px; }
+.lgaep-car--arrows-outside { padding-inline: calc(var(--lgaep-arrow) + 14px); }
+.lgaep-car--arrows-outside .lgaep-car__arrow--prev:not(#lgaep) { inset-inline-start: 0; }
+.lgaep-car--arrows-outside .lgaep-car__arrow--next:not(#lgaep) { inset-inline-end: 0; }
+@media (max-width: 767px) {
+	/* On phones, arrows "beside the slides" move below them, next to the dots. */
+	.lgaep-car--arrows-outside { padding-inline: 0; }
+	.lgaep-car--arrows-outside .lgaep-car__arrow:not(#lgaep) { position: static; transform: none; }
+	.lgaep-car--arrows-outside .lgaep-car__nav { gap: 14px; }
+	.lgaep-car { --lgaep-arrow: 38px; }
+}
+
+/* Dots over the slides (hero sliders) */
+.lgaep-car--dots-inside .lgaep-car__nav { position: absolute; z-index: 3; left: 0; right: 0; bottom: 18px; margin: 0; pointer-events: none; }
+.lgaep-car--dots-inside .lgaep-car__nav > * { pointer-events: auto; }
+.lgaep-car--dots-inside.lgaep-car--arrows-below .lgaep-car__nav { position: static; margin-top: var(--lgaep-dots-gap); }
+
+@media (prefers-reduced-motion: reduce) {
+	.lgaep-car--fade .lgaep-car__slide { transition: none; }
+	.lgaep-car--ticker .lgaep-car__track { animation: none !important; }
+}
+
+/* Star rating (reviews and testimonials) */
+.lgaep-stars { --lgaep-star: #f5a524; --lgaep-star-off: #d9dce1; position: relative; display: inline-flex; line-height: 0; font-size: 18px; }
+.lgaep-stars svg { width: 1em; height: 1em; flex: 0 0 1em; margin-inline-end: .12em; }
+.lgaep-stars__base { display: inline-flex; fill: var(--lgaep-star-off); }
+.lgaep-stars__fill { position: absolute; inset-block: 0; inset-inline-start: 0; display: inline-flex; width: var(--lgaep-rating, 100%); overflow: hidden; fill: var(--lgaep-star); white-space: nowrap; }

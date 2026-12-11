@@ -1,0 +1,52 @@
+/* Stacked Cards */
+.e-con > .elementor-widget-lgae-stacked-cards, .e-con-inner > .elementor-widget-lgae-stacked-cards { width: 100%; min-width: 0; }
+.lgaep-sc {
+	--lgaep-sc-top: 90px; --lgaep-sc-step: 18px; --lgaep-sc-h: 420px; --lgaep-sc-gap: 40px; --lgaep-sc-r: 24px; --lgaep-sc-pad: 48px; --lgaep-sc-scroll: 60vh;
+	--lgaep-sc-bg: #ffffff; --lgaep-sc-fg: #111827; --lgaep-sc-btn-bg: currentColor; --lgaep-sc-btn: inherit;
+	position: relative;
+}
+.lgaep-sc .lgaep-sc__list { list-style: none; margin: 0; padding: 0; }
+.lgaep-sc .lgaep-sc__card {
+	display: flex; align-items: stretch; gap: 40px; min-height: var(--lgaep-sc-h); margin: 0 0 var(--lgaep-sc-gap); padding: var(--lgaep-sc-pad); box-sizing: border-box;
+	border-radius: var(--lgaep-sc-r); background: var(--lgaep-sc-bg); color: var(--lgaep-sc-fg); box-shadow: 0 -8px 30px -12px rgba(17, 24, 39, .25);
+	transform-origin: 50% 0; will-change: transform;
+}
+.lgaep-sc .lgaep-sc__card:last-child { margin-bottom: 0; }
+.lgaep-sc--img-left .lgaep-sc__card { flex-direction: row-reverse; }
+.lgaep-sc__body { flex: 1 1 50%; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
+.lgaep-sc .lgaep-sc__kicker { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .75; color: inherit; }
+.lgaep-sc .lgaep-sc__title { margin: 0; font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.6rem); line-height: 1.12; font-weight: 800; color: inherit; }
+.lgaep-sc .lgaep-sc__text { font-size: 1.05rem; line-height: 1.65; opacity: .9; }
+.lgaep-sc .lgaep-sc__text p { margin: 0 0 .7em; color: inherit; }
+.lgaep-sc .lgaep-sc__text p:last-child { margin-bottom: 0; }
+.lgaep-sc a.lgaep-sc__btn:not(#lgaep) { display: inline-flex; margin-top: 6px; padding: 12px 24px; border-radius: 999px; border: 2px solid var(--lgaep-sc-btn-bg); color: inherit; font-weight: 700; text-decoration: none; transition: background-color .2s, color .2s; }
+.lgaep-sc a.lgaep-sc__btn:not(#lgaep):hover, .lgaep-sc a.lgaep-sc__btn:not(#lgaep):focus-visible { background: var(--lgaep-sc-btn-bg); color: var(--lgaep-sc-bg); }
+.lgaep-sc__media { flex: 1 1 50%; min-width: 0; border-radius: calc(var(--lgaep-sc-r) * .6); overflow: hidden; position: relative; min-height: 200px; }
+.lgaep-sc .lgaep-sc__img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; }
+
+/* From below: each card sticks a little lower than the one before */
+.lgaep-sc--vertical .lgaep-sc__card { position: sticky; top: calc(var(--lgaep-sc-top) + var(--lgaep-sc-i, 0) * var(--lgaep-sc-step)); }
+
+/* From the side: the section stays on screen while the cards slide in (only with the script running) */
+.lgaep-sc--horizontal.is-ready { height: calc(100vh + (var(--lgaep-sc-n) - 1) * var(--lgaep-sc-scroll)); }
+.lgaep-sc--horizontal.is-ready .lgaep-sc__stage {
+	position: sticky; top: 0; height: 100vh; display: flex; align-items: center; overflow: hidden; padding-top: calc(var(--lgaep-sc-top) * .5); box-sizing: border-box;
+}
+@supports (height: 100svh) {
+	.lgaep-sc--horizontal.is-ready { height: calc(100svh + (var(--lgaep-sc-n) - 1) * var(--lgaep-sc-scroll)); }
+	.lgaep-sc--horizontal.is-ready .lgaep-sc__stage { height: 100svh; }
+}
+.lgaep-sc--horizontal.is-ready .lgaep-sc__list { position: relative; width: 100%; height: min(var(--lgaep-sc-h), 100% - 40px); }
+.lgaep-sc--horizontal.is-ready .lgaep-sc__card {
+	position: absolute; top: 0; bottom: 0; inset-inline-start: calc(var(--lgaep-sc-i) * var(--lgaep-sc-step)); width: calc(100% - (var(--lgaep-sc-n) - 1) * var(--lgaep-sc-step));
+	min-height: 0; margin: 0; transform-origin: 0 50%; box-shadow: -10px 0 30px -12px rgba(17, 24, 39, .3);
+}
+.lgaep-sc--horizontal.is-ready .lgaep-sc__card:not(:first-child) { transform: translateX(110%); }
+
+@media (max-width: 767px) {
+	.lgaep-sc { --lgaep-sc-pad: 26px; --lgaep-sc-h: 0px; }
+	.lgaep-sc .lgaep-sc__card, .lgaep-sc--img-left .lgaep-sc__card { flex-direction: column-reverse; gap: 20px; }
+	.lgaep-sc__media { flex-basis: auto; min-height: 0; aspect-ratio: 16 / 10; }
+	.lgaep-sc--horizontal.is-ready { --lgaep-sc-h: 78vh; }
+	.lgaep-sc--horizontal.is-ready .lgaep-sc__media { display: none; }
+}

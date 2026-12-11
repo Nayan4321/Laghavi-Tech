@@ -1,0 +1,80 @@
+/* Interactive Card */
+.e-con > .elementor-widget-lgae-interactive-card, .e-con-inner > .elementor-widget-lgae-interactive-card { width: 100%; min-width: 0; }
+.lgaep-ic {
+	--lgaep-ic-w: 420px; --lgaep-ic-img-h: 260px; --lgaep-ic-bg: #fff; --lgaep-ic-panel: #1b1449; --lgaep-ic-panel-fg: #fff; --lgaep-ic-r: 20px; --lgaep-ic-pad: 24px; --lgaep-ic-accent: #e2156b;
+	--lgaep-ic-t: .5s;
+	position: relative; max-width: var(--lgaep-ic-w); margin-inline: auto; border-radius: var(--lgaep-ic-r); overflow: hidden; background: var(--lgaep-ic-bg); color: #1f2937;
+	box-shadow: 0 18px 40px -20px rgba(17, 24, 39, .35), 0 0 0 1px rgba(17, 24, 39, .05); isolation: isolate;
+}
+.lgaep-ic__media { position: relative; height: var(--lgaep-ic-img-h); overflow: hidden; background: #e5e7eb; }
+.lgaep-ic .lgaep-ic__img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; transition: transform .8s ease; }
+.lgaep-ic.is-open .lgaep-ic__img { transform: scale(1.06); }
+.lgaep-ic__summary { padding: var(--lgaep-ic-pad); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.lgaep-ic .lgaep-ic__kicker { margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--lgaep-ic-accent); }
+.lgaep-ic .lgaep-ic__title { margin: 0; font-size: 1.4rem; line-height: 1.25; font-weight: 800; color: #111827; }
+.lgaep-ic .lgaep-ic__summary-text { margin: 0; font-size: .98rem; line-height: 1.6; color: #4b5563; }
+.lgaep-ic .lgaep-ic__toggle:not(#lgaep), .lgaep-ic .lgaep-ic__close:not(#lgaep) {
+	appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 0; padding: 0; border: 0; background: none; box-shadow: none;
+	color: var(--lgaep-ic-accent); font: inherit; font-weight: 700; font-size: .95rem; line-height: 1.4; text-transform: none; letter-spacing: normal; cursor: pointer; min-height: 0;
+}
+.lgaep-ic .lgaep-ic__toggle:not(#lgaep):hover, .lgaep-ic .lgaep-ic__close:not(#lgaep):hover { text-decoration: underline; text-underline-offset: 3px; }
+.lgaep-ic .lgaep-ic__toggle:not(#lgaep):focus-visible, .lgaep-ic .lgaep-ic__close:not(#lgaep):focus-visible, .lgaep-ic a.lgaep-ic__btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.lgaep-ic__toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s ease; }
+.lgaep-ic.is-open .lgaep-ic__toggle svg { transform: rotate(180deg); }
+.lgaep-ic__more-body { padding: var(--lgaep-ic-pad); display: flex; flex-direction: column; gap: 12px; }
+.lgaep-ic .lgaep-ic__more-title { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.3; color: inherit; }
+.lgaep-ic__content { font-size: .96rem; line-height: 1.65; }
+.lgaep-ic__content > :first-child { margin-top: 0; }
+.lgaep-ic__content > :last-child { margin-bottom: 0; }
+.lgaep-ic__content ul { padding-inline-start: 1.2em; margin: .6em 0; }
+.lgaep-ic__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 4px; }
+.lgaep-ic a.lgaep-ic__btn { display: inline-flex; padding: 11px 22px; border-radius: 999px; background: var(--lgaep-ic-accent); color: #fff; font-weight: 700; text-decoration: none; transition: filter .2s ease, transform .2s ease; }
+.lgaep-ic a.lgaep-ic__btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.lgaep-ic .lgaep-ic__close:not(#lgaep) { margin: 0; color: inherit; opacity: .8; font-weight: 600; }
+.lgaep-ic:not(.is-ready) .lgaep-ic__close, .lgaep-ic:not(.is-ready) .lgaep-ic__toggle { display: none; }
+
+.lgaep-ic button:focus:not(:focus-visible) { outline: none; }
+
+/* Content entrance */
+.lgaep-ic.is-ready .lgaep-ic__more-body > * { transition: opacity .45s ease, transform .45s ease; }
+.lgaep-ic.is-ready .lgaep-ic__more-body > :nth-child(2) { transition-delay: .08s; }
+.lgaep-ic.is-ready .lgaep-ic__more-body > :nth-child(3) { transition-delay: .16s; }
+.lgaep-ic.is-ready:not(.is-open) .lgaep-ic__more-body > * { opacity: 0; transform: translateY(12px); transition-delay: 0s; }
+
+/* Over the image, sliding up */
+.lgaep-ic--overlay.is-ready .lgaep-ic__more {
+	position: absolute; inset: 0; z-index: 2; overflow-y: auto; background: var(--lgaep-ic-panel); color: var(--lgaep-ic-panel-fg);
+	transform: translateY(101%); visibility: hidden; transition: transform var(--lgaep-ic-t) cubic-bezier(.2, .7, .2, 1), visibility 0s linear var(--lgaep-ic-t);
+}
+.lgaep-ic--overlay.is-ready.is-open .lgaep-ic__more { transform: none; visibility: visible; transition: transform var(--lgaep-ic-t) cubic-bezier(.2, .7, .2, 1), visibility 0s; }
+.lgaep-ic--overlay .lgaep-ic__more-inner { display: flex; flex-direction: column; min-height: 100%; }
+.lgaep-ic--overlay .lgaep-ic__more-body { flex: 1 0 auto; justify-content: center; }
+
+/* Below, the card grows */
+.lgaep-ic--expand.is-ready .lgaep-ic__more, .lgaep-ic--side.is-ready .lgaep-ic__more {
+	display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--lgaep-ic-t) ease, visibility 0s linear var(--lgaep-ic-t);
+}
+.lgaep-ic--expand.is-ready.is-open .lgaep-ic__more, .lgaep-ic--side.is-ready.is-open .lgaep-ic__more { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows var(--lgaep-ic-t) ease, visibility 0s; }
+.lgaep-ic--expand .lgaep-ic__more-inner, .lgaep-ic--side .lgaep-ic__more-inner { min-height: 0; overflow: hidden; }
+.lgaep-ic--expand .lgaep-ic__more-body, .lgaep-ic--side .lgaep-ic__more-body { padding-top: 0; }
+
+/* Beside the card on wide screens */
+@media (min-width: 768px) {
+	.lgaep-ic--side.is-ready {
+		display: grid; grid-template-columns: minmax(0, 1fr) 0fr; grid-template-rows: auto 1fr; grid-template-areas: "media more" "summary more";
+		transition: max-width var(--lgaep-ic-t) ease, grid-template-columns var(--lgaep-ic-t) ease;
+	}
+	.lgaep-ic--side.is-ready.is-open { max-width: calc(var(--lgaep-ic-w) * 2); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+	.lgaep-ic--side.is-ready .lgaep-ic__media { grid-area: media; }
+	.lgaep-ic--side.is-ready .lgaep-ic__summary { grid-area: summary; }
+	.lgaep-ic--side.is-ready .lgaep-ic__more, .lgaep-ic--side.is-ready.is-open .lgaep-ic__more {
+		grid-area: more; display: block; min-width: 0; overflow: hidden; background: var(--lgaep-ic-panel); color: var(--lgaep-ic-panel-fg);
+	}
+	.lgaep-ic--side .lgaep-ic__more-inner { width: var(--lgaep-ic-w); max-width: 50vw; height: 100%; overflow-y: auto; }
+	.lgaep-ic--side .lgaep-ic__more-body { padding-top: var(--lgaep-ic-pad); min-height: 100%; justify-content: center; }
+}
+
+/* Open on hover (mouse only) is handled by the script; touch screens use the button. */
+@media (prefers-reduced-motion: reduce) {
+	.lgaep-ic, .lgaep-ic * { transition-duration: .01ms !important; }
+}

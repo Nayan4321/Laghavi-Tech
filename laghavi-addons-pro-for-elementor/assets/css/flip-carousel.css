@@ -1,0 +1,21 @@
+/* Coverflow Carousel */
+.e-con > .elementor-widget-lgae-flip-carousel, .e-con-inner > .elementor-widget-lgae-flip-carousel { width: 100%; min-width: 0; }
+.lgaep-fc { --lgaep-fc-w: 42%; --lgaep-fc-ratio: 4 / 3; --lgaep-fc-r: 14px; --lgaep-fc-dim: .7; }
+.lgaep-fc .lgaep-car { --lgaep-pad-y: 40px; }
+.lgaep-fc .lgaep-car__nav { margin-top: calc(var(--lgaep-dots-gap) - 24px); }
+.lgaep-fc--wheel .lgaep-car__track { padding-bottom: calc(var(--lgaep-fc-w) * .2 + 30px); }
+.lgaep-fc .lgaep-car__track { padding-inline: calc((100% - var(--lgaep-fc-w)) / 2); perspective: 1400px; }
+.lgaep-fc .lgaep-car__slide { flex: 0 0 var(--lgaep-fc-w); scroll-snap-align: center; transform-style: preserve-3d; }
+.lgaep-fc__item { margin: 0; transform-origin: center; transition: opacity .3s ease; will-change: transform; }
+.lgaep-fc .is-ready .lgaep-fc__item { opacity: var(--lgaep-fc-o, 1); }
+.lgaep-fc__frame { display: block; position: relative; aspect-ratio: var(--lgaep-fc-ratio); border-radius: var(--lgaep-fc-r); overflow: hidden; background: #e5e7eb; box-shadow: 0 20px 40px -18px rgba(17, 24, 39, .45); }
+.lgaep-fc .lgaep-fc__img { display: block; width: 100% !important; height: 100% !important; object-fit: cover; }
+.lgaep-fc .lgaep-car__slide:not(.is-active) .lgaep-fc__frame { cursor: pointer; }
+a.lgaep-fc__frame:focus-visible { outline: 3px solid #e2156b; outline-offset: 3px; }
+.lgaep-fc__caption { display: flex; flex-direction: column; gap: 4px; text-align: center; padding-top: 16px; transition: opacity .35s ease, transform .35s ease; }
+.lgaep-fc .is-ready .lgaep-car__slide:not(.is-active) .lgaep-fc__caption { opacity: 0; transform: translateY(6px); }
+.lgaep-fc__title { font-size: 1.1rem; font-weight: 700; line-height: 1.3; color: #111827; }
+.lgaep-fc__text { font-size: .92rem; line-height: 1.5; color: #6b7280; }
+.lgaep-fc--cap-overlay .lgaep-fc__item { position: relative; }
+.lgaep-fc--cap-overlay .lgaep-fc__caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 20px 18px; border-radius: 0 0 var(--lgaep-fc-r) var(--lgaep-fc-r); background: linear-gradient(transparent, rgba(0, 0, 0, .65)); pointer-events: none; }
+.lgaep-fc--cap-overlay .lgaep-fc__title, .lgaep-fc--cap-overlay .lgaep-fc__text { color: #fff; }

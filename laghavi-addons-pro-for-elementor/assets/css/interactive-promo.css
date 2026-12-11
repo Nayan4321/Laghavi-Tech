@@ -1,0 +1,71 @@
+/* Interactive Promo */
+.e-con > .elementor-widget-lgae-interactive-promo, .e-con-inner > .elementor-widget-lgae-interactive-promo { width: 100%; min-width: 0; }
+.lgaep-ip {
+	--lgaep-ip-h: 380px; --lgaep-ip-r: 18px; --lgaep-ip-pad: 28px; --lgaep-ip-fg: #fff; --lgaep-ip-accent: #e2156b;
+	--lgaep-ip-shade: rgba(17, 12, 46, .25); --lgaep-ip-shade-h: rgba(17, 12, 46, .62);
+	--lgaep-ip-on: 0; --lgaep-ip-t: .55s; --lgaep-ip-ease: cubic-bezier(.2, .7, .2, 1);
+	position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: var(--lgaep-ip-h); overflow: hidden; isolation: isolate;
+	border-radius: var(--lgaep-ip-r); color: var(--lgaep-ip-fg); text-align: var(--lgaep-ip-align, start); background: #2a2350;
+}
+a.lgaep-ip, a.lgaep-ip:hover, a.lgaep-ip:focus, a.lgaep-ip:visited { color: var(--lgaep-ip-fg); text-decoration: none; }
+.lgaep-ip:hover, .lgaep-ip:focus-visible, .lgaep-ip:focus-within { --lgaep-ip-on: 1; }
+@media (hover: none) { .lgaep-ip { --lgaep-ip-on: 1; } }
+a.lgaep-ip:focus-visible { outline: 3px solid var(--lgaep-ip-accent); outline-offset: 3px; }
+
+.lgaep-ip__media, .lgaep-ip__shade, .lgaep-ip__frame, .lgaep-ip__shutter { position: absolute; inset: 0; pointer-events: none; }
+.lgaep-ip__media { z-index: -2; }
+.lgaep-ip .lgaep-ip__img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; transition: transform 1s var(--lgaep-ip-ease), filter .6s ease; }
+.lgaep-ip__shade { z-index: -1; background: linear-gradient(to top, var(--lgaep-ip-shade-h), transparent 75%), var(--lgaep-ip-shade); opacity: 1; transition: background-color var(--lgaep-ip-t) ease; }
+
+.lgaep-ip__content { position: relative; display: block; padding: var(--lgaep-ip-pad); }
+.lgaep-ip .lgaep-ip__label { display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 99px; background: var(--lgaep-ip-accent); color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1.4; }
+.lgaep-ip .lgaep-ip__title { display: block; margin: 0; color: inherit; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem); line-height: 1.2; font-weight: 800; }
+.lgaep-ip__reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--lgaep-ip-t) var(--lgaep-ip-ease); }
+.lgaep-ip:hover .lgaep-ip__reveal, .lgaep-ip:focus-within .lgaep-ip__reveal { grid-template-rows: 1fr; }
+@media (hover: none) { .lgaep-ip .lgaep-ip__reveal { grid-template-rows: 1fr; } }
+.lgaep-ip__reveal-in { display: block; min-height: 0; overflow: hidden; }
+.lgaep-ip .lgaep-ip__text { display: block; margin: 10px 0 0; font-size: 1rem; line-height: 1.6; opacity: .92; }
+.lgaep-ip .lgaep-ip__cta { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 700; font-size: .95rem; border-bottom: 2px solid currentColor; padding-bottom: 2px; }
+.lgaep-ip__cta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s ease; transform: translateX(calc(var(--lgaep-ip-on) * 4px)); }
+[dir="rtl"] .lgaep-ip__cta svg { scale: -1 1; }
+
+/* Shared reveal: fade and lift the hidden text. */
+.lgaep-ip__reveal-in { opacity: var(--lgaep-ip-on); transform: translateY(calc((1 - var(--lgaep-ip-on)) * 14px)); transition: opacity var(--lgaep-ip-t) ease, transform var(--lgaep-ip-t) var(--lgaep-ip-ease); }
+
+/* Zoom */
+.lgaep-ip--zoom { justify-content: center; --lgaep-ip-align: center; }
+.lgaep-ip--zoom .lgaep-ip__img { transform: scale(calc(1 + var(--lgaep-ip-on) * .12)); }
+.lgaep-ip--zoom .lgaep-ip__shade { background: var(--lgaep-ip-shade); }
+.lgaep-ip--zoom:hover .lgaep-ip__shade, .lgaep-ip--zoom:focus-within .lgaep-ip__shade { background-color: var(--lgaep-ip-shade-h); }
+@media (hover: none) { .lgaep-ip--zoom .lgaep-ip__shade { background-color: var(--lgaep-ip-shade-h); } }
+
+/* Slide up: the text block rises from the bottom edge. */
+.lgaep-ip--slide .lgaep-ip__img { transform: scale(calc(1.04 - var(--lgaep-ip-on) * .04)); }
+
+/* Border draw */
+.lgaep-ip--border { justify-content: center; --lgaep-ip-align: center; }
+.lgaep-ip--border .lgaep-ip__content { padding: calc(var(--lgaep-ip-pad) + 16px); }
+.lgaep-ip--border .lgaep-ip__img { filter: saturate(calc(1 - var(--lgaep-ip-on) * .35)); }
+.lgaep-ip--border .lgaep-ip__shade { background: var(--lgaep-ip-shade); }
+.lgaep-ip--border:hover .lgaep-ip__shade, .lgaep-ip--border:focus-within .lgaep-ip__shade { background-color: var(--lgaep-ip-shade-h); }
+@media (hover: none) { .lgaep-ip--border .lgaep-ip__shade { background-color: var(--lgaep-ip-shade-h); } }
+.lgaep-ip__frame { inset: 16px; z-index: 0; }
+.lgaep-ip__frame i { position: absolute; background: var(--lgaep-ip-accent); transition: transform calc(var(--lgaep-ip-t) * .5) linear; }
+.lgaep-ip__frame i:nth-child(1) { top: 0; left: 0; width: 100%; height: 3px; transform-origin: left; transform: scaleX(var(--lgaep-ip-on)); }
+.lgaep-ip__frame i:nth-child(2) { top: 0; right: 0; width: 3px; height: 100%; transform-origin: top; transform: scaleY(var(--lgaep-ip-on)); transition-delay: calc(var(--lgaep-ip-t) * .5 * var(--lgaep-ip-on)); }
+.lgaep-ip__frame i:nth-child(3) { bottom: 0; right: 0; width: 100%; height: 3px; transform-origin: right; transform: scaleX(var(--lgaep-ip-on)); transition-delay: calc(var(--lgaep-ip-t) * var(--lgaep-ip-on)); }
+.lgaep-ip__frame i:nth-child(4) { bottom: 0; left: 0; width: 3px; height: 100%; transform-origin: bottom; transform: scaleY(var(--lgaep-ip-on)); transition-delay: calc(var(--lgaep-ip-t) * 1.5 * var(--lgaep-ip-on)); }
+
+/* Shutter: two panels close over the picture. */
+.lgaep-ip--shutter { justify-content: center; --lgaep-ip-align: center; }
+.lgaep-ip--shutter .lgaep-ip__content { z-index: 1; }
+.lgaep-ip__shutter { z-index: 0; background: var(--lgaep-ip-accent); opacity: .82; transition: transform var(--lgaep-ip-t) var(--lgaep-ip-ease); }
+.lgaep-ip__shutter--a { bottom: 50%; transform-origin: top; transform: scaleY(var(--lgaep-ip-on)); }
+.lgaep-ip__shutter--b { top: 50%; transform-origin: bottom; transform: scaleY(var(--lgaep-ip-on)); }
+.lgaep-ip--shutter .lgaep-ip__label { background: #fff; color: var(--lgaep-ip-accent); }
+.lgaep-ip--shutter .lgaep-ip__shade { background: var(--lgaep-ip-shade); }
+
+@media (max-width: 767px) { .lgaep-ip { --lgaep-ip-h: 320px; --lgaep-ip-pad: 22px; } }
+@media (prefers-reduced-motion: reduce) {
+	.lgaep-ip *, .lgaep-ip { transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
