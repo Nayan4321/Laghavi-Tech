@@ -3,7 +3,7 @@
  * Ready-made section templates: listed from templates/*.json and imported into Elementor's "My Templates".
  *
  * Template file: { "title": "...", "category": "Team", "widgets": ["team"], "content": [ Elementor elements ] }.
- * In "content", {{LGAE_URL}} is replaced with this plugin's URL on import.
+ * In "content", {{LGAE_URL}} is replaced with this plugin's URL when read (add-ons use their own token).
  *
  * @package LaghaviAddons
  */
@@ -23,46 +23,73 @@ class LGAE_Templates {
 	}
 
 	/**
+	 * Folders that hold templates: this plugin's, plus any an add-on adds.
+	 *
+	 * @return array List of dir, url, token (the placeholder replaced with url in the content).
+	 */
+	public static function sources() {
+		$out = array(
+			array(
+				'dir'   => LGAE_DIR . 'templates/',
+				'url'   => LGAE_URL,
+				'token' => '{{LGAE_URL}}',
+			),
+		);
+		return (array) apply_filters( 'lgae_template_sources', $out );
+	}
+
+	/**
 	 * All templates.
 	 *
-	 * @return array slug => title, category, widgets, file, thumb.
+	 * @return array slug => title, category, widgets, thumb, pro.
 	 */
 	public static function all() {
-		$out   = array();
-		$files = glob( LGAE_DIR . 'templates/*.json' );
-		sort( $files );
-		foreach ( (array) $files as $file ) {
-			$slug = basename( $file, '.json' );
-			$data = self::read( $slug );
-			if ( ! $data ) {
-				continue;
+		$out = array();
+		foreach ( self::sources() as $src ) {
+			$files = glob( trailingslashit( $src['dir'] ) . '*.json' );
+			sort( $files );
+			foreach ( (array) $files as $file ) {
+				$slug = basename( $file, '.json' );
+				$data = self::read( $slug );
+				if ( ! $data || isset( $out[ $slug ] ) ) {
+					continue;
+				}
+				$png          = trailingslashit( $src['dir'] ) . $slug . '.png';
+				$out[ $slug ] = array(
+					'title'    => isset( $data['title'] ) ? (string) $data['title'] : $slug,
+					'category' => isset( $data['category'] ) ? (string) $data['category'] : '',
+					'widgets'  => isset( $data['widgets'] ) ? (array) $data['widgets'] : array(),
+					'thumb'    => is_readable( $png ) ? trailingslashit( $src['url'] ) . 'templates/' . $slug . '.png' : '',
+					'pro'      => ! empty( $src['pro'] ),
+				);
 			}
-			$thumb        = is_readable( LGAE_DIR . 'templates/' . $slug . '.png' ) ? LGAE_URL . 'templates/' . $slug . '.png' : '';
-			$out[ $slug ] = array(
-				'title'    => isset( $data['title'] ) ? (string) $data['title'] : $slug,
-				'category' => isset( $data['category'] ) ? (string) $data['category'] : '',
-				'widgets'  => isset( $data['widgets'] ) ? (array) $data['widgets'] : array(),
-				'thumb'    => $thumb,
-			);
 		}
 		return $out;
 	}
 
 	/**
-	 * One template file.
+	 * One template file, with its placeholders already replaced.
 	 *
 	 * @param string $slug File name without .json.
 	 * @return array|null
 	 */
 	public static function read( $slug ) {
 		$slug = sanitize_file_name( $slug );
-		$file = LGAE_DIR . 'templates/' . $slug . '.json';
-		if ( '' === $slug || ! is_readable( $file ) ) {
+		if ( '' === $slug ) {
 			return null;
 		}
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file in this plugin.
-		$data = json_decode( (string) file_get_contents( $file ), true );
-		return is_array( $data ) && isset( $data['content'] ) && is_array( $data['content'] ) ? $data : null;
+		foreach ( self::sources() as $src ) {
+			$file = trailingslashit( $src['dir'] ) . $slug . '.json';
+			if ( ! is_readable( $file ) ) {
+				continue;
+			}
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file shipped with the plugin.
+			$raw  = (string) file_get_contents( $file );
+			$raw  = str_replace( $src['token'], str_replace( '/', '\\/', untrailingslashit( $src['url'] ) ), $raw );
+			$data = json_decode( $raw, true );
+			return is_array( $data ) && isset( $data['content'] ) && is_array( $data['content'] ) ? $data : null;
+		}
+		return null;
 	}
 
 	/**
@@ -96,7 +123,6 @@ class LGAE_Templates {
 			return new WP_Error( 'lgae_no_template', __( 'Template not found.', 'laghavi-addons-for-elementor' ) );
 		}
 		$json = wp_json_encode( self::fresh_ids( $data['content'] ) );
-		$json = str_replace( '{{LGAE_URL}}', str_replace( '/', '\/', untrailingslashit( LGAE_URL ) ), $json );
 		$id   = wp_insert_post(
 			array(
 				'post_type'   => 'elementor_library',

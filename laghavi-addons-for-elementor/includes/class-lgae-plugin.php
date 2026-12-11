@@ -69,7 +69,8 @@ class LGAE_Plugin {
 			if ( ! LGAE_Settings::widget_on( $key ) || ! LGAE_Registry::available( isset( $w['requires'] ) ? $w['requires'] : '' ) ) {
 				continue;
 			}
-			$file = LGAE_DIR . $w['file'];
+			$base = LGAE_Registry::base( $w );
+			$file = $base['dir'] . $w['file'];
 			if ( ! is_readable( $file ) ) {
 				continue;
 			}
@@ -88,7 +89,8 @@ class LGAE_Plugin {
 			if ( ! LGAE_Settings::extension_on( $key ) ) {
 				continue;
 			}
-			$file = LGAE_DIR . $e['file'];
+			$base = LGAE_Registry::base( $e );
+			$file = $base['dir'] . $e['file'];
 			if ( ! is_readable( $file ) ) {
 				continue;
 			}
@@ -113,15 +115,19 @@ class LGAE_Plugin {
 		wp_register_style( 'lgae-common', LGAE_URL . 'assets/css/common.css', array(), $v );
 		wp_register_script( 'lgae-common', LGAE_URL . 'assets/js/common.js', array(), $v, true );
 		foreach ( self::vendor() as $handle => $src ) {
-			wp_register_script( $handle, LGAE_URL . 'assets/vendor/' . $src, array(), $v, true );
+			// A full URL comes from an add-on; a file name lives in this plugin's assets/vendor/.
+			$url = preg_match( '#^https?://#', $src ) ? $src : LGAE_URL . 'assets/vendor/' . $src;
+			wp_register_script( $handle, $url, array(), $v, true );
 		}
 		foreach ( LGAE_Registry::widgets() as $key => $w ) {
-			if ( is_readable( LGAE_DIR . 'assets/css/' . $key . '.css' ) ) {
-				wp_register_style( 'lgae-' . $key, LGAE_URL . 'assets/css/' . $key . '.css', array( 'lgae-common' ), $v );
+			$base = LGAE_Registry::base( $w );
+			$wv   = isset( $w['version'] ) ? $w['version'] : $v;
+			if ( is_readable( $base['dir'] . 'assets/css/' . $key . '.css' ) ) {
+				wp_register_style( 'lgae-' . $key, $base['url'] . 'assets/css/' . $key . '.css', array( 'lgae-common' ), $wv );
 			}
-			if ( is_readable( LGAE_DIR . 'assets/js/' . $key . '.js' ) ) {
+			if ( is_readable( $base['dir'] . 'assets/js/' . $key . '.js' ) ) {
 				$deps = array_merge( array( 'lgae-common' ), isset( $w['libs'] ) ? (array) $w['libs'] : array() );
-				wp_register_script( 'lgae-' . $key, LGAE_URL . 'assets/js/' . $key . '.js', $deps, $v, true );
+				wp_register_script( 'lgae-' . $key, $base['url'] . 'assets/js/' . $key . '.js', $deps, $wv, true );
 			}
 		}
 	}

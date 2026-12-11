@@ -68,6 +68,11 @@ class LGAE_Registry {
 				}
 			}
 		}
+		/**
+		 * Add-ons (such as the Pro plugin) add their own widgets, extensions and libraries here.
+		 * Their specs carry 'dir' and 'url' (their plugin folder) so files and assets load from there.
+		 */
+		$out = apply_filters( 'lgae_registry', $out );
 		uasort(
 			$out['widgets'],
 			function ( $a, $b ) {
@@ -76,6 +81,19 @@ class LGAE_Registry {
 		);
 		self::$all = $out;
 		return $out;
+	}
+
+	/**
+	 * Folder and URL a spec's files live in (this plugin, or an add-on).
+	 *
+	 * @param array $spec Widget or extension spec.
+	 * @return array dir, url (both with a trailing slash).
+	 */
+	public static function base( $spec ) {
+		return array(
+			'dir' => ! empty( $spec['dir'] ) ? trailingslashit( $spec['dir'] ) : LGAE_DIR,
+			'url' => ! empty( $spec['url'] ) ? trailingslashit( $spec['url'] ) : LGAE_URL,
+		);
 	}
 
 	/**
