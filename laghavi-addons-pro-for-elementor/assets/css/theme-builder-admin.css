@@ -1,0 +1,31 @@
+/* Laghavi Addons Pro – Theme Builder settings box. */
+.lgaep-tb-box .lgaep-tb-field { margin: 0 0 20px; }
+.lgaep-tb-box .lgaep-tb-field select { max-width: 100%; }
+.lgaep-tb-box .lgaep-tb-field .description { display: block; margin-top: 4px; }
+.lgaep-tb-box fieldset legend { margin-bottom: 6px; }
+.lgaep-tb-radio { display: block; margin: 4px 0; }
+.lgaep-tb-conds { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.lgaep-tb-cond { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; padding: 8px; background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 4px; }
+.lgaep-tb-cond select[hidden], .lgaep-tb-pick[hidden] { display: none; }
+.lgaep-tb-cond__mode { min-width: 96px; }
+.lgaep-tb-cond__kind { min-width: 200px; }
+.lgaep-tb-pick { position: relative; flex: 1 1 240px; min-width: 200px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; background: #fff; border: 1px solid #8c8f94; border-radius: 4px; padding: 2px 4px; }
+.lgaep-tb-pick:focus-within { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
+.lgaep-tb-pick__chips { display: contents; list-style: none; margin: 0; padding: 0; }
+.lgaep-tb-pick__chip { display: inline-flex; align-items: center; gap: 4px; margin: 2px 0; padding: 1px 2px 1px 8px; background: #f0f6fc; border: 1px solid #c5d9ed; border-radius: 12px; font-size: 12px; line-height: 20px; }
+.lgaep-tb-pick__x { border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 5px; color: #50575e; border-radius: 50%; }
+.lgaep-tb-pick__x:hover, .lgaep-tb-pick__x:focus { color: #b32d2e; background: #fff; outline: 2px solid #2271b1; outline-offset: 0; }
+.lgaep-tb-box input.lgaep-tb-pick__search { flex: 1 1 140px; min-width: 120px; border: 0; box-shadow: none; margin: 0; min-height: 28px; background: transparent; }
+.lgaep-tb-box input.lgaep-tb-pick__search:focus { box-shadow: none; outline: none; }
+.lgaep-tb-pick__results { position: absolute; z-index: 20; left: -1px; right: -1px; top: 100%; margin: 2px 0 0; padding: 4px 0; list-style: none; max-height: 240px; overflow: auto; background: #fff; border: 1px solid #8c8f94; border-radius: 4px; box-shadow: 0 4px 12px rgba(0, 0, 0, .12); }
+.lgaep-tb-pick__option, .lgaep-tb-pick__note { margin: 0; padding: 6px 10px; }
+.lgaep-tb-pick__option { cursor: pointer; }
+.lgaep-tb-pick__option:hover, .lgaep-tb-pick__option.is-active { background: #2271b1; color: #fff; }
+.lgaep-tb-pick__note { color: #646970; font-style: italic; }
+.lgaep-tb-cond__remove.button-link { margin-left: auto; font-size: 20px; line-height: 28px; width: 30px; text-align: center; color: #b32d2e; text-decoration: none; border-radius: 4px; }
+.lgaep-tb-cond__remove.button-link:focus { outline: 2px solid #2271b1; }
+.column-lgaep_type { width: 18%; }
+.column-lgaep_priority { width: 8%; }
+@media (max-width: 782px) {
+	.lgaep-tb-cond > select { flex: 1 1 100%; }
+}

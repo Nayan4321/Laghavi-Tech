@@ -1,0 +1,13 @@
+/* Laghavi Addons Pro – Sitemap. */
+.lgaep-sitemap { --lgaep-sm-cols: 3; --lgaep-sm-gap: 36px; --lgaep-sm-heading: inherit; --lgaep-sm-link: inherit; --lgaep-sm-hover: #4f46e5; --lgaep-sm-marker: #4f46e5; display: grid; grid-template-columns: repeat(var(--lgaep-sm-cols), minmax(0, 1fr)); gap: var(--lgaep-sm-gap); }
+.lgaep-sitemap__section { min-width: 0; }
+.lgaep-sitemap .lgaep-sitemap__heading { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 2px solid color-mix(in srgb, var(--lgaep-sm-marker) 25%, transparent); color: var(--lgaep-sm-heading); font-size: 1.15rem; line-height: 1.3; }
+.lgaep-sitemap__list, .lgaep-sitemap__list ul { list-style: none; margin: 0; padding: 0; }
+.lgaep-sitemap__list ul { margin: 4px 0 4px 16px; }
+.lgaep-sitemap__list li { position: relative; margin: 0; padding: 4px 0; line-height: 1.5; overflow-wrap: anywhere; }
+.lgaep-sitemap--arrow .lgaep-sitemap__list li, .lgaep-sitemap--dot .lgaep-sitemap__list li { padding-left: 18px; }
+.lgaep-sitemap--arrow .lgaep-sitemap__list li::before { content: ""; position: absolute; left: 2px; top: calc(4px + .75em - 4px); width: 6px; height: 6px; border-top: 2px solid var(--lgaep-sm-marker); border-right: 2px solid var(--lgaep-sm-marker); transform: rotate(45deg); }
+.lgaep-sitemap--dot .lgaep-sitemap__list li::before { content: ""; position: absolute; left: 3px; top: calc(4px + .75em - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--lgaep-sm-marker); }
+.lgaep-sitemap__list a { color: var(--lgaep-sm-link); text-decoration: none; }
+.lgaep-sitemap__list a:hover, .lgaep-sitemap__list a:focus { color: var(--lgaep-sm-hover); text-decoration: underline; text-underline-offset: 3px; }
+.lgaep-sitemap__list a:focus-visible { outline: 2px solid var(--lgaep-sm-hover); outline-offset: 2px; }

@@ -1,0 +1,16 @@
+/* Laghavi Addons Pro – Theme Builder pages. */
+.lgaep-tb-content { width: 100%; max-width: 100%; }
+.lgaep-tb-content::after { content: ""; display: table; clear: both; }
+.lgaep-tb-notices:empty { display: none; }
+body.lgaep-tb-canvas { margin: 0; }
+/* "Full width": undo the width limits and side padding of common theme wrappers. */
+body.lgaep-tb-layout-full #content,
+body.lgaep-tb-layout-full #primary,
+body.lgaep-tb-layout-full .site-content,
+body.lgaep-tb-layout-full .content-area,
+body.lgaep-tb-layout-full .site-main,
+body.lgaep-tb-layout-full .ast-container,
+body.lgaep-tb-layout-full .site.grid-container,
+body.lgaep-tb-layout-full .container { max-width: none; width: 100%; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; float: none; }
+body.lgaep-tb-layout-full .site-main { padding-top: 0; padding-bottom: 0; }
+body.lgaep-tb-layout-full .site-main > .lgaep-tb-content { margin-top: 0; margin-bottom: 0; }

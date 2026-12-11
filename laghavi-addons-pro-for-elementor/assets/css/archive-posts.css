@@ -1,0 +1,44 @@
+/* Laghavi Addons Pro – Archive Posts. */
+.lgaep-archive-posts { --lgaep-ap-cols: 3; --lgaep-ap-gap: 28px; --lgaep-ap-card: #fff; --lgaep-ap-radius: 16px; --lgaep-ap-accent: #4f46e5; --lgaep-ap-title: #111827; --lgaep-ap-meta: #6b7280; --lgaep-ap-text: #4b5563; }
+.lgaep-archive-posts__grid { display: grid; grid-template-columns: repeat(var(--lgaep-ap-cols), minmax(0, 1fr)); gap: var(--lgaep-ap-gap); }
+.lgaep-archive-posts--list .lgaep-archive-posts__grid { grid-template-columns: minmax(0, 1fr); }
+.lgaep-archive-posts__item { display: flex; flex-direction: column; min-width: 0; margin: 0; overflow: hidden; border-radius: var(--lgaep-ap-radius); }
+.lgaep-archive-posts--cards .lgaep-archive-posts__item { background: var(--lgaep-ap-card); box-shadow: 0 1px 2px rgba(17, 24, 39, .06), 0 10px 30px rgba(17, 24, 39, .07); transition: transform .25s ease, box-shadow .25s ease; }
+.lgaep-archive-posts--cards .lgaep-archive-posts__item:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(17, 24, 39, .06), 0 18px 40px rgba(17, 24, 39, .12); }
+.lgaep-archive-posts--grid .lgaep-archive-posts__item { overflow: visible; }
+.lgaep-archive-posts--list .lgaep-archive-posts__item { flex-direction: row; align-items: stretch; background: var(--lgaep-ap-card); box-shadow: 0 1px 2px rgba(17, 24, 39, .06), 0 8px 24px rgba(17, 24, 39, .06); }
+.lgaep-archive-posts__media { display: block; position: relative; overflow: hidden; line-height: 0; background: #eef0f6; }
+.lgaep-archive-posts--grid .lgaep-archive-posts__media { border-radius: var(--lgaep-ap-radius); }
+.lgaep-archive-posts--list .lgaep-archive-posts__media { flex: 0 0 38%; max-width: 340px; aspect-ratio: auto !important; min-height: 180px; }
+.lgaep-archive-posts .lgaep-archive-posts__media img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; transition: transform .5s ease; }
+.lgaep-archive-posts .lgaep-archive-posts__item:hover .lgaep-archive-posts__media img { transform: scale(1.04); }
+.lgaep-archive-posts__media--empty { background: linear-gradient(135deg, color-mix(in srgb, var(--lgaep-ap-accent) 22%, #fff), color-mix(in srgb, var(--lgaep-ap-accent) 6%, #fff)); }
+.lgaep-archive-posts__body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex: 1 1 auto; min-width: 0; padding: 20px 22px 22px; }
+.lgaep-archive-posts--grid .lgaep-archive-posts__body { padding: 16px 2px 0; }
+.lgaep-archive-posts--list .lgaep-archive-posts__body { justify-content: center; padding: 24px 26px; }
+.lgaep-archive-posts a.lgaep-archive-posts__term { display: inline-block; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--lgaep-ap-accent) 12%, transparent); color: var(--lgaep-ap-accent); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-decoration: none; text-transform: uppercase; line-height: 1.5; }
+.lgaep-archive-posts .lgaep-archive-posts__title { margin: 0; font-size: 1.2rem; line-height: 1.35; overflow-wrap: anywhere; }
+.lgaep-archive-posts__title a { color: var(--lgaep-ap-title); text-decoration: none; }
+.lgaep-archive-posts__title a:hover, .lgaep-archive-posts__title a:focus { color: var(--lgaep-ap-accent); text-decoration: underline; text-underline-offset: 3px; }
+.lgaep-archive-posts__meta { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: .85rem; color: var(--lgaep-ap-meta); }
+.lgaep-archive-posts .lgaep-archive-posts__excerpt { margin: 0; color: var(--lgaep-ap-text); line-height: 1.6; font-size: .95rem; }
+.lgaep-archive-posts a.lgaep-archive-posts__more { margin-top: auto; padding-top: 6px; font-weight: 600; font-size: .9rem; color: var(--lgaep-ap-accent); text-decoration: none; }
+.lgaep-archive-posts a.lgaep-archive-posts__more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lgaep-archive-posts a:focus-visible { outline: 3px solid var(--lgaep-ap-accent); outline-offset: 2px; }
+.lgaep-archive-posts__shop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-top: auto; padding-top: 6px; }
+.lgaep-archive-posts__price { font-weight: 700; color: var(--lgaep-ap-title); }
+.lgaep-archive-posts__shop a.button:not(#lgaep) { margin: 0; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--lgaep-ap-accent); color: #fff; font-size: .85rem; font-weight: 600; line-height: 1.4; text-decoration: none; }
+.lgaep-archive-posts__shop .added_to_cart { font-size: .85rem; }
+.lgaep-archive-posts__pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: calc(var(--lgaep-ap-gap) + 8px); }
+.lgaep-archive-posts__pages .page-numbers { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 12px; box-sizing: border-box; border-radius: 10px; border: 1px solid rgba(17, 24, 39, .12); color: var(--lgaep-ap-title); text-decoration: none; font-weight: 600; line-height: 1; }
+.lgaep-archive-posts__pages a.page-numbers:hover { border-color: var(--lgaep-ap-accent); color: var(--lgaep-ap-accent); }
+.lgaep-archive-posts__pages .page-numbers.current { background: var(--lgaep-ap-accent); border-color: var(--lgaep-ap-accent); color: #fff; }
+.lgaep-archive-posts__pages .page-numbers.dots { border: 0; min-width: 20px; }
+.lgaep-archive-posts__empty { max-width: 560px; margin: 0 auto; text-align: center; color: var(--lgaep-ap-text); }
+.lgaep-archive-posts__empty .search-form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+@media (max-width: 767px) {
+	.lgaep-archive-posts { --lgaep-ap-gap: 20px; }
+	.lgaep-archive-posts--list .lgaep-archive-posts__item { flex-direction: column; }
+	.lgaep-archive-posts--list .lgaep-archive-posts__media { flex: none; max-width: none; aspect-ratio: 16 / 10 !important; min-height: 0; }
+	.lgaep-archive-posts__body { padding: 18px; }
+}

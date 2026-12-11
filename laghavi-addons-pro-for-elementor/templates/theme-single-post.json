@@ -1,0 +1,262 @@
+{
+ "title": "Single post \u2013 classic article",
+ "category": "Theme builder",
+ "widgets": [
+  "post-title",
+  "featured-image",
+  "post-content",
+  "author-box",
+  "post-navigation",
+  "post-comments"
+ ],
+ "content": [
+  {
+   "id": "tb00003",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 900,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 16,
+     "column": "16",
+     "row": "16"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "72",
+     "right": "20",
+     "bottom": "110",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "36",
+     "right": "16",
+     "bottom": "55",
+     "left": "16",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#F5F6FB"
+   },
+   "elements": [
+    {
+     "id": "tb00001",
+     "elType": "widget",
+     "widgetType": "lgae-post-title",
+     "settings": {
+      "tag": "h1",
+      "align": "center",
+      "color": "#1B1449",
+      "typo_typography": "custom",
+      "typo_font_size": {
+       "unit": "px",
+       "size": 46,
+       "sizes": []
+      },
+      "typo_font_size_mobile": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      },
+      "typo_font_weight": "800",
+      "typo_line_height": {
+       "unit": "em",
+       "size": 1.15,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "tb00002",
+     "elType": "widget",
+     "widgetType": "lgae-post-info",
+     "settings": {
+      "align": "center",
+      "color": "#5B6275",
+      "_margin": {
+       "unit": "px",
+       "top": "4",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    }
+   ]
+  },
+  {
+   "id": "tb00005",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1140,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 16,
+     "column": "16",
+     "row": "16"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "20",
+     "bottom": "0",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "32",
+     "right": "16",
+     "bottom": "32",
+     "left": "16",
+     "isLinked": false
+    }
+   },
+   "elements": [
+    {
+     "id": "tb00004",
+     "elType": "widget",
+     "widgetType": "lgae-featured-image",
+     "settings": {
+      "size": "full",
+      "ratio": "21-9",
+      "radius": {
+       "unit": "px",
+       "size": 22,
+       "sizes": []
+      },
+      "shadow_box_shadow_type": "yes",
+      "shadow_box_shadow": {
+       "horizontal": 0,
+       "vertical": 24,
+       "blur": 60,
+       "spread": -20,
+       "color": "rgba(27,20,73,0.35)"
+      },
+      "_margin": {
+       "unit": "px",
+       "top": "-80",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    }
+   ]
+  },
+  {
+   "id": "tb0000a",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 820,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 16,
+     "column": "16",
+     "row": "16"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "48",
+     "right": "20",
+     "bottom": "90",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "32",
+     "right": "16",
+     "bottom": "45",
+     "left": "16",
+     "isLinked": false
+    }
+   },
+   "elements": [
+    {
+     "id": "tb00006",
+     "elType": "widget",
+     "widgetType": "lgae-post-content",
+     "settings": {
+      "max_width": {
+       "unit": "ch",
+       "size": 72,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "tb00007",
+     "elType": "widget",
+     "widgetType": "lgae-author-box",
+     "settings": {
+      "layout": "left",
+      "_margin": {
+       "unit": "px",
+       "top": "32",
+       "right": "0",
+       "bottom": "8",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "tb00008",
+     "elType": "widget",
+     "widgetType": "lgae-post-navigation",
+     "settings": {
+      "design": "cards"
+     },
+     "elements": []
+    },
+    {
+     "id": "tb00009",
+     "elType": "widget",
+     "widgetType": "lgae-post-comments",
+     "settings": {
+      "_margin": {
+       "unit": "px",
+       "top": "24",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    }
+   ]
+  }
+ ]
+}

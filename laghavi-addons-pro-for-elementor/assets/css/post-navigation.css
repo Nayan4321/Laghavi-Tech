@@ -1,0 +1,26 @@
+/* Laghavi Addons Pro – Post Navigation. */
+.lgaep-post-nav { --lgaep-pn-bg: #f5f6fa; --lgaep-pn-bg-hover: #eceef6; --lgaep-pn-radius: 14px; --lgaep-pn-thumb: 64px; --lgaep-pn-label: #6b7280; --lgaep-pn-title: #111827; --lgaep-pn-arrow: #4f46e5; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.lgaep-post-nav__side { min-width: 0; display: flex; }
+.lgaep-post-nav__side--next { justify-content: flex-end; text-align: right; }
+.lgaep-post-nav a.lgaep-post-nav__link { display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0; color: var(--lgaep-pn-title); text-decoration: none; box-sizing: border-box; transition: background-color .2s ease, transform .2s ease; }
+.lgaep-post-nav__side--next .lgaep-post-nav__link { justify-content: flex-end; }
+.lgaep-post-nav--cards a.lgaep-post-nav__link { padding: 14px 16px; background: var(--lgaep-pn-bg); border-radius: var(--lgaep-pn-radius); }
+.lgaep-post-nav--cards a.lgaep-post-nav__link:hover { background: var(--lgaep-pn-bg-hover); }
+.lgaep-post-nav--plain { gap: 0; border-top: 1px solid rgba(0, 0, 0, .1); border-bottom: 1px solid rgba(0, 0, 0, .1); }
+.lgaep-post-nav--plain a.lgaep-post-nav__link { padding: 18px 4px; }
+.lgaep-post-nav--plain .lgaep-post-nav__side--next { border-left: 1px solid rgba(0, 0, 0, .1); }
+.lgaep-post-nav a.lgaep-post-nav__link:focus-visible { outline: 3px solid var(--lgaep-pn-arrow); outline-offset: 2px; }
+.lgaep-post-nav__thumb { flex: 0 0 auto; width: var(--lgaep-pn-thumb); height: var(--lgaep-pn-thumb); border-radius: calc(var(--lgaep-pn-radius) * .7); overflow: hidden; line-height: 0; }
+.lgaep-post-nav .lgaep-post-nav__thumb img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; }
+.lgaep-post-nav__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lgaep-post-nav__label { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--lgaep-pn-label); }
+.lgaep-post-nav__title { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lgaep-post-nav__arrow { flex: 0 0 auto; display: inline-flex; font-size: 1.4rem; color: var(--lgaep-pn-arrow); transition: transform .2s ease; }
+.lgaep-post-nav__side--prev .lgaep-post-nav__link:hover .lgaep-post-nav__arrow { transform: translateX(-3px); }
+.lgaep-post-nav__side--next .lgaep-post-nav__link:hover .lgaep-post-nav__arrow { transform: translateX(3px); }
+.lgaep-post-nav__none { opacity: .7; font-style: italic; }
+@media (max-width: 600px) {
+	.lgaep-post-nav { grid-template-columns: 1fr; }
+	.lgaep-post-nav__side--empty { display: none; }
+	.lgaep-post-nav--plain .lgaep-post-nav__side--next { border-left: 0; border-top: 1px solid rgba(0, 0, 0, .1); }
+}

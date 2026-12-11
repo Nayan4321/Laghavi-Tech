@@ -1,0 +1,11 @@
+/* Laghavi Addons Pro – Featured Image. */
+.e-con .elementor-widget-lgae-featured-image { width: 100%; }
+.lgaep-featured-image { margin: 0; }
+.lgaep-featured-image a { display: inline-block; max-width: 100%; }
+.lgaep-featured-image a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.lgaep-featured-image__frame { display: inline-block; max-width: 100%; width: 100%; overflow: hidden; vertical-align: middle; line-height: 0; }
+.lgaep-featured-image__frame img { display: block; width: 100%; height: auto; max-width: 100%; transition: transform .5s ease; }
+.lgaep-featured-image__frame--ratio { position: relative; }
+.lgaep-featured-image .lgaep-featured-image__frame--ratio img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; }
+.lgaep-featured-image--zoom-yes .lgaep-featured-image__frame:hover img { transform: scale(1.05); }
+.lgaep-featured-image__caption { margin-top: .6em; font-size: .875em; opacity: .8; line-height: 1.5; }

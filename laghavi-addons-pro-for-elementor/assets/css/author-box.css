@@ -1,0 +1,25 @@
+/* Laghavi Addons Pro – Author Box. */
+.lgaep-author-box { --lgaep-ab-bg: #f5f6fa; --lgaep-ab-accent: #4f46e5; --lgaep-ab-btn-text: #fff; --lgaep-ab-avatar: 96px; display: flex; gap: 24px; align-items: flex-start; padding: 28px; background: var(--lgaep-ab-bg); border-radius: 16px; box-sizing: border-box; }
+.lgaep-author-box--right { flex-direction: row-reverse; text-align: right; }
+.lgaep-author-box--top { flex-direction: column; align-items: center; text-align: center; }
+.lgaep-author-box__avatar { flex: 0 0 auto; line-height: 0; }
+.lgaep-author-box__avatar img { width: var(--lgaep-ab-avatar); height: var(--lgaep-ab-avatar); border-radius: 50%; object-fit: cover; display: block; box-shadow: 0 0 0 4px #fff, 0 6px 18px rgba(17, 24, 39, .12); }
+.lgaep-author-box__body { flex: 1 1 auto; min-width: 0; }
+.lgaep-author-box__label { display: block; margin-bottom: 2px; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--lgaep-ab-accent); }
+.lgaep-author-box .lgaep-author-box__name { margin: 0 0 8px; font-size: 1.35rem; line-height: 1.3; }
+.lgaep-author-box__name a { color: inherit; text-decoration: none; }
+.lgaep-author-box__name a:hover, .lgaep-author-box__name a:focus { text-decoration: underline; }
+.lgaep-author-box__bio { line-height: 1.65; opacity: .9; }
+.lgaep-author-box__bio p { margin: 0 0 .6em; }
+.lgaep-author-box__bio p:last-child { margin-bottom: 0; }
+.lgaep-author-box__links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 14px; }
+.lgaep-author-box--top .lgaep-author-box__links { justify-content: center; }
+.lgaep-author-box--right .lgaep-author-box__links { justify-content: flex-end; }
+.lgaep-author-box a.lgaep-author-box__btn { display: inline-block; padding: 9px 18px; border-radius: 999px; background: var(--lgaep-ab-accent); color: var(--lgaep-ab-btn-text); font-size: .9rem; font-weight: 600; line-height: 1.3; text-decoration: none; transition: filter .2s ease, transform .2s ease; }
+.lgaep-author-box a.lgaep-author-box__btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.lgaep-author-box a:focus-visible { outline: 3px solid var(--lgaep-ab-accent); outline-offset: 3px; }
+.lgaep-author-box__site { font-size: .9rem; color: var(--lgaep-ab-accent); }
+@media (max-width: 600px) {
+	.lgaep-author-box { flex-direction: column; align-items: center; text-align: center; padding: 22px 18px; gap: 16px; }
+	.lgaep-author-box__links { justify-content: center; }
+}
