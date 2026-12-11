@@ -1,0 +1,43 @@
+/* Blockquote */
+.lgaep-blockquote { --lgaep-bq-accent: #E2156B; --lgaep-bq-bg: transparent; --lgaep-bq-pad: 0px; --lgaep-bq-radius: 0px; --lgaep-bq-photo: 52px;
+	position: relative; margin: 0; padding: var(--lgaep-bq-pad); background: var(--lgaep-bq-bg); border-radius: var(--lgaep-bq-radius); box-sizing: border-box; }
+.lgaep-blockquote__quote { margin: 0; padding: 0; border: 0; background: none; quotes: none; font-style: normal; }
+.lgaep-blockquote__quote::before, .lgaep-blockquote__quote::after { content: none; }
+.lgaep-blockquote__text { margin: 0; font-size: 1.35rem; line-height: 1.55; font-weight: 500; }
+.lgaep-blockquote__foot { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 14px; margin-top: 22px; }
+.lgaep-blockquote .lgaep-blockquote__photo { width: var(--lgaep-bq-photo); height: var(--lgaep-bq-photo); border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+.lgaep-blockquote__who { display: flex; flex-direction: column; min-width: 0; margin-right: auto; text-align: left; }
+.lgaep-blockquote__author { font-style: normal; font-weight: 800; }
+.lgaep-blockquote__author a { color: inherit; text-decoration: none; }
+.lgaep-blockquote__author a:hover, .lgaep-blockquote__author a:focus-visible { text-decoration: underline; }
+.lgaep-blockquote__role { font-size: .88rem; opacity: .65; }
+.lgaep-blockquote a.lgaep-blockquote__share {
+	display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 99px; border: 1.5px solid currentColor;
+	color: inherit; font-size: .85rem; font-weight: 700; text-decoration: none; opacity: .8; transition: opacity .2s, background-color .2s, color .2s;
+}
+.lgaep-blockquote a.lgaep-blockquote__share:hover, .lgaep-blockquote a.lgaep-blockquote__share:focus-visible { opacity: 1; background: var(--lgaep-bq-accent); border-color: var(--lgaep-bq-accent); color: #fff; }
+.lgaep-blockquote a.lgaep-blockquote__share:focus-visible { outline: 3px solid var(--lgaep-bq-accent); outline-offset: 2px; }
+/* Large quote mark */
+.lgaep-blockquote--mark { padding-top: max(var(--lgaep-bq-pad), 48px); }
+.lgaep-blockquote--mark::before { content: "\201C"; position: absolute; top: calc(var(--lgaep-bq-pad) - 18px); left: var(--lgaep-bq-pad); font-family: Georgia, "Times New Roman", serif; font-size: 7rem; line-height: 1; color: var(--lgaep-bq-accent); opacity: .9; pointer-events: none; }
+.lgaep-blockquote--mark .lgaep-blockquote__text { font-size: 1.6rem; font-weight: 600; }
+/* Line */
+.lgaep-blockquote--line { border-left: 5px solid var(--lgaep-bq-accent); padding-left: max(var(--lgaep-bq-pad), 26px); }
+.lgaep-blockquote--line .lgaep-blockquote__text { font-style: italic; }
+/* Card */
+.lgaep-blockquote--card { --lgaep-bq-bg: #fff; --lgaep-bq-pad: 36px; --lgaep-bq-radius: 20px; box-shadow: 0 20px 50px -24px rgba(27, 20, 73, .35); border-top: 5px solid var(--lgaep-bq-accent); }
+/* Speech bubble */
+.lgaep-blockquote--bubble .lgaep-blockquote__quote { position: relative; padding: 28px 30px; border-radius: 20px; background: var(--lgaep-bq-accent); color: #fff; }
+.lgaep-blockquote--bubble .lgaep-blockquote__quote::after { content: ""; position: absolute; left: 36px; bottom: -14px; width: 28px; height: 28px; background: inherit; transform: rotate(45deg); border-radius: 0 0 6px 0; }
+.lgaep-blockquote--bubble .lgaep-blockquote__text { color: inherit; font-size: 1.2rem; }
+.lgaep-blockquote--bubble .lgaep-blockquote__foot { margin-top: 28px; padding-left: 20px; }
+/* Centred */
+.lgaep-blockquote--centre { text-align: center; }
+.lgaep-blockquote--centre > .lgaep-blockquote__photo { display: block; margin: 0 auto 20px; --lgaep-bq-photo: 84px; box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--lgaep-bq-accent); }
+.lgaep-blockquote--centre .lgaep-blockquote__foot { flex-direction: column; }
+.lgaep-blockquote--centre .lgaep-blockquote__who { margin: 0; text-align: center; }
+.lgaep-blockquote--centre .lgaep-blockquote__author::before { content: ""; display: block; width: 36px; height: 3px; margin: 0 auto 12px; border-radius: 3px; background: var(--lgaep-bq-accent); }
+@media (max-width: 480px) {
+	.lgaep-blockquote__text, .lgaep-blockquote--mark .lgaep-blockquote__text { font-size: 1.2rem; }
+	.lgaep-blockquote--card { --lgaep-bq-pad: 24px; }
+}

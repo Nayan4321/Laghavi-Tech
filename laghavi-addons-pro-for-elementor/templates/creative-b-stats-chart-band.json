@@ -1,0 +1,221 @@
+{
+ "title": "Stats band \u2013 two charts",
+ "category": "Creative",
+ "widgets": [
+  "fancy-chart"
+ ],
+ "content": [
+  {
+   "id": "cb00028",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1140,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 14,
+     "column": "14",
+     "row": "14"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "80",
+     "right": "20",
+     "bottom": "80",
+     "left": "20",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#FFFFFF"
+   },
+   "elements": [
+    {
+     "id": "cb0001e",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "A year of growth",
+      "header_size": "h2",
+      "align": "center",
+      "title_color": "#111827",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 40,
+       "sizes": []
+      },
+      "typography_font_weight": "800",
+      "typography_line_height": {
+       "unit": "em",
+       "size": 1.2,
+       "sizes": []
+      },
+      "typography_font_size_mobile": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "cb0001f",
+     "elType": "widget",
+     "widgetType": "text-editor",
+     "settings": {
+      "editor": "<p>Visitors and sign-ups by quarter, and where new customers came from.</p>",
+      "text_color": "#4B5563",
+      "align": "center",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 17,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "cb00027",
+     "elType": "container",
+     "isInner": true,
+     "settings": {
+      "content_width": "full",
+      "flex_direction": "row",
+      "flex_gap": {
+       "unit": "px",
+       "size": 28,
+       "column": "28",
+       "row": "28"
+      },
+      "flex_direction_mobile": "column",
+      "padding": {
+       "unit": "px",
+       "top": "10",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": [
+      {
+       "id": "cb00023",
+       "elType": "container",
+       "isInner": true,
+       "settings": {
+        "content_width": "full",
+        "flex_direction": "column",
+        "flex_gap": {
+         "unit": "px",
+         "size": 12,
+         "column": "12",
+         "row": "12"
+        },
+        "width": {
+         "unit": "%",
+         "size": 58,
+         "sizes": []
+        },
+        "width_mobile": {
+         "unit": "%",
+         "size": 100,
+         "sizes": []
+        }
+       },
+       "elements": [
+        {
+         "id": "cb00022",
+         "elType": "widget",
+         "widgetType": "lgae-fancy-chart",
+         "settings": {
+          "type": "bar",
+          "title": "Visitors and sign-ups (thousands)",
+          "description": "",
+          "labels": "Q1, Q2, Q3, Q4",
+          "series": [
+           {
+            "_id": "cb00020",
+            "name": "Visitors",
+            "values": "42, 55, 61, 78",
+            "color": "#2563EB"
+           },
+           {
+            "_id": "cb00021",
+            "name": "Sign-ups",
+            "values": "12, 18, 22, 31",
+            "color": "#10B981"
+           }
+          ],
+          "legend": "top",
+          "suffix": "k",
+          "table": "button",
+          "height": 320
+         },
+         "elements": []
+        }
+       ]
+      },
+      {
+       "id": "cb00026",
+       "elType": "container",
+       "isInner": true,
+       "settings": {
+        "content_width": "full",
+        "flex_direction": "column",
+        "flex_gap": {
+         "unit": "px",
+         "size": 12,
+         "column": "12",
+         "row": "12"
+        },
+        "width": {
+         "unit": "%",
+         "size": 42,
+         "sizes": []
+        },
+        "width_mobile": {
+         "unit": "%",
+         "size": 100,
+         "sizes": []
+        }
+       },
+       "elements": [
+        {
+         "id": "cb00025",
+         "elType": "widget",
+         "widgetType": "lgae-fancy-chart",
+         "settings": {
+          "type": "doughnut",
+          "title": "New customers by channel",
+          "description": "",
+          "labels": "Search, Social, Email, Referral",
+          "series": [
+           {
+            "_id": "cb00024",
+            "name": "Customers",
+            "values": "46, 24, 18, 12",
+            "color": ""
+           }
+          ],
+          "legend": "bottom",
+          "suffix": "%",
+          "table": "button",
+          "height": 320
+         },
+         "elements": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

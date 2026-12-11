@@ -1,0 +1,34 @@
+/* Price List */
+.lgaep-price-list {
+	--lgaep-pl-cols: 1; --lgaep-pl-col-gap: 40px; --lgaep-pl-row-gap: 22px; --lgaep-pl-img: 84px; --lgaep-pl-img-radius: 50px; --lgaep-pl-img-gap: 18px;
+	--lgaep-pl-leader: currentColor; --lgaep-pl-leader-w: 2px; --lgaep-pl-badge-bg: #1B1449; --lgaep-pl-badge-fg: #fff; --lgaep-pl-divider: rgba(0, 0, 0, .1);
+	list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--lgaep-pl-cols), minmax(0, 1fr));
+	gap: var(--lgaep-pl-row-gap) var(--lgaep-pl-col-gap);
+}
+.lgaep-price-list__item { display: flex; align-items: flex-start; gap: var(--lgaep-pl-img-gap); margin: 0; padding: 0; box-sizing: border-box; min-width: 0; }
+.lgaep-price-list--img-right .lgaep-price-list__item { flex-direction: row-reverse; }
+.lgaep-price-list--img-top .lgaep-price-list__item { flex-direction: column; }
+.lgaep-price-list--divider .lgaep-price-list__item { border-bottom: 1px solid var(--lgaep-pl-divider); padding-bottom: var(--lgaep-pl-row-gap); }
+.lgaep-price-list__media { flex: 0 0 var(--lgaep-pl-img); width: var(--lgaep-pl-img); }
+.lgaep-price-list--img-top .lgaep-price-list__media { flex-basis: auto; width: 100%; }
+.lgaep-price-list .lgaep-price-list__img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--lgaep-pl-img-radius); }
+.lgaep-price-list--img-top .lgaep-price-list__img { aspect-ratio: 16 / 10; border-radius: min(var(--lgaep-pl-img-radius), 18px); }
+.lgaep-price-list__body { flex: 1 1 auto; min-width: 0; }
+.lgaep-price-list__head { display: flex; align-items: baseline; gap: 10px; }
+.lgaep-price-list__title { margin: 0; font-size: 1.1rem; line-height: 1.35; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.lgaep-price-list__title a { color: inherit; text-decoration: none; }
+.lgaep-price-list__title a:hover, .lgaep-price-list__title a:focus-visible { text-decoration: underline; }
+.lgaep-price-list__leader { flex: 1 1 24px; min-width: 16px; border-bottom: var(--lgaep-pl-leader-w) dotted var(--lgaep-pl-leader); opacity: .35; transform: translateY(-4px); }
+.lgaep-price-list--leader-dashed .lgaep-price-list__leader { border-bottom-style: dashed; }
+.lgaep-price-list--leader-solid .lgaep-price-list__leader { border-bottom-style: solid; }
+.lgaep-price-list--leader-none .lgaep-price-list__head { justify-content: space-between; }
+.lgaep-price-list__price { flex: 0 0 auto; font-weight: 700; font-size: 1.1rem; color: #E2156B; white-space: nowrap; }
+.lgaep-price-list__old { opacity: .55; font-weight: 400; margin-right: 4px; font-size: .85em; }
+.lgaep-price-list__desc { margin: 6px 0 0; font-size: .92rem; line-height: 1.55; opacity: .8; }
+.lgaep-price-list__badge {
+	display: inline-block; vertical-align: middle; margin-left: 6px; padding: 3px 8px; border-radius: 99px; font-size: .68rem; font-weight: 700;
+	letter-spacing: .04em; text-transform: uppercase; line-height: 1.3; background: var(--lgaep-pl-badge-bg); color: var(--lgaep-pl-badge-fg);
+}
+@media (max-width: 480px) {
+	.lgaep-price-list__media { max-width: 30vw; }
+}

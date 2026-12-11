@@ -1,0 +1,44 @@
+/* Restaurant Menu */
+.lgaep-price-menu {
+	--lgaep-pm-cols: 2; --lgaep-pm-gap: 20px; --lgaep-pm-img: 72px; --lgaep-pm-img-radius: 14px; --lgaep-pm-accent: #E2156B;
+	--lgaep-pm-tab: inherit; --lgaep-pm-tab-active: #fff;
+}
+.lgaep-price-menu__tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 28px; }
+.lgaep-price-menu button.lgaep-price-menu__tab:not(#lgaep) {
+	appearance: none; margin: 0; padding: 10px 20px; border: 2px solid var(--lgaep-pm-accent); border-radius: 99px; background: transparent;
+	color: var(--lgaep-pm-tab); font: inherit; font-size: .95rem; font-weight: 600; line-height: 1.2; cursor: pointer; text-transform: none; letter-spacing: normal;
+	transition: background-color .2s, color .2s; box-shadow: none; min-height: 0; width: auto;
+}
+.lgaep-price-menu button.lgaep-price-menu__tab:not(#lgaep):hover { background: color-mix(in srgb, var(--lgaep-pm-accent) 12%, transparent); }
+.lgaep-price-menu button.lgaep-price-menu__tab[aria-selected="true"]:not(#lgaep) { background: var(--lgaep-pm-accent); color: var(--lgaep-pm-tab-active); }
+.lgaep-price-menu button.lgaep-price-menu__tab:not(#lgaep):focus-visible, .lgaep-price-menu__panel:focus-visible { outline: 3px solid var(--lgaep-pm-accent); outline-offset: 3px; }
+.lgaep-price-menu__cat + .lgaep-price-menu__cat { margin-top: 40px; }
+.lgaep-price-menu.is-filtered .lgaep-price-menu__cat[hidden] { display: none; }
+.lgaep-price-menu--tabs.is-ready.is-single .lgaep-price-menu__cat-title { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+.lgaep-price-menu__cat-title { margin: 0 0 4px; font-size: 1.5rem; line-height: 1.25; font-weight: 800; }
+.lgaep-price-menu__cat-title::after { content: ""; display: block; width: 44px; height: 3px; margin-top: 8px; border-radius: 3px; background: var(--lgaep-pm-accent); }
+.lgaep-price-menu__cat-note { margin: 6px 0 0; opacity: .7; font-size: .92rem; }
+.lgaep-price-menu__list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--lgaep-pm-cols), minmax(0, 1fr)); gap: var(--lgaep-pm-gap) calc(var(--lgaep-pm-gap) * 2); }
+.lgaep-price-menu__dish { display: flex; gap: 16px; align-items: flex-start; margin: 0; min-width: 0; border-radius: 14px; box-sizing: border-box; }
+.lgaep-price-menu__dish.is-pick { position: relative; }
+.lgaep-price-menu__media { flex: 0 0 var(--lgaep-pm-img); width: var(--lgaep-pm-img); max-width: 28vw; }
+.lgaep-price-menu .lgaep-price-menu__img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--lgaep-pm-img-radius); }
+.lgaep-price-menu__body { flex: 1 1 auto; min-width: 0; }
+.lgaep-price-menu__head { display: flex; align-items: baseline; gap: 10px; }
+.lgaep-price-menu__title { margin: 0; font-size: 1.05rem; line-height: 1.35; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.lgaep-price-menu__leader { flex: 1 1 20px; min-width: 12px; border-bottom: 2px dotted currentColor; opacity: .3; transform: translateY(-4px); }
+.lgaep-price-menu__head:not(:has(.lgaep-price-menu__leader)) { justify-content: space-between; }
+.lgaep-price-menu__price { flex: 0 0 auto; white-space: nowrap; font-weight: 800; color: var(--lgaep-pm-accent); }
+.lgaep-price-menu__price small { font-weight: 400; opacity: .7; font-size: .75em; }
+.lgaep-price-menu__pick { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 4px; font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: var(--lgaep-pm-accent); }
+.lgaep-price-menu__desc { margin: 4px 0 0; font-size: .9rem; line-height: 1.5; opacity: .78; }
+.lgaep-price-menu__tags, .lgaep-price-menu__legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.lgaep-price-menu__legend { margin-top: 32px; gap: 8px 20px; font-size: .85rem; opacity: .85; justify-content: center; }
+.lgaep-price-menu__legend li { display: inline-flex; align-items: center; gap: 6px; }
+.lgaep-price-menu__tag {
+	display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box;
+	border: 1.5px solid currentColor; border-radius: 99px; font-size: .65rem; font-weight: 800; line-height: 1; opacity: .8;
+}
+.lgaep-price-menu__tag--v, .lgaep-price-menu__tag--vg { color: #15803D; }
+.lgaep-price-menu__tag--spicy { color: #DC2626; }
+.lgaep-price-menu__tag svg { width: 13px; height: 13px; }

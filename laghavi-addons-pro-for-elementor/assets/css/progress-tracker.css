@@ -1,0 +1,37 @@
+/* Progress Tracker */
+.lgaep-progress-tracker {
+	--lgaep-pt-p: 0; --lgaep-pt-fill: #E2156B; --lgaep-pt-fill2: #5B3DF5; --lgaep-pt-track: rgba(27, 20, 73, .12); --lgaep-pt-text: inherit;
+	--lgaep-pt-h: 8px; --lgaep-pt-size: 72px; --lgaep-pt-bg: #fff; --lgaep-pt-edge: 24px; color: var(--lgaep-pt-text);
+}
+.lgaep-progress-tracker__head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: .9rem; font-weight: 700; }
+.lgaep-progress-tracker__track { position: relative; height: var(--lgaep-pt-h); border-radius: 99px; background: var(--lgaep-pt-track); overflow: hidden; }
+.lgaep-progress-tracker__fill { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--lgaep-pt-p)); border-radius: inherit; background: linear-gradient(90deg, var(--lgaep-pt-fill), var(--lgaep-pt-fill2)); }
+[dir="rtl"] .lgaep-progress-tracker__fill { transform-origin: 100% 50%; }
+.lgaep-progress-tracker--at-top, .lgaep-progress-tracker--at-bottom { position: fixed; left: 0; right: 0; z-index: 9990; transition: opacity .3s, transform .3s; }
+.lgaep-progress-tracker--at-top { top: 0; }
+.admin-bar .lgaep-progress-tracker--at-top { top: 32px; }
+@media (max-width: 782px) { .admin-bar .lgaep-progress-tracker--at-top { top: 46px; } }
+.lgaep-progress-tracker--at-bottom { bottom: 0; }
+.lgaep-progress-tracker--at-top .lgaep-progress-tracker__track, .lgaep-progress-tracker--at-bottom .lgaep-progress-tracker__track { border-radius: 0; }
+.lgaep-progress-tracker__pct--float { position: absolute; right: 10px; top: calc(var(--lgaep-pt-h) + 6px); padding: 2px 8px; border-radius: 99px; font-size: .75rem; font-weight: 700; background: var(--lgaep-pt-fill); color: #fff; }
+.lgaep-progress-tracker--at-bottom .lgaep-progress-tracker__pct--float { top: auto; bottom: calc(var(--lgaep-pt-h) + 6px); }
+.lgaep-progress-tracker--circle.lgaep-progress-tracker--at-inline { display: flex; align-items: center; gap: 14px; }
+.lgaep-progress-tracker__circle-wrap { position: relative; width: var(--lgaep-pt-size); height: var(--lgaep-pt-size); flex: 0 0 auto; }
+.lgaep-progress-tracker__circle { position: relative; width: 100%; height: 100%; border-radius: 50%; background: var(--lgaep-pt-bg); box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .3); display: flex; align-items: center; justify-content: center; }
+.lgaep-progress-tracker__circle > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.lgaep-progress-tracker__ring-bg, .lgaep-progress-tracker__ring { fill: none; stroke-width: 8; }
+.lgaep-progress-tracker__ring-bg { stroke: var(--lgaep-pt-track); }
+.lgaep-progress-tracker__ring { stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--lgaep-pt-p) * 100); }
+.lgaep-progress-tracker__stop1 { stop-color: var(--lgaep-pt-fill); }
+.lgaep-progress-tracker__stop2 { stop-color: var(--lgaep-pt-fill2); }
+.lgaep-progress-tracker__circle .lgaep-progress-tracker__pct { position: relative; font-size: calc(var(--lgaep-pt-size) * .22); font-weight: 800; }
+.lgaep-progress-tracker__arrow { position: relative; width: 36%; height: 36%; }
+.lgaep-progress-tracker button.lgaep-progress-tracker__top:not(#lgaep) { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; box-shadow: none; }
+.lgaep-progress-tracker button.lgaep-progress-tracker__top:not(#lgaep):focus-visible { outline: 3px solid var(--lgaep-pt-fill); outline-offset: 3px; }
+.lgaep-progress-tracker__circle-wrap:hover .lgaep-progress-tracker__circle { transform: translateY(-2px); transition: transform .2s; }
+.lgaep-progress-tracker--circle .lgaep-progress-tracker__label { font-weight: 700; }
+.lgaep-progress-tracker--at-bottom-right, .lgaep-progress-tracker--at-bottom-left { position: fixed; bottom: var(--lgaep-pt-edge); z-index: 9990; transition: opacity .3s, transform .3s; }
+.lgaep-progress-tracker--at-bottom-right { right: var(--lgaep-pt-edge); }
+.lgaep-progress-tracker--at-bottom-left { left: var(--lgaep-pt-edge); }
+.lgaep-progress-tracker.is-waiting { opacity: 0; pointer-events: none; }
+.lgaep-progress-tracker--at-bottom-right.is-waiting, .lgaep-progress-tracker--at-bottom-left.is-waiting { transform: translateY(12px); }

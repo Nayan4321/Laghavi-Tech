@@ -1,0 +1,58 @@
+/* Pricing Slider */
+.lgaep-pricing-slider {
+	--lgaep-ps-accent: #5B3DF5; --lgaep-ps-bg: #fff; --lgaep-ps-pad: 40px; --lgaep-ps-radius: 24px; --lgaep-ps-btn-bg: var(--lgaep-ps-accent); --lgaep-ps-btn-fg: #fff;
+	max-width: 560px; margin: 0 auto; padding: var(--lgaep-ps-pad); border-radius: var(--lgaep-ps-radius); background: var(--lgaep-ps-bg);
+	box-shadow: 0 24px 60px -24px rgba(27, 20, 73, .3); text-align: center; box-sizing: border-box;
+}
+.e-con .elementor-widget-lgae-pricing-slider { width: 100%; }
+.lgaep-pricing-slider__title { margin: 0 0 18px; font-size: 1.5rem; line-height: 1.25; font-weight: 800; }
+.lgaep-pricing-slider__billing { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 0 0 26px; font-weight: 600; font-size: .95rem; }
+.lgaep-pricing-slider__bill-label { cursor: pointer; opacity: .55; transition: opacity .2s; }
+.lgaep-pricing-slider:not(.is-yearly) .lgaep-pricing-slider__bill-label:first-child, .lgaep-pricing-slider.is-yearly .lgaep-pricing-slider__bill-label + .lgaep-pricing-slider__bill-label { opacity: 1; }
+.lgaep-pricing-slider button.lgaep-pricing-slider__switch:not(#lgaep) {
+	position: relative; width: 52px; min-width: 52px; height: 28px; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 99px; cursor: pointer;
+	background: color-mix(in srgb, var(--lgaep-ps-accent) 35%, #d1d5db); box-shadow: none; transition: background-color .2s;
+}
+.lgaep-pricing-slider button.lgaep-pricing-slider__switch[aria-checked="true"]:not(#lgaep) { background: var(--lgaep-ps-accent); }
+.lgaep-pricing-slider button.lgaep-pricing-slider__switch:not(#lgaep):focus-visible { outline: 3px solid var(--lgaep-ps-accent); outline-offset: 3px; }
+.lgaep-pricing-slider__knob { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s; }
+.lgaep-pricing-slider__switch[aria-checked="true"] .lgaep-pricing-slider__knob { transform: translateX(24px); }
+.lgaep-pricing-slider__save { padding: 3px 10px; border-radius: 99px; font-size: .75rem; font-weight: 700; color: #047857; background: #D1FAE5; }
+.lgaep-pricing-slider__range-wrap { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 12px; text-align: left; margin-bottom: 26px; }
+.lgaep-pricing-slider__question { font-weight: 600; font-size: .95rem; }
+.lgaep-pricing-slider__value { font-weight: 800; color: var(--lgaep-ps-accent); white-space: nowrap; }
+.lgaep-pricing-slider__range { grid-column: 1 / -1; width: 100%; margin: 10px 0 0; height: 28px; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.lgaep-pricing-slider__range::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(to right, var(--lgaep-ps-accent) var(--lgaep-ps-pct), #E5E7EB var(--lgaep-ps-pct)); }
+.lgaep-pricing-slider__range::-moz-range-track { height: 8px; border-radius: 8px; background: #E5E7EB; }
+.lgaep-pricing-slider__range::-moz-range-progress { height: 8px; border-radius: 8px; background: var(--lgaep-ps-accent); }
+.lgaep-pricing-slider__range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: #fff; border: 6px solid var(--lgaep-ps-accent); box-sizing: border-box; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
+.lgaep-pricing-slider__range::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 6px solid var(--lgaep-ps-accent); box-sizing: border-box; }
+.lgaep-pricing-slider__range:focus-visible { outline: 3px solid var(--lgaep-ps-accent); outline-offset: 4px; border-radius: 8px; }
+.lgaep-pricing-slider__ticks { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: .8rem; opacity: .6; }
+.lgaep-pricing-slider__plan { margin: 0; font-size: .85rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--lgaep-ps-accent); }
+.lgaep-pricing-slider__price { margin: 6px 0 0; line-height: 1; }
+.lgaep-pricing-slider__amount { font-size: 3.4rem; font-weight: 800; letter-spacing: -.02em; }
+.lgaep-pricing-slider__cur { font-size: .5em; vertical-align: .75em; margin: 0 2px; }
+.lgaep-pricing-slider__text { font-size: 2.2rem; font-weight: 800; display: none; }
+.lgaep-pricing-slider__period { opacity: .6; font-weight: 600; }
+.lgaep-pricing-slider.is-text .lgaep-pricing-slider__amount, .lgaep-pricing-slider.is-text .lgaep-pricing-slider__period, .lgaep-pricing-slider.is-text .lgaep-pricing-slider__note { display: none; }
+.lgaep-pricing-slider.is-text .lgaep-pricing-slider__text { display: inline; }
+.lgaep-pricing-slider__note { margin: 6px 0 0; font-size: .85rem; opacity: .6; visibility: hidden; }
+.lgaep-pricing-slider.is-yearly .lgaep-pricing-slider__note { visibility: visible; }
+.lgaep-pricing-slider__num { display: inline-block; transition: transform .25s, opacity .25s; }
+.lgaep-pricing-slider.is-bump .lgaep-pricing-slider__num { transform: translateY(-4px); opacity: .6; }
+.lgaep-pricing-slider__features { list-style: none; margin: 24px auto 0; padding: 0; display: inline-grid; gap: 10px; text-align: left; }
+.lgaep-pricing-slider__features li { position: relative; padding-left: 28px; line-height: 1.45; }
+.lgaep-pricing-slider__features li::before { content: ""; position: absolute; left: 0; top: .1em; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--lgaep-ps-accent) 15%, transparent); }
+.lgaep-pricing-slider__features li::after { content: ""; position: absolute; left: 6px; top: calc(.1em + 4px); width: 5px; height: 9px; border: solid var(--lgaep-ps-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.lgaep-pricing-slider a.lgaep-pricing-slider__btn {
+	display: block; margin: 28px 0 0; padding: 15px 24px; border-radius: 12px; font-weight: 700; text-decoration: none;
+	background: var(--lgaep-ps-btn-bg); color: var(--lgaep-ps-btn-fg); transition: filter .2s, transform .2s;
+}
+.lgaep-pricing-slider a.lgaep-pricing-slider__btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.lgaep-pricing-slider a.lgaep-pricing-slider__btn:focus-visible { outline: 3px solid var(--lgaep-ps-accent); outline-offset: 3px; }
+.lgaep-pricing-slider__foot { margin: 12px 0 0; font-size: .82rem; opacity: .6; }
+@media (max-width: 480px) {
+	.lgaep-pricing-slider { padding: min(var(--lgaep-ps-pad), 24px); }
+	.lgaep-pricing-slider__amount { font-size: 2.6rem; }
+}
