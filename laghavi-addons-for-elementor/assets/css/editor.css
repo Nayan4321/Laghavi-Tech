@@ -1,0 +1,4 @@
+/* Laghavi Addons – editor panel: a small badge on our widgets. */
+.elementor-element .icon .lgae-badge, #elementor-panel-category-laghavi-addons .elementor-element .icon { color: #e2156b; }
+#elementor-panel-category-laghavi-addons .elementor-element::after { content: "L"; position: absolute; top: 4px; right: 6px; font: 700 9px/1 sans-serif; color: #fff; background: #e2156b; border-radius: 3px; padding: 2px 3px; }
+#elementor-panel-category-laghavi-addons .elementor-element { position: relative; }
