@@ -384,6 +384,7 @@ class LGAEP_Ext_Custom_Icons {
 			/* translators: %d: number of icons. */
 			echo '<p><strong>' . esc_html( sprintf( _n( '%d icon in this set', '%d icons in this set', count( $icons ), 'laghavi-addons-pro-for-elementor' ), count( $icons ) ) ) . '</strong></p><ul style="display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0">';
 			foreach ( array_slice( $icons, 0, 120, true ) as $name => $svg ) {
+				// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper / clean SVG.
 				echo '<li style="width:72px;text-align:center;font-size:11px;word-break:break-all"><span style="display:block;font-size:28px;line-height:1;color:#1d2327">' . self::render( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Clean SVG from sanitize_svg().
 					array(
 						'value'   => 'lgaep-ic lgaep-ic-' . $post->ID . '-' . $name,
@@ -391,6 +392,7 @@ class LGAEP_Ext_Custom_Icons {
 					)
 				) . '</span>' . esc_html( $name ) . '</li>';
 				unset( $svg );
+				// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
 			echo '</ul>';
 		}

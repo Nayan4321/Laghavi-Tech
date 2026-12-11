@@ -123,6 +123,9 @@ add_action(
 			add_action( 'admin_notices', 'lgaep_missing_free_plugin_notice' );
 			return;
 		}
+		if ( version_compare( LGAE_VERSION, '1.0.1', '<' ) ) {
+			add_action( 'admin_notices', 'lgaep_old_free_plugin_notice' );
+		}
 		// The license screen and updates always work, so a key can be entered.
 		LGAEP_License::init();
 	},
@@ -135,6 +138,15 @@ add_action(
 function lgaep_missing_free_plugin_notice() {
 	if ( current_user_can( 'activate_plugins' ) ) {
 		echo '<div class="notice notice-error"><p>' . esc_html__( 'Laghavi Addons Pro needs the free Laghavi Addons for Elementor plugin. Please install and activate it.', 'laghavi-addons-pro-for-elementor' ) . '</p></div>';
+	}
+}
+
+/**
+ * Notice shown when the free plugin is older than Pro needs.
+ */
+function lgaep_old_free_plugin_notice() {
+	if ( current_user_can( 'update_plugins' ) ) {
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Laghavi Addons Pro works best with Laghavi Addons for Elementor 1.0.1 or newer. Please update the free plugin.', 'laghavi-addons-pro-for-elementor' ) . '</p></div>';
 	}
 }
 

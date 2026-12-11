@@ -444,6 +444,7 @@ class LGAEP_Widget_Slides extends LGAE_Widget {
 		$cls   = 'lgaep-slides lgaep-slides--anim-' . $anim . ( $kb ? ' lgaep-slides--kb lgaep-slides--kb-' . $kb : '' );
 
 		echo '<div class="' . esc_attr( $cls ) . '" style="--lgaep-kb-t:' . esc_attr( (string) ( $delay + 3 ) ) . 's">';
+		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper / clean SVG.
 		echo $this->lgaep_car_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in lgaep_car_open().
 			$s,
 			array(
@@ -451,6 +452,7 @@ class LGAEP_Widget_Slides extends LGAE_Widget {
 				'dots_inside' => true,
 			)
 		);
+		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 		foreach ( $slides as $i => $sl ) {
 			$own   = isset( $sl['own_position'] ) && 'yes' === $sl['own_position'];
 			$pos   = array( 'flex-start', 'center', 'flex-end' );

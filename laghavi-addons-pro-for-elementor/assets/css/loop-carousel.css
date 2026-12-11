@@ -1,14 +1,16 @@
 /* Loop Carousel: a scroll-snap track. Settings arrive as custom properties. */
-.lgaep-loop-carousel { position: relative; }
+.e-con .elementor-widget-lgae-loop-carousel, .elementor-widget-lgae-loop-carousel { min-width: 0; max-width: 100%; }
+.e-con > .elementor-widget-lgae-loop-carousel { width: 100%; }
+.lgaep-loop-carousel { position: relative; min-width: 0; max-width: 100%; }
 .lgaep-loop-carousel__track {
-	display: grid; grid-auto-flow: column; gap: var(--lgaep-lc-gap, 24px);
+	position: relative; display: grid; grid-auto-flow: column; gap: var(--lgaep-lc-gap, 24px);
 	grid-auto-columns: calc((100% - (var(--lgaep-lc-view, 3) - 1) * var(--lgaep-lc-gap, 24px)) / var(--lgaep-lc-view, 3));
 	overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px 2px 18px;
 }
 .lgaep-loop-carousel__track::-webkit-scrollbar { display: none; }
 .lgaep-loop-carousel__track:focus-visible { outline: 3px solid var(--lgaep-lc-dot-active, #1b1449); outline-offset: 4px; border-radius: 6px; }
 .lgaep-loop-carousel__track > style { display: none; }
-.lgaep-loop-carousel__slide { scroll-snap-align: start; min-width: 0; }
+.lgaep-loop-carousel__slide { position: relative; scroll-snap-align: start; min-width: 0; }
 .lgaep-loop-carousel__slide > .elementor, .lgaep-loop-carousel__slide > .elementor > .e-con, .lgaep-loop-carousel__slide > .lgaep-loop-card { height: 100%; }
 .lgaep-loop-carousel button.lgaep-loop-carousel__arrow:not(#lgaep) {
 	position: absolute; top: calc(50% - 30px); z-index: 2; display: inline-flex; align-items: center; justify-content: center;

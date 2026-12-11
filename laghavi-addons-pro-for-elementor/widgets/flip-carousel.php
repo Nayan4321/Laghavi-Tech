@@ -235,6 +235,7 @@ class LGAEP_Widget_Flip_Carousel extends LGAE_Widget {
 		$size    = $this->lgaep_pick( $s, 'image_size', array( 'large', 'medium_large', 'full' ) );
 		$start   = (int) floor( ( count( $items ) - 1 ) / 2 );
 		echo '<div class="lgaep-fc lgaep-fc--' . esc_attr( $effect ) . ' lgaep-fc--cap-' . esc_attr( $caption ) . '" data-effect="' . esc_attr( $effect ) . '">';
+		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper / clean SVG.
 		echo $this->lgaep_car_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in lgaep_car_open().
 			$s,
 			array(
@@ -243,6 +244,7 @@ class LGAEP_Widget_Flip_Carousel extends LGAE_Widget {
 				'data'  => array( 'start' => $start ),
 			)
 		);
+		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 		foreach ( $items as $i => $it ) {
 			$alt = '' !== (string) $it['alt'] ? $it['alt'] : (string) $it['title'];
 			$img = $this->lgaep_img( $it['image'], $size, 'lgaep-fc__img', $alt, self::lgaep_sample( 'photo-1' ), abs( $i - $start ) > 1 );

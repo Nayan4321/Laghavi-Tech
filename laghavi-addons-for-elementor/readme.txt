@@ -4,7 +4,7 @@ Tags: elementor, elementor addons, elementor widgets, header footer builder, tea
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,9 @@ Some widgets connect to outside services, but only when you add them to a page a
 To upload Lottie JSON files to the media library, turn on Elementor → Settings → Advanced → "Enable unfiltered file uploads", or link to the file instead.
 
 == Changelog ==
+
+= 1.0.1 =
+* Ready for Laghavi Addons Pro: add-ons can add widget groups, and Pro items are marked "Pro".
 
 = 1.0.0 =
 * First release: 78 widgets, 18 extensions, header and footer builder, 29 importable sections.

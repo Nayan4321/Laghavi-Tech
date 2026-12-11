@@ -80,7 +80,7 @@ class LGAEP_Forms_Actions {
 	}
 
 	/**
-	 * Hide passwords everywhere except the webhook.
+	 * Hide passwords (emails, saved entries and webhooks never carry them).
 	 *
 	 * @param array $entries Entries.
 	 * @return array
@@ -410,7 +410,8 @@ class LGAEP_Forms_Actions {
 		if ( '' === $url ) {
 			return 'no address';
 		}
-		$fields = array();
+		$entries = self::mask( $entries );
+		$fields  = array();
 		foreach ( self::visible( $entries ) as $e ) {
 			$fields[ $e['id'] ] = $e['value'];
 		}
