@@ -1,0 +1,223 @@
+{
+ "title": "Contact \u2013 floating chat buttons, share and alert bar",
+ "category": "Popups and marketing",
+ "widgets": [
+  "floating-buttons",
+  "share-buttons",
+  "contact-bar"
+ ],
+ "content": [
+  {
+   "id": "mk00025",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 900,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 16,
+     "column": "16",
+     "row": "16"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "60",
+     "right": "20",
+     "bottom": "80",
+     "left": "20",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#FFFFFF"
+   },
+   "elements": [
+    {
+     "id": "mk00014",
+     "elType": "widget",
+     "widgetType": "lgae-contact-bar",
+     "settings": {
+      "position": "inline",
+      "icon": "gift",
+      "dismiss": "",
+      "message": "<strong>New:</strong> free delivery on orders over \u00a340 this week.",
+      "buttons": [
+       {
+        "_id": "mk00013",
+        "text": "See the offer",
+        "type": "link",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "style": "solid"
+       }
+      ]
+     },
+     "elements": []
+    },
+    {
+     "id": "mk00015",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "Talk to us the way you like",
+      "header_size": "h2",
+      "align": "center",
+      "title_color": "#0F172A",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 40,
+       "sizes": []
+      },
+      "typography_font_weight": "800",
+      "typography_line_height": {
+       "unit": "em",
+       "size": 1.2,
+       "sizes": []
+      },
+      "typography_font_size_mobile": {
+       "unit": "px",
+       "size": 28,
+       "sizes": []
+      },
+      "_margin": {
+       "unit": "px",
+       "top": "30",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "mk00016",
+     "elType": "widget",
+     "widgetType": "text-editor",
+     "settings": {
+      "editor": "<p>Questions about an order, a quote or a booking? Tap the green chat button in the corner \u2013 WhatsApp, a call or an email, whatever suits you.</p>",
+      "text_color": "#475569",
+      "align": "center",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 17,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "mk0001f",
+     "elType": "widget",
+     "widgetType": "lgae-share-buttons",
+     "settings": {
+      "heading": "Know someone who needs this? Share it:",
+      "align": "center",
+      "skin": "soft",
+      "shape": "pill",
+      "buttons": [
+       {
+        "_id": "mk00017",
+        "network": "facebook",
+        "label": ""
+       },
+       {
+        "_id": "mk00018",
+        "network": "x",
+        "label": ""
+       },
+       {
+        "_id": "mk00019",
+        "network": "linkedin",
+        "label": ""
+       },
+       {
+        "_id": "mk0001a",
+        "network": "whatsapp",
+        "label": ""
+       },
+       {
+        "_id": "mk0001b",
+        "network": "telegram",
+        "label": ""
+       },
+       {
+        "_id": "mk0001c",
+        "network": "email",
+        "label": ""
+       },
+       {
+        "_id": "mk0001d",
+        "network": "copy",
+        "label": ""
+       },
+       {
+        "_id": "mk0001e",
+        "network": "print",
+        "label": ""
+       }
+      ],
+      "heading_color": "#334155"
+     },
+     "elements": []
+    },
+    {
+     "id": "mk00024",
+     "elType": "widget",
+     "widgetType": "lgae-floating-buttons",
+     "settings": {
+      "design": "chat",
+      "chat_name": "Sophie from Support",
+      "chat_status": "Usually replies within an hour",
+      "chat_avatar": {
+       "url": "{{LGAEP_URL}}/assets/img/marketing-avatar.svg",
+       "id": "",
+       "alt": "",
+       "source": "library"
+      },
+      "chat_greeting": "Hi there! How can we help you today? Choose how you would like to reach us.",
+      "items": [
+       {
+        "_id": "mk00020",
+        "channel": "whatsapp",
+        "value": "+44 7700 900123",
+        "label": "Chat on WhatsApp",
+        "message": "Hello! I have a question."
+       },
+       {
+        "_id": "mk00021",
+        "channel": "telegram",
+        "value": "example",
+        "label": "Message on Telegram"
+       },
+       {
+        "_id": "mk00022",
+        "channel": "phone",
+        "value": "+44 20 7946 0000",
+        "label": "Call us"
+       },
+       {
+        "_id": "mk00023",
+        "channel": "email",
+        "value": "hello@example.com",
+        "label": "Send an email",
+        "message": "Question from the website"
+       }
+      ]
+     },
+     "elements": []
+    }
+   ]
+  }
+ ]
+}

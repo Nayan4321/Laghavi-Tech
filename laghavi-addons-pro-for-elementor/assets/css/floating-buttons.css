@@ -1,0 +1,179 @@
+/* Laghavi Addons Pro – Floating Contact Buttons. */
+.lgaep-fab {
+	--lgaep-fab-size: 56px;
+	--lgaep-fab-x: 20px;
+	--lgaep-fab-y: 20px;
+	--lgaep-fab-main: #25d366;
+	--lgaep-fab-main-text: #fff;
+	--lgaep-fab-head: #075e54;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 12px;
+	z-index: 9980;
+	font-size: 15px;
+	line-height: 1.4;
+}
+.lgaep-fab *, .lgaep-fab *::before, .lgaep-fab *::after { box-sizing: border-box; }
+.lgaep-fab--left { align-items: flex-start; }
+.lgaep-fab--fixed { position: fixed; bottom: var(--lgaep-fab-y); right: var(--lgaep-fab-x); max-width: calc(100vw - 2 * var(--lgaep-fab-x)); }
+.lgaep-fab--fixed.lgaep-fab--left { right: auto; left: var(--lgaep-fab-x); }
+.lgaep-fab--inline { position: relative; }
+.lgaep-fab--inline.lgaep-fab--right { margin-left: auto; width: max-content; max-width: 100%; }
+.lgaep-fab__panel[hidden] { display: none; }
+.lgaep-fab__list { display: flex; flex-direction: column; align-items: inherit; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lgaep-fab__item { margin: 0; padding: 0; list-style: none; }
+
+/* Round buttons with labels. */
+.lgaep-fab .lgaep-fab__btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--lgaep-fab-size);
+	height: var(--lgaep-fab-size);
+	border-radius: 50%;
+	background: var(--lgaep-fab-c, #334155);
+	color: #fff;
+	font-size: calc(var(--lgaep-fab-size) * .46);
+	text-decoration: none;
+	box-shadow: 0 8px 22px -6px rgba(15, 23, 42, .45);
+	transition: transform .2s ease, box-shadow .2s ease;
+}
+.lgaep-fab .lgaep-fab__btn:hover, .lgaep-fab .lgaep-fab__btn:focus-visible { transform: scale(1.07); color: #fff; }
+.lgaep-fab .lgaep-fab__btn:focus-visible { outline: 3px solid var(--lgaep-fab-c, #334155); outline-offset: 3px; }
+.lgaep-fab__tip {
+	position: absolute;
+	top: 50%;
+	right: calc(100% + 12px);
+	transform: translateY(-50%);
+	padding: 6px 12px;
+	border-radius: 8px;
+	background: #fff;
+	color: #0f172a;
+	font-size: 14px;
+	font-weight: 600;
+	white-space: nowrap;
+	box-shadow: 0 6px 18px -6px rgba(15, 23, 42, .35);
+	pointer-events: none;
+	transition: opacity .2s ease;
+}
+.lgaep-fab--left .lgaep-fab__tip { right: auto; left: calc(100% + 12px); }
+.lgaep-fab--tips-hover .lgaep-fab__tip { opacity: 0; }
+.lgaep-fab--tips-hover .lgaep-fab__btn:hover .lgaep-fab__tip,
+.lgaep-fab--tips-hover .lgaep-fab__btn:focus-visible .lgaep-fab__tip { opacity: 1; }
+.lgaep-fab--tips-none .lgaep-fab__tip {
+	position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Main button. */
+.lgaep-fab button.lgaep-fab__main:not(#lgaep) {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-width: var(--lgaep-fab-size);
+	height: var(--lgaep-fab-size);
+	min-height: 0;
+	margin: 0;
+	padding: 0 calc((var(--lgaep-fab-size) - 1em * 1.15) / 2);
+	border: 0;
+	border-radius: 999px;
+	background: var(--lgaep-fab-main);
+	color: var(--lgaep-fab-main-text);
+	font-size: calc(var(--lgaep-fab-size) * .44);
+	font-weight: 600;
+	line-height: 1;
+	text-transform: none;
+	letter-spacing: 0;
+	box-shadow: 0 10px 26px -8px rgba(15, 23, 42, .5);
+	cursor: pointer;
+	transition: transform .2s ease;
+}
+.lgaep-fab button.lgaep-fab__main:not(#lgaep):hover { transform: translateY(-2px); }
+.lgaep-fab button.lgaep-fab__main:not(#lgaep):focus-visible { outline: 3px solid var(--lgaep-fab-main); outline-offset: 3px; }
+.lgaep-fab__main-icon { display: inline-flex; width: 1.15em; height: 1.15em; align-items: center; justify-content: center; }
+.lgaep-fab__main-icon svg { width: 1.15em; height: 1.15em; }
+.lgaep-fab__main-icon--close { display: none; }
+.lgaep-fab.is-open .lgaep-fab__main-icon--open { display: none; }
+.lgaep-fab.is-open .lgaep-fab__main-icon--close { display: inline-flex; }
+.lgaep-fab__main-label { font-size: 15px; padding-right: 6px; white-space: nowrap; }
+.lgaep-fab.is-open .lgaep-fab__main-label { display: none; }
+.lgaep-fab--pulse:not(.is-open) .lgaep-fab__main::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: 0 0 0 0 var(--lgaep-fab-main);
+	animation: lgaep-fab-pulse 2.4s ease-out infinite;
+	pointer-events: none;
+}
+@keyframes lgaep-fab-pulse {
+	0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lgaep-fab-main) 55%, transparent); }
+	70%, 100% { box-shadow: 0 0 0 16px transparent; }
+}
+.lgaep-fab.is-open .lgaep-fab__panel { animation: lgaep-fab-in .22s ease both; }
+@keyframes lgaep-fab-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Chat card. */
+.lgaep-fab__card {
+	width: 330px;
+	max-width: calc(100vw - 2 * var(--lgaep-fab-x));
+	overflow: hidden;
+	border-radius: 18px;
+	background: #fff;
+	box-shadow: 0 24px 50px -12px rgba(15, 23, 42, .4);
+	color: #0f172a;
+}
+.lgaep-fab__head { display: flex; align-items: center; gap: 12px; padding: 16px 14px 16px 16px; background: var(--lgaep-fab-head); color: #fff; }
+.lgaep-fab__avatar { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; object-fit: cover; background: rgba(255, 255, 255, .2); border: 2px solid rgba(255, 255, 255, .7); }
+.lgaep-fab__who { flex: 1 1 auto; min-width: 0; }
+.lgaep-fab__name { margin: 0; font-weight: 700; font-size: 15px; color: #fff; }
+.lgaep-fab__status { margin: 2px 0 0; font-size: 12.5px; opacity: .9; color: #fff; display: flex; align-items: center; gap: 6px; }
+.lgaep-fab__dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; flex: 0 0 8px; }
+.lgaep-fab button.lgaep-fab__x:not(#lgaep) {
+	display: inline-flex; align-items: center; justify-content: center;
+	width: 34px; height: 34px; min-height: 0; margin: 0; padding: 0;
+	border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font-size: 18px; cursor: pointer;
+}
+.lgaep-fab button.lgaep-fab__x:not(#lgaep):hover { background: rgba(255, 255, 255, .28); }
+.lgaep-fab button.lgaep-fab__x:not(#lgaep):focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.lgaep-fab__body { padding: 16px; background: #f1f5f4; }
+.lgaep-fab__bubble {
+	position: relative;
+	margin: 0 0 14px;
+	padding: 10px 14px;
+	border-radius: 4px 14px 14px 14px;
+	background: #fff;
+	font-size: 14.5px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, .12);
+}
+.lgaep-fab__rows { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lgaep-fab__rows li { margin: 0; padding: 0; list-style: none; }
+.lgaep-fab .lgaep-fab__row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background: #fff;
+	color: #0f172a;
+	text-decoration: none;
+	font-weight: 600;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, .1);
+	transition: transform .18s ease, box-shadow .18s ease;
+}
+.lgaep-fab .lgaep-fab__row:hover, .lgaep-fab .lgaep-fab__row:focus-visible { transform: translateX(3px); box-shadow: 0 6px 16px -6px rgba(15, 23, 42, .35); color: #0f172a; }
+.lgaep-fab .lgaep-fab__row:focus-visible { outline: 2px solid var(--lgaep-fab-c); outline-offset: 2px; }
+.lgaep-fab__row-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; background: var(--lgaep-fab-c); color: #fff; font-size: 19px; }
+.lgaep-fab__row-label { flex: 1 1 auto; min-width: 0; font-size: 14.5px; }
+.lgaep-fab__row-go { display: inline-flex; color: #94a3b8; font-size: 16px; }
+
+@media (max-width: 767px) {
+	.lgaep-fab__main-label { display: none; }
+	.lgaep-fab__card { width: 300px; }
+}
+@media print { .lgaep-fab { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+	.lgaep-fab *, .lgaep-fab *::after { animation: none !important; transition: none !important; }
+}

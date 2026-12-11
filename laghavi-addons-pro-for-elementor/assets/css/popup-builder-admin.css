@@ -1,0 +1,15 @@
+/* Laghavi Addons Pro – popup settings box. */
+.lgaep-pp-intro { font-size: 13px; margin: 8px 0 4px; }
+.lgaep-pp-h { margin: 22px 0 0; padding: 10px 0 0; border-top: 1px solid #dcdcde; font-size: 14px; }
+.lgaep-pp-h:first-of-type { border-top: 0; }
+.lgaep-pp .form-table th { width: 160px; padding-top: 14px; padding-bottom: 14px; }
+.lgaep-pp .form-table td { padding-top: 10px; padding-bottom: 10px; }
+.lgaep-pp-checks { display: grid; grid-template-columns: repeat( auto-fill, minmax( 220px, 1fr ) ); gap: 4px 16px; }
+.lgaep-pp-checks label, .lgaep-pp-tick { display: inline-block; margin: 2px 0; }
+.lgaep-pp input[type="color"] { width: 44px; height: 28px; padding: 0 2px; vertical-align: middle; }
+.lgaep-pp-after { color: #646970; }
+.lgaep-pp label { white-space: nowrap; }
+.lgaep-pp-checks label { white-space: normal; }
+@media ( max-width: 782px ) {
+	.lgaep-pp label { white-space: normal; }
+}

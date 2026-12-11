@@ -1,0 +1,68 @@
+/* Laghavi Addons Pro – Protected Content. */
+.lgaep-protected {
+	--lgaep-pc-btn: #111827;
+	--lgaep-pc-btn-text: #fff;
+	--lgaep-pc-radius: 10px;
+	--lgaep-pc-align: center;
+}
+.lgaep-protected__locked {
+	display: flex;
+	flex-direction: column;
+	align-items: var(--lgaep-pc-align);
+	text-align: var(--lgaep-pc-align);
+	gap: 10px;
+	padding: 36px 24px;
+	border: 1px dashed #cbd5e1;
+	border-radius: 16px;
+	background: #f8fafc;
+}
+.lgaep-protected__icon { display: inline-flex; font-size: 34px; color: #64748b; }
+.lgaep-protected__title { margin: 0; font-size: 1.25em; font-weight: 700; color: #0f172a; line-height: 1.3; }
+.lgaep-protected__text { margin: 0; color: #475569; }
+.lgaep-protected__form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 420px; margin-top: 6px; }
+.lgaep-protected .lgaep-protected__input {
+	flex: 1 1 180px;
+	min-width: 0;
+	min-height: 46px;
+	margin: 0;
+	padding: 10px 14px;
+	border: 1px solid #cbd5e1;
+	border-radius: var(--lgaep-pc-radius);
+	background: #fff;
+	color: #0f172a;
+	font-size: 16px;
+}
+.lgaep-protected .lgaep-protected__input:focus { outline: 2px solid var(--lgaep-pc-btn); outline-offset: 1px; border-color: transparent; }
+.lgaep-protected .lgaep-protected__input[aria-invalid="true"] { border-color: #dc2626; }
+.lgaep-protected button.lgaep-protected__btn:not(#lgaep),
+.lgaep-protected a.lgaep-protected__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 46px;
+	margin: 0;
+	padding: 10px 22px;
+	border: 0;
+	border-radius: var(--lgaep-pc-radius);
+	background: var(--lgaep-pc-btn);
+	color: var(--lgaep-pc-btn-text);
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	cursor: pointer;
+	transition: filter .2s ease, transform .2s ease;
+}
+.lgaep-protected button.lgaep-protected__btn:not(#lgaep):hover,
+.lgaep-protected a.lgaep-protected__btn:hover { filter: brightness(1.15); color: var(--lgaep-pc-btn-text); }
+.lgaep-protected button.lgaep-protected__btn:not(#lgaep):focus-visible,
+.lgaep-protected a.lgaep-protected__btn:focus-visible { outline: 2px solid var(--lgaep-pc-btn); outline-offset: 2px; }
+.lgaep-protected__error { margin: 0; color: #b91c1c; font-size: .9em; }
+.lgaep-protected .lgaep-sr-only {
+	position: absolute !important;
+	width: 1px; height: 1px; padding: 0; margin: -1px;
+	overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+	.lgaep-protected .lgaep-protected__btn { transition: none; }
+}

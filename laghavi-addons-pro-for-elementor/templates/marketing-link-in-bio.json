@@ -1,0 +1,166 @@
+{
+ "title": "Link in bio \u2013 profile card page",
+ "category": "Popups and marketing",
+ "widgets": [
+  "link-in-bio"
+ ],
+ "content": [
+  {
+   "id": "mk00012",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 560,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 14,
+     "column": "14",
+     "row": "14"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "60",
+     "right": "16",
+     "bottom": "60",
+     "left": "16",
+     "isLinked": false
+    },
+    "background_background": "gradient",
+    "background_color": "#EDE9FE",
+    "background_color_b": "#FCE7F3",
+    "background_gradient_angle": {
+     "unit": "deg",
+     "size": 160,
+     "sizes": []
+    }
+   },
+   "elements": [
+    {
+     "id": "mk00011",
+     "elType": "widget",
+     "widgetType": "lgae-link-in-bio",
+     "settings": {
+      "name": "Maya Fern\u00e1ndez",
+      "handle": "@maya.makes",
+      "verified": "yes",
+      "bio": "Ceramic artist and teacher in Lisbon. New pieces every Friday \u2013 classes, shop and free guides below.",
+      "photo": {
+       "url": "{{LGAEP_URL}}/assets/img/marketing-avatar.svg",
+       "id": "",
+       "alt": "",
+       "source": "library"
+      },
+      "cover_background": "classic",
+      "cover_image": {
+       "url": "{{LGAEP_URL}}/assets/img/marketing-cover.svg",
+       "id": "",
+       "alt": "",
+       "source": "library"
+      },
+      "cover_size": "cover",
+      "cover_position": "center center",
+      "links": [
+       {
+        "_id": "mk00007",
+        "text": "Book a pottery class",
+        "sub": "Saturdays, beginners welcome",
+        "icon": "gift",
+        "highlight": "yes",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "mk00008",
+        "text": "Shop new pieces",
+        "sub": "",
+        "icon": "globe",
+        "highlight": "",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "mk00009",
+        "text": "Free glazing guide (PDF)",
+        "sub": "",
+        "icon": "mail",
+        "highlight": "",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "mk0000a",
+        "text": "Watch my latest video",
+        "sub": "",
+        "icon": "youtube",
+        "highlight": "",
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "mk0000b",
+        "text": "Message me on WhatsApp",
+        "sub": "",
+        "icon": "whatsapp",
+        "highlight": "",
+        "link": {
+         "url": "https://wa.me/447700900123",
+         "is_external": "on",
+         "nofollow": ""
+        }
+       }
+      ],
+      "social": [
+       {
+        "_id": "mk0000c",
+        "network": "instagram",
+        "url": "https://www.instagram.com/"
+       },
+       {
+        "_id": "mk0000d",
+        "network": "tiktok",
+        "url": "https://www.tiktok.com/"
+       },
+       {
+        "_id": "mk0000e",
+        "network": "youtube",
+        "url": "https://www.youtube.com/"
+       },
+       {
+        "_id": "mk0000f",
+        "network": "pinterest",
+        "url": "https://www.pinterest.com/"
+       },
+       {
+        "_id": "mk00010",
+        "network": "email",
+        "url": "hello@example.com"
+       }
+      ],
+      "accent": "#7C3AED",
+      "btn_style": "shadow",
+      "btn_shape": "pill"
+     },
+     "elements": []
+    }
+   ]
+  }
+ ]
+}

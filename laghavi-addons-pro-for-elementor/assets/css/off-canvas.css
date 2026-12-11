@@ -1,0 +1,103 @@
+/* Laghavi Addons Pro – Off-Canvas Panel. */
+.lgaep-oc {
+	--lgaep-oc-size: 360px;
+	--lgaep-oc-btn: #111827;
+	--lgaep-oc-btn-text: #fff;
+	--lgaep-oc-btn-radius: 10px;
+	--lgaep-oc-overlay: rgba(15, 23, 42, .55);
+	--lgaep-oc-speed: .35s;
+	display: flex;
+}
+.lgaep-oc button.lgaep-oc__toggle:not(#lgaep) {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	margin: 0;
+	padding: 10px 18px;
+	border: 0;
+	border-radius: var(--lgaep-oc-btn-radius);
+	background: var(--lgaep-oc-btn);
+	color: var(--lgaep-oc-btn-text);
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-transform: none;
+	letter-spacing: 0;
+	box-shadow: none;
+	cursor: pointer;
+	transition: filter .2s ease;
+}
+.lgaep-oc button.lgaep-oc__toggle:not(#lgaep):hover { filter: brightness(1.15); }
+.lgaep-oc button.lgaep-oc__toggle:not(#lgaep):focus-visible { outline: 2px solid var(--lgaep-oc-btn); outline-offset: 3px; }
+.lgaep-oc__toggle-icon { display: inline-flex; font-size: 1.25em; }
+
+.lgaep-oc__layer { position: fixed; inset: 0; z-index: 99980; }
+.lgaep-oc__layer[hidden] { display: none; }
+.admin-bar .lgaep-oc__layer { top: var(--wp-admin--admin-bar--height, 0px); }
+.lgaep-oc__overlay {
+	position: absolute;
+	inset: 0;
+	background: var(--lgaep-oc-overlay);
+	opacity: 0;
+	transition: opacity var(--lgaep-oc-speed) ease;
+}
+.lgaep-oc__panel {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+	color: #1f2937;
+	box-shadow: 0 0 40px rgba(15, 23, 42, .25);
+	transition: transform var(--lgaep-oc-speed) cubic-bezier(.2, .8, .3, 1);
+	outline: none;
+	overflow: hidden;
+	box-sizing: border-box;
+}
+.lgaep-oc--left .lgaep-oc__panel, .lgaep-oc--right .lgaep-oc__panel { top: 0; bottom: 0; width: var(--lgaep-oc-size); max-width: 90vw; }
+.lgaep-oc--left .lgaep-oc__panel { left: 0; transform: translateX(-100%); }
+.lgaep-oc--right .lgaep-oc__panel { right: 0; transform: translateX(100%); }
+.lgaep-oc--top .lgaep-oc__panel, .lgaep-oc--bottom .lgaep-oc__panel { left: 0; right: 0; height: var(--lgaep-oc-size); max-height: 90vh; }
+.lgaep-oc--top .lgaep-oc__panel { top: 0; transform: translateY(-100%); }
+.lgaep-oc--bottom .lgaep-oc__panel { bottom: 0; transform: translateY(100%); }
+.lgaep-oc__layer.is-open .lgaep-oc__overlay { opacity: 1; }
+.lgaep-oc__layer.is-open .lgaep-oc__panel { transform: none; }
+.lgaep-oc__head { display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 22px; border-bottom: 1px solid rgba(127, 127, 127, .18); }
+.lgaep-oc__title { flex: 1 1 auto; margin: 0; font-size: 18px; font-weight: 700; color: inherit; }
+.lgaep-oc button.lgaep-oc__close:not(#lgaep) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	min-height: 0;
+	margin: 0 0 0 auto;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	font-size: 20px;
+	box-shadow: none;
+	cursor: pointer;
+}
+.lgaep-oc button.lgaep-oc__close:not(#lgaep):hover { background: rgba(127, 127, 127, .15); }
+.lgaep-oc button.lgaep-oc__close:not(#lgaep):focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.lgaep-oc__body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 22px; }
+.lgaep-oc__body > :first-child { margin-top: 0; }
+.lgaep-oc__body ul { padding-left: 1.1em; }
+.lgaep-oc__body a { color: inherit; }
+.lgaep-oc__empty { opacity: .7; }
+
+/* Push: the page slides aside with the panel. */
+body.lgaep-oc-push > *:not(.lgaep-oc-portal) { transition: transform var(--lgaep-oc-speed, .35s) cubic-bezier(.2, .8, .3, 1); }
+body.lgaep-oc-pushed-left > *:not(.lgaep-oc-portal) { transform: translateX(var(--lgaep-oc-push, 0px)); }
+body.lgaep-oc-pushed-right > *:not(.lgaep-oc-portal) { transform: translateX(calc(-1 * var(--lgaep-oc-push, 0px))); }
+.lgaep-oc--push .lgaep-oc__overlay { background: transparent; }
+html.lgaep-oc-lock, html.lgaep-oc-lock body { overflow: hidden !important; }
+html.lgaep-oc-pushing { overflow-x: hidden; }
+html.lgaep-oc-pushing body { overflow-x: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+	.lgaep-oc__panel, .lgaep-oc__overlay, body.lgaep-oc-push > * { transition: none !important; }
+}
