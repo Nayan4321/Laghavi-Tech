@@ -30,7 +30,8 @@ class LGAE_Plugin {
 		add_action( 'elementor/frontend/after_register_styles', array( __CLASS__, 'register_assets' ) );
 		add_action( 'elementor/editor/after_enqueue_styles', array( __CLASS__, 'editor_styles' ) );
 		add_action( 'elementor/preview/enqueue_styles', array( __CLASS__, 'preview_assets' ) );
-		self::extensions();
+		// Extensions load on init (not earlier), so translations are ready when their labels are read.
+		add_action( 'init', array( __CLASS__, 'extensions' ), 0 );
 	}
 
 	/**

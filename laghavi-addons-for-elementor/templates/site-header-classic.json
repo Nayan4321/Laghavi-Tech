@@ -1,0 +1,148 @@
+{
+ "title": "Header \u2013 logo, menu, search and cart",
+ "category": "Header",
+ "widgets": [
+  "site-logo",
+  "nav-menu",
+  "search-form",
+  "cart-icon"
+ ],
+ "content": [
+  {
+   "id": "ls00005",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1200,
+     "sizes": []
+    },
+    "flex_direction": "row",
+    "flex_align_items": "center",
+    "flex_justify_content": "space-between",
+    "flex_gap": {
+     "unit": "px",
+     "size": 18,
+     "column": "18",
+     "row": "18"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "14",
+     "right": "20",
+     "bottom": "14",
+     "left": "20",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#FFFFFF",
+    "flex_wrap": "nowrap",
+    "border_border": "solid",
+    "border_width": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "1",
+     "left": "0",
+     "isLinked": false
+    },
+    "border_color": "#EEF0F3"
+   },
+   "elements": [
+    {
+     "id": "ls00001",
+     "elType": "widget",
+     "widgetType": "lgae-site-logo",
+     "settings": {
+      "source": "site",
+      "width": {
+       "unit": "px",
+       "size": 150,
+       "sizes": []
+      },
+      "width_mobile": {
+       "unit": "px",
+       "size": 120,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "ls00002",
+     "elType": "widget",
+     "widgetType": "lgae-nav-menu",
+     "settings": {
+      "_flex_size": "grow",
+      "align": "flex-end",
+      "pointer": "underline",
+      "pointer_anim": "grow",
+      "open_on": "hover",
+      "breakpoint": "tablet",
+      "mobile_style": "dropdown",
+      "full_width": "yes",
+      "toggle_align": "flex-end",
+      "item_color": "#1F2937",
+      "item_color_hover": "#E2156B",
+      "pointer_color": "#E2156B",
+      "item_type_typography": "custom",
+      "item_type_font_size": {
+       "unit": "px",
+       "size": 15,
+       "sizes": []
+      },
+      "item_type_font_weight": "500"
+     },
+     "elements": []
+    },
+    {
+     "id": "ls00003",
+     "elType": "widget",
+     "widgetType": "lgae-search-form",
+     "settings": {
+      "layout": "dropdown",
+      "placeholder": "Search\u2026",
+      "button": "icon",
+      "live": "yes",
+      "live_count": 5,
+      "icon_size": {
+       "unit": "px",
+       "size": 20,
+       "sizes": []
+      },
+      "icon_color": "#1F2937",
+      "icon_color_hover": "#E2156B",
+      "width": {
+       "unit": "px",
+       "size": 340,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "ls00004",
+     "elType": "widget",
+     "widgetType": "lgae-cart-icon",
+     "settings": {
+      "icon_style": "bag",
+      "action": "dropdown",
+      "show_count": "yes",
+      "show_total": "",
+      "icon_size": {
+       "unit": "px",
+       "size": 22,
+       "sizes": []
+      },
+      "icon_color": "#1F2937",
+      "icon_hover": "#E2156B",
+      "badge_bg": "#E2156B"
+     },
+     "elements": []
+    }
+   ]
+  }
+ ]
+}

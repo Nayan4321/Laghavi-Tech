@@ -1,0 +1,242 @@
+{
+ "title": "Header \u2013 dark with top bar and side panel menu",
+ "category": "Header",
+ "widgets": [
+  "site-logo",
+  "site-tagline",
+  "nav-menu",
+  "search-form"
+ ],
+ "content": [
+  {
+   "id": "ls0000a",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1200,
+     "sizes": []
+    },
+    "flex_direction": "row",
+    "flex_align_items": "center",
+    "flex_justify_content": "space-between",
+    "flex_gap": {
+     "unit": "px",
+     "size": 20,
+     "column": "20",
+     "row": "20"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "8",
+     "right": "20",
+     "bottom": "8",
+     "left": "20",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#12103A",
+    "flex_wrap": "wrap",
+    "flex_justify_content_mobile": "center",
+    "hide_mobile": "hidden-mobile"
+   },
+   "elements": [
+    {
+     "id": "ls00006",
+     "elType": "widget",
+     "widgetType": "lgae-site-tagline",
+     "settings": {
+      "fallback": "Friendly people, useful work.",
+      "color": "#C7CBE0",
+      "typo_typography": "custom",
+      "typo_font_size": {
+       "unit": "px",
+       "size": 13,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "ls00009",
+     "elType": "widget",
+     "widgetType": "icon-list",
+     "settings": {
+      "icon_list": [
+       {
+        "_id": "ls00007",
+        "text": "hello@example.com",
+        "selected_icon": {
+         "value": "fas fa-envelope",
+         "library": "fa-solid"
+        },
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "ls00008",
+        "text": "+1 555 0100",
+        "selected_icon": {
+         "value": "fas fa-phone",
+         "library": "fa-solid"
+        },
+        "link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": ""
+        }
+       }
+      ],
+      "icon_color": "#FFFFFF",
+      "text_color": "#C7CBE0",
+      "text_color_hover": "#FFFFFF",
+      "icon_size": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "space_between": {
+       "unit": "px",
+       "size": 22,
+       "sizes": []
+      },
+      "icon_typography_typography": "custom",
+      "icon_typography_font_size": {
+       "unit": "px",
+       "size": 15,
+       "sizes": []
+      },
+      "view": "inline"
+     },
+     "elements": []
+    }
+   ]
+  },
+  {
+   "id": "ls0000e",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1200,
+     "sizes": []
+    },
+    "flex_direction": "row",
+    "flex_align_items": "center",
+    "flex_justify_content": "space-between",
+    "flex_gap": {
+     "unit": "px",
+     "size": 16,
+     "column": "16",
+     "row": "16"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "14",
+     "right": "20",
+     "bottom": "14",
+     "left": "20",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#1B1449",
+    "flex_wrap": "nowrap"
+   },
+   "elements": [
+    {
+     "id": "ls0000b",
+     "elType": "widget",
+     "widgetType": "lgae-site-logo",
+     "settings": {
+      "source": "custom",
+      "image": {
+       "url": "{{LGAE_URL}}/assets/img/site-logo-light.svg",
+       "id": "",
+       "alt": "",
+       "source": "library"
+      },
+      "width": {
+       "unit": "px",
+       "size": 150,
+       "sizes": []
+      },
+      "width_mobile": {
+       "unit": "px",
+       "size": 120,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "ls0000c",
+     "elType": "widget",
+     "widgetType": "lgae-nav-menu",
+     "settings": {
+      "_flex_size": "grow",
+      "align": "center",
+      "pointer": "background",
+      "pointer_color": "#E2156B",
+      "item_color": "#FFFFFF",
+      "item_color_hover": "#FFFFFF",
+      "item_radius": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      },
+      "item_pad_x": {
+       "unit": "px",
+       "size": 16,
+       "sizes": []
+      },
+      "item_pad_y": {
+       "unit": "px",
+       "size": 9,
+       "sizes": []
+      },
+      "breakpoint": "tablet",
+      "mobile_style": "offcanvas",
+      "offcanvas_side": "right",
+      "toggle_color": "#FFFFFF",
+      "sub_bg": "#FFFFFF",
+      "sub_color": "#1F2937",
+      "sub_color_hover": "#E2156B",
+      "panel_bg": "#1B1449",
+      "panel_color": "#FFFFFF",
+      "panel_color_hover": "#FF8DBF",
+      "panel_divider": "rgba(255,255,255,0.12)",
+      "item_type_typography": "custom",
+      "item_type_font_size": {
+       "unit": "px",
+       "size": 15,
+       "sizes": []
+      },
+      "item_type_font_weight": "600"
+     },
+     "elements": []
+    },
+    {
+     "id": "ls0000d",
+     "elType": "widget",
+     "widgetType": "lgae-search-form",
+     "settings": {
+      "layout": "fullscreen",
+      "button": "icon",
+      "live": "yes",
+      "icon_color": "#FFFFFF",
+      "icon_color_hover": "#FF8DBF",
+      "overlay_bg": "rgba(18,16,58,0.97)"
+     },
+     "elements": []
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+/* Copyright */
+.lgae-copyright { font-size: 14px; line-height: 1.6; color: inherit; overflow-wrap: anywhere; }
+.lgae-copyright a { color: inherit; text-decoration: underline; text-underline-offset: 2px; transition: color .2s ease; }
+.lgae-copyright a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

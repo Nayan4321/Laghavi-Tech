@@ -1,0 +1,7 @@
+/* Site Title */
+.lgae-site-title { --lgae-st-color: #111827; margin: 0; color: var(--lgae-st-color); font-size: 1.5rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.lgae-site-title__link { color: inherit; text-decoration: none; transition: color .2s ease; }
+.lgae-site-title__link:hover, .lgae-site-title__link:focus-visible { color: var(--lgae-st-hover, var(--lgae-st-color)); }
+.lgae-site-title__link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.lgae-site-title__icon { display: inline-flex; vertical-align: middle; margin-right: 8px; }
+.lgae-site-title__icon svg { width: 1em; height: 1em; fill: currentColor; }

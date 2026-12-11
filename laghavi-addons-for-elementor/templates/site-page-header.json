@@ -1,0 +1,130 @@
+{
+ "title": "Page header \u2013 breadcrumbs, title and post info",
+ "category": "Header",
+ "widgets": [
+  "breadcrumbs",
+  "page-title",
+  "post-info"
+ ],
+ "content": [
+  {
+   "id": "ls0002d",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 960,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_align_items": "center",
+    "flex_gap": {
+     "unit": "px",
+     "size": 14,
+     "column": "14",
+     "row": "14"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "64",
+     "right": "20",
+     "bottom": "64",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "40",
+     "right": "16",
+     "bottom": "40",
+     "left": "16",
+     "isLinked": false
+    },
+    "background_background": "gradient",
+    "background_color": "#FDF2F7",
+    "background_color_b": "#EEF0FB",
+    "background_gradient_angle": {
+     "unit": "deg",
+     "size": 135
+    }
+   },
+   "elements": [
+    {
+     "id": "ls0002e",
+     "elType": "widget",
+     "widgetType": "lgae-breadcrumbs",
+     "settings": {
+      "align": "center",
+      "separator": "chevron",
+      "show_home": "yes",
+      "home_icon": "yes",
+      "show_current": "yes",
+      "max_chars": 40,
+      "current_color": "#E2156B"
+     },
+     "elements": []
+    },
+    {
+     "id": "ls0002f",
+     "elType": "widget",
+     "widgetType": "lgae-page-title",
+     "settings": {
+      "tag": "h1",
+      "align": "center",
+      "color": "#12103A",
+      "typo_typography": "custom",
+      "typo_font_size": {
+       "unit": "px",
+       "size": 44,
+       "sizes": []
+      },
+      "typo_font_size_mobile": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      },
+      "typo_font_weight": "800",
+      "typo_line_height": {
+       "unit": "em",
+       "size": 1.15
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "ls00033",
+     "elType": "widget",
+     "widgetType": "lgae-post-info",
+     "settings": {
+      "align": "center",
+      "layout": "inline",
+      "divider": "dot",
+      "items": [
+       {
+        "_id": "ls00030",
+        "type": "author",
+        "avatar": "yes",
+        "linked": "yes"
+       },
+       {
+        "_id": "ls00031",
+        "type": "date",
+        "linked": ""
+       },
+       {
+        "_id": "ls00032",
+        "type": "reading",
+        "words_per_minute": 200
+       }
+      ],
+      "color": "#4B5563",
+      "icon_color": "#E2156B"
+     },
+     "elements": []
+    }
+   ]
+  }
+ ]
+}

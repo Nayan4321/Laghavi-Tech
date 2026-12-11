@@ -1,0 +1,15 @@
+/* Header & Footer builder */
+.lgae-hf-header { position: relative; z-index: 990; --lgae-hf-top: 0px; }
+body.admin-bar .lgae-hf-header { --lgae-hf-top: 32px; }
+@media (max-width: 782px) { body.admin-bar .lgae-hf-header { --lgae-hf-top: 46px; } }
+@media (max-width: 600px) { body.admin-bar .lgae-hf-header--sticky.is-scrolled { --lgae-hf-top: 0px; } }
+.lgae-hf-header--sticky { position: sticky; top: var(--lgae-hf-top); transition: background-color .25s ease, box-shadow .25s ease; }
+.lgae-hf-header--transparent { position: absolute; left: 0; right: 0; top: var(--lgae-hf-top); background: transparent; }
+.lgae-hf-header--transparent.lgae-hf-header--sticky { position: fixed; }
+.lgae-hf-header--transparent > .elementor > .e-con,
+.lgae-hf-header--transparent > .elementor > .elementor-section { background-color: transparent; }
+.lgae-hf-header--sticky.is-scrolled { background-color: var(--lgae-hf-scrolled-bg, transparent); }
+.lgae-hf-header--sticky.is-scrolled[style] { box-shadow: 0 4px 18px rgba(0, 0, 0, .08); }
+.lgae-hf-page { overflow-x: clip; }
+#lgae-hf-content:focus { outline: none; }
+.lgae-hf-skip:focus { position: fixed !important; top: 8px; left: 8px; z-index: 100000; width: auto; height: auto; padding: 10px 16px; margin: 0; clip: auto; background: #fff; color: #111; border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, .2); white-space: normal; }

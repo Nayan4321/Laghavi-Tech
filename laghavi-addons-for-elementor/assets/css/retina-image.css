@@ -1,0 +1,9 @@
+/* Retina Image */
+.lgae-retina-image { margin: 0; text-align: center; line-height: 0; }
+.lgae-retina-image__frame { display: inline-block; max-width: 100%; overflow: hidden; vertical-align: middle; line-height: 0; transition: transform .3s ease, box-shadow .3s ease; }
+.lgae-retina-image .lgae-retina-image__img { display: block; max-width: 100%; height: auto; transition: transform .4s ease, opacity .3s ease, filter .3s ease; }
+a.lgae-retina-image__frame:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.lgae-retina-image--hover-zoom .lgae-retina-image__frame:hover .lgae-retina-image__img { transform: scale(1.06); }
+.lgae-retina-image--hover-lift .lgae-retina-image__frame:hover { transform: translateY(-4px); }
+.lgae-retina-image--hover-fade .lgae-retina-image__frame:hover .lgae-retina-image__img { opacity: .8; }
+.lgae-retina-image__caption { margin-top: 10px; line-height: 1.5; font-size: 14px; color: #6b7280; }

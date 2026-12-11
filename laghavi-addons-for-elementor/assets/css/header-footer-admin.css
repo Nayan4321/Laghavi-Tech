@@ -1,0 +1,6 @@
+/* Header & Footer builder – layout settings box */
+.lgae-hf-table th { width: 160px; }
+.lgae-hf-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 16px; }
+.lgae-hf-checks label { display: flex; align-items: center; gap: 6px; }
+.column-lgae_type { width: 140px; }
+.column-lgae_shortcode { width: 200px; }
