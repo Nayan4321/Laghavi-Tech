@@ -1,0 +1,272 @@
+{
+ "title": "Media \u2013 filterable project gallery",
+ "category": "Media",
+ "widgets": [
+  "gallery"
+ ],
+ "content": [
+  {
+   "id": "lm0000d",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1180,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 12,
+     "column": "12",
+     "row": "12"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "80",
+     "right": "20",
+     "bottom": "80",
+     "left": "20",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#FFFFFF"
+   },
+   "elements": [
+    {
+     "id": "lm00001",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "Portfolio",
+      "header_size": "p",
+      "align": "center",
+      "title_color": "#4F46E5",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "typography_font_weight": "700",
+      "typography_letter_spacing": {
+       "unit": "px",
+       "size": 2,
+       "sizes": []
+      },
+      "typography_text_transform": "uppercase"
+     },
+     "elements": []
+    },
+    {
+     "id": "lm00002",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "Selected work",
+      "header_size": "h2",
+      "align": "center",
+      "title_color": "#111827",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 44,
+       "sizes": []
+      },
+      "typography_font_weight": "800",
+      "typography_font_size_mobile": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "lm00003",
+     "elType": "widget",
+     "widgetType": "text-editor",
+     "settings": {
+      "editor": "<p style=\"text-align:center\">A few favourite projects. Pick a topic to filter, or open any picture to see it large.</p>",
+      "text_color": "#6B7280"
+     },
+     "elements": []
+    },
+    {
+     "id": "lm0000c",
+     "elType": "widget",
+     "widgetType": "lgae-gallery",
+     "settings": {
+      "items": [
+       {
+        "_id": "lm00004",
+        "image": {
+         "url": "{{LGAE_URL}}/assets/img/media-1.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "title": "Morning hills",
+        "caption": "",
+        "cats": "Landscapes",
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "lm00005",
+        "image": {
+         "url": "{{LGAE_URL}}/assets/img/media-2.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "title": "Quiet lake",
+        "caption": "",
+        "cats": "Water",
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "lm00006",
+        "image": {
+         "url": "{{LGAE_URL}}/assets/img/media-3.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "title": "Dune road",
+        "caption": "",
+        "cats": "Deserts",
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "lm00007",
+        "image": {
+         "url": "{{LGAE_URL}}/assets/img/media-4.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "title": "Tall pines",
+        "caption": "",
+        "cats": "Landscapes",
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "lm00008",
+        "image": {
+         "url": "{{LGAE_URL}}/assets/img/media-5.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "title": "Bay at dusk",
+        "caption": "",
+        "cats": "Water",
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "lm00009",
+        "image": {
+         "url": "{{LGAE_URL}}/assets/img/media-6.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "title": "Red canyon",
+        "caption": "",
+        "cats": "Deserts",
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "lm0000a",
+        "image": {
+         "url": "{{LGAE_URL}}/assets/img/media-7.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "title": "Snow peaks",
+        "caption": "",
+        "cats": "Landscapes",
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       },
+       {
+        "_id": "lm0000b",
+        "image": {
+         "url": "{{LGAE_URL}}/assets/img/media-8.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "title": "Still harbour",
+        "caption": "",
+        "cats": "Water",
+        "link": {
+         "url": "",
+         "is_external": "",
+         "nofollow": ""
+        }
+       }
+      ],
+      "layout": "masonry",
+      "columns": 4,
+      "columns_tablet": 3,
+      "columns_mobile": 2,
+      "gap": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "hover": "slide",
+      "radius": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "show_count": "",
+      "filter_active_bg": "#4F46E5",
+      "filter_active_color": "#FFFFFF",
+      "_margin": {
+       "unit": "px",
+       "top": "16",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    }
+   ]
+  }
+ ]
+}

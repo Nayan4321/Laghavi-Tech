@@ -1,0 +1,50 @@
+/* Video Box */
+/* Fill the container: on phones Elementor wraps container items, which would otherwise shrink this widget to nothing. */
+.e-con .elementor-widget-lgae-video-box {
+	width: 100%;
+}
+
+.lgae-video-box {
+	--lgae-ratio: 16 / 9; --lgae-radius: 16px; --lgae-shade: rgba(17, 24, 39, .35); --lgae-shade-hover: rgba(17, 24, 39, .5);
+	--lgae-icon: 80px; --lgae-icon-color: #fff; --lgae-icon-bg: #e2156b; --lgae-lb-bg: rgba(10, 12, 20, .92);
+	position: relative; aspect-ratio: var(--lgae-ratio); overflow: hidden; border-radius: var(--lgae-radius); background: #111827; isolation: isolate;
+}
+.lgae-video-box .lgae-video-box__cover:not(#lgae) {
+	position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; margin: 0; min-height: 0; border: 0; border-radius: 0;
+	background: transparent; color: #fff; box-shadow: none; cursor: pointer; text-align: center; font: inherit; text-transform: none; letter-spacing: 0;
+}
+.lgae-video-box .lgae-video-box__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease, filter .3s ease; }
+.lgae-video-box__cover::after { content: ""; position: absolute; inset: 0; background: var(--lgae-shade); transition: background-color .3s ease; }
+.lgae-video-box__cover:hover::after, .lgae-video-box__cover:focus-visible::after { background: var(--lgae-shade-hover); }
+.lgae-video-box__cover:hover .lgae-video-box__img { transform: scale(1.04); }
+.lgae-video-box .lgae-video-box__cover:not(#lgae):focus-visible { outline: 3px solid var(--lgae-icon-bg); outline-offset: -3px; }
+.lgae-video-box__inner { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; }
+.lgae-video-box__play { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--lgae-icon); height: var(--lgae-icon); border-radius: 50%; color: var(--lgae-icon-color); transition: transform .3s ease; }
+.lgae-video-box__play svg { position: relative; z-index: 1; width: 42%; height: 42%; margin-left: 6%; }
+.lgae-video-box--icon-circle .lgae-video-box__play { background: var(--lgae-icon-bg); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+.lgae-video-box--icon-ring .lgae-video-box__play { background: rgba(255, 255, 255, .18); border: 2px solid var(--lgae-icon-bg); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.lgae-video-box--icon-plain .lgae-video-box__play svg { width: 80%; height: 80%; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .4)); }
+.lgae-video-box__cover:hover .lgae-video-box__play { transform: scale(1.08); }
+.lgae-video-box--pulse:not(.lgae-video-box--icon-plain) .lgae-video-box__play::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--lgae-icon-bg); opacity: .5; animation: lgae-video-pulse 2s ease-out infinite; }
+@keyframes lgae-video-pulse { from { transform: scale(1); opacity: .5; } to { transform: scale(1.7); opacity: 0; } }
+.lgae-video-box__text { display: flex; flex-direction: column; gap: 4px; text-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+.lgae-video-box__title { color: #fff; font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+.lgae-video-box__sub { color: #fff; font-size: .9rem; opacity: .9; }
+.lgae-video-box--text-bottom-left .lgae-video-box__text { position: absolute; left: 24px; bottom: 20px; right: 24px; text-align: left; }
+.lgae-video-box__frame, .lgae-video-box__frame iframe, .lgae-video-box__frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.lgae-video-box.is-playing .lgae-video-box__cover:not(#lgae) { display: none; }
+.lgae-video-box__empty { margin: 0; padding: 30px; text-align: center; border: 2px dashed #d1d5db; }
+@media (max-width: 480px) {
+	.lgae-video-box { --lgae-icon: 60px; }
+	.lgae-video-box__title { font-size: 1.05rem; }
+}
+
+/* Video lightbox */
+.lgae-video-lb { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 60px 20px; box-sizing: border-box; background: rgba(10, 12, 20, .92); }
+.lgae-video-lb[hidden] { display: none; }
+.lgae-video-lb__box { position: relative; width: min(1100px, 100%, calc((100vh - 120px) * var(--lgae-r, 1.7778))); aspect-ratio: var(--lgae-ratio, 16 / 9); background: #000; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.lgae-video-lb__box iframe, .lgae-video-lb__box video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lgae-video-lb .lgae-video-lb__close:not(#lgae) { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; margin: 0; min-height: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; box-shadow: none; cursor: pointer; }
+.lgae-video-lb .lgae-video-lb__close:not(#lgae):hover, .lgae-video-lb .lgae-video-lb__close:not(#lgae):focus-visible { background: rgba(255, 255, 255, .3); outline: 2px solid #fff; outline-offset: 2px; }
+.lgae-video-lb__close svg { width: 22px; height: 22px; }
+html.lgae-no-scroll { overflow: hidden; }

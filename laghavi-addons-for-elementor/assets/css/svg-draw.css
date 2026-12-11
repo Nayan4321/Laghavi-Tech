@@ -1,0 +1,21 @@
+/* SVG Line Drawing */
+/* Fill the container: on phones Elementor wraps container items, which would otherwise shrink this widget to nothing. */
+.e-con .elementor-widget-lgae-svg-draw {
+	width: 100%;
+}
+
+.lgae-svg-draw { --lgae-w: 320px; --lgae-stroke: #e2156b; --lgae-sw: 3px; --lgae-fill: #fbcfe8; --lgae-p: 0; position: relative; display: block; width: var(--lgae-w); max-width: 100%; margin-left: auto; margin-right: auto; color: inherit; }
+.lgae-svg-draw svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lgae-svg-draw .lgae-svg-draw__shape {
+	stroke: var(--lgae-own-stroke, var(--lgae-stroke)); stroke-width: var(--lgae-sw-user, var(--lgae-sw)); fill: transparent;
+	stroke-dasharray: 1 1; stroke-dashoffset: clamp(0, calc(1 - (var(--lgae-p) * var(--lgae-n, 1) - var(--lgae-i, 0))), 1);
+	transition: fill .6s ease;
+}
+.lgae-svg-draw:not(.lgae-svg-draw--own) .lgae-svg-draw__shape { --lgae-own-stroke: var(--lgae-stroke); }
+.lgae-svg-draw.is-filled .lgae-svg-draw__shape { fill: var(--lgae-fill); }
+.lgae-svg-draw--own.is-filled .lgae-svg-draw__shape { fill: var(--lgae-own-fill, var(--lgae-fill)); }
+.lgae-svg-draw__track { position: absolute; inset: 0; pointer-events: none; }
+.lgae-svg-draw__track .lgae-svg-draw__shape { stroke: var(--lgae-track); stroke-dasharray: none; stroke-dashoffset: 0; fill: transparent !important; }
+.lgae-svg-draw > svg:not(.lgae-svg-draw__track) { position: relative; }
+a.lgae-svg-draw:focus-visible { outline: 3px solid var(--lgae-stroke); outline-offset: 4px; }
+.lgae-svg-draw__empty { margin: 0; padding: 30px; text-align: center; border: 2px dashed #d1d5db; }

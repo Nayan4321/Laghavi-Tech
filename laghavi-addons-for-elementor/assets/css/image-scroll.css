@@ -1,0 +1,81 @@
+/* Image Scroll */
+/* Fill the container: on phones Elementor wraps container items, which would otherwise shrink this widget to nothing. */
+.e-con .elementor-widget-lgae-image-scroll {
+	width: 100%;
+}
+
+.lgae-image-scroll {
+	--lgae-h: 420px; --lgae-time: 4s; --lgae-radius: 10px; --lgae-device: #1f2937; --lgae-bar: #e5e7eb; --lgae-hint: #fff; --lgae-hint-bg: rgba(17, 24, 39, .55);
+	--lgae-dist: 0px;
+	max-width: var(--lgae-max, 100%); margin-left: auto; margin-right: auto;
+}
+.lgae-image-scroll__device { position: relative; box-sizing: border-box; }
+.lgae-image-scroll__screen { position: relative; overflow: hidden; height: var(--lgae-h); border-radius: var(--lgae-radius); background: #fff; outline: none; }
+.lgae-image-scroll__screen:focus-visible, .lgae-image-scroll__link:focus-visible { outline: 3px solid #e2156b; outline-offset: 2px; }
+.lgae-image-scroll__link { display: block; height: 100%; }
+.lgae-image-scroll .lgae-image-scroll__img { display: block; max-width: none; transition: transform var(--lgae-time) cubic-bezier(.45, .05, .55, .95); will-change: transform; }
+.lgae-image-scroll--vertical .lgae-image-scroll__img { width: 100%; height: auto; }
+.lgae-image-scroll--horizontal .lgae-image-scroll__img { height: 100%; width: auto; }
+
+/* Hover: the script measures how far to move (--lgae-dist) */
+.lgae-image-scroll--hover.lgae-image-scroll--vertical .lgae-image-scroll__device:hover .lgae-image-scroll__img,
+.lgae-image-scroll--hover.lgae-image-scroll--vertical .lgae-image-scroll__screen:focus-within .lgae-image-scroll__img { transform: translateY(calc(-1 * var(--lgae-dist))); }
+.lgae-image-scroll--hover.lgae-image-scroll--horizontal .lgae-image-scroll__device:hover .lgae-image-scroll__img,
+.lgae-image-scroll--hover.lgae-image-scroll--horizontal .lgae-image-scroll__screen:focus-within .lgae-image-scroll__img { transform: translateX(calc(-1 * var(--lgae-dist))); }
+.lgae-image-scroll--reverse.lgae-image-scroll--vertical .lgae-image-scroll__img { transform: translateY(calc(-1 * var(--lgae-dist))); }
+.lgae-image-scroll--reverse.lgae-image-scroll--horizontal .lgae-image-scroll__img { transform: translateX(calc(-1 * var(--lgae-dist))); }
+.lgae-image-scroll--reverse .lgae-image-scroll__device:hover .lgae-image-scroll__img,
+.lgae-image-scroll--reverse .lgae-image-scroll__screen:focus-within .lgae-image-scroll__img { transform: none !important; }
+[dir="rtl"] .lgae-image-scroll--horizontal .lgae-image-scroll__screen { direction: ltr; }
+
+/* Scroll with the wheel or a finger; also used on touch screens, which have no hover */
+.lgae-image-scroll--scroll.lgae-image-scroll--vertical .lgae-image-scroll__screen { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.lgae-image-scroll--scroll.lgae-image-scroll--horizontal .lgae-image-scroll__screen { overflow-x: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+@media (hover: none) {
+	.lgae-image-scroll--hover.lgae-image-scroll--vertical .lgae-image-scroll__screen { overflow-y: auto; }
+	.lgae-image-scroll--hover.lgae-image-scroll--horizontal .lgae-image-scroll__screen { overflow-x: auto; }
+	.lgae-image-scroll--hover .lgae-image-scroll__img { transform: none !important; }
+}
+
+/* Hint icon */
+.lgae-image-scroll__hint {
+	position: absolute; top: 50%; left: 50%; z-index: 2; display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; margin: -27px 0 0 -27px;
+	border-radius: 50%; background: var(--lgae-hint-bg); color: var(--lgae-hint); pointer-events: none; transition: opacity .3s ease;
+	animation: lgae-image-scroll-hint 1.8s ease-in-out infinite;
+}
+.lgae-image-scroll__hint svg { width: 26px; height: 26px; }
+.lgae-image-scroll__device:hover .lgae-image-scroll__hint, .lgae-image-scroll__device:focus-within .lgae-image-scroll__hint, .lgae-image-scroll.is-used .lgae-image-scroll__hint { opacity: 0; }
+@keyframes lgae-image-scroll-hint { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+/* Browser window */
+.lgae-image-scroll--browser .lgae-image-scroll__device { padding-top: 30px; border-radius: var(--lgae-radius); background: var(--lgae-bar); }
+.lgae-image-scroll--browser .lgae-image-scroll__device::before {
+	content: ""; position: absolute; top: 11px; left: 14px; width: 46px; height: 9px;
+	background: radial-gradient(circle at 4.5px 50%, #f87171 4.5px, transparent 5px), radial-gradient(circle at 23px 50%, #fbbf24 4.5px, transparent 5px), radial-gradient(circle at 41.5px 50%, #34d399 4.5px, transparent 5px);
+}
+.lgae-image-scroll--browser .lgae-image-scroll__screen { border-radius: 0 0 var(--lgae-radius) var(--lgae-radius); }
+
+/* Laptop */
+.lgae-image-scroll--laptop { padding: 0 6% 26px; }
+.lgae-image-scroll--laptop .lgae-image-scroll__device { padding: 3% 3% 3.5%; border-radius: 18px 18px 4px 4px; background: var(--lgae-device); }
+.lgae-image-scroll--laptop .lgae-image-scroll__device::after {
+	content: ""; position: absolute; left: -7%; right: -7%; top: 100%; height: 16px; border-radius: 0 0 16px 16px;
+	background: linear-gradient(to bottom, #e5e7eb, #9ca3af); box-shadow: inset 0 3px 0 rgba(0, 0, 0, .08);
+}
+.lgae-image-scroll--laptop .lgae-image-scroll__screen, .lgae-image-scroll--tablet .lgae-image-scroll__screen, .lgae-image-scroll--phone .lgae-image-scroll__screen { height: auto; }
+.lgae-image-scroll--laptop .lgae-image-scroll__screen { aspect-ratio: 16 / 10; border-radius: 3px; }
+
+/* Tablet */
+.lgae-image-scroll--tablet { max-width: var(--lgae-max, 520px); }
+.lgae-image-scroll--tablet .lgae-image-scroll__device { padding: 22px 16px; border-radius: 30px; background: var(--lgae-device); }
+.lgae-image-scroll--tablet .lgae-image-scroll__screen { aspect-ratio: 3 / 4; border-radius: 6px; }
+
+/* Phone */
+.lgae-image-scroll--phone { max-width: var(--lgae-max, 300px); }
+.lgae-image-scroll--phone .lgae-image-scroll__device { padding: 12px; border-radius: 44px; background: var(--lgae-device); }
+.lgae-image-scroll--phone .lgae-image-scroll__screen { aspect-ratio: 9 / 19; border-radius: 32px; }
+.lgae-image-scroll--phone .lgae-image-scroll__device::before { content: ""; position: absolute; top: 22px; left: 50%; z-index: 3; width: 28%; height: 20px; margin-left: -14%; border-radius: 12px; background: var(--lgae-device); }
+.lgae-image-scroll--tablet.lgae-image-scroll--horizontal .lgae-image-scroll__screen { aspect-ratio: 4 / 3; }
+.lgae-image-scroll--phone.lgae-image-scroll--horizontal { max-width: var(--lgae-max, 560px); }
+.lgae-image-scroll--phone.lgae-image-scroll--horizontal .lgae-image-scroll__screen { aspect-ratio: 19 / 9; }
+.lgae-image-scroll--phone.lgae-image-scroll--horizontal .lgae-image-scroll__device::before { top: 50%; left: 22px; width: 20px; height: 28%; margin: 0; transform: translateY(-50%); }

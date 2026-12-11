@@ -1,0 +1,41 @@
+/* Sticky Video */
+/* Fill the container: on phones Elementor wraps container items, which would otherwise shrink this widget to nothing. */
+.e-con .elementor-widget-lgae-sticky-video {
+	width: 100%;
+}
+
+.lgae-sticky-video {
+	--lgae-ratio: 16 / 9; --lgae-radius: 12px; --lgae-float-w: 360px; --lgae-float-gap: 20px;
+	--lgae-icon: 72px; --lgae-icon-color: #fff; --lgae-icon-bg: #e2156b; --lgae-close-bg: #111827;
+	position: relative; aspect-ratio: var(--lgae-ratio);
+}
+.lgae-sticky-video__frame { position: absolute; inset: 0; overflow: hidden; border-radius: var(--lgae-radius); background: #000; }
+.lgae-sticky-video__frame iframe, .lgae-sticky-video__frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lgae-sticky-video .lgae-sticky-video__cover:not(#lgae) { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; margin: 0; min-height: 0; border: 0; border-radius: 0; background: #111827; box-shadow: none; cursor: pointer; }
+.lgae-sticky-video .lgae-sticky-video__cover:not(#lgae):focus-visible { outline: 3px solid var(--lgae-icon-bg); outline-offset: -3px; }
+.lgae-sticky-video .lgae-sticky-video__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lgae-sticky-video__cover::after { content: ""; position: absolute; inset: 0; background: rgba(17, 24, 39, .3); transition: background-color .3s; }
+.lgae-sticky-video__cover:hover::after { background: rgba(17, 24, 39, .45); }
+.lgae-sticky-video__play { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: var(--lgae-icon); height: var(--lgae-icon); border-radius: 50%; background: var(--lgae-icon-bg); color: var(--lgae-icon-color); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); transition: transform .3s; }
+.lgae-sticky-video__play svg { width: 42%; height: 42%; margin-left: 6%; }
+.lgae-sticky-video__cover:hover .lgae-sticky-video__play { transform: scale(1.08); }
+.lgae-sticky-video.is-playing .lgae-sticky-video__cover:not(#lgae) { display: none; }
+
+/* Floating */
+.lgae-sticky-video.is-stuck .lgae-sticky-video__frame {
+	position: fixed; inset: auto; z-index: 9990; width: min(var(--lgae-float-w), calc(100vw - 2 * var(--lgae-float-gap))); aspect-ratio: var(--lgae-ratio); height: auto;
+	box-shadow: 0 18px 50px rgba(0, 0, 0, .35); animation: lgae-sticky-in .35s ease both; overflow: visible;
+}
+.lgae-sticky-video.is-stuck .lgae-sticky-video__frame iframe, .lgae-sticky-video.is-stuck .lgae-sticky-video__frame video { border-radius: var(--lgae-radius); }
+.lgae-sticky-video--bottom-right.is-stuck .lgae-sticky-video__frame { right: var(--lgae-float-gap); bottom: var(--lgae-float-gap); }
+.lgae-sticky-video--bottom-left.is-stuck .lgae-sticky-video__frame { left: var(--lgae-float-gap); bottom: var(--lgae-float-gap); }
+.lgae-sticky-video--top-right.is-stuck .lgae-sticky-video__frame { right: var(--lgae-float-gap); top: var(--lgae-float-gap); }
+.lgae-sticky-video--top-left.is-stuck .lgae-sticky-video__frame { left: var(--lgae-float-gap); top: var(--lgae-float-gap); }
+.admin-bar .lgae-sticky-video--top-right.is-stuck .lgae-sticky-video__frame, .admin-bar .lgae-sticky-video--top-left.is-stuck .lgae-sticky-video__frame { top: calc(var(--lgae-float-gap) + 32px); }
+@keyframes lgae-sticky-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.lgae-sticky-video .lgae-sticky-video__close:not(#lgae) { position: absolute; top: -14px; right: -14px; z-index: 3; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; margin: 0; min-height: 0; border: 2px solid #fff; border-radius: 50%; background: var(--lgae-close-bg); color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .3); cursor: pointer; }
+.lgae-sticky-video--bottom-left .lgae-sticky-video__close:not(#lgae), .lgae-sticky-video--top-left .lgae-sticky-video__close:not(#lgae) { right: auto; left: -14px; }
+.lgae-sticky-video .lgae-sticky-video__close:not(#lgae):focus-visible { outline: 2px solid var(--lgae-icon-bg); outline-offset: 2px; }
+.lgae-sticky-video__close svg { width: 16px; height: 16px; }
+.lgae-sticky-video__close[hidden] { display: none !important; }
+.lgae-sticky-video__empty { margin: 0; padding: 30px; text-align: center; border: 2px dashed #d1d5db; }

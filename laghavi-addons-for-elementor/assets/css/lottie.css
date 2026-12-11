@@ -1,0 +1,13 @@
+/* Lottie Animation */
+/* Fill the container: on phones Elementor wraps container items, which would otherwise shrink this widget to nothing. */
+.e-con .elementor-widget-lgae-lottie {
+	width: 100%;
+}
+
+.lgae-lottie { --lgae-w: 300px; width: var(--lgae-w); max-width: 100%; margin-left: auto; margin-right: auto; line-height: 0; }
+.lgae-lottie__box { width: 100%; }
+.lgae-lottie__box svg { display: block; width: 100% !important; height: auto !important; }
+.lgae-lottie__link { display: block; }
+.lgae-lottie .lgae-lottie__play:not(#lgae) { display: block; width: 100%; padding: 0; margin: 0; min-height: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; line-height: 0; }
+.lgae-lottie__play:focus-visible, .lgae-lottie__link:focus-visible { outline: 3px solid #e2156b; outline-offset: 3px; }
+.lgae-lottie__empty { margin: 0; padding: 30px; text-align: center; border: 2px dashed #d1d5db; line-height: 1.5; }

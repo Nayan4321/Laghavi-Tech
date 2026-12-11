@@ -1,0 +1,29 @@
+/* Map */
+/* Fill the container: on phones Elementor wraps container items, which would otherwise shrink this widget to nothing. */
+.e-con .elementor-widget-lgae-map {
+	width: 100%;
+}
+
+.lgae-map {
+	--lgae-h: 420px; --lgae-radius: 12px; --lgae-grey: 0%; --lgae-consent-bg: #e8edf3; --lgae-consent-color: #374151; --lgae-btn-color: #fff; --lgae-btn-bg: #e2156b;
+}
+.lgae-map__frame { position: relative; height: var(--lgae-h); overflow: hidden; border-radius: var(--lgae-radius); background: var(--lgae-consent-bg); }
+.lgae-map__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.lgae-map__frame:has(iframe) { filter: grayscale(var(--lgae-grey)); transition: filter .4s ease; }
+.lgae-map__frame.is-loaded { filter: grayscale(var(--lgae-grey)); transition: filter .4s ease; }
+.lgae-map-colour-hover-yes .lgae-map__frame:hover { filter: none; }
+.lgae-map__consent { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; color: var(--lgae-consent-color);
+	background-color: var(--lgae-consent-bg);
+	background-image: linear-gradient(rgba(255, 255, 255, .55) 2px, transparent 2px), linear-gradient(90deg, rgba(255, 255, 255, .55) 2px, transparent 2px);
+	background-size: 44px 44px;
+}
+.lgae-map .lgae-map__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(2px) grayscale(.3); opacity: .6; }
+.lgae-map__consent-inner { position: relative; max-width: 420px; padding: 22px 24px; border-radius: 14px; background: rgba(255, 255, 255, .88); box-shadow: 0 10px 30px rgba(17, 24, 39, .12); }
+.lgae-map__pin { width: 34px; height: 34px; color: var(--lgae-btn-bg); }
+.lgae-map__address { margin: 6px 0 0; font-weight: 700; line-height: 1.3; }
+.lgae-map__notice { margin: 8px 0 0; font-size: .85rem; line-height: 1.5; opacity: .85; }
+.lgae-map .lgae-map__load:not(#lgae) { margin: 14px 0 0; padding: 10px 22px; min-height: 0; border: 0; border-radius: 40px; background: var(--lgae-btn-bg); color: var(--lgae-btn-color); font: inherit; font-weight: 600; text-transform: none; letter-spacing: 0; box-shadow: none; cursor: pointer; }
+.lgae-map .lgae-map__load:not(#lgae):hover { filter: brightness(1.08); background: var(--lgae-btn-bg); color: var(--lgae-btn-color); }
+.lgae-map .lgae-map__load:not(#lgae):focus-visible { outline: 3px solid var(--lgae-btn-bg); outline-offset: 2px; }
+.lgae-map__dir { margin: 10px 0 0; }
+.lgae-map__dir a { font-weight: 600; }

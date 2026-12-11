@@ -1,0 +1,46 @@
+/* Before and After */
+/* Fill the container: on phones Elementor wraps container items, which would otherwise shrink this widget to nothing. */
+.e-con .elementor-widget-lgae-image-compare {
+	width: 100%;
+}
+
+.lgae-image-compare {
+	--lgae-pos: 50%; --lgae-radius: 12px; --lgae-line: 3px; --lgae-line-color: #fff; --lgae-handle: 48px; --lgae-handle-bg: #fff; --lgae-handle-color: #e2156b;
+	--lgae-label: #fff; --lgae-label-bg: rgba(17, 24, 39, .6); --lgae-ratio: auto;
+	position: relative; overflow: hidden; border-radius: var(--lgae-radius); user-select: none; -webkit-user-select: none; touch-action: pan-y; direction: ltr;
+	margin-left: auto; margin-right: auto; cursor: ew-resize; isolation: isolate;
+}
+.lgae-image-compare--vertical { touch-action: pan-x; cursor: ns-resize; }
+.lgae-image-compare .lgae-image-compare__img { display: block; width: 100%; height: auto; max-width: none; pointer-events: none; -webkit-user-drag: none; }
+.lgae-image-compare__top { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--lgae-pos)); }
+.lgae-image-compare--vertical .lgae-image-compare__top { clip-path: inset(var(--lgae-pos) 0 0 0); }
+.lgae-image-compare .lgae-image-compare__after { width: 100%; height: 100%; object-fit: cover; }
+.lgae-image-compare--fixed { aspect-ratio: var(--lgae-ratio); }
+.lgae-image-compare--fixed .lgae-image-compare__before { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+
+.lgae-image-compare__handle { position: absolute; top: 0; bottom: 0; left: var(--lgae-pos); z-index: 3; width: 0; outline: none; }
+.lgae-image-compare__handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--lgae-line) / -2); width: var(--lgae-line); background: var(--lgae-line-color); box-shadow: 0 0 6px rgba(0, 0, 0, .25); }
+.lgae-image-compare--vertical .lgae-image-compare__handle { top: var(--lgae-pos); bottom: auto; left: 0; right: 0; width: auto; height: 0; }
+.lgae-image-compare--vertical .lgae-image-compare__handle::before { top: calc(var(--lgae-line) / -2); bottom: auto; left: 0; right: 0; width: auto; height: var(--lgae-line); }
+.lgae-image-compare__knob {
+	position: absolute; top: 50%; left: 0; display: flex; align-items: center; justify-content: center; width: var(--lgae-handle); height: var(--lgae-handle);
+	border-radius: 50%; background: var(--lgae-handle-bg); color: var(--lgae-handle-color); box-shadow: 0 4px 16px rgba(0, 0, 0, .3); transform: translate(-50%, -50%);
+	transition: transform .2s ease;
+}
+.lgae-image-compare--vertical .lgae-image-compare__knob { top: 0; left: 50%; }
+.lgae-image-compare--vertical .lgae-image-compare__knob svg { transform: rotate(90deg); }
+.lgae-image-compare__knob svg { width: 55%; height: 55%; }
+.lgae-image-compare.is-dragging .lgae-image-compare__knob, .lgae-image-compare__handle:hover .lgae-image-compare__knob { transform: translate(-50%, -50%) scale(1.08); }
+.lgae-image-compare__handle:focus-visible .lgae-image-compare__knob { outline: 3px solid var(--lgae-handle-color); outline-offset: 3px; }
+
+.lgae-image-compare__label { position: absolute; z-index: 2; padding: 6px 12px; border-radius: 6px; background: var(--lgae-label-bg); color: var(--lgae-label); font-size: .8rem; font-weight: 600; line-height: 1.2; letter-spacing: .04em; text-transform: uppercase; pointer-events: none; transition: opacity .3s ease; }
+.lgae-image-compare--horizontal .lgae-image-compare__label { top: 50%; transform: translateY(-50%); }
+.lgae-image-compare--horizontal .lgae-image-compare__label--before { left: 14px; }
+.lgae-image-compare--horizontal .lgae-image-compare__label--after { right: 14px; }
+.lgae-image-compare--vertical .lgae-image-compare__label { left: 50%; transform: translateX(-50%); }
+.lgae-image-compare--vertical .lgae-image-compare__label--before { top: 14px; }
+.lgae-image-compare--vertical .lgae-image-compare__label--after { bottom: 14px; }
+.lgae-image-compare--labels-hover .lgae-image-compare__label { opacity: 0; }
+.lgae-image-compare--labels-hover:hover .lgae-image-compare__label, .lgae-image-compare--labels-hover:focus-within .lgae-image-compare__label { opacity: 1; }
+.lgae-image-compare.is-animating .lgae-image-compare__top { transition: clip-path .5s ease; }
+.lgae-image-compare.is-animating .lgae-image-compare__handle { transition: left .5s ease, top .5s ease; }
