@@ -1,0 +1,186 @@
+{
+ "title": "Testimonials \u2013 slider with star ratings",
+ "category": "Testimonials",
+ "widgets": [
+  "testimonials"
+ ],
+ "content": [
+  {
+   "id": "li00037",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1180,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 12,
+     "column": "12",
+     "row": "12"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "80",
+     "right": "20",
+     "bottom": "80",
+     "left": "20",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#F3F4F6"
+   },
+   "elements": [
+    {
+     "id": "li00030",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "KIND WORDS",
+      "header_size": "p",
+      "align": "center",
+      "title_color": "#E2156B",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "typography_font_weight": "700",
+      "typography_letter_spacing": {
+       "unit": "px",
+       "size": 2,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "li00031",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "What our clients say",
+      "header_size": "h2",
+      "align": "center",
+      "title_color": "#111827",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 40,
+       "sizes": []
+      },
+      "typography_font_weight": "800",
+      "typography_font_size_mobile": {
+       "unit": "px",
+       "size": 28,
+       "sizes": []
+      },
+      "_margin": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "24",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "li00036",
+     "elType": "widget",
+     "widgetType": "lgae-testimonials",
+     "settings": {
+      "layout": "slider",
+      "design": "centre",
+      "columns": 3,
+      "columns_tablet": 2,
+      "columns_mobile": 1,
+      "autoplay": "yes",
+      "interval": 6000,
+      "items": [
+       {
+        "_id": "li00032",
+        "name": "Amelia Hart",
+        "job": "Founder, Bloom Studio",
+        "text": "Our new site loads fast, looks great on phones and brought in twice as many enquiries in the first month.",
+        "rating": 5,
+        "image": {
+         "url": "{{LGAE_URL}}/assets/img/interactive-avatar-1.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "link": {
+         "url": ""
+        }
+       },
+       {
+        "_id": "li00033",
+        "name": "Daniel Osei",
+        "job": "Marketing Lead, Northline",
+        "text": "Clear plans, honest advice and quick replies. They felt like part of our own team from the first call.",
+        "rating": 5,
+        "image": {
+         "url": "{{LGAE_URL}}/assets/img/interactive-avatar-2.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "link": {
+         "url": ""
+        }
+       },
+       {
+        "_id": "li00034",
+        "name": "Sofia Lindqvist",
+        "job": "Owner, Caf\u00e9 Lumen",
+        "text": "I can finally change my menu and photos myself. Simple to use and the support is friendly.",
+        "rating": 4.5,
+        "image": {
+         "url": "{{LGAE_URL}}/assets/img/interactive-avatar-3.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "link": {
+         "url": ""
+        }
+       },
+       {
+        "_id": "li00035",
+        "name": "Ravi Menon",
+        "job": "CTO, Fieldwork",
+        "text": "Tidy code, good tests and no surprises at launch. We will work with them again on the next product.",
+        "rating": 5,
+        "image": {
+         "url": "{{LGAE_URL}}/assets/img/interactive-avatar-4.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "link": {
+         "url": ""
+        }
+       }
+      ],
+      "card_bg": "#FFFFFF",
+      "photo_size": {
+       "unit": "px",
+       "size": 56,
+       "sizes": []
+      },
+      "quote_color": "#E2156B",
+      "dot_active": "#E2156B"
+     },
+     "elements": []
+    }
+   ]
+  }
+ ]
+}

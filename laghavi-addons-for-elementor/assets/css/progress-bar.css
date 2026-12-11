@@ -1,0 +1,59 @@
+/* Progress Bar */
+.lgae-progress-bar {
+	--lgae-pb-h: 12px; --lgae-pb-r: 50px; --lgae-pb-gap: 4px; --lgae-pb-size: 200px; --lgae-pb-stroke: 8;
+	--lgae-pb-track: #e5e7eb; --lgae-pb-fill: #e2156b; --lgae-pb-speed: 1.5s;
+	width: 100%;
+}
+.lgae-progress-bar__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.lgae-progress-bar__title { font-weight: 600; line-height: 1.4; }
+.lgae-progress-bar__pct { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lgae-pb-pct, inherit); white-space: nowrap; }
+
+/* Line */
+.lgae-progress-bar__track { position: relative; height: var(--lgae-pb-h); border-radius: var(--lgae-pb-r); background: var(--lgae-pb-track); }
+.lgae-progress-bar__fill {
+	position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--lgae-pb-now) * 1%); border-radius: inherit;
+	background: linear-gradient(90deg, var(--lgae-pb-fill), var(--lgae-pb-fill-2, var(--lgae-pb-fill)));
+	transition: width var(--lgae-pb-speed) cubic-bezier(.25, .8, .25, 1);
+}
+.lgae-progress-bar--pct-inside .lgae-progress-bar__track { --lgae-pb-h: 24px; }
+.lgae-progress-bar--pct-inside .lgae-progress-bar__pct { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: .75rem; color: var(--lgae-pb-pct, #fff); }
+.lgae-progress-bar--pct-follow { padding-top: 6px; }
+.lgae-progress-bar--pct-follow .lgae-progress-bar__head { margin-bottom: 38px; }
+.lgae-progress-bar--pct-follow .lgae-progress-bar__pct {
+	position: absolute; right: 0; bottom: calc(100% + 10px); transform: translateX(50%); padding: 3px 8px; border-radius: 6px;
+	background: var(--lgae-pb-fill); color: var(--lgae-pb-pct, #fff); font-size: .75rem; line-height: 1.4;
+}
+.lgae-progress-bar--pct-follow .lgae-progress-bar__pct::after { content: ""; position: absolute; left: calc(50% - 4px); bottom: -4px; width: 8px; height: 8px; background: inherit; transform: rotate(45deg); }
+.lgae-progress-bar--stripes .lgae-progress-bar__fill {
+	background-image: linear-gradient(45deg, rgba(255, 255, 255, .2) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, .2) 50%, rgba(255, 255, 255, .2) 75%, transparent 75%, transparent), linear-gradient(90deg, var(--lgae-pb-fill), var(--lgae-pb-fill-2, var(--lgae-pb-fill)));
+	background-size: 24px 24px, 100% 100%; animation: lgae-progress-bar-stripes 1s linear infinite;
+}
+@keyframes lgae-progress-bar-stripes { to { background-position: 24px 0, 0 0; } }
+
+/* Line with steps: the track is cut into equal pieces */
+.lgae-progress-bar--steps .lgae-progress-bar__track {
+	--lgae-pb-piece: calc((100% + var(--lgae-pb-gap)) / var(--lgae-pb-steps));
+	width: calc(100% + var(--lgae-pb-gap)); border-radius: 0;
+	-webkit-mask: repeating-linear-gradient(90deg, #000 0, #000 calc(var(--lgae-pb-piece) - var(--lgae-pb-gap)), transparent calc(var(--lgae-pb-piece) - var(--lgae-pb-gap)), transparent var(--lgae-pb-piece));
+	mask: repeating-linear-gradient(90deg, #000 0, #000 calc(var(--lgae-pb-piece) - var(--lgae-pb-gap)), transparent calc(var(--lgae-pb-piece) - var(--lgae-pb-gap)), transparent var(--lgae-pb-piece));
+}
+.lgae-progress-bar--steps { overflow: hidden; }
+.lgae-progress-bar--steps .lgae-progress-bar__fill { width: calc((100% - var(--lgae-pb-gap)) * var(--lgae-pb-now) / 100); border-radius: 0; }
+
+/* Circle and half circle */
+.lgae-progress-bar--circle, .lgae-progress-bar--half { display: flex; flex-direction: column; align-items: var(--lgae-pb-items, center); text-align: center; }
+.lgae-progress-bar__circle { position: relative; width: var(--lgae-pb-size); max-width: 100%; }
+.lgae-progress-bar__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lgae-progress-bar--circle .lgae-progress-bar__svg { transform: rotate(-90deg); }
+.lgae-progress-bar__svg circle, .lgae-progress-bar__svg path { fill: none; stroke-width: var(--lgae-pb-stroke); }
+.lgae-progress-bar__ring-track { stroke: var(--lgae-pb-track); }
+.lgae-progress-bar__ring-fill {
+	stroke: var(--lgae-pb-fill); stroke-linecap: butt; stroke-dasharray: 100 100; stroke-dashoffset: calc(100 - var(--lgae-pb-now));
+	transition: stroke-dashoffset var(--lgae-pb-speed) cubic-bezier(.25, .8, .25, 1);
+}
+.lgae-progress-bar--half .lgae-progress-bar__ring-track { stroke-linecap: round; }
+.lgae-progress-bar__inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; }
+.lgae-progress-bar--half .lgae-progress-bar__inner { top: auto; bottom: 0; }
+.lgae-progress-bar--circle .lgae-progress-bar__pct, .lgae-progress-bar--half .lgae-progress-bar__pct { font-size: 2rem; }
+.lgae-progress-bar__sub { font-size: .875rem; opacity: .8; margin-top: 4px; }
+.lgae-progress-bar--circle .lgae-progress-bar__head, .lgae-progress-bar--half .lgae-progress-bar__head { justify-content: center; margin: 14px 0 0; }

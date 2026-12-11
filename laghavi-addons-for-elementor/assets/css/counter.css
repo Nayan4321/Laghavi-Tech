@@ -1,0 +1,16 @@
+/* Counter */
+.lgae-counter {
+	--lgae-counter-align: center; --lgae-counter-icon: 40px; --lgae-counter-icon-c: #e2156b; --lgae-counter-icon-gap: 14px;
+	display: flex; flex-direction: column; align-items: stretch; gap: var(--lgae-counter-icon-gap); text-align: var(--lgae-counter-align); box-sizing: border-box; height: 100%;
+}
+.lgae-counter--left { flex-direction: row; align-items: center; justify-content: var(--lgae-counter-align); text-align: left; }
+.lgae-counter__media { display: flex; justify-content: var(--lgae-counter-align); line-height: 1; }
+.lgae-counter--left .lgae-counter__media { flex: 0 0 auto; }
+.lgae-counter .lgae-counter__icon { display: inline-flex; align-items: center; justify-content: center; font-size: var(--lgae-counter-icon); color: var(--lgae-counter-icon-c); background: var(--lgae-counter-icon-bg, transparent); border-radius: 50%; }
+.lgae-counter .lgae-counter__icon svg { width: 1em; height: 1em; fill: currentColor; }
+.lgae-counter .lgae-counter__img { display: block; width: var(--lgae-counter-icon); height: auto; }
+.lgae-counter__body { display: flex; flex-direction: column; min-width: 0; }
+.lgae-counter--title-first .lgae-counter__title { order: -1; margin: 0 0 6px; }
+.lgae-counter__number { font-size: 3rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.lgae-counter .lgae-counter__title { margin: 6px 0 0; font-size: 1rem; line-height: 1.4; opacity: .85; }
+@media (max-width: 767px) { .lgae-counter__number { font-size: 2.3rem; } }

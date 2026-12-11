@@ -1,0 +1,68 @@
+/* Pricing Table */
+.lgae-pricing-table {
+	--lgae-pt-align: center; --lgae-pt-feat-align: left; --lgae-pt-accent: #e2156b; --lgae-pt-bg: #fff; --lgae-pt-text: #4b5563; --lgae-pt-strong: #111827;
+	--lgae-pt-radius: 18px; --lgae-pt-icon: 36px; --lgae-pt-feat-gap: 12px; --lgae-pt-yes: #16a34a; --lgae-pt-no: #9ca3af; --lgae-pt-lift: 0px;
+	position: relative; display: flex; flex-direction: column; gap: 24px; height: 100%; box-sizing: border-box; padding: 36px 28px;
+	background: var(--lgae-pt-bg); color: var(--lgae-pt-text); border-radius: var(--lgae-pt-radius); border: 1px solid rgba(17, 24, 39, .08);
+	box-shadow: 0 10px 30px -12px rgba(17, 24, 39, .18); text-align: var(--lgae-pt-align); transition: transform .3s ease, box-shadow .3s ease;
+}
+.lgae-pricing-table--has-badge { margin-top: 14px; }
+.lgae-pricing-table__ribbon-clip { position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.lgae-pricing-table--has-badge .lgae-pricing-table__ribbon-clip { overflow: visible; }
+.lgae-pricing-table--featured { --lgae-pt-bg: #1b1449; --lgae-pt-text: rgba(255, 255, 255, .8); --lgae-pt-strong: #fff; --lgae-pt-no: rgba(255, 255, 255, .45); --lgae-pt-lift: 12px; transform: translateY(calc(var(--lgae-pt-lift) * -1)); box-shadow: 0 24px 50px -16px rgba(27, 20, 73, .45); border-color: transparent; }
+.lgae-pricing-table__header { display: flex; flex-direction: column; gap: 6px; }
+.lgae-pricing-table .lgae-pricing-table__icon { align-self: var(--lgae-pt-justify, center); }
+.lgae-pricing-table .lgae-pricing-table__icon { font-size: var(--lgae-pt-icon); color: var(--lgae-pt-accent); line-height: 1; margin-bottom: 6px; }
+.lgae-pricing-table .lgae-pricing-table__icon svg { width: 1em; height: 1em; fill: currentColor; }
+.lgae-pricing-table .lgae-pricing-table__title { margin: 0; font-size: 1.35rem; font-weight: 700; line-height: 1.25; color: var(--lgae-pt-strong); }
+.lgae-pricing-table__sub { margin: 0; font-size: .925rem; line-height: 1.5; }
+.lgae-pricing-table__price { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: var(--lgae-pt-justify, center); column-gap: 8px; margin-top: 14px; }
+.lgae-pricing-table__price--below { flex-direction: column; align-items: var(--lgae-pt-justify, center); }
+.lgae-pricing-table__old { font-size: 1.1rem; opacity: .6; text-decoration: line-through; }
+.lgae-pricing-table__amount { display: inline-flex; align-items: flex-start; font-size: 3.2rem; font-weight: 800; line-height: 1; color: var(--lgae-pt-strong); letter-spacing: -.02em; }
+.lgae-pricing-table__currency { font-size: .45em; margin: .15em .08em 0 0; font-weight: 700; }
+.lgae-pricing-table__main + .lgae-pricing-table__currency { margin: .15em 0 0 .08em; }
+.lgae-pricing-table__cents { font-size: .4em; margin: .2em 0 0 .06em; font-weight: 700; }
+.lgae-pricing-table__period { font-size: .95rem; opacity: .85; }
+
+.lgae-pricing-table__features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--lgae-pt-feat-gap); text-align: var(--lgae-pt-feat-align); flex: 1 1 auto; }
+.lgae-pricing-table__features li { display: flex; align-items: center; gap: 10px; line-height: 1.45; margin: 0; }
+.lgae-pricing-table--lines .lgae-pricing-table__features { gap: 0; }
+.lgae-pricing-table--lines .lgae-pricing-table__features li { padding: calc(var(--lgae-pt-feat-gap) * .75) 0; border-bottom: 1px solid var(--lgae-pt-line, rgba(127, 127, 127, .2)); }
+.lgae-pricing-table--lines .lgae-pricing-table__features li:last-child { border-bottom: 0; }
+.lgae-pricing-table__features .lgae-pricing-table__mark { flex: 0 0 auto; display: inline-flex; font-size: .9em; color: var(--lgae-pt-yes); }
+.lgae-pricing-table__features .lgae-pricing-table__mark svg { width: 1em; height: 1em; fill: currentColor; }
+.lgae-pricing-table__features li.is-no .lgae-pricing-table__mark { color: var(--lgae-pt-no); }
+.lgae-pricing-table--no-fade li.is-no .lgae-pricing-table__feat, .lgae-pricing-table--no-strike li.is-no .lgae-pricing-table__feat { opacity: .55; }
+.lgae-pricing-table--no-strike li.is-no .lgae-pricing-table__feat { text-decoration: line-through; }
+.lgae-pricing-table__tip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; flex: 0 0 17px; border-radius: 50%; font-size: 11px; font-weight: 700; line-height: 1; cursor: help; background: rgba(127, 127, 127, .2); }
+.lgae-pricing-table__tip:focus-visible { outline: 2px solid var(--lgae-pt-accent); outline-offset: 2px; }
+.lgae-pricing-table__tip-text {
+	display: none; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 5; width: max-content; max-width: 200px;
+	padding: 8px 10px; border-radius: 6px; background: #111827; color: #fff; font-size: .8rem; font-weight: 400; line-height: 1.4; text-align: left;
+}
+.lgae-pricing-table__tip:hover .lgae-pricing-table__tip-text, .lgae-pricing-table__tip:focus .lgae-pricing-table__tip-text { display: block; }
+
+.lgae-pricing-table__action { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.lgae-pricing-table .lgae-pricing-table__btn {
+	display: inline-block; box-sizing: border-box; padding: 14px 28px; border-radius: var(--lgae-pt-btn-r, 999px); text-align: center; text-decoration: none; font-weight: 700; line-height: 1.2;
+	color: var(--lgae-pt-btn-c, #fff); background: var(--lgae-pt-btn-bg, var(--lgae-pt-accent)); transition: background-color .2s ease, color .2s ease, transform .2s ease, filter .2s ease;
+}
+.lgae-pricing-table .lgae-pricing-table__btn:hover, .lgae-pricing-table .lgae-pricing-table__btn:focus { color: var(--lgae-pt-btn-c-h, var(--lgae-pt-btn-c, #fff)); background: var(--lgae-pt-btn-bg-h, var(--lgae-pt-btn-bg, var(--lgae-pt-accent))); filter: brightness(1.08); transform: translateY(-1px); }
+.lgae-pricing-table .lgae-pricing-table__btn:focus-visible { outline: 2px solid var(--lgae-pt-accent); outline-offset: 3px; }
+.lgae-pricing-table--btn-full .lgae-pricing-table__action { align-items: stretch; }
+.lgae-pricing-table--btn-full .lgae-pricing-table__btn { display: block; width: 100%; }
+.lgae-pricing-table__note { margin: 0; font-size: .8rem; opacity: .75; text-align: center; }
+
+/* Ribbons */
+.lgae-pricing-table__ribbon { position: absolute; z-index: 2; color: var(--lgae-pt-ribbon-c, #fff); background: var(--lgae-pt-ribbon-bg, var(--lgae-pt-accent)); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1; white-space: nowrap; }
+.lgae-pricing-table__ribbon--corner { top: 22px; width: 160px; padding: 7px 0; text-align: center; }
+.lgae-pricing-table__ribbon--corner.lgae-pricing-table__ribbon--right { right: -42px; transform: rotate(45deg); }
+.lgae-pricing-table__ribbon--corner.lgae-pricing-table__ribbon--left { left: -42px; transform: rotate(-45deg); }
+.lgae-pricing-table__ribbon--badge { top: 0; left: 50%; transform: translate(-50%, -50%); padding: 7px 14px; border-radius: 999px; }
+.lgae-pricing-table__ribbon--flag { top: 20px; padding: 7px 12px; }
+.lgae-pricing-table__ribbon--flag.lgae-pricing-table__ribbon--right { right: 0; border-radius: 4px 0 0 4px; }
+.lgae-pricing-table__ribbon--flag.lgae-pricing-table__ribbon--left { left: 0; border-radius: 0 4px 4px 0; }
+@media (max-width: 767px) { .lgae-pricing-table--featured { transform: none; } }
+.lgae-pricing-align-left .lgae-pricing-table { --lgae-pt-align: left; --lgae-pt-justify: flex-start; }
+.lgae-pricing-align-right .lgae-pricing-table { --lgae-pt-align: right; --lgae-pt-justify: flex-end; }

@@ -1,0 +1,428 @@
+{
+ "title": "Pricing \u2013 three plans with a featured middle plan",
+ "category": "Pricing",
+ "widgets": [
+  "pricing-table"
+ ],
+ "content": [
+  {
+   "id": "li0001a",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1140,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 12,
+     "column": "12",
+     "row": "12"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "90",
+     "right": "20",
+     "bottom": "90",
+     "left": "20",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#F5F6FB"
+   },
+   "elements": [
+    {
+     "id": "li00001",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "PRICING",
+      "header_size": "p",
+      "align": "center",
+      "title_color": "#E2156B",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "typography_font_weight": "700",
+      "typography_letter_spacing": {
+       "unit": "px",
+       "size": 2,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "li00002",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "Simple plans for every stage",
+      "header_size": "h2",
+      "align": "center",
+      "title_color": "#1B1449",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 44,
+       "sizes": []
+      },
+      "typography_font_weight": "800",
+      "typography_font_size_mobile": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "li00003",
+     "elType": "widget",
+     "widgetType": "text-editor",
+     "settings": {
+      "editor": "<p style=\"text-align:center\">Start small and upgrade when you grow. All plans include free updates.</p>",
+      "text_color": "#6B7280",
+      "_margin": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "24",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "li00019",
+     "elType": "container",
+     "isInner": true,
+     "settings": {
+      "content_width": "full",
+      "flex_direction": "row",
+      "flex_gap": {
+       "unit": "px",
+       "size": 28,
+       "column": "28",
+       "row": "28"
+      },
+      "flex_align_items": "stretch",
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "flex_direction_mobile": "column"
+     },
+     "elements": [
+      {
+       "id": "li0000a",
+       "elType": "container",
+       "isInner": true,
+       "settings": {
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": 33.33
+        },
+        "width_mobile": {
+         "unit": "%",
+         "size": 100
+        },
+        "flex_direction": "column",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        }
+       },
+       "elements": [
+        {
+         "id": "li00009",
+         "elType": "widget",
+         "widgetType": "lgae-pricing-table",
+         "settings": {
+          "title": "Starter",
+          "subtitle": "For personal sites and side projects.",
+          "price": "19",
+          "old_price": "",
+          "period": "/month",
+          "currency": "$",
+          "features": [
+           {
+            "_id": "li00004",
+            "text": "1 website",
+            "included": "yes",
+            "tip": ""
+           },
+           {
+            "_id": "li00005",
+            "text": "10 GB storage",
+            "included": "yes",
+            "tip": ""
+           },
+           {
+            "_id": "li00006",
+            "text": "Email support",
+            "included": "yes",
+            "tip": ""
+           },
+           {
+            "_id": "li00007",
+            "text": "Custom domain",
+            "included": "",
+            "tip": ""
+           },
+           {
+            "_id": "li00008",
+            "text": "Priority support",
+            "included": "",
+            "tip": ""
+           }
+          ],
+          "btn_text": "Choose Starter",
+          "btn_link": {
+           "url": "#",
+           "is_external": "",
+           "nofollow": ""
+          },
+          "footnote": "Cancel any time",
+          "dividers": "yes",
+          "accent": "#E2156B",
+          "box_radius": {
+           "unit": "px",
+           "size": 20,
+           "sizes": []
+          },
+          "box_shadow_box_shadow_type": "yes",
+          "box_shadow_box_shadow": {
+           "horizontal": 0,
+           "vertical": 16,
+           "blur": 40,
+           "spread": -16,
+           "color": "rgba(27,20,73,0.22)"
+          }
+         },
+         "elements": []
+        }
+       ]
+      },
+      {
+       "id": "li00011",
+       "elType": "container",
+       "isInner": true,
+       "settings": {
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": 33.33
+        },
+        "width_mobile": {
+         "unit": "%",
+         "size": 100
+        },
+        "flex_direction": "column",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        }
+       },
+       "elements": [
+        {
+         "id": "li00010",
+         "elType": "widget",
+         "widgetType": "lgae-pricing-table",
+         "settings": {
+          "title": "Business",
+          "subtitle": "For growing teams that need more.",
+          "price": "49.99",
+          "old_price": "69",
+          "period": "/month",
+          "currency": "$",
+          "features": [
+           {
+            "_id": "li0000b",
+            "text": "10 websites",
+            "included": "yes",
+            "tip": ""
+           },
+           {
+            "_id": "li0000c",
+            "text": "50 GB storage",
+            "included": "yes",
+            "tip": ""
+           },
+           {
+            "_id": "li0000d",
+            "text": "Priority support",
+            "included": "yes",
+            "tip": "Answers within 4 working hours."
+           },
+           {
+            "_id": "li0000e",
+            "text": "Custom domain",
+            "included": "yes",
+            "tip": ""
+           },
+           {
+            "_id": "li0000f",
+            "text": "Dedicated manager",
+            "included": "",
+            "tip": ""
+           }
+          ],
+          "btn_text": "Choose Business",
+          "btn_link": {
+           "url": "#",
+           "is_external": "",
+           "nofollow": ""
+          },
+          "footnote": "Cancel any time",
+          "dividers": "yes",
+          "accent": "#E2156B",
+          "box_radius": {
+           "unit": "px",
+           "size": 20,
+           "sizes": []
+          },
+          "box_shadow_box_shadow_type": "yes",
+          "box_shadow_box_shadow": {
+           "horizontal": 0,
+           "vertical": 16,
+           "blur": 40,
+           "spread": -16,
+           "color": "rgba(27,20,73,0.22)"
+          },
+          "featured": "yes",
+          "ribbon": "badge",
+          "ribbon_text": "Most popular",
+          "featured_bg": "#1B1449",
+          "featured_lift": {
+           "unit": "px",
+           "size": 14,
+           "sizes": []
+          }
+         },
+         "elements": []
+        }
+       ]
+      },
+      {
+       "id": "li00018",
+       "elType": "container",
+       "isInner": true,
+       "settings": {
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": 33.33
+        },
+        "width_mobile": {
+         "unit": "%",
+         "size": 100
+        },
+        "flex_direction": "column",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        }
+       },
+       "elements": [
+        {
+         "id": "li00017",
+         "elType": "widget",
+         "widgetType": "lgae-pricing-table",
+         "settings": {
+          "title": "Agency",
+          "subtitle": "For studios that build for clients.",
+          "price": "99",
+          "old_price": "",
+          "period": "/month",
+          "currency": "$",
+          "features": [
+           {
+            "_id": "li00012",
+            "text": "Unlimited websites",
+            "included": "yes",
+            "tip": ""
+           },
+           {
+            "_id": "li00013",
+            "text": "200 GB storage",
+            "included": "yes",
+            "tip": ""
+           },
+           {
+            "_id": "li00014",
+            "text": "Priority support",
+            "included": "yes",
+            "tip": ""
+           },
+           {
+            "_id": "li00015",
+            "text": "Custom domain",
+            "included": "yes",
+            "tip": ""
+           },
+           {
+            "_id": "li00016",
+            "text": "Dedicated manager",
+            "included": "yes",
+            "tip": ""
+           }
+          ],
+          "btn_text": "Choose Agency",
+          "btn_link": {
+           "url": "#",
+           "is_external": "",
+           "nofollow": ""
+          },
+          "footnote": "Cancel any time",
+          "dividers": "yes",
+          "accent": "#E2156B",
+          "box_radius": {
+           "unit": "px",
+           "size": 20,
+           "sizes": []
+          },
+          "box_shadow_box_shadow_type": "yes",
+          "box_shadow_box_shadow": {
+           "horizontal": 0,
+           "vertical": 16,
+           "blur": 40,
+           "spread": -16,
+           "color": "rgba(27,20,73,0.22)"
+          }
+         },
+         "elements": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

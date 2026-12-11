@@ -1,0 +1,375 @@
+{
+ "title": "Stats \u2013 four counters on a dark band",
+ "category": "Stats",
+ "widgets": [
+  "counter"
+ ],
+ "content": [
+  {
+   "id": "li0002f",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1140,
+     "sizes": []
+    },
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 12,
+     "column": "12",
+     "row": "12"
+    },
+    "padding": {
+     "unit": "px",
+     "top": "80",
+     "right": "20",
+     "bottom": "80",
+     "left": "20",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#1B1449"
+   },
+   "elements": [
+    {
+     "id": "li00025",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "Numbers we are proud of",
+      "header_size": "h2",
+      "align": "center",
+      "title_color": "#FFFFFF",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 36,
+       "sizes": []
+      },
+      "typography_font_weight": "800",
+      "typography_font_size_mobile": {
+       "unit": "px",
+       "size": 26,
+       "sizes": []
+      },
+      "_margin": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "30",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "li0002e",
+     "elType": "container",
+     "isInner": true,
+     "settings": {
+      "content_width": "full",
+      "flex_direction": "row",
+      "flex_gap": {
+       "unit": "px",
+       "size": 24,
+       "column": "24",
+       "row": "24"
+      },
+      "flex_align_items": "stretch",
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "flex_wrap": "nowrap",
+      "flex_wrap_tablet": "wrap",
+      "flex_wrap_mobile": "wrap",
+      "justify_content": "center"
+     },
+     "elements": [
+      {
+       "id": "li00027",
+       "elType": "container",
+       "isInner": true,
+       "settings": {
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": 25
+        },
+        "width_mobile": {
+         "unit": "%",
+         "size": 45
+        },
+        "flex_direction": "column",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "width_tablet": {
+         "unit": "%",
+         "size": 45
+        }
+       },
+       "elements": [
+        {
+         "id": "li00026",
+         "elType": "widget",
+         "widgetType": "lgae-counter",
+         "settings": {
+          "end": 1250,
+          "suffix": "+",
+          "prefix": "",
+          "decimals": 0,
+          "title": "Happy customers",
+          "icon": {
+           "value": "fas fa-smile",
+           "library": "fa-solid"
+          },
+          "icon_color": "#FF5C9A",
+          "icon_size": {
+           "unit": "px",
+           "size": 34,
+           "sizes": []
+          },
+          "num_color": "#FFFFFF",
+          "title_color": "rgba(255,255,255,0.75)",
+          "num_type_typography": "custom",
+          "num_type_font_size": {
+           "unit": "px",
+           "size": 52,
+           "sizes": []
+          },
+          "num_type_font_size_mobile": {
+           "unit": "px",
+           "size": 36,
+           "sizes": []
+          },
+          "num_type_font_weight": "800"
+         },
+         "elements": []
+        }
+       ]
+      },
+      {
+       "id": "li00029",
+       "elType": "container",
+       "isInner": true,
+       "settings": {
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": 25
+        },
+        "width_mobile": {
+         "unit": "%",
+         "size": 45
+        },
+        "flex_direction": "column",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "width_tablet": {
+         "unit": "%",
+         "size": 45
+        }
+       },
+       "elements": [
+        {
+         "id": "li00028",
+         "elType": "widget",
+         "widgetType": "lgae-counter",
+         "settings": {
+          "end": 98,
+          "suffix": "%",
+          "prefix": "",
+          "decimals": 0,
+          "title": "On-time delivery",
+          "icon": {
+           "value": "fas fa-clock",
+           "library": "fa-solid"
+          },
+          "icon_color": "#FF5C9A",
+          "icon_size": {
+           "unit": "px",
+           "size": 34,
+           "sizes": []
+          },
+          "num_color": "#FFFFFF",
+          "title_color": "rgba(255,255,255,0.75)",
+          "num_type_typography": "custom",
+          "num_type_font_size": {
+           "unit": "px",
+           "size": 52,
+           "sizes": []
+          },
+          "num_type_font_size_mobile": {
+           "unit": "px",
+           "size": 36,
+           "sizes": []
+          },
+          "num_type_font_weight": "800"
+         },
+         "elements": []
+        }
+       ]
+      },
+      {
+       "id": "li0002b",
+       "elType": "container",
+       "isInner": true,
+       "settings": {
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": 25
+        },
+        "width_mobile": {
+         "unit": "%",
+         "size": 45
+        },
+        "flex_direction": "column",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "width_tablet": {
+         "unit": "%",
+         "size": 45
+        }
+       },
+       "elements": [
+        {
+         "id": "li0002a",
+         "elType": "widget",
+         "widgetType": "lgae-counter",
+         "settings": {
+          "end": 4.9,
+          "suffix": "/5",
+          "prefix": "",
+          "decimals": 1,
+          "title": "Average rating",
+          "icon": {
+           "value": "fas fa-star",
+           "library": "fa-solid"
+          },
+          "icon_color": "#FF5C9A",
+          "icon_size": {
+           "unit": "px",
+           "size": 34,
+           "sizes": []
+          },
+          "num_color": "#FFFFFF",
+          "title_color": "rgba(255,255,255,0.75)",
+          "num_type_typography": "custom",
+          "num_type_font_size": {
+           "unit": "px",
+           "size": 52,
+           "sizes": []
+          },
+          "num_type_font_size_mobile": {
+           "unit": "px",
+           "size": 36,
+           "sizes": []
+          },
+          "num_type_font_weight": "800"
+         },
+         "elements": []
+        }
+       ]
+      },
+      {
+       "id": "li0002d",
+       "elType": "container",
+       "isInner": true,
+       "settings": {
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": 25
+        },
+        "width_mobile": {
+         "unit": "%",
+         "size": 45
+        },
+        "flex_direction": "column",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "width_tablet": {
+         "unit": "%",
+         "size": 45
+        }
+       },
+       "elements": [
+        {
+         "id": "li0002c",
+         "elType": "widget",
+         "widgetType": "lgae-counter",
+         "settings": {
+          "end": 12,
+          "suffix": "",
+          "prefix": "",
+          "decimals": 0,
+          "title": "Years of experience",
+          "icon": {
+           "value": "fas fa-award",
+           "library": "fa-solid"
+          },
+          "icon_color": "#FF5C9A",
+          "icon_size": {
+           "unit": "px",
+           "size": 34,
+           "sizes": []
+          },
+          "num_color": "#FFFFFF",
+          "title_color": "rgba(255,255,255,0.75)",
+          "num_type_typography": "custom",
+          "num_type_font_size": {
+           "unit": "px",
+           "size": 52,
+           "sizes": []
+          },
+          "num_type_font_size_mobile": {
+           "unit": "px",
+           "size": 36,
+           "sizes": []
+          },
+          "num_type_font_weight": "800"
+         },
+         "elements": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
