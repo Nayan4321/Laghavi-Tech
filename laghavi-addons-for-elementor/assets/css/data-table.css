@@ -1,0 +1,40 @@
+/* Data Table */
+.lgae-data-table {
+	--lgae-head-bg: #1b1449; --lgae-head-color: #fff; --lgae-row-bg: #fff; --lgae-row-alt: #f6f7fb; --lgae-row-hover: #fdeef4; --lgae-row-color: #374151;
+	--lgae-accent: #e2156b; --lgae-border: #e5e7eb; --lgae-border-w: 1px; --lgae-radius: 12px; --lgae-align: center; --lgae-icon: 16px;
+}
+.lgae-data-table__scroll { overflow-x: auto; border-radius: var(--lgae-radius); border: var(--lgae-border-w) solid var(--lgae-border); background: var(--lgae-row-bg); -webkit-overflow-scrolling: touch; }
+.lgae-data-table__scroll:focus-visible { outline: 2px solid var(--lgae-accent); outline-offset: 2px; }
+.lgae-data-table .lgae-data-table__table { width: 100%; margin: 0; border-collapse: collapse; border: 0; background: transparent; color: var(--lgae-row-color); font-size: .95rem; line-height: 1.45; }
+.lgae-data-table__caption { caption-side: top; padding: 0 0 12px; text-align: left; font-weight: 700; color: inherit; }
+.lgae-data-table__table th, .lgae-data-table__table td { padding: 14px 18px; border: 0; border-bottom: var(--lgae-border-w) solid var(--lgae-border); text-align: var(--lgae-align); vertical-align: middle; background: transparent; }
+.lgae-data-table__table td + td, .lgae-data-table__table th + td, .lgae-data-table__table td + th, .lgae-data-table__table th + th { border-left: var(--lgae-border-w) solid var(--lgae-border); }
+.lgae-data-table__table thead th { background: var(--lgae-head-bg); color: var(--lgae-head-color); font-weight: 700; font-size: 1rem; border-bottom: 0; border-left-color: rgba(255, 255, 255, .12); }
+.lgae-data-table__table tbody tr:last-child > * { border-bottom: 0; }
+.lgae-data-table__table tbody th { font-weight: 600; color: inherit; }
+.lgae-data-table--first-left .lgae-data-table__table tr > :first-child { text-align: left; }
+.lgae-data-table__table tbody tr { background: var(--lgae-row-bg); transition: background-color .15s; }
+.lgae-data-table--striped .lgae-data-table__table tbody tr:nth-child(even) { background: var(--lgae-row-alt); }
+.lgae-data-table--hover .lgae-data-table__table tbody tr:hover { background: var(--lgae-row-hover); }
+.lgae-data-table__table a { color: var(--lgae-accent); text-decoration: underline; text-underline-offset: 2px; }
+.lgae-data-table__icon { display: inline-flex; vertical-align: middle; font-size: var(--lgae-icon); color: var(--lgae-accent); }
+.lgae-data-table__icon svg { width: 1em; height: 1em; fill: currentColor; }
+.lgae-data-table__icon + .lgae-data-table__text, .lgae-data-table__img + .lgae-data-table__text { margin-left: 8px; }
+.lgae-data-table .lgae-data-table__img { display: inline-block; vertical-align: middle; height: auto; border-radius: 4px; }
+.lgae-data-table .fa-times, .lgae-data-table .fa-xmark { opacity: .35; }
+
+/* Phones: rows as cards */
+@media (max-width: 767px) {
+	.lgae-data-table--stack .lgae-data-table__scroll { overflow: visible; border: 0; background: transparent; box-shadow: none !important; }
+	.lgae-data-table--stack .lgae-data-table__table, .lgae-data-table--stack .lgae-data-table__table tbody, .lgae-data-table--stack .lgae-data-table__table tr,
+	.lgae-data-table--stack .lgae-data-table__table td, .lgae-data-table--stack .lgae-data-table__table tbody th { display: block; width: 100%; box-sizing: border-box; }
+	.lgae-data-table--stack .lgae-data-table__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+	.lgae-data-table--stack .lgae-data-table__table tbody tr {
+		margin-bottom: 14px; border: var(--lgae-border-w) solid var(--lgae-border); border-radius: var(--lgae-radius); overflow: hidden; background: var(--lgae-row-bg) !important;
+	}
+	.lgae-data-table--stack .lgae-data-table__table tbody tr > * { display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: right !important; border-left: 0 !important; border-bottom: var(--lgae-border-w) solid var(--lgae-border); padding: 10px 14px; }
+	.lgae-data-table--stack .lgae-data-table__table tbody tr > :last-child { border-bottom: 0; }
+	.lgae-data-table--stack .lgae-data-table__table tbody tr > :first-child:is(th) { background: var(--lgae-head-bg); color: var(--lgae-head-color); justify-content: flex-start; text-align: left !important; }
+	.lgae-data-table--stack .lgae-data-table__table tbody tr > :first-child:is(th)::before { display: none; }
+	.lgae-data-table--stack .lgae-data-table__table tbody [data-label]::before { content: attr(data-label); flex: 0 1 auto; text-align: left; font-weight: 600; opacity: .7; }
+}

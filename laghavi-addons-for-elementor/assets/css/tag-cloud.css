@@ -1,0 +1,22 @@
+/* Tag Cloud */
+.lgae-tag-cloud { --lgae-gap: 10px; --lgae-c: #1b1449; --lgae-hover: #e2156b; --lgae-radius: 999px; --lgae-min: 14px;
+	display: flex; flex-wrap: wrap; align-items: center; gap: var(--lgae-gap); list-style: none; margin: 0; padding: 0; }
+.lgae-tag-cloud li { margin: 0; padding: 0; }
+.lgae-tag-cloud__term { display: inline-flex; align-items: center; gap: 6px; font-size: var(--lgae-min); line-height: 1.2; font-weight: 600; text-decoration: none; color: color-mix(in srgb, var(--lgae-c) 78%, #000); transition: color .2s, background-color .2s, border-color .2s, transform .2s; }
+.lgae-tag-cloud__term:focus-visible { outline: 2px solid var(--lgae-hover); outline-offset: 2px; }
+.lgae-tag-cloud__count { font-size: .72em; font-weight: 700; opacity: .7; }
+
+/* Cloud */
+.lgae-tag-cloud--cloud { gap: calc(var(--lgae-gap) * .6) calc(var(--lgae-gap) * 1.4); }
+.lgae-tag-cloud--cloud .lgae-tag-cloud__term:hover, .lgae-tag-cloud--cloud .lgae-tag-cloud__term:focus { color: var(--lgae-hover); }
+.lgae-tag-cloud--cloud .lgae-tag-cloud__count { vertical-align: super; }
+
+/* Pills */
+.lgae-tag-cloud--pills .lgae-tag-cloud__term { padding: .45em 1em; border: 1.5px solid transparent; border-radius: var(--lgae-radius); }
+.lgae-tag-cloud--soft .lgae-tag-cloud__term { background: color-mix(in srgb, var(--lgae-c) 12%, transparent); }
+.lgae-tag-cloud--solid .lgae-tag-cloud__term { background: var(--lgae-c); color: #fff; }
+.lgae-tag-cloud--outline .lgae-tag-cloud__term { border-color: color-mix(in srgb, var(--lgae-c) 45%, transparent); }
+.lgae-tag-cloud--pills .lgae-tag-cloud__term:hover, .lgae-tag-cloud--pills .lgae-tag-cloud__term:focus { background: var(--lgae-hover); border-color: var(--lgae-hover); color: #fff; transform: translateY(-2px); }
+.lgae-tag-cloud--pills .lgae-tag-cloud__count { min-width: 1.6em; padding: .1em .45em; border-radius: 999px; background: rgba(255, 255, 255, .55); text-align: center; opacity: 1; }
+.lgae-tag-cloud--soft .lgae-tag-cloud__count, .lgae-tag-cloud--outline .lgae-tag-cloud__count { background: color-mix(in srgb, var(--lgae-c) 16%, transparent); }
+.lgae-tag-cloud--solid .lgae-tag-cloud__count { background: rgba(255, 255, 255, .25); }

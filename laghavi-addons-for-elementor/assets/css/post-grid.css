@@ -1,0 +1,88 @@
+/* Post Grid */
+.lgae-post-grid {
+	--lgae-cols: 3; --lgae-gap: 28px; --lgae-align: left; --lgae-ratio: 16 / 10; --lgae-thumb-w: 40%;
+	--lgae-card-bg: #fff; --lgae-radius: 12px; --lgae-accent: #e2156b; --lgae-badge-bg: #e2156b; --lgae-badge-color: #fff;
+	--lgae-bar-color: #1f2937; --lgae-bar-bg: #f3f4f6; --lgae-bar-active-color: #fff; --lgae-bar-active-bg: #1b1449; --lgae-bar-radius: 999px; --lgae-bar-align: center;
+	text-align: var(--lgae-align);
+}
+.lgae-post-grid__items { display: grid; grid-template-columns: repeat(var(--lgae-cols), minmax(0, 1fr)); gap: var(--lgae-gap); transition: opacity .25s ease; }
+.lgae-post-grid__items[aria-busy="true"] { opacity: .45; }
+.lgae-post-grid__item {
+	display: flex; flex-direction: column; min-width: 0; background: var(--lgae-card-bg); border-radius: var(--lgae-radius); overflow: hidden;
+	box-shadow: 0 1px 2px rgba(17, 24, 39, .06), 0 8px 24px -12px rgba(17, 24, 39, .18); transition: transform .3s ease, box-shadow .3s ease;
+}
+.lgae-post-grid__item.is-new { animation: lgae-post-grid-in .45s ease both; }
+@keyframes lgae-post-grid-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.lgae-post-grid__thumb { position: relative; display: block; aspect-ratio: var(--lgae-ratio); overflow: hidden; background: #e5e7eb; flex-shrink: 0; }
+/* !important: some themes add an inline width/height to post thumbnails. */
+.lgae-post-grid .lgae-post-grid__img { position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; max-width: none !important; object-fit: cover; transition: transform .5s ease; }
+.lgae-post-grid__body { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 20px 22px 24px; flex: 1 1 auto; min-width: 0; }
+.lgae-post-grid--lift .lgae-post-grid__item:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(17, 24, 39, .06), 0 18px 36px -14px rgba(17, 24, 39, .28); }
+.lgae-post-grid--lift .lgae-post-grid__item:hover .lgae-post-grid__img { transform: scale(1.05); }
+.lgae-post-grid__body > * { margin: 0; max-width: 100%; }
+.lgae-post-grid__badge {
+	display: inline-block; max-width: 100%; padding: 4px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+	text-transform: uppercase; line-height: 1.4; text-decoration: none; background: var(--lgae-badge-bg); color: var(--lgae-badge-color);
+}
+.lgae-post-grid__badge:hover, .lgae-post-grid__badge:focus { color: var(--lgae-badge-color); filter: brightness(1.08); }
+.lgae-post-grid__title { font-size: 1.2rem; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
+.lgae-post-grid__title a { color: #111827; text-decoration: none; transition: color .2s; }
+.lgae-post-grid__title a:hover, .lgae-post-grid__title a:focus { color: var(--lgae-accent); }
+.lgae-post-grid__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: .82rem; color: #6b7280; justify-content: var(--lgae-align); }
+.lgae-post-grid__meta a { color: inherit; text-decoration: none; }
+.lgae-post-grid__meta a:hover { text-decoration: underline; }
+.lgae-post-grid__dot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .6; }
+.lgae-post-grid__excerpt { font-size: .95rem; line-height: 1.6; color: #4b5563; }
+.lgae-post-grid__link { margin-top: auto !important; display: inline-flex; align-items: center; justify-content: var(--lgae-align); gap: 6px; font-weight: 600; font-size: .92rem; color: var(--lgae-accent); text-decoration: none; }
+.lgae-post-grid__link:hover, .lgae-post-grid__link:focus { color: var(--lgae-accent); text-decoration: underline; }
+.lgae-post-grid__arrow { transition: transform .2s; }
+.lgae-post-grid__link:hover .lgae-post-grid__arrow { transform: translateX(3px); }
+.lgae-post-grid[class] .lgae-post-grid__body { text-align: var(--lgae-align); }
+.lgae-post-grid a:focus-visible, .lgae-post-grid button:focus-visible { outline: 2px solid var(--lgae-accent); outline-offset: 2px; }
+.lgae-post-grid__empty { margin: 1em 0; text-align: center; opacity: .75; }
+.lgae-post-grid__empty[hidden], .lgae-post-grid__bar[hidden] { display: none; }
+
+/* Masonry: rows are measured by the script. Without it, a normal grid. */
+.lgae-post-grid--masonry .lgae-post-grid__items.is-masonry { grid-auto-rows: 4px; row-gap: 0; align-items: start; }
+.lgae-post-grid--masonry .lgae-post-grid__items.is-masonry .lgae-post-grid__item { margin-bottom: var(--lgae-gap); }
+.lgae-post-grid--masonry .lgae-post-grid__thumb { aspect-ratio: auto; }
+.lgae-post-grid--masonry .lgae-post-grid__img { position: static; height: auto !important; }
+
+/* Cards with the image on the left, and list */
+.lgae-post-grid--side .lgae-post-grid__item, .lgae-post-grid--list .lgae-post-grid__item { flex-direction: row; }
+.lgae-post-grid--side .lgae-post-grid__thumb, .lgae-post-grid--list .lgae-post-grid__thumb { flex: 0 0 var(--lgae-thumb-w); width: var(--lgae-thumb-w); aspect-ratio: auto; min-height: 100%; }
+.lgae-post-grid--side .lgae-post-grid__thumb { min-height: 180px; }
+.lgae-post-grid--list .lgae-post-grid__items { grid-template-columns: minmax(0, 1fr); }
+.lgae-post-grid--list .lgae-post-grid__item { box-shadow: none; border-radius: 0; background: transparent; padding-bottom: var(--lgae-gap); border-bottom: 1px solid rgba(17, 24, 39, .1); }
+.lgae-post-grid--list .lgae-post-grid__items { row-gap: var(--lgae-gap); }
+.lgae-post-grid--list .lgae-post-grid__thumb { border-radius: var(--lgae-radius); aspect-ratio: var(--lgae-ratio); min-height: 0; align-self: flex-start; }
+.lgae-post-grid--list .lgae-post-grid__body { padding: 0; }
+.lgae-post-grid--list .lgae-post-grid__thumb + .lgae-post-grid__body { padding-left: 24px; }
+.lgae-post-grid--list.lgae-post-grid--lift .lgae-post-grid__item:hover { transform: none; box-shadow: none; }
+@media (max-width: 600px) {
+	.lgae-post-grid--side .lgae-post-grid__item, .lgae-post-grid--list .lgae-post-grid__item { flex-direction: column; }
+	.lgae-post-grid--side .lgae-post-grid__thumb, .lgae-post-grid--list .lgae-post-grid__thumb { width: 100%; flex-basis: auto; aspect-ratio: var(--lgae-ratio); min-height: 0; }
+	.lgae-post-grid--list .lgae-post-grid__thumb + .lgae-post-grid__body { padding: 16px 0 0; }
+}
+
+/* Filter buttons, page numbers, load more */
+.lgae-post-grid__filter, .lgae-post-grid__pages, .lgae-post-grid__bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: var(--lgae-bar-align); }
+.lgae-post-grid__filter { margin: 0 0 28px; }
+.lgae-post-grid__pages, .lgae-post-grid__bar { margin-top: 36px; }
+.lgae-post-grid__filter button, .lgae-post-grid__pages a, .lgae-post-grid__pages span, .lgae-post-grid__load {
+	display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 8px 18px; box-sizing: border-box;
+	font-family: inherit; font-size: .92rem; font-weight: 600; line-height: 1.2; text-transform: none; letter-spacing: normal; text-decoration: none; cursor: pointer; transition: background-color .2s, color .2s;
+}
+/* Colours with a strong selector, because many themes style every button. Change them with the colour controls. */
+.lgae-post-grid .lgae-post-grid__filter button:not(#lgae), .lgae-post-grid .lgae-post-grid__pages a, .lgae-post-grid .lgae-post-grid__pages span, .lgae-post-grid .lgae-post-grid__load {
+	border: 0; border-radius: var(--lgae-bar-radius); background: var(--lgae-bar-bg); color: var(--lgae-bar-color); box-shadow: none;
+}
+.lgae-post-grid__pages a, .lgae-post-grid__pages span { padding: 8px 12px; }
+.lgae-post-grid .lgae-post-grid__pages .lgae-post-grid__gap { background: transparent; min-width: 20px; cursor: default; }
+.lgae-post-grid .lgae-post-grid__filter button:not(#lgae):hover, .lgae-post-grid .lgae-post-grid__filter button:not(#lgae)[aria-pressed="true"], .lgae-post-grid .lgae-post-grid__filter button:not(#lgae):focus-visible,
+.lgae-post-grid .lgae-post-grid__pages a:hover, .lgae-post-grid .lgae-post-grid__pages a:focus, .lgae-post-grid .lgae-post-grid__pages span[aria-current],
+.lgae-post-grid .lgae-post-grid__load:hover, .lgae-post-grid .lgae-post-grid__load:focus { background: var(--lgae-bar-active-bg); color: var(--lgae-bar-active-color); }
+.lgae-post-grid__load { padding: 12px 30px; }
+.lgae-post-grid__load.is-loading { pointer-events: none; opacity: .7; }
+.lgae-post-grid__load.is-loading::after { content: ""; width: 14px; height: 14px; margin-left: 10px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: lgae-post-grid-spin .7s linear infinite; }
+@keyframes lgae-post-grid-spin { to { transform: rotate(360deg); } }

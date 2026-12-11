@@ -1,0 +1,53 @@
+/* Login / Register Form */
+.lgae-login-register {
+	--lgae-bg: #fff; --lgae-text: #1f2937; --lgae-radius: 18px; --lgae-field-bg: #f9fafb; --lgae-field-border: #d1d5db; --lgae-accent: #e2156b;
+	--lgae-button-text: #fff; --lgae-link: #1b1449; --lgae-field-radius: 10px;
+	max-width: 440px; margin: auto; padding: 32px; box-sizing: border-box; background: var(--lgae-bg); color: var(--lgae-text); border-radius: var(--lgae-radius);
+	box-shadow: 0 1px 2px rgba(17, 24, 39, .06), 0 20px 48px -20px rgba(17, 24, 39, .3);
+}
+.lgae-login-register__tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 22px; border-radius: calc(var(--lgae-field-radius) + 4px); background: var(--lgae-field-bg); }
+.lgae-login-register .lgae-login-register__tab:not(#lgae) {
+	flex: 1 1 0; padding: 10px 12px; margin: 0; border: 0; border-radius: var(--lgae-field-radius); background: transparent; color: var(--lgae-text); opacity: .7;
+	font: inherit; font-size: .95rem; font-weight: 600; line-height: 1.2; cursor: pointer; text-transform: none; letter-spacing: normal; box-shadow: none;
+}
+.lgae-login-register .lgae-login-register__tab:not(#lgae)[aria-selected="true"] { background: var(--lgae-bg); color: var(--lgae-link); opacity: 1; box-shadow: 0 1px 3px rgba(17, 24, 39, .12); }
+.lgae-login-register__title { margin: 0 0 18px; font-size: 1.5rem; line-height: 1.25; font-weight: 800; color: var(--lgae-text); }
+.lgae-login-register__form[hidden] { display: none; }
+.lgae-login-register__field { margin: 0 0 16px; }
+.lgae-login-register__label { display: block; margin: 0 0 6px; font-size: .88rem; font-weight: 600; }
+.lgae-login-register .lgae-login-register__input {
+	display: block; width: 100%; box-sizing: border-box; min-height: 46px; padding: 10px 14px; margin: 0; border: 1px solid var(--lgae-field-border); border-radius: var(--lgae-field-radius);
+	background: var(--lgae-field-bg); color: var(--lgae-text); font: inherit; font-size: 1rem; box-shadow: none; transition: border-color .2s, box-shadow .2s;
+}
+.lgae-login-register .lgae-login-register__input:focus { outline: none; border-color: var(--lgae-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lgae-accent) 22%, transparent); background: var(--lgae-bg); }
+.lgae-login-register__pass { position: relative; display: block; }
+.lgae-login-register__pass .lgae-login-register__input { padding-right: 48px; }
+.lgae-login-register .lgae-login-register__eye:not(#lgae) {
+	position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 36px; height: 36px; padding: 0; margin: 0; border: 0; border-radius: 8px;
+	background: transparent; color: var(--lgae-text); opacity: .55; font-size: 18px; line-height: 1; cursor: pointer; box-shadow: none; display: inline-flex; align-items: center; justify-content: center;
+}
+.lgae-login-register .lgae-login-register__eye:not(#lgae)[aria-pressed="true"], .lgae-login-register .lgae-login-register__eye:not(#lgae):hover { opacity: 1; color: var(--lgae-accent); }
+.lgae-login-register__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 20px; font-size: .9rem; }
+.lgae-login-register__check { display: inline-flex; align-items: flex-start; gap: 8px; font-size: .9rem; cursor: pointer; }
+.lgae-login-register__check input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--lgae-accent); }
+.lgae-login-register a { color: var(--lgae-link); }
+.lgae-login-register__lost { font-weight: 600; text-decoration: none; }
+.lgae-login-register__lost:hover, .lgae-login-register__lost:focus { text-decoration: underline; }
+.lgae-login-register .lgae-login-register__submit:not(#lgae) {
+	display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 20px; margin: 4px 0 0; box-sizing: border-box;
+	border: 0; border-radius: var(--lgae-field-radius); background: var(--lgae-accent); color: var(--lgae-button-text);
+	font: inherit; font-size: 1rem; font-weight: 700; line-height: 1.2; text-decoration: none; text-transform: none; letter-spacing: normal; cursor: pointer; box-shadow: none; transition: filter .2s, transform .2s;
+}
+.lgae-login-register .lgae-login-register__submit:not(#lgae):hover { filter: brightness(1.08); }
+.lgae-login-register .lgae-login-register__submit:not(#lgae):active { transform: translateY(1px); }
+.lgae-login-register button:focus-visible, .lgae-login-register a:focus-visible { outline: 2px solid var(--lgae-accent); outline-offset: 2px; }
+.lgae-login-register__msg { margin: 0 0 18px; padding: 12px 14px; border-radius: var(--lgae-field-radius); font-size: .92rem; line-height: 1.45; }
+.lgae-login-register__msg.is-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.lgae-login-register__msg.is-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+.lgae-login-register__note { margin: 0 0 14px; padding: 10px 12px; border: 1px dashed #f59e0b; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: .85rem; }
+.lgae-login-register__hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.lgae-login-register--in { text-align: center; }
+.lgae-login-register__hello { margin: 0 0 16px; font-size: 1.05rem; font-weight: 600; }
+@media (max-width: 480px) {
+	.lgae-login-register { padding: 24px 18px; }
+}

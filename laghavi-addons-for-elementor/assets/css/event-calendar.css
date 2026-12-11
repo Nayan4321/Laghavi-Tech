@@ -1,0 +1,76 @@
+/* Event Calendar */
+.lgae-event-calendar {
+	--lgae-bg: #fff; --lgae-text: #1f2937; --lgae-border: #e5e7eb; --lgae-head-bg: #f9fafb; --lgae-other: #fafafa; --lgae-today: #e2156b; --lgae-accent: #1b1449;
+	--lgae-cell-h: 110px; --lgae-radius: 14px;
+	color: var(--lgae-text);
+}
+.lgae-event-calendar__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.lgae-event-calendar__nav, .lgae-event-calendar__views { display: flex; gap: 6px; }
+.lgae-event-calendar__title { order: -1; flex: 1 1 100%; margin: 0; font-size: 1.5rem; line-height: 1.2; font-weight: 800; color: var(--lgae-text); }
+@media (min-width: 700px) {
+	.lgae-event-calendar__title { order: 0; flex: 1 1 auto; text-align: center; }
+}
+.lgae-event-calendar .lgae-event-calendar__btn:not(#lgae) {
+	min-width: 38px; height: 38px; padding: 0 14px; margin: 0; border: 1px solid var(--lgae-border); border-radius: 8px; background: var(--lgae-bg); color: var(--lgae-text);
+	font: inherit; font-size: .9rem; font-weight: 600; line-height: 1; cursor: pointer; text-transform: none; letter-spacing: normal; box-shadow: none;
+}
+.lgae-event-calendar .lgae-event-calendar__arrow:not(#lgae) { padding: 0; font-size: 1.3rem; }
+.lgae-event-calendar .lgae-event-calendar__btn:not(#lgae):hover { border-color: var(--lgae-accent); color: var(--lgae-accent); }
+.lgae-event-calendar .lgae-event-calendar__btn:not(#lgae)[aria-pressed="true"] { background: var(--lgae-accent); border-color: var(--lgae-accent); color: #fff; }
+.lgae-event-calendar button:focus-visible, .lgae-event-calendar a:focus-visible { outline: 2px solid var(--lgae-today); outline-offset: 2px; }
+
+/* Month */
+.lgae-event-calendar__view { background: var(--lgae-bg); border: 1px solid var(--lgae-border); border-radius: var(--lgae-radius); overflow: hidden; }
+.lgae-event-calendar .lgae-event-calendar__grid { width: 100%; margin: 0; border: 0; border-collapse: collapse; table-layout: fixed; background: transparent; }
+.lgae-event-calendar__grid th { padding: 10px 4px; border: 0; border-bottom: 1px solid var(--lgae-border); background: var(--lgae-head-bg); font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; text-align: center; color: var(--lgae-text); opacity: .85; }
+.lgae-event-calendar__grid td { height: var(--lgae-cell-h); padding: 6px; border: 0; border-top: 1px solid var(--lgae-border); border-left: 1px solid var(--lgae-border); vertical-align: top; background: transparent; overflow: hidden; }
+.lgae-event-calendar__grid td:first-child { border-left: 0; }
+.lgae-event-calendar__grid tbody tr:first-child td { border-top: 0; }
+.lgae-event-calendar__grid td.is-other { background: var(--lgae-other); }
+.lgae-event-calendar__grid td.is-other .lgae-event-calendar__num { opacity: .4; }
+.lgae-event-calendar__num { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; margin-bottom: 4px; border-radius: 50%; font-size: .85rem; font-weight: 600; }
+.is-today .lgae-event-calendar__num { background: var(--lgae-today); color: #fff; }
+.lgae-event-calendar .lgae-event-calendar__event:not(#lgae) {
+	display: flex; align-items: center; gap: 5px; width: 100%; margin: 0 0 3px; padding: 3px 7px; border: 0; border-radius: 5px; box-sizing: border-box;
+	background: color-mix(in srgb, var(--lgae-ev) 14%, transparent); color: var(--lgae-text); box-shadow: inset 3px 0 0 var(--lgae-ev);
+	font: inherit; font-size: .76rem; line-height: 1.35; text-align: left; text-transform: none; letter-spacing: normal; cursor: pointer; overflow: hidden;
+}
+.lgae-event-calendar .lgae-event-calendar__event:not(#lgae):hover { background: color-mix(in srgb, var(--lgae-ev) 26%, transparent); }
+.lgae-event-calendar__time { flex-shrink: 0; font-weight: 700; opacity: .75; }
+.lgae-event-calendar__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.lgae-event-calendar .lgae-event-calendar__more:not(#lgae) { padding: 2px 6px; margin: 0; border: 0; background: none; color: var(--lgae-accent); font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; box-shadow: none; text-transform: none; }
+@media (max-width: 600px) {
+	.lgae-event-calendar { --lgae-cell-h: 58px; }
+	.lgae-event-calendar__grid td { padding: 3px; }
+	.lgae-event-calendar .lgae-event-calendar__event:not(#lgae) { width: 8px; height: 8px; padding: 0; margin: 1px; display: inline-block; border-radius: 50%; background: var(--lgae-ev); box-shadow: none; }
+	.lgae-event-calendar__event .lgae-event-calendar__name, .lgae-event-calendar__event .lgae-event-calendar__time { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+	.lgae-event-calendar__num { min-width: 22px; height: 22px; font-size: .78rem; }
+}
+
+/* List */
+.lgae-event-calendar__list { list-style: none; margin: 0; padding: 0; }
+.lgae-event-calendar__row { display: flex; gap: 16px; align-items: center; margin: 0; padding: 16px 18px; border-top: 1px solid var(--lgae-border); }
+.lgae-event-calendar__row:first-child { border-top: 0; }
+.lgae-event-calendar__date { flex: 0 0 56px; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; background: var(--lgae-ev); color: #fff; line-height: 1.05; }
+.lgae-event-calendar__date-d { font-size: 1.35rem; font-weight: 800; }
+.lgae-event-calendar__date-m { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.lgae-event-calendar__row-body { min-width: 0; }
+.lgae-event-calendar .lgae-event-calendar__item-title:not(#lgae) { padding: 0; margin: 0; border: 0; background: none; color: var(--lgae-text); font: inherit; font-size: 1.05rem; font-weight: 700; text-align: left; cursor: pointer; text-transform: none; box-shadow: none; }
+.lgae-event-calendar .lgae-event-calendar__item-title:not(#lgae):hover { color: var(--lgae-today); }
+.lgae-event-calendar__row-when { margin: 4px 0 0; font-size: .85rem; opacity: .7; }
+.lgae-event-calendar__none { margin: 0; padding: 40px 20px; text-align: center; opacity: .7; }
+.lgae-event-calendar:not(.is-ready) .lgae-event-calendar__item { padding: 10px 16px; border-left: 4px solid var(--lgae-ev); }
+
+/* Pop-up */
+.lgae-event-calendar__dialog { width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 64px); padding: 0; border: 0; border-radius: 16px; background: var(--lgae-bg); color: var(--lgae-text); box-shadow: 0 24px 64px -12px rgba(17, 24, 39, .45); }
+.lgae-event-calendar__dialog::backdrop { background: rgba(17, 24, 39, .45); }
+.lgae-event-calendar__dialog[open]:not(:modal) { position: fixed; inset: 0; margin: auto; z-index: 9999; height: max-content; }
+.lgae-event-calendar__pop { position: relative; padding: 26px 26px 24px; }
+.lgae-event-calendar__pop-title { margin: 0 32px 12px 0; font-size: 1.3rem; line-height: 1.3; font-weight: 800; color: var(--lgae-text); }
+.lgae-event-calendar .lgae-event-calendar__close:not(#lgae) { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; padding: 0; margin: 0; border: 0; border-radius: 50%; background: var(--lgae-head-bg); color: var(--lgae-text); font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: none; }
+.lgae-event-calendar__when { margin: 0 0 10px; padding-left: 12px; border-left: 4px solid var(--lgae-ev); font-weight: 600; font-size: .92rem; }
+.lgae-event-calendar__place { margin: 0 0 10px; font-size: .9rem; opacity: .75; }
+.lgae-event-calendar__text { margin: 0 0 14px; line-height: 1.6; font-size: .95rem; }
+.lgae-event-calendar__link { display: inline-block; padding: 9px 18px; border-radius: 8px; background: var(--lgae-accent); color: #fff; font-weight: 600; font-size: .9rem; text-decoration: none; }
+.lgae-event-calendar__link:hover, .lgae-event-calendar__link:focus { color: #fff; filter: brightness(1.15); }
+.lgae-event-calendar__day-list { display: flex; flex-direction: column; gap: 4px; }
