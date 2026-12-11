@@ -1,0 +1,21 @@
+/* Laghavi Addons – Scroll to Top button. */
+.lgae-stt {
+	position: fixed; z-index: 9990; bottom: var(--lgae-stt-y, 24px);
+	display: inline-flex; align-items: center; justify-content: center;
+	width: var(--lgae-stt-size, 48px); height: var(--lgae-stt-size, 48px); padding: 0; margin: 0;
+	border: 0 !important; border-radius: 50%; cursor: pointer;
+	background: var(--lgae-stt-bg, #111827) !important; color: var(--lgae-stt-fg, #fff) !important;
+	font-size: calc(var(--lgae-stt-size, 48px) * .45); line-height: 1;
+	box-shadow: 0 8px 20px -6px rgba(0, 0, 0, .35);
+	opacity: 0; visibility: hidden; translate: 0 12px;
+	transition: opacity .25s ease, translate .25s ease, visibility .25s, background-color .2s ease;
+}
+.lgae-stt--right { right: var(--lgae-stt-x, 24px); }
+.lgae-stt--left { left: var(--lgae-stt-x, 24px); }
+.lgae-stt--rounded { border-radius: 12px; }
+.lgae-stt--square { border-radius: 0; }
+.lgae-stt.is-visible { opacity: 1; visibility: visible; translate: 0 0; }
+.lgae-stt:hover, .lgae-stt:focus-visible { background: var(--lgae-stt-bg-hover, #7c3aed) !important; color: var(--lgae-stt-fg, #fff) !important; }
+.lgae-stt:focus-visible { outline: 3px solid var(--lgae-stt-bg-hover, #7c3aed); outline-offset: 3px; }
+.lgae-stt svg { width: 1em; height: 1em; display: block; }
+@media (max-width: 767px) { .lgae-stt--no-mobile { display: none; } }

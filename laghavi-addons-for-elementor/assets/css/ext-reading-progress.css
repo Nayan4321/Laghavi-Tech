@@ -1,0 +1,9 @@
+/* Laghavi Addons – Reading Progress Bar. */
+.lgae-rp { position: fixed; left: 0; right: 0; z-index: 99999; height: var(--lgae-rp-h, 4px); background: var(--lgae-rp-track, transparent); pointer-events: none; }
+.lgae-rp--top { top: 0; }
+.admin-bar .lgae-rp--top { top: 32px; }
+@media (max-width: 782px) { .admin-bar .lgae-rp--top { top: 46px; } }
+@media (max-width: 600px) { .admin-bar .lgae-rp--top { top: 0; } }
+.lgae-rp--bottom { bottom: 0; }
+.lgae-rp__bar { display: block; height: 100%; background: var(--lgae-rp-color, #7c3aed); transform: scaleX(0); transform-origin: 0 50%; transition: transform .1s linear; }
+[dir="rtl"] .lgae-rp__bar { transform-origin: 100% 50%; }

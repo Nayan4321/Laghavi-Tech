@@ -1,0 +1,49 @@
+/* Laghavi Addons – Background Shapes. Positions are fixed so nothing jumps while the page loads. */
+.lgae-bgs-host, .e-con:has(> .lgae-bgs), .elementor-section:has(> .lgae-bgs) { isolation: isolate; }
+.lgae-bgs { --lgae-bgs-c1: #7c3aed; --lgae-bgs-c2: #ec4899; --lgae-bgs-c3: #06b6d4; --lgae-bgs-o: .55; --lgae-bgs-k: 1; --lgae-bgs-blur: 40px; --lgae-bgs-dur: 18s; --lgae-bgs-play: paused; position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; border-radius: inherit; }
+.lgae-bgs span { position: absolute; display: block; opacity: var(--lgae-bgs-o); animation-play-state: var(--lgae-bgs-play); background: var(--lgae-bgs-c1); }
+.lgae-bgs span:nth-child(3n+2) { background: var(--lgae-bgs-c2); }
+.lgae-bgs span:nth-child(3n) { background: var(--lgae-bgs-c3); }
+/* Soft blobs */
+.lgae-bgs--blobs span { width: calc(42% * var(--lgae-bgs-k)); aspect-ratio: 1; filter: blur(var(--lgae-bgs-blur)); border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; animation: lgae-bgs-blob var(--lgae-bgs-dur) ease-in-out infinite alternate; animation-play-state: var(--lgae-bgs-play); }
+.lgae-bgs--blobs span:nth-child(1) { top: -18%; left: -8%; }
+.lgae-bgs--blobs span:nth-child(2) { top: 20%; right: -12%; animation-delay: calc(var(--lgae-bgs-dur) / -3); }
+.lgae-bgs--blobs span:nth-child(3) { bottom: -30%; left: 30%; animation-delay: calc(var(--lgae-bgs-dur) / -1.5); }
+@keyframes lgae-bgs-blob { 0% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; translate: 0 0; rotate: 0deg; } 50% { border-radius: 63% 37% 41% 59% / 55% 62% 38% 45%; translate: 8% 10%; rotate: 40deg; } 100% { border-radius: 38% 62% 52% 48% / 62% 38% 62% 38%; translate: -6% 4%; rotate: 90deg; } }
+/* Circles and rings */
+.lgae-bgs--circles span { border-radius: 50%; animation: lgae-bgs-drift var(--lgae-bgs-dur) ease-in-out infinite alternate; animation-play-state: var(--lgae-bgs-play); }
+.lgae-bgs--circles span:nth-child(even) { background: transparent !important; border: 3px solid var(--lgae-bgs-c2); }
+.lgae-bgs--circles span:nth-child(4n) { border-color: var(--lgae-bgs-c3); }
+@keyframes lgae-bgs-drift { from { translate: 0 0; } to { translate: 18px -26px; } }
+/* Rising bubbles */
+.lgae-bgs--bubbles span { border-radius: 50%; bottom: -60px; top: auto !important; animation: lgae-bgs-rise var(--lgae-bgs-dur) linear infinite; animation-play-state: var(--lgae-bgs-play); }
+@keyframes lgae-bgs-rise { 0% { translate: 0 0; opacity: 0; } 10% { opacity: var(--lgae-bgs-o); } 90% { opacity: var(--lgae-bgs-o); } 100% { translate: 0 calc(-100cqh - 120px); opacity: 0; } }
+.lgae-bgs--bubbles { container-type: size; }
+/* Moving gradient */
+.lgae-bgs--gradient span { inset: -30%; background: radial-gradient(circle at 20% 30%, var(--lgae-bgs-c1), transparent 45%), radial-gradient(circle at 80% 20%, var(--lgae-bgs-c2), transparent 45%), radial-gradient(circle at 50% 80%, var(--lgae-bgs-c3), transparent 50%) !important; filter: blur(var(--lgae-bgs-blur)); animation: lgae-bgs-spin var(--lgae-bgs-dur) linear infinite; animation-play-state: var(--lgae-bgs-play); }
+@keyframes lgae-bgs-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+.lgae-bgs--circles span:nth-child(1) { left: 8%; top: 6%; width: calc(90px * var(--lgae-bgs-k)); height: calc(90px * var(--lgae-bgs-k)); animation-delay: -2s; }
+.lgae-bgs--circles span:nth-child(2) { left: 70%; top: 12%; width: calc(60px * var(--lgae-bgs-k)); height: calc(60px * var(--lgae-bgs-k)); animation-delay: -4s; }
+.lgae-bgs--circles span:nth-child(3) { left: 22%; top: 72%; width: calc(120px * var(--lgae-bgs-k)); height: calc(120px * var(--lgae-bgs-k)); animation-delay: -6s; }
+.lgae-bgs--circles span:nth-child(4) { left: 84%; top: 64%; width: calc(70px * var(--lgae-bgs-k)); height: calc(70px * var(--lgae-bgs-k)); animation-delay: -8s; }
+.lgae-bgs--circles span:nth-child(5) { left: 46%; top: 30%; width: calc(40px * var(--lgae-bgs-k)); height: calc(40px * var(--lgae-bgs-k)); animation-delay: -10s; }
+.lgae-bgs--circles span:nth-child(6) { left: 12%; top: 44%; width: calc(54px * var(--lgae-bgs-k)); height: calc(54px * var(--lgae-bgs-k)); animation-delay: -12s; }
+.lgae-bgs--circles span:nth-child(7) { left: 60%; top: 80%; width: calc(100px * var(--lgae-bgs-k)); height: calc(100px * var(--lgae-bgs-k)); animation-delay: -14s; }
+.lgae-bgs--circles span:nth-child(8) { left: 92%; top: 30%; width: calc(36px * var(--lgae-bgs-k)); height: calc(36px * var(--lgae-bgs-k)); animation-delay: -16s; }
+.lgae-bgs--circles span:nth-child(9) { left: 36%; top: 8%; width: calc(64px * var(--lgae-bgs-k)); height: calc(64px * var(--lgae-bgs-k)); animation-delay: -18s; }
+.lgae-bgs--circles span:nth-child(10) { left: 52%; top: 58%; width: calc(30px * var(--lgae-bgs-k)); height: calc(30px * var(--lgae-bgs-k)); animation-delay: -20s; }
+.lgae-bgs--circles span:nth-child(11) { left: 4%; top: 86%; width: calc(80px * var(--lgae-bgs-k)); height: calc(80px * var(--lgae-bgs-k)); animation-delay: -22s; }
+.lgae-bgs--circles span:nth-child(12) { left: 76%; top: 90%; width: calc(46px * var(--lgae-bgs-k)); height: calc(46px * var(--lgae-bgs-k)); animation-delay: -24s; }
+.lgae-bgs--bubbles span:nth-child(1) { left: 8%; width: calc(30px * var(--lgae-bgs-k)); height: calc(30px * var(--lgae-bgs-k)); animation-delay: calc(var(--lgae-bgs-dur) * -0.37); }
+.lgae-bgs--bubbles span:nth-child(2) { left: 70%; width: calc(20px * var(--lgae-bgs-k)); height: calc(20px * var(--lgae-bgs-k)); animation-delay: calc(var(--lgae-bgs-dur) * -0.74); }
+.lgae-bgs--bubbles span:nth-child(3) { left: 22%; width: calc(40px * var(--lgae-bgs-k)); height: calc(40px * var(--lgae-bgs-k)); animation-delay: calc(var(--lgae-bgs-dur) * -0.11); }
+.lgae-bgs--bubbles span:nth-child(4) { left: 84%; width: calc(23px * var(--lgae-bgs-k)); height: calc(23px * var(--lgae-bgs-k)); animation-delay: calc(var(--lgae-bgs-dur) * -0.48); }
+.lgae-bgs--bubbles span:nth-child(5) { left: 46%; width: calc(13px * var(--lgae-bgs-k)); height: calc(13px * var(--lgae-bgs-k)); animation-delay: calc(var(--lgae-bgs-dur) * -0.85); }
+.lgae-bgs--bubbles span:nth-child(6) { left: 12%; width: calc(18px * var(--lgae-bgs-k)); height: calc(18px * var(--lgae-bgs-k)); animation-delay: calc(var(--lgae-bgs-dur) * -0.22); }
+.lgae-bgs--bubbles span:nth-child(7) { left: 60%; width: calc(33px * var(--lgae-bgs-k)); height: calc(33px * var(--lgae-bgs-k)); animation-delay: calc(var(--lgae-bgs-dur) * -0.59); }
+.lgae-bgs--bubbles span:nth-child(8) { left: 92%; width: calc(12px * var(--lgae-bgs-k)); height: calc(12px * var(--lgae-bgs-k)); animation-delay: calc(var(--lgae-bgs-dur) * -0.96); }
+.lgae-bgs--bubbles span:nth-child(9) { left: 36%; width: calc(21px * var(--lgae-bgs-k)); height: calc(21px * var(--lgae-bgs-k)); animation-delay: calc(var(--lgae-bgs-dur) * -0.33); }
+.lgae-bgs--bubbles span:nth-child(10) { left: 52%; width: calc(10px * var(--lgae-bgs-k)); height: calc(10px * var(--lgae-bgs-k)); animation-delay: calc(var(--lgae-bgs-dur) * -0.70); }
+.lgae-bgs--bubbles span:nth-child(11) { left: 4%; width: calc(26px * var(--lgae-bgs-k)); height: calc(26px * var(--lgae-bgs-k)); animation-delay: calc(var(--lgae-bgs-dur) * -0.07); }
+.lgae-bgs--bubbles span:nth-child(12) { left: 76%; width: calc(15px * var(--lgae-bgs-k)); height: calc(15px * var(--lgae-bgs-k)); animation-delay: calc(var(--lgae-bgs-dur) * -0.44); }
+@media (prefers-reduced-motion: reduce) { .lgae-bgs span { animation: none !important; } .lgae-bgs--bubbles span { bottom: auto; top: 50% !important; } }

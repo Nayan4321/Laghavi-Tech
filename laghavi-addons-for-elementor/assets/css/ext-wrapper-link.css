@@ -1,0 +1,7 @@
+/* Laghavi Addons – Wrapper Link: a real link stretched over the whole element. */
+.lgae-wl { position: relative; cursor: pointer; }
+.lgae-wl > .lgae-wl__link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.lgae-wl > .lgae-wl__link:focus { outline: none; }
+.lgae-wl > .lgae-wl__link:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; box-shadow: 0 0 0 4px rgba(255, 255, 255, .8) inset; }
+/* Links, buttons and fields inside keep working above the stretched link. */
+.lgae-wl a:not(.lgae-wl__link), .lgae-wl button, .lgae-wl input, .lgae-wl select, .lgae-wl textarea, .lgae-wl label, .lgae-wl iframe, .lgae-wl video { position: relative; z-index: 2; }

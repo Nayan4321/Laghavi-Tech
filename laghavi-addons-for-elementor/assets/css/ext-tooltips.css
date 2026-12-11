@@ -1,0 +1,26 @@
+/* Laghavi Addons – Tooltips. */
+.lgae-tip-yes { position: relative; --lgae-tip-bg: #111827; --lgae-tip-color: #fff; --lgae-tip-w: 240px; --lgae-tip-radius: 8px; --lgae-tip-gap: 10px; }
+.lgae-tip-yes:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.lgae-tip {
+	position: absolute; z-index: 999; width: max-content; max-width: min(var(--lgae-tip-w), 90vw);
+	padding: .5em .8em; border-radius: var(--lgae-tip-radius); background: var(--lgae-tip-bg); color: var(--lgae-tip-color);
+	font-size: 14px; line-height: 1.4; text-align: center; white-space: pre-line; pointer-events: none;
+	display: none;
+	box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .3);
+}
+.lgae-tip-open > .lgae-tip { display: block; animation: lgae-tip-in .18s ease both; }
+@keyframes lgae-tip-in { from { opacity: 0; } to { opacity: 1; } }
+.lgae-tip::after { content: ""; position: absolute; border: 6px solid transparent; display: none; }
+.lgae-tip-arrow-yes > .lgae-tip::after { display: block; }
+.lgae-tip--top { bottom: calc(100% + var(--lgae-tip-gap)); left: 50%; transform: translateX(-50%); }
+.lgae-tip--top::after { top: 100%; left: 50%; margin-left: -6px; border-top-color: var(--lgae-tip-bg); }
+.lgae-tip--bottom { top: calc(100% + var(--lgae-tip-gap)); left: 50%; transform: translateX(-50%); }
+.lgae-tip--bottom::after { bottom: 100%; left: 50%; margin-left: -6px; border-bottom-color: var(--lgae-tip-bg); }
+.lgae-tip--left { right: calc(100% + var(--lgae-tip-gap)); top: 50%; transform: translateY(-50%); }
+.lgae-tip--left::after { left: 100%; top: 50%; margin-top: -6px; border-left-color: var(--lgae-tip-bg); }
+.lgae-tip--right { left: calc(100% + var(--lgae-tip-gap)); top: 50%; transform: translateY(-50%); }
+.lgae-tip--right::after { right: 100%; top: 50%; margin-top: -6px; border-right-color: var(--lgae-tip-bg); }
+@media (max-width: 767px) {
+	.lgae-tip--left, .lgae-tip--right { left: 50%; right: auto; top: auto; bottom: calc(100% + var(--lgae-tip-gap)); transform: translateX(-50%); }
+	.lgae-tip--left::after, .lgae-tip--right::after { display: none; }
+}

@@ -1,0 +1,25 @@
+/* Laghavi Addons – Floating Effects. Uses translate / rotate / scale so Elementor's transform options still apply. */
+.lgae-fe-yes {
+	--lgae-fe-x: 0px;
+	--lgae-fe-y: -14px;
+	--lgae-fe-r: 0deg;
+	--lgae-fe-s: 1;
+	--lgae-fe-o: 1;
+	--lgae-fe-dur: 3s;
+	--lgae-fe-delay: 0s;
+	--lgae-fe-ease: ease-in-out;
+	--lgae-fe-dir: alternate;
+}
+.lgae-fe-yes:not(.lgae-fe-play-hover),
+.lgae-fe-yes.lgae-fe-play-hover:hover,
+.lgae-fe-yes.lgae-fe-play-hover:focus-within {
+	animation: lgae-fe-float var(--lgae-fe-dur) var(--lgae-fe-ease) var(--lgae-fe-delay) infinite var(--lgae-fe-dir) both;
+	will-change: translate, rotate, scale, opacity;
+}
+@keyframes lgae-fe-float {
+	from { translate: 0 0; rotate: 0deg; scale: 1; opacity: 1; }
+	to { translate: var(--lgae-fe-x) var(--lgae-fe-y); rotate: var(--lgae-fe-r); scale: var(--lgae-fe-s); opacity: var(--lgae-fe-o); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.lgae-fe-yes, .lgae-fe-yes:hover { animation: none !important; }
+}

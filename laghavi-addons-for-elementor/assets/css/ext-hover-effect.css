@@ -1,0 +1,24 @@
+/* Laghavi Addons – Hover Effects (also on keyboard focus inside the element). */
+.lgae-hfx {
+	--lgae-hfx-dur: .3s;
+	--lgae-hfx-lift: -8px;
+	--lgae-hfx-scale: 1.05;
+	--lgae-hfx-tilt: -3deg;
+	--lgae-hfx-glow: rgba(124, 58, 237, .55);
+	--lgae-hfx-glow-size: 28px;
+	--lgae-hfx-overlay: rgba(17, 24, 39, .35);
+	--lgae-hfx-radius: 0px;
+	transition: translate var(--lgae-hfx-dur) ease, scale var(--lgae-hfx-dur) ease, rotate var(--lgae-hfx-dur) ease, box-shadow var(--lgae-hfx-dur) ease;
+}
+.lgae-hfx-lift:hover, .lgae-hfx-lift:focus-within { translate: 0 var(--lgae-hfx-lift); box-shadow: 0 calc(var(--lgae-hfx-glow-size) / 2) var(--lgae-hfx-glow-size) calc(var(--lgae-hfx-glow-size) / -3) var(--lgae-hfx-glow); border-radius: var(--lgae-hfx-radius); }
+.lgae-hfx-grow:hover, .lgae-hfx-grow:focus-within { scale: var(--lgae-hfx-scale); }
+.lgae-hfx-shrink { --lgae-hfx-scale: .95; }
+.lgae-hfx-shrink:hover, .lgae-hfx-shrink:focus-within { scale: min(var(--lgae-hfx-scale), 1); }
+.lgae-hfx-tilt:hover, .lgae-hfx-tilt:focus-within { rotate: var(--lgae-hfx-tilt); scale: 1.02; }
+.lgae-hfx-glow:hover, .lgae-hfx-glow:focus-within { box-shadow: 0 0 var(--lgae-hfx-glow-size) calc(var(--lgae-hfx-glow-size) / 6) var(--lgae-hfx-glow); border-radius: var(--lgae-hfx-radius); }
+.lgae-hfx-overlay { position: relative; }
+.lgae-hfx-overlay::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--lgae-hfx-overlay); border-radius: var(--lgae-hfx-radius); opacity: 0; pointer-events: none; transition: opacity var(--lgae-hfx-dur) ease; }
+.lgae-hfx-overlay:hover::after, .lgae-hfx-overlay:focus-within::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+	.lgae-hfx-lift:hover, .lgae-hfx-grow:hover, .lgae-hfx-shrink:hover, .lgae-hfx-tilt:hover { translate: none; scale: none; rotate: none; }
+}

@@ -1,0 +1,20 @@
+/* Laghavi Addons – Liquid Glass. Your own background settings on the element win over the tint. */
+.lgae-glass-yes {
+	--lgae-glass-blur: 16px;
+	--lgae-glass-sat: 160%;
+	--lgae-glass-tint: rgba(255, 255, 255, .16);
+	--lgae-glass-edge: rgba(255, 255, 255, .5);
+	--lgae-glass-edge-w: 1px;
+	--lgae-glass-radius: 20px;
+	--lgae-glass-shadow: .18;
+	background-color: var(--lgae-glass-tint);
+	-webkit-backdrop-filter: blur(var(--lgae-glass-blur)) saturate(var(--lgae-glass-sat));
+	backdrop-filter: blur(var(--lgae-glass-blur)) saturate(var(--lgae-glass-sat));
+	box-shadow: inset 0 0 0 var(--lgae-glass-edge-w) var(--lgae-glass-edge), inset 0 1px 0 0 var(--lgae-glass-edge), 0 12px 32px -8px rgba(15, 23, 42, var(--lgae-glass-shadow));
+}
+.lgae-glass-yes.lgae-glass-yes { border-radius: var(--lgae-glass-radius); }
+.lgae-glass-yes.lgae-glass-sheen-yes { background-image: linear-gradient(160deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, 0) 60%); }
+.lgae-glass-yes > .elementor-widget-container { border-radius: inherit; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.lgae-glass-yes { background-color: rgba(255, 255, 255, .72); }
+}

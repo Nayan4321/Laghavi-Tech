@@ -1,0 +1,17 @@
+/* Laghavi Addons – More Shape Dividers. */
+.lgae-sd-host, .e-con:has(> .lgae-sd), .elementor-section:has(> .lgae-sd) { isolation: isolate; }
+.lgae-sd { position: absolute; left: 0; width: 100%; overflow: hidden; line-height: 0; direction: ltr; pointer-events: none; z-index: -1; }
+.lgae-sd--top { top: -1px; }
+.lgae-sd--bottom { bottom: -1px; }
+.lgae-sd svg {
+	--lgae-sd-dir: 1;
+	display: block;
+	position: relative;
+	left: 50%;
+	width: calc(var(--lgae-sd-w, 100%) + 1.3px);
+	max-width: none;
+	height: var(--lgae-sd-h, 70px);
+	fill: var(--lgae-sd-color, #fff);
+	transform: translateX(-50%) scale(var(--lgae-sd-flip, 1), calc(var(--lgae-sd-inv, 1) * var(--lgae-sd-dir)));
+}
+.lgae-sd--bottom svg { --lgae-sd-dir: -1; }
