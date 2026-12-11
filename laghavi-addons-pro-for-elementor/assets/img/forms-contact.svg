@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-label="Envelope and chat bubbles">
+  <defs>
+    <linearGradient id="fpg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F472B6"/><stop offset="1" stop-color="#E2156B"/></linearGradient>
+    <linearGradient id="fpg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818CF8"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+  </defs>
+  <circle cx="250" cy="44" r="34" fill="#2E2670"/>
+  <circle cx="40" cy="160" r="22" fill="#2E2670"/>
+  <rect x="58" y="58" width="168" height="112" rx="14" fill="#FFFFFF"/>
+  <path d="M58 72 142 128 226 72" fill="none" stroke="#C7D2FE" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="58" y="58" width="168" height="112" rx="14" fill="none" stroke="#E0E7FF" stroke-width="2"/>
+  <path d="M196 24h86a14 14 0 0 1 14 14v34a14 14 0 0 1-14 14h-44l-20 16v-16h-22a14 14 0 0 1-14-14V38a14 14 0 0 1 14-14Z" fill="url(#fpg1)"/>
+  <circle cx="218" cy="55" r="5" fill="#FFFFFF"/><circle cx="238" cy="55" r="5" fill="#FFFFFF"/><circle cx="258" cy="55" r="5" fill="#FFFFFF"/>
+  <path d="M30 96h62a12 12 0 0 1 12 12v22a12 12 0 0 1-12 12H58l-16 12v-12H30a12 12 0 0 1-12-12v-22a12 12 0 0 1 12-12Z" fill="url(#fpg2)"/>
+  <rect x="32" y="110" width="52" height="6" rx="3" fill="#FFFFFF" opacity=".9"/>
+  <rect x="32" y="122" width="34" height="6" rx="3" fill="#FFFFFF" opacity=".6"/>
+</svg>

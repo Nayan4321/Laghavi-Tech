@@ -1,0 +1,362 @@
+{
+ "title": "Quote \u2013 multi-step form",
+ "category": "Forms",
+ "widgets": [
+  "form"
+ ],
+ "content": [
+  {
+   "id": "fp00022",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 16,
+     "column": "16",
+     "row": "16"
+    },
+    "boxed_width": {
+     "unit": "px",
+     "size": 1140,
+     "sizes": []
+    },
+    "flex_align_items": "center",
+    "padding": {
+     "unit": "px",
+     "top": "90",
+     "right": "20",
+     "bottom": "90",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "48",
+     "right": "16",
+     "bottom": "48",
+     "left": "16",
+     "isLinked": false
+    },
+    "background_background": "gradient",
+    "background_color": "#F5F3FF",
+    "background_color_b": "#FDF2F8",
+    "background_gradient_angle": {
+     "unit": "deg",
+     "size": 160,
+     "sizes": []
+    }
+   },
+   "elements": [
+    {
+     "id": "fp0001d",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "GET A QUOTE",
+      "header_size": "p",
+      "align": "center",
+      "title_color": "#7C3AED",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 13,
+       "sizes": []
+      },
+      "typography_font_weight": "700",
+      "typography_letter_spacing": {
+       "unit": "px",
+       "size": 2,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "fp0001e",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "Plan your project in three short steps",
+      "header_size": "h2",
+      "align": "center",
+      "title_color": "#111827",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 38,
+       "sizes": []
+      },
+      "typography_font_weight": "800",
+      "typography_font_size_mobile": {
+       "unit": "px",
+       "size": 27,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "fp0001f",
+     "elType": "widget",
+     "widgetType": "text-editor",
+     "settings": {
+      "editor": "<p>It takes about two minutes. We send a tailored quote within two working days.</p>",
+      "text_color": "#4B5563",
+      "align": "center",
+      "typography_typography": "custom",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 16,
+       "sizes": []
+      },
+      "typography_line_height": {
+       "unit": "em",
+       "size": 1.6,
+       "sizes": []
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "fp00021",
+     "elType": "container",
+     "isInner": false,
+     "settings": {
+      "content_width": "full",
+      "flex_direction": "column",
+      "flex_gap": {
+       "unit": "px",
+       "size": 16,
+       "column": "16",
+       "row": "16"
+      },
+      "background_background": "classic",
+      "background_color": "#FFFFFF",
+      "padding": {
+       "unit": "px",
+       "top": "40",
+       "right": "40",
+       "bottom": "40",
+       "left": "40",
+       "isLinked": false
+      },
+      "padding_mobile": {
+       "unit": "px",
+       "top": "24",
+       "right": "18",
+       "bottom": "24",
+       "left": "18",
+       "isLinked": false
+      },
+      "border_radius": {
+       "unit": "px",
+       "top": "20",
+       "right": "20",
+       "bottom": "20",
+       "left": "20",
+       "isLinked": false
+      },
+      "box_shadow_box_shadow_type": "yes",
+      "box_shadow_box_shadow": {
+       "horizontal": 0,
+       "vertical": 24,
+       "blur": 60,
+       "spread": -24,
+       "color": "rgba(27,20,73,0.35)"
+      },
+      "width": {
+       "unit": "px",
+       "size": 760,
+       "sizes": []
+      },
+      "width_mobile": {
+       "unit": "%",
+       "size": 100,
+       "sizes": []
+      },
+      "margin": {
+       "unit": "px",
+       "top": "18",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": [
+      {
+       "id": "fp00020",
+       "elType": "widget",
+       "widgetType": "lgae-form",
+       "settings": {
+        "accent": "#7C3AED",
+        "btn_bg": "#111827",
+        "btn_bg_hover": "#7C3AED",
+        "label_color": "#1F2937",
+        "field_bg": "#F9FAFB",
+        "field_border": "#E5E7EB",
+        "field_radius": {
+         "unit": "px",
+         "size": 10,
+         "sizes": []
+        },
+        "field_pad": {
+         "unit": "px",
+         "size": 13,
+         "sizes": []
+        },
+        "label_type_typography": "custom",
+        "label_type_font_size": {
+         "unit": "px",
+         "size": 14,
+         "sizes": []
+        },
+        "label_type_font_weight": "600",
+        "button_type_typography": "custom",
+        "button_type_font_size": {
+         "unit": "px",
+         "size": 16,
+         "sizes": []
+        },
+        "button_type_font_weight": "700",
+        "step_idle": "#E5E7EB",
+        "form_name": "Quote request",
+        "form_fields": [
+         {
+          "_id": "fp00010",
+          "field_type": "step",
+          "field_label": "About you",
+          "custom_id": "step_you"
+         },
+         {
+          "_id": "fp00011",
+          "field_type": "text",
+          "field_label": "Full name",
+          "custom_id": "name",
+          "placeholder": "Jane Doe",
+          "required": "yes",
+          "width": "50",
+          "width_mobile": "100"
+         },
+         {
+          "_id": "fp00012",
+          "field_type": "email",
+          "field_label": "Email",
+          "custom_id": "email",
+          "placeholder": "jane@example.com",
+          "required": "yes",
+          "width": "50",
+          "width_mobile": "100"
+         },
+         {
+          "_id": "fp00013",
+          "field_type": "text",
+          "field_label": "Company",
+          "custom_id": "company",
+          "placeholder": "Optional",
+          "width": "50",
+          "width_mobile": "100"
+         },
+         {
+          "_id": "fp00014",
+          "field_type": "tel",
+          "field_label": "Phone",
+          "custom_id": "phone",
+          "placeholder": "Optional",
+          "width": "50",
+          "width_mobile": "100"
+         },
+         {
+          "_id": "fp00015",
+          "field_type": "step",
+          "field_label": "Your project",
+          "custom_id": "step_project"
+         },
+         {
+          "_id": "fp00016",
+          "field_type": "radio",
+          "field_label": "What do you need?",
+          "custom_id": "service",
+          "field_options": "A new website\nAn online shop\nA redesign\nOngoing support",
+          "required": "yes",
+          "inline_list": "yes"
+         },
+         {
+          "_id": "fp00017",
+          "field_type": "select",
+          "field_label": "Budget",
+          "custom_id": "budget",
+          "placeholder": "Choose a range",
+          "field_options": "Under $2,000\n$2,000 \u2013 $5,000\n$5,000 \u2013 $15,000\nOver $15,000",
+          "required": "yes",
+          "width": "50",
+          "width_mobile": "100"
+         },
+         {
+          "_id": "fp00018",
+          "field_type": "date",
+          "field_label": "Ideal start date",
+          "custom_id": "start",
+          "width": "50",
+          "width_mobile": "100"
+         },
+         {
+          "_id": "fp00019",
+          "field_type": "step",
+          "field_label": "Details",
+          "custom_id": "step_details",
+          "next_label": "Review"
+         },
+         {
+          "_id": "fp0001a",
+          "field_type": "textarea",
+          "field_label": "Tell us more",
+          "custom_id": "details",
+          "placeholder": "Goals, must-haves, links you like\u2026",
+          "rows": 5,
+          "required": "yes"
+         },
+         {
+          "_id": "fp0001b",
+          "field_type": "upload",
+          "field_label": "Brief or sketches (optional)",
+          "custom_id": "brief",
+          "file_types": "pdf,doc,docx,png,jpg,jpeg",
+          "file_size": "5",
+          "multiple": "yes",
+          "file_count": "3"
+         },
+         {
+          "_id": "fp0001c",
+          "field_type": "acceptance",
+          "field_label": "",
+          "custom_id": "consent",
+          "acceptance_text": "I agree that my details are stored to prepare my quote.",
+          "required": "yes"
+         }
+        ],
+        "progress": "both",
+        "button_text": "Request my quote",
+        "prev_text": "Back",
+        "next_text": "Continue",
+        "button_align": "stretch",
+        "submit_actions": [
+         "save",
+         "email",
+         "email2"
+        ],
+        "email_subject": "Quote request from [name] ([service])",
+        "email2_subject": "Your quote request",
+        "msg_success": "Thank you! Your request is in. We will send your quote within two working days."
+       },
+       "elements": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

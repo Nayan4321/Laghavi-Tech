@@ -1,0 +1,212 @@
+{
+ "title": "Newsletter \u2013 sign-up band",
+ "category": "Forms",
+ "widgets": [
+  "mailchimp"
+ ],
+ "content": [
+  {
+   "id": "fp00028",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "flex_direction": "row",
+    "flex_gap": {
+     "unit": "px",
+     "size": 40,
+     "column": "40",
+     "row": "40"
+    },
+    "flex_direction_mobile": "column",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1140,
+     "sizes": []
+    },
+    "flex_align_items": "center",
+    "padding": {
+     "unit": "px",
+     "top": "64",
+     "right": "20",
+     "bottom": "64",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "44",
+     "right": "16",
+     "bottom": "44",
+     "left": "16",
+     "isLinked": false
+    },
+    "background_background": "gradient",
+    "background_color": "#1B1449",
+    "background_color_b": "#6D28D9",
+    "background_gradient_angle": {
+     "unit": "deg",
+     "size": 120,
+     "sizes": []
+    }
+   },
+   "elements": [
+    {
+     "id": "fp00025",
+     "elType": "container",
+     "isInner": true,
+     "settings": {
+      "content_width": "full",
+      "width": {
+       "unit": "%",
+       "size": 45,
+       "sizes": []
+      },
+      "width_mobile": {
+       "unit": "%",
+       "size": 100,
+       "sizes": []
+      },
+      "flex_direction": "column",
+      "flex_gap": {
+       "unit": "px",
+       "size": 8,
+       "column": "8",
+       "row": "8"
+      },
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": [
+      {
+       "id": "fp00023",
+       "elType": "widget",
+       "widgetType": "heading",
+       "settings": {
+        "title": "Get one useful email a month",
+        "header_size": "h2",
+        "align": "left",
+        "title_color": "#FFFFFF",
+        "typography_typography": "custom",
+        "typography_font_size": {
+         "unit": "px",
+         "size": 30,
+         "sizes": []
+        },
+        "typography_font_weight": "800",
+        "typography_font_size_mobile": {
+         "unit": "px",
+         "size": 24,
+         "sizes": []
+        }
+       },
+       "elements": []
+      },
+      {
+       "id": "fp00024",
+       "elType": "widget",
+       "widgetType": "text-editor",
+       "settings": {
+        "editor": "<p>Tips, new templates and the odd discount. No spam, unsubscribe at any time.</p>",
+        "text_color": "#E0E7FF",
+        "align": "left",
+        "typography_typography": "custom",
+        "typography_font_size": {
+         "unit": "px",
+         "size": 16,
+         "sizes": []
+        },
+        "typography_line_height": {
+         "unit": "em",
+         "size": 1.6,
+         "sizes": []
+        }
+       },
+       "elements": []
+      }
+     ]
+    },
+    {
+     "id": "fp00027",
+     "elType": "container",
+     "isInner": true,
+     "settings": {
+      "content_width": "full",
+      "width": {
+       "unit": "%",
+       "size": 55,
+       "sizes": []
+      },
+      "width_mobile": {
+       "unit": "%",
+       "size": 100,
+       "sizes": []
+      },
+      "flex_direction": "column",
+      "flex_gap": {
+       "unit": "px",
+       "size": 16,
+       "column": "16",
+       "row": "16"
+      },
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": [
+      {
+       "id": "fp00026",
+       "elType": "widget",
+       "widgetType": "lgae-mailchimp",
+       "settings": {
+        "form_name": "Newsletter",
+        "layout": "inline",
+        "show_name": "yes",
+        "name_placeholder": "First name",
+        "email_placeholder": "Your email address",
+        "show_consent": "yes",
+        "consent_text": "Yes, send me the newsletter. I can unsubscribe at any time.",
+        "button_text": "Subscribe",
+        "save_entry": "yes",
+        "accent": "#FDE047",
+        "btn_bg": "#FDE047",
+        "btn_text": "#1B1449",
+        "btn_bg_hover": "#FFFFFF",
+        "btn_text_hover": "#1B1449",
+        "label_color": "#FFFFFF",
+        "field_border": "rgba(255,255,255,0)",
+        "field_radius": {
+         "unit": "px",
+         "size": 10,
+         "sizes": []
+        },
+        "btn_radius": {
+         "unit": "px",
+         "size": 10,
+         "sizes": []
+        },
+        "ok_bg": "rgba(255,255,255,0.14)",
+        "ok_color": "#FFFFFF",
+        "err_color": "#FECACA",
+        "button_type_typography": "custom",
+        "button_type_font_weight": "800"
+       },
+       "elements": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

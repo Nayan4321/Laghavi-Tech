@@ -1,0 +1,50 @@
+/* Laghavi Addons Pro – PayPal Button. */
+.lgaep-paypal {
+	--lgaep-pp-text: #fff;
+	--lgaep-pp-bg: #1b1449;
+	--lgaep-pp-text-hover: #fff;
+	--lgaep-pp-bg-hover: #e2156b;
+	--lgaep-pp-radius: 999px;
+	--lgaep-pp-note: #6b7280;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 0;
+}
+.lgaep-paypal button.lgaep-paypal__btn:not(#lgaep) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	max-width: 100%;
+	min-height: 0;
+	margin: 0;
+	padding: 14px 30px;
+	border: 0;
+	border-radius: var(--lgaep-pp-radius);
+	background: var(--lgaep-pp-bg);
+	color: var(--lgaep-pp-text);
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.3;
+	letter-spacing: normal;
+	text-transform: none;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+.lgaep-paypal button.lgaep-paypal__btn:not(#lgaep):hover,
+.lgaep-paypal button.lgaep-paypal__btn:not(#lgaep):focus-visible {
+	background: var(--lgaep-pp-bg-hover);
+	color: var(--lgaep-pp-text-hover);
+}
+.lgaep-paypal button.lgaep-paypal__btn:not(#lgaep):focus-visible { outline: 2px solid var(--lgaep-pp-bg-hover); outline-offset: 3px; }
+.lgaep-paypal button.lgaep-paypal__btn[aria-disabled="true"]:not(#lgaep) { cursor: not-allowed; }
+.lgaep-paypal__icon { display: inline-flex; font-size: 1.2em; line-height: 1; }
+.lgaep-paypal__icon svg { width: 1em; height: 1em; fill: currentColor; }
+.lgaep-paypal__text { overflow-wrap: anywhere; }
+.lgaep-paypal__note { margin: 0; color: var(--lgaep-pp-note); font-size: 13px; }
+.lgaep-paypal__setup { margin: 0; padding: 6px 10px; border-left: 3px solid #e2156b; background: #fdf2f8; color: #831843; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .lgaep-paypal button.lgaep-paypal__btn:not(#lgaep) { transition: none; } }

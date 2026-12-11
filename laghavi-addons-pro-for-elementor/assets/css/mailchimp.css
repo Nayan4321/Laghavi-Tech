@@ -1,0 +1,27 @@
+/* Laghavi Addons Pro – Mailchimp Subscribe layouts (the field look comes from form.css). */
+.lgaep-form.lgaep-form--inline {
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	column-gap: var(--lgaep-col-gap);
+}
+.lgaep-form--inline .lgaep-form__fields { display: contents; }
+.lgaep-form--inline .lgaep-form__field {
+	order: 1;
+	flex: 1 1 200px;
+	width: auto;
+	padding: 0;
+}
+.lgaep-form--inline .lgaep-form__field--acceptance { order: 3; flex-basis: 100%; }
+.lgaep-form--inline .lgaep-form__nav { order: 2; flex: 0 0 auto; }
+.lgaep-form--inline .lgaep-form__msg,
+.lgaep-form--inline .lgaep-form__captcha { order: 4; flex-basis: 100%; }
+.lgaep-form--inline .lgaep-form__field.is-invalid ~ .lgaep-form__nav,
+.lgaep-form--inline:has(.is-invalid) { align-items: flex-start; }
+.lgaep-form--inline:has(.is-invalid) .lgaep-form__nav { margin-top: 0; }
+.lgaep-form--stacked .lgaep-form__nav { justify-content: stretch; }
+.lgaep-form--stacked .lgaep-form__nav > .lgaep-form__btn { flex: 1 1 auto; }
+@media (max-width: 600px) {
+	.lgaep-form--inline .lgaep-form__nav { flex: 1 1 100%; }
+	.lgaep-form--inline .lgaep-form__nav > .lgaep-form__btn { flex: 1 1 auto; }
+}

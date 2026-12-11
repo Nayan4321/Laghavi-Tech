@@ -1,0 +1,360 @@
+/* Laghavi Addons Pro – Form (also used by Mailchimp Subscribe). */
+.lgaep-form {
+	--lgaep-accent: #e2156b;
+	--lgaep-col-gap: 16px;
+	--lgaep-row-gap: 18px;
+	--lgaep-label-gap: 6px;
+	--lgaep-label: #1f2937;
+	--lgaep-mark: var(--lgaep-accent);
+	--lgaep-field-text: #111827;
+	--lgaep-field-bg: #fff;
+	--lgaep-field-border: #d1d5db;
+	--lgaep-field-bw: 1px;
+	--lgaep-field-radius: 8px;
+	--lgaep-field-pad: 12px;
+	--lgaep-btn-text: #fff;
+	--lgaep-btn-bg: #1b1449;
+	--lgaep-btn-text-hover: #fff;
+	--lgaep-btn-bg-hover: var(--lgaep-accent);
+	--lgaep-btn-radius: 8px;
+	--lgaep-btn-align: flex-start;
+	--lgaep-btn-grow: 0 1 auto;
+	--lgaep-ok: #065f46;
+	--lgaep-ok-bg: #ecfdf5;
+	--lgaep-err: #b91c1c;
+	--lgaep-step-idle: #d1d5db;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--lgaep-row-gap);
+	margin: 0;
+	color: var(--lgaep-label);
+	font-size: 16px;
+	line-height: 1.5;
+}
+.lgaep-form [hidden] { display: none !important; }
+.lgaep-form *, .lgaep-form *::before, .lgaep-form *::after { box-sizing: border-box; }
+
+/* Layout */
+.lgaep-form .lgaep-form__fields {
+	display: flex;
+	flex-wrap: wrap;
+	row-gap: var(--lgaep-row-gap);
+	margin: 0 calc(var(--lgaep-col-gap) / -2);
+	min-width: 0;
+}
+.lgaep-form .lgaep-form__field {
+	width: var(--lgaep-w, 100%);
+	padding: 0 calc(var(--lgaep-col-gap) / 2);
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--lgaep-label-gap);
+}
+.lgaep-form .lgaep-form__step,
+.lgaep-form .lgaep-form__group {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.lgaep-form .lgaep-form__legend {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* Labels */
+.lgaep-form .lgaep-form__label {
+	display: block;
+	padding: 0;
+	margin: 0;
+	color: var(--lgaep-label);
+	font-size: 0.9375em;
+	font-weight: 600;
+	line-height: 1.4;
+}
+.lgaep-form .lgaep-form__group > .lgaep-form__label { margin-bottom: var(--lgaep-label-gap); float: none; }
+.lgaep-form--mark .is-required .lgaep-form__label::after { content: " *"; color: var(--lgaep-mark); }
+.lgaep-form--no-labels .lgaep-form__label {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* Inputs */
+.lgaep-form .lgaep-form__input:not(#lgaep) {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	min-height: 0;
+	margin: 0;
+	padding: var(--lgaep-field-pad) calc(var(--lgaep-field-pad) + 2px);
+	border: var(--lgaep-field-bw) solid var(--lgaep-field-border);
+	border-radius: var(--lgaep-field-radius);
+	background: var(--lgaep-field-bg);
+	color: var(--lgaep-field-text);
+	font: inherit;
+	font-size: 1em;
+	line-height: 1.4;
+	box-shadow: none;
+	outline: 0;
+	transition: border-color 0.15s, box-shadow 0.15s;
+	-webkit-appearance: none;
+	appearance: none;
+}
+.lgaep-form textarea.lgaep-form__input:not(#lgaep) { resize: vertical; min-height: 6em; }
+.lgaep-form .lgaep-form__input:not(#lgaep)::placeholder { color: color-mix(in srgb, var(--lgaep-field-text) 45%, transparent); opacity: 1; }
+.lgaep-form .lgaep-form__input:not(#lgaep):focus,
+.lgaep-form .lgaep-form__input:not(#lgaep):focus-visible {
+	border-color: var(--lgaep-accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--lgaep-accent) 22%, transparent);
+	outline: 0;
+}
+.lgaep-form .lgaep-form__field.is-invalid .lgaep-form__input:not(#lgaep) { border-color: var(--lgaep-err); }
+.lgaep-form input[type="date"].lgaep-form__input:not(#lgaep),
+.lgaep-form input[type="time"].lgaep-form__input:not(#lgaep) { min-height: calc(2 * var(--lgaep-field-pad) + 1.4em + 2 * var(--lgaep-field-bw)); }
+
+.lgaep-form .lgaep-form__select { position: relative; display: block; }
+.lgaep-form .lgaep-form__select:not(.is-multiple)::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: calc(var(--lgaep-field-pad) + 4px);
+	width: 8px;
+	height: 8px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	color: var(--lgaep-field-text);
+	transform: translateY(-70%) rotate(45deg);
+	pointer-events: none;
+	opacity: 0.6;
+}
+.lgaep-form .lgaep-form__select:not(.is-multiple) select.lgaep-form__input:not(#lgaep) { padding-right: calc(var(--lgaep-field-pad) + 28px); }
+.lgaep-form select[multiple].lgaep-form__input:not(#lgaep) { min-height: 7em; }
+
+.lgaep-form input.lgaep-form__file:not(#lgaep) { padding: calc(var(--lgaep-field-pad) - 2px); cursor: pointer; }
+.lgaep-form input.lgaep-form__file:not(#lgaep)::file-selector-button {
+	margin-right: 12px;
+	padding: 6px 12px;
+	border: 0;
+	border-radius: calc(var(--lgaep-field-radius) * 0.75);
+	background: color-mix(in srgb, var(--lgaep-accent) 12%, #fff);
+	color: var(--lgaep-field-text);
+	font: inherit;
+	font-size: 0.875em;
+	cursor: pointer;
+}
+.lgaep-form .lgaep-form__hint { margin: 0; font-size: 0.8125em; opacity: 0.7; }
+
+/* Radio, tick boxes, acceptance */
+.lgaep-form .lgaep-form__group { display: flex; flex-direction: column; gap: 8px; }
+.lgaep-form .lgaep-form__group.is-inline { flex-direction: row; flex-wrap: wrap; column-gap: 20px; }
+.lgaep-form .lgaep-form__group.is-inline > .lgaep-form__label { width: 100%; }
+.lgaep-form .lgaep-form__choice {
+	display: inline-flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 0;
+	color: var(--lgaep-label);
+	font-size: 0.9375em;
+	font-weight: 400;
+	line-height: 1.45;
+	cursor: pointer;
+}
+.lgaep-form .lgaep-form__choice input:not(#lgaep) {
+	flex: 0 0 auto;
+	width: 18px;
+	height: 18px;
+	margin: 2px 0 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	accent-color: var(--lgaep-accent);
+	cursor: pointer;
+	-webkit-appearance: auto;
+	appearance: auto;
+}
+.lgaep-form .lgaep-form__choice input:not(#lgaep)::before,
+.lgaep-form .lgaep-form__choice input:not(#lgaep)::after { content: none; display: none; }
+.lgaep-form .lgaep-form__choice input:focus-visible { outline: 2px solid var(--lgaep-accent); outline-offset: 2px; }
+.lgaep-form .lgaep-form__choice a { color: var(--lgaep-accent); text-decoration: underline; }
+.lgaep-form .lgaep-form__html > :first-child { margin-top: 0; }
+.lgaep-form .lgaep-form__html > :last-child { margin-bottom: 0; }
+
+/* Errors and messages */
+.lgaep-form .lgaep-form__error { margin: 0; color: var(--lgaep-err); font-size: 0.8125em; font-weight: 500; }
+.lgaep-form .lgaep-form__msg {
+	margin: 0;
+	padding: 12px 16px;
+	border-radius: var(--lgaep-field-radius);
+	background: var(--lgaep-ok-bg);
+	color: var(--lgaep-ok);
+	font-size: 0.9375em;
+	font-weight: 500;
+	outline: 0;
+}
+.lgaep-form .lgaep-form__msg.is-error {
+	background: color-mix(in srgb, var(--lgaep-err) 12%, transparent);
+	color: var(--lgaep-err);
+}
+
+/* Spam trap: never shown */
+.lgaep-form .lgaep-form__trap {
+	position: absolute !important;
+	left: -10000px;
+	top: auto;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+.lgaep-form .lgaep-form__captcha { max-width: 100%; }
+
+/* Buttons */
+.lgaep-form .lgaep-form__nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	justify-content: var(--lgaep-btn-align);
+}
+.lgaep-form .lgaep-form__nav > .lgaep-form__btn { flex: var(--lgaep-btn-grow); }
+.lgaep-form button.lgaep-form__btn:not(#lgaep) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 0;
+	margin: 0;
+	padding: 13px 28px;
+	border: 2px solid var(--lgaep-btn-bg);
+	border-radius: var(--lgaep-btn-radius);
+	background: var(--lgaep-btn-bg);
+	color: var(--lgaep-btn-text);
+	font-family: inherit;
+	font-size: 1em;
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: normal;
+	text-transform: none;
+	text-decoration: none;
+	cursor: pointer;
+	box-shadow: none;
+	transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+}
+.lgaep-form button.lgaep-form__btn:not(#lgaep):hover,
+.lgaep-form button.lgaep-form__btn:not(#lgaep):focus-visible {
+	border-color: var(--lgaep-btn-bg-hover);
+	background: var(--lgaep-btn-bg-hover);
+	color: var(--lgaep-btn-text-hover);
+}
+.lgaep-form button.lgaep-form__btn:not(#lgaep):focus-visible { outline: 2px solid var(--lgaep-accent); outline-offset: 3px; }
+.lgaep-form button.lgaep-form__btn--ghost:not(#lgaep) {
+	background: transparent;
+	color: var(--lgaep-btn-bg);
+}
+.lgaep-form button.lgaep-form__btn--ghost:not(#lgaep):hover { color: var(--lgaep-btn-text-hover); }
+.lgaep-form .lgaep-form__btn-icon { display: inline-flex; line-height: 1; }
+.lgaep-form .lgaep-form__btn-icon svg { width: 1em; height: 1em; fill: currentColor; }
+.lgaep-form.is-busy button.lgaep-form__submit:not(#lgaep) { opacity: 0.75; cursor: progress; }
+.lgaep-form.is-busy button.lgaep-form__submit:not(#lgaep)::after {
+	content: "";
+	width: 14px;
+	height: 14px;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: lgaep-form-spin 0.7s linear infinite;
+}
+@keyframes lgaep-form-spin { to { transform: rotate(360deg); } }
+
+/* Steps */
+.lgaep-form .lgaep-form__progress { display: flex; flex-direction: column; gap: 10px; }
+.lgaep-form .lgaep-form__dots {
+	display: flex;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: none;
+}
+.lgaep-form .lgaep-form__dot {
+	position: relative;
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	text-align: center;
+	color: color-mix(in srgb, var(--lgaep-label) 60%, transparent);
+	font-size: 0.8125em;
+	font-weight: 600;
+}
+.lgaep-form .lgaep-form__dot::before {
+	content: "";
+	position: absolute;
+	top: 16px;
+	right: 50%;
+	width: 100%;
+	height: 2px;
+	background: var(--lgaep-step-idle);
+	z-index: 0;
+	transition: background-color 0.3s;
+}
+.lgaep-form .lgaep-form__dot:first-child::before { display: none; }
+.lgaep-form .lgaep-form__dot-num {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border: 2px solid var(--lgaep-step-idle);
+	border-radius: 50%;
+	background: var(--lgaep-field-bg);
+	color: inherit;
+	font-size: 0.9375rem;
+	transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+.lgaep-form .lgaep-form__dot-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 4px; }
+.lgaep-form .lgaep-form__dot.is-current,
+.lgaep-form .lgaep-form__dot.is-done { color: var(--lgaep-label); }
+.lgaep-form .lgaep-form__dot.is-current .lgaep-form__dot-num { border-color: var(--lgaep-accent); color: var(--lgaep-accent); }
+.lgaep-form .lgaep-form__dot.is-done .lgaep-form__dot-num { border-color: var(--lgaep-accent); background: var(--lgaep-accent); color: #fff; }
+.lgaep-form .lgaep-form__dot.is-done::before,
+.lgaep-form .lgaep-form__dot.is-current::before { background: var(--lgaep-accent); }
+.lgaep-form .lgaep-form__bar {
+	height: 6px;
+	border-radius: 99px;
+	background: var(--lgaep-step-idle);
+	overflow: hidden;
+}
+.lgaep-form .lgaep-form__bar-fill {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--lgaep-accent);
+	transition: width 0.35s ease;
+}
+.lgaep-form .lgaep-form__bar-text { margin: 0; font-size: 0.8125em; font-weight: 600; opacity: 0.75; }
+.lgaep-form--steps .lgaep-form__step.is-entering { animation: lgaep-form-in 0.3s ease; }
+@keyframes lgaep-form-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 767px) {
+	.lgaep-form .lgaep-form__dot:not(.is-current) .lgaep-form__dot-title { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.lgaep-form *, .lgaep-form *::before, .lgaep-form *::after { transition: none !important; animation: none !important; }
+}
+/* Widths written inline (rows not saved by the editor yet) become full width on phones. */
+@media (max-width: 767px) {
+	.lgaep-form .lgaep-form__field[style*="--lgaep-w"] { --lgaep-w: 100% !important; }
+}

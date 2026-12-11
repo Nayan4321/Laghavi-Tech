@@ -1,0 +1,384 @@
+{
+ "title": "Contact \u2013 info panel with form",
+ "category": "Forms",
+ "widgets": [
+  "form"
+ ],
+ "content": [
+  {
+   "id": "fp0000f",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "content_width": "boxed",
+    "flex_direction": "row",
+    "flex_gap": {
+     "unit": "px",
+     "size": 40,
+     "column": "40",
+     "row": "40"
+    },
+    "flex_direction_mobile": "column",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1140,
+     "sizes": []
+    },
+    "flex_align_items": "stretch",
+    "padding": {
+     "unit": "px",
+     "top": "90",
+     "right": "20",
+     "bottom": "90",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "48",
+     "right": "16",
+     "bottom": "48",
+     "left": "16",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_color": "#F5F3FF"
+   },
+   "elements": [
+    {
+     "id": "fp0000c",
+     "elType": "container",
+     "isInner": true,
+     "settings": {
+      "content_width": "full",
+      "width": {
+       "unit": "%",
+       "size": 40,
+       "sizes": []
+      },
+      "width_mobile": {
+       "unit": "%",
+       "size": 100,
+       "sizes": []
+      },
+      "flex_direction": "column",
+      "flex_gap": {
+       "unit": "px",
+       "size": 18,
+       "column": "18",
+       "row": "18"
+      },
+      "padding": {
+       "unit": "px",
+       "top": "44",
+       "right": "36",
+       "bottom": "44",
+       "left": "36",
+       "isLinked": false
+      },
+      "background_background": "classic",
+      "background_color": "#1B1449",
+      "padding_mobile": {
+       "unit": "px",
+       "top": "28",
+       "right": "20",
+       "bottom": "28",
+       "left": "20",
+       "isLinked": false
+      },
+      "border_radius": {
+       "unit": "px",
+       "top": "20",
+       "right": "20",
+       "bottom": "20",
+       "left": "20",
+       "isLinked": false
+      }
+     },
+     "elements": [
+      {
+       "id": "fp00007",
+       "elType": "widget",
+       "widgetType": "heading",
+       "settings": {
+        "title": "CONTACT",
+        "header_size": "p",
+        "align": "left",
+        "title_color": "#F472B6",
+        "typography_typography": "custom",
+        "typography_font_size": {
+         "unit": "px",
+         "size": 13,
+         "sizes": []
+        },
+        "typography_font_weight": "700",
+        "typography_letter_spacing": {
+         "unit": "px",
+         "size": 2,
+         "sizes": []
+        }
+       },
+       "elements": []
+      },
+      {
+       "id": "fp00008",
+       "elType": "widget",
+       "widgetType": "heading",
+       "settings": {
+        "title": "Let's talk about your next project",
+        "header_size": "h2",
+        "align": "left",
+        "title_color": "#FFFFFF",
+        "typography_typography": "custom",
+        "typography_font_size": {
+         "unit": "px",
+         "size": 38,
+         "sizes": []
+        },
+        "typography_font_weight": "800",
+        "typography_font_size_mobile": {
+         "unit": "px",
+         "size": 28,
+         "sizes": []
+        }
+       },
+       "elements": []
+      },
+      {
+       "id": "fp00009",
+       "elType": "widget",
+       "widgetType": "text-editor",
+       "settings": {
+        "editor": "<p>Tell us a little about what you need. We reply to every message within one working day.</p>",
+        "text_color": "#C7D2FE",
+        "align": "left",
+        "typography_typography": "custom",
+        "typography_font_size": {
+         "unit": "px",
+         "size": 16,
+         "sizes": []
+        },
+        "typography_line_height": {
+         "unit": "em",
+         "size": 1.6,
+         "sizes": []
+        }
+       },
+       "elements": []
+      },
+      {
+       "id": "fp0000a",
+       "elType": "widget",
+       "widgetType": "image",
+       "settings": {
+        "image": {
+         "url": "{{LGAEP_URL}}/assets/img/forms-contact.svg",
+         "id": "",
+         "alt": "",
+         "source": "library"
+        },
+        "width": {
+         "unit": "%",
+         "size": 70,
+         "sizes": []
+        },
+        "align": "left"
+       },
+       "elements": []
+      },
+      {
+       "id": "fp0000b",
+       "elType": "widget",
+       "widgetType": "text-editor",
+       "settings": {
+        "editor": "<p><strong>hello@example.com</strong><br>+1 (555) 010-2030<br>Mon\u2013Fri, 9:00\u201317:00</p>",
+        "text_color": "#E0E7FF",
+        "align": "left",
+        "typography_typography": "custom",
+        "typography_font_size": {
+         "unit": "px",
+         "size": 15,
+         "sizes": []
+        },
+        "typography_line_height": {
+         "unit": "em",
+         "size": 1.6,
+         "sizes": []
+        }
+       },
+       "elements": []
+      }
+     ]
+    },
+    {
+     "id": "fp0000e",
+     "elType": "container",
+     "isInner": true,
+     "settings": {
+      "content_width": "full",
+      "width": {
+       "unit": "%",
+       "size": 56,
+       "sizes": []
+      },
+      "width_mobile": {
+       "unit": "%",
+       "size": 100,
+       "sizes": []
+      },
+      "flex_direction": "column",
+      "flex_gap": {
+       "unit": "px",
+       "size": 16,
+       "column": "16",
+       "row": "16"
+      },
+      "padding": {
+       "unit": "px",
+       "top": "40",
+       "right": "40",
+       "bottom": "40",
+       "left": "40",
+       "isLinked": false
+      },
+      "background_background": "classic",
+      "background_color": "#FFFFFF",
+      "padding_mobile": {
+       "unit": "px",
+       "top": "24",
+       "right": "18",
+       "bottom": "24",
+       "left": "18",
+       "isLinked": false
+      },
+      "border_radius": {
+       "unit": "px",
+       "top": "20",
+       "right": "20",
+       "bottom": "20",
+       "left": "20",
+       "isLinked": false
+      },
+      "box_shadow_box_shadow_type": "yes",
+      "box_shadow_box_shadow": {
+       "horizontal": 0,
+       "vertical": 24,
+       "blur": 60,
+       "spread": -24,
+       "color": "rgba(27,20,73,0.35)"
+      }
+     },
+     "elements": [
+      {
+       "id": "fp0000d",
+       "elType": "widget",
+       "widgetType": "lgae-form",
+       "settings": {
+        "accent": "#E2156B",
+        "btn_bg": "#1B1449",
+        "btn_bg_hover": "#E2156B",
+        "label_color": "#1F2937",
+        "field_bg": "#F9FAFB",
+        "field_border": "#E5E7EB",
+        "field_radius": {
+         "unit": "px",
+         "size": 10,
+         "sizes": []
+        },
+        "field_pad": {
+         "unit": "px",
+         "size": 13,
+         "sizes": []
+        },
+        "label_type_typography": "custom",
+        "label_type_font_size": {
+         "unit": "px",
+         "size": 14,
+         "sizes": []
+        },
+        "label_type_font_weight": "600",
+        "button_type_typography": "custom",
+        "button_type_font_size": {
+         "unit": "px",
+         "size": 16,
+         "sizes": []
+        },
+        "button_type_font_weight": "700",
+        "form_name": "Contact",
+        "form_fields": [
+         {
+          "_id": "fp00001",
+          "field_type": "text",
+          "field_label": "Name",
+          "custom_id": "name",
+          "placeholder": "Your name",
+          "required": "yes",
+          "width": "50",
+          "width_mobile": "100"
+         },
+         {
+          "_id": "fp00002",
+          "field_type": "email",
+          "field_label": "Email",
+          "custom_id": "email",
+          "placeholder": "you@example.com",
+          "required": "yes",
+          "width": "50",
+          "width_mobile": "100"
+         },
+         {
+          "_id": "fp00003",
+          "field_type": "tel",
+          "field_label": "Phone",
+          "custom_id": "phone",
+          "placeholder": "Optional",
+          "width": "50",
+          "width_mobile": "100"
+         },
+         {
+          "_id": "fp00004",
+          "field_type": "select",
+          "field_label": "Subject",
+          "custom_id": "subject",
+          "placeholder": "Choose a topic",
+          "field_options": "General question\nA new project\nSupport\nSomething else",
+          "required": "yes",
+          "width": "50",
+          "width_mobile": "100"
+         },
+         {
+          "_id": "fp00005",
+          "field_type": "textarea",
+          "field_label": "Message",
+          "custom_id": "message",
+          "placeholder": "How can we help?",
+          "rows": 5,
+          "required": "yes"
+         },
+         {
+          "_id": "fp00006",
+          "field_type": "acceptance",
+          "field_label": "",
+          "custom_id": "consent",
+          "acceptance_text": "I agree that my details are stored to answer my message.",
+          "required": "yes"
+         }
+        ],
+        "button_text": "Send message",
+        "submit_actions": [
+         "save",
+         "email",
+         "email2"
+        ],
+        "email_subject": "New message: [subject] from [name]",
+        "email2_subject": "We have your message",
+        "msg_success": "Thank you! We will be in touch soon."
+       },
+       "elements": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

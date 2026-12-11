@@ -1,0 +1,16 @@
+/* Laghavi Addons Pro – Form submissions and Form settings screens. */
+.lgaep-subs .lgaep-unread .row-title { font-weight: 700; }
+.lgaep-subs .lgaep-unread th.check-column { box-shadow: inset 3px 0 0 #e2156b; }
+.lgaep-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #f0f0f1; color: #50575e; font-size: 12px; line-height: 1.6; }
+.lgaep-badge--unread { background: #fde7f1; color: #a00e4c; font-weight: 600; }
+.lgaep-subs__grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; margin-top: 12px; }
+.lgaep-subs__fields th { width: 30%; font-weight: 600; }
+.lgaep-subs__fields td { word-break: break-word; }
+.lgaep-subs__files { margin: 0; }
+.lgaep-subs__meta { margin: 0; }
+.lgaep-subs__meta dt { font-weight: 600; margin-top: 10px; }
+.lgaep-subs__meta dt:first-child { margin-top: 0; }
+.lgaep-subs__meta dd { margin: 2px 0 0; word-break: break-word; }
+.lgaep-subs__meta ul { margin: 0; }
+.lgaep-subs__buttons { margin: 16px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 960px) { .lgaep-subs__grid { grid-template-columns: 1fr; } }
