@@ -110,6 +110,7 @@ class LGAE_Nav_Menu_Walker extends Walker_Nav_Menu {
 			$attr .= ' ' . $k . '="' . ( 'href' === $k ? esc_url( $v ) : esc_attr( $v ) ) . '"';
 		}
 		/** This filter is documented in wp-includes/post-template.php */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core filter.
 		$title   = apply_filters( 'the_title', $item->title, $item->ID );
 		$output .= '<a' . $attr . '><span class="lgae-nav-menu__text">' . wp_kses_post( $title ) . '</span></a>';
 

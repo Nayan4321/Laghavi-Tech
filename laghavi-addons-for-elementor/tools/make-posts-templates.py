@@ -25,7 +25,7 @@ def save(slug, title, cat, keys, content):
 kicker = {"typography_letter_spacing": px(2), "typography_text_transform": "uppercase"}
 
 # 1. Blog section: news ticker, category filter and a card grid with load more
-save("posts-blog", "Posts – blog section with filter and load more", "Posts", ["post-ticker", "post-grid"], [box([
+save("posts-blog", "Blog – posts with filter and load more", "Posts", ["post-ticker", "post-grid"], [box([
     widget("post-ticker", {"label": "Latest", "effect": "scroll", "_margin": pad(0, 0, 36, 0)}),
     heading("From the blog", "p", "#E2156B", 14, 700, kicker),
     heading("Ideas, guides and news", "h2", "#1B1449", 44, 800, {"_margin": pad(0, 0, 24, 0)}, msize=30),
@@ -35,7 +35,7 @@ save("posts-blog", "Posts – blog section with filter and load more", "Posts", 
 ], "#F5F6FB", 1180)])
 
 # 2. Timeline section: the story of the blog in date order
-save("posts-timeline", "Posts – timeline of latest stories", "Posts", ["post-timeline"], [box([
+save("posts-timeline", "Timeline – latest stories", "Posts", ["post-timeline"], [box([
     heading("Our story so far", "p", "#E2156B", 14, 700, kicker),
     heading("What happened, month by month", "h2", "#111827", 40, 800, msize=28),
     text("Every update we have shared, in the order it happened.", "#6B7280"),
@@ -60,7 +60,7 @@ for r in [("Projects", "3", "20", "Unlimited"), ("Team members", "1", "5", "25")
           ("Custom domain", no, yes, yes), ("Daily backups", no, yes, yes), ("Priority support", no, no, yes),
           ("Price per month", "Free", "£12", "£39")]:
     rows += row(*r)
-save("posts-pricing-table", "Posts – pricing comparison table", "Posts", ["data-table"], [box([
+save("posts-pricing-table", "Pricing – comparison table", "Posts", ["data-table"], [box([
     heading("Compare plans", "p", "#E2156B", 14, 700, kicker),
     heading("Pick the plan that fits", "h2", "#1B1449", 40, 800, {"_margin": pad(0, 0, 24, 0)}, msize=28),
     widget("data-table", {"head": [{"_id": i(), "text": t} for t in ("Features", "Starter", "Team", "Business")],

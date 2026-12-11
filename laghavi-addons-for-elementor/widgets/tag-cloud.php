@@ -276,7 +276,7 @@ class LGAE_Widget_Tag_Cloud extends LGAE_Widget {
 			Group_Control_Typography::get_type(),
 			array(
 				'name'     => 'term_type',
-				'exclude'  => array( 'font_size' ),
+				'exclude'  => array( 'font_size' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Not a query argument.
 				'selector' => '{{WRAPPER}} .lgae-tag-cloud__term',
 			)
 		);
@@ -298,7 +298,7 @@ class LGAE_Widget_Tag_Cloud extends LGAE_Widget {
 		);
 		$ex   = LGAE_Posts_Requests::ids( $s['exclude'] );
 		if ( $ex ) {
-			$args['exclude'] = $ex;
+			$args['exclude'] = $ex; // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- get_terms() exclude: a short list of terms the site owner chose to hide.
 		}
 		if ( 'rand' === $s['orderby'] ) {
 			$args['orderby'] = 'count';

@@ -63,7 +63,7 @@ class LGAE_HF_Rules {
 			'type'        => (string) $get( 'type', 'header' ),
 			'display'     => is_array( $display ) ? $display : array(),
 			'display_ids' => self::ids( $get( 'display_ids', '' ) ),
-			'exclude'     => is_array( $exclude ) ? $exclude : array(),
+			'exclude'     => is_array( $exclude ) ? $exclude : array(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Not a query argument.
 			'exclude_ids' => self::ids( $get( 'exclude_ids', '' ) ),
 			'users'       => (string) $get( 'users', 'all' ),
 			'sticky'      => 'yes' === $get( 'sticky', '' ),

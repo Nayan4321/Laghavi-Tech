@@ -28,15 +28,14 @@ class LGAE_Widget_Lottie extends LGAE_Widget {
 	}
 
 	/**
-	 * Scripts. The library handle 'lgae-lottie' is the same as this widget's automatic script handle,
-	 * so the widget script is registered here under its own name.
+	 * Scripts: the player script needs the bundled lottie-web library ('lgae-vendor-lottie').
 	 *
 	 * @return array
 	 */
 	public function get_script_depends(): array {
 		LGAE_Plugin::register_assets();
 		if ( ! wp_script_is( 'lgae-lottie-player', 'registered' ) ) {
-			wp_register_script( 'lgae-lottie-player', LGAE_URL . 'assets/js/lottie.js', array( 'lgae-common', 'lgae-lottie' ), LGAE_VERSION, true );
+			wp_register_script( 'lgae-lottie-player', LGAE_URL . 'assets/js/lottie.js', array( 'lgae-common', 'lgae-vendor-lottie' ), LGAE_VERSION, true );
 		}
 		return array( 'lgae-lottie-player' );
 	}

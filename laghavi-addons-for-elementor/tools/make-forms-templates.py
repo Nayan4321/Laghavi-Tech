@@ -99,7 +99,7 @@ def card(icon, title, desc):
                                              "title_color": "#FFFFFF", "description_color": "#C7C3E6", "icon_size": px(22), "title_typography_font_size": px(20)})],
                31, {"padding": pad(30, 28, 30, 28), "background_background": "classic", "background_color": "#1F1B3A", "border_radius": pad(18, 18, 18, 18),
                     "lgae_hfx": "lift", "lgae_hfx_lift": px(10), "lgae_hfx_glow": "rgba(167,139,250,0.45)", "lgae_hfx_glow_size": px(36), "lgae_hfx_radius": px(18)})
-save("forms-ext-features", "Feature cards with wave dividers and hover lift", "Extensions", [], [box([
+save("forms-ext-features", "Features – cards with wave dividers and hover lift", "Extensions", [], [box([
     heading("NEW", "p", "#111827", 12, 800, "center", {"_background_background": "classic", "_background_color": "#A78BFA", "_padding": pad(4, 12, 4, 12),
                                                      "_border_radius": pad(99, 99, 99, 99), "_element_width": "auto", "lgae_fe_enable": "yes", "lgae_fe_y": px(-8),
                                                      "lgae_fe_duration": px(2.4), "typography_letter_spacing": px(2)}),

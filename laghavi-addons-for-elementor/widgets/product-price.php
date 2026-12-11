@@ -54,6 +54,7 @@ class LGAE_Widget_Product_Price extends LGAE_Woo_Single_Widget {
 				'type'        => Controls_Manager::TEXT,
 				/* translators: Keep %s, it becomes the percentage saved. */
 				'default'     => __( 'Save %s', 'laghavi-addons-for-elementor' ),
+				/* translators: %s: stays as written; it stands for the percentage. */
 				'description' => __( '%s becomes the percentage, e.g. 20%.', 'laghavi-addons-for-elementor' ),
 				'condition'   => array( 'show_saving' => 'yes' ),
 			)

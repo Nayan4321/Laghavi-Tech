@@ -40,6 +40,7 @@ class LGAE_Widget_Product_Rating extends LGAE_Woo_Single_Widget {
 				'label'       => __( 'Review count text', 'laghavi-addons-for-elementor' ),
 				'type'        => Controls_Manager::TEXT,
 				'placeholder' => '(%s)',
+				/* translators: %s: stays as written; it stands for the number of reviews. */
 				'description' => __( '%s becomes the number of reviews. Leave empty for "(1 review)" / "(3 reviews)".', 'laghavi-addons-for-elementor' ),
 				'condition'   => array( 'show_count' => 'yes' ),
 			)

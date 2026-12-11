@@ -247,7 +247,7 @@ class LGAE_Widget_Code_Snippet extends LGAE_Widget {
 			array(
 				'name'     => 'code_type',
 				'label'    => __( 'Code font', 'laghavi-addons-for-elementor' ),
-				'exclude'  => array( 'text_transform', 'text_decoration', 'font_style' ),
+				'exclude'  => array( 'text_transform', 'text_decoration', 'font_style' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Not a query argument.
 				'selector' => '{{WRAPPER}} .lgae-code-snippet__code',
 			)
 		);

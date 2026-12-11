@@ -49,6 +49,10 @@ class LGAE_Settings {
 	 * @return bool
 	 */
 	public static function extension_on( $key ) {
+		$ext = LGAE_Registry::extensions();
+		if ( ! empty( $ext[ $key ]['always'] ) ) {
+			return true;
+		}
 		$s = self::all();
 		return ! isset( $s['extensions'][ $key ] ) || ! empty( $s['extensions'][ $key ] );
 	}

@@ -89,6 +89,6 @@ return array(
 		),
 	),
 	'vendor'  => array(
-		'lgae-lottie' => 'lottie_light.min.js',
+		'lgae-vendor-lottie' => 'lottie_light.min.js',
 	),
 );

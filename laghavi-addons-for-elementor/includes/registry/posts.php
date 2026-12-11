@@ -78,6 +78,7 @@ return array(
 			'title'       => __( 'Load more, filters and front-end login', 'laghavi-addons-for-elementor' ),
 			'description' => __( 'Lets Post Grid and Post Timeline load more posts and filter by category without a page reload, and handles the Login / Register Form. Keep it on if you use those widgets.', 'laghavi-addons-for-elementor' ),
 			'class'       => 'LGAE_Posts_Requests',
+			'always'      => true,
 			'file'        => 'includes/extensions/posts-requests.php',
 		),
 	),

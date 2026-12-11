@@ -196,7 +196,7 @@ abstract class LGAE_Woo_Widget extends LGAE_Widget {
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored right after the callback.
 		$post = get_post( $p->get_id() );
 		setup_postdata( $post );
-		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored right after the callback.
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WooCommerce's global, restored right after the callback.
 		$product = $p;
 		$out     = call_user_func( $fn );
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restoring.
@@ -204,7 +204,7 @@ abstract class LGAE_Woo_Widget extends LGAE_Widget {
 		if ( $old_post ) {
 			setup_postdata( $old_post );
 		}
-		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restoring.
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Restoring WooCommerce's global.
 		$product = $old_product;
 		return $out;
 	}

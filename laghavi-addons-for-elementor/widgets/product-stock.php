@@ -47,6 +47,7 @@ class LGAE_Widget_Product_Stock extends LGAE_Woo_Single_Widget {
 				'type'        => Controls_Manager::TEXT,
 				/* translators: Keep %s, it becomes the quantity in stock. */
 				'default'     => __( 'Only %s left in stock', 'laghavi-addons-for-elementor' ),
+				/* translators: %s: stays as written; it stands for the quantity. */
 				'description' => __( 'Used when the product manages its stock. %s becomes the quantity.', 'laghavi-addons-for-elementor' ),
 			)
 		);

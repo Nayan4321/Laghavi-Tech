@@ -2,14 +2,13 @@
 ( function () {
 	'use strict';
 	var LGAE = ( window.LGAE = window.LGAE || {} );
-	var seen = typeof WeakMap === 'function' ? new WeakMap() : null;
-
 	/**
 	 * Run fn( element ) once for every widget "lgae-<key>" on the page, in the editor after each re-render too.
 	 * fn receives the widget wrapper element (.elementor-widget-lgae-<key>).
 	 */
 	LGAE.ready = function ( key, fn ) {
 		var cls = 'elementor-widget-lgae-' + key;
+		var seen = typeof WeakMap === 'function' ? new WeakMap() : null;
 		function run( el ) {
 			if ( ! el ) {
 				return;

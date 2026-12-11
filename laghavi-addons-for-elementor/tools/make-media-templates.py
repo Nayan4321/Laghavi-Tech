@@ -35,7 +35,7 @@ def save(slug, title, widgets, content):
 # 1. Filterable project gallery
 work = [("1", "Morning hills", "Landscapes"), ("2", "Quiet lake", "Water"), ("3", "Dune road", "Deserts"), ("4", "Tall pines", "Landscapes"),
         ("5", "Bay at dusk", "Water"), ("6", "Red canyon", "Deserts"), ("7", "Snow peaks", "Landscapes"), ("8", "Still harbour", "Water")]
-save("media-gallery", "Media – filterable project gallery", ["gallery"], [box([
+save("media-gallery", "Gallery – filterable projects", ["gallery"], [box([
     heading("Portfolio", "p", "#4F46E5", 14, 700, {"typography_letter_spacing": px(2), "typography_text_transform": "uppercase"}),
     heading("Selected work", "h2", "#111827", 44, 800, msize=30),
     text("A few favourite projects. Pick a topic to filter, or open any picture to see it large.", "#6B7280"),
@@ -45,7 +45,7 @@ save("media-gallery", "Media – filterable project gallery", ["gallery"], [box(
 ], "#FFFFFF", 1180)])
 
 # 2. Logo strip carousel
-save("media-logos", "Media – logo carousel strip", ["carousel"], [box([
+save("media-logos", "Logos – carousel strip", ["carousel"], [box([
     heading("Trusted by teams everywhere", "h2", "#1F2937", 22, 600, msize=18),
     widget("carousel", {"slides": [{"_id": i(), "source": "image", "image": img("logo-%d" % k), "title": n, "caption": "", "link": {"url": "", "is_external": "", "nofollow": ""}}
                                    for k, n in enumerate(["Kestrel", "Orbitly", "Lumen", "Fjordia", "Nimbus", "Atlasco"], 1)],
@@ -61,7 +61,7 @@ save("media-logos", "Media – logo carousel strip", ["carousel"], [box([
 ], "#F8FAFC", 1140, (56, 20, 56, 20))])
 
 # 3. Video highlight: text beside a video box
-save("media-video", "Media – video highlight with text", ["video-box"], [box([row([
+save("media-video", "Video – highlight with text", ["video-box"], [box([row([
     col([
         heading("See it in action", "p", "#DB2777", 14, 700, {"typography_letter_spacing": px(2), "typography_text_transform": "uppercase"}, align="left"),
         heading("Two minutes to see how it all works", "h2", "#111827", 40, 800, msize=28, align="left"),
@@ -74,7 +74,7 @@ save("media-video", "Media – video highlight with text", ["video-box"], [box([
 ])], "#FDF2F8", 1180)])
 
 # 4. Before and after
-save("media-before-after", "Media – before and after section", ["image-compare"], [box([
+save("media-before-after", "Before and after – image compare", ["image-compare"], [box([
     heading("Drag to compare", "h2", "#0F172A", 40, 800, msize=28),
     text("Move the handle (or use the arrow keys) to see the change.", "#475569"),
     widget("image-compare", {"before": img("before"), "after": img("after"), "ratio": "16 / 9", "radius": px(18), "_margin": pad(16, 0, 0, 0)}),

@@ -1,5 +1,5 @@
 {
- "title": "Posts \u2013 blog section with filter and load more",
+ "title": "Blog \u2013 posts with filter and load more",
  "category": "Posts",
  "widgets": [
   "post-ticker",

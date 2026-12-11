@@ -135,7 +135,7 @@ class LGAE_Admin {
 				<div class="lgae-grid">
 					<?php foreach ( $ext as $key => $e ) : ?>
 						<label class="lgae-item" data-name="<?php echo esc_attr( strtolower( $e['title'] ) ); ?>">
-							<input type="checkbox" name="lgae_extensions[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( LGAE_Settings::extension_on( $key ) ); ?> />
+							<input type="checkbox" name="lgae_extensions[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( LGAE_Settings::extension_on( $key ) ); ?> <?php disabled( ! empty( $e['always'] ) ); ?> />
 							<span class="lgae-item__title"><?php echo esc_html( $e['title'] ); ?></span>
 							<?php if ( ! empty( $e['description'] ) ) : ?>
 								<span class="lgae-item__note"><?php echo esc_html( $e['description'] ); ?></span>

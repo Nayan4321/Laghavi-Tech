@@ -811,12 +811,12 @@ abstract class LGAE_Form_Widget extends LGAE_Widget {
 				array(
 					'name'     => 'button_bg' . $sfx,
 					'types'    => array( 'classic', 'gradient' ),
-					'exclude'  => array( 'image' ),
+					'exclude'  => array( 'image' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Not a query argument.
 					'selector' => $sel,
 				)
 			);
 			$this->add_control(
-				'button_border_color' . $sfx,
+				'button_bcolor' . $sfx,
 				array(
 					'label'     => __( 'Border colour', 'laghavi-addons-for-elementor' ),
 					'type'      => Controls_Manager::COLOR,

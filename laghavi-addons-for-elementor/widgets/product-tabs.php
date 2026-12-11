@@ -152,6 +152,7 @@ class LGAE_Widget_Product_Tabs extends LGAE_Woo_Single_Widget {
 		$tabs = self::with_product(
 			$p,
 			function () {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter.
 				return apply_filters( 'woocommerce_product_tabs', array() );
 			}
 		);

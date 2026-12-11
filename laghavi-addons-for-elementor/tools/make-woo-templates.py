@@ -48,7 +48,7 @@ save("woo-bestsellers-carousel", "Best sellers – product carousel", ["product-
 ], "#EEF0FB", 1240)])
 
 # 3. Product comparison section
-save("woo-compare", "Product comparison table", ["product-compare"], [box([
+save("woo-compare", "Compare – product comparison table", ["product-compare"], [box([
     heading("COMPARE", "p", "#E2156B", 14, 700, {"typography_letter_spacing": px(2)}),
     heading("Which one is right for you?", "h2", "#111827", 40, 800, msize=28),
     text("See prices, ratings and details side by side.", "#6B7280"),
