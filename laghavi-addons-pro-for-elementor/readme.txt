@@ -4,7 +4,7 @@ Tags: elementor, theme builder, popup builder, form builder, loop builder
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,14 +39,14 @@ Motion Effects (scroll and mouse), Sticky Elements, Custom CSS (element, page an
 
 = Pro templates =
 
-26 ready sections, including hero slider, logo ticker, reviews, team carousel, restaurant menu, pricing comparison, hotspot product image, charts, parallax hero, contact form, multi-step quote form, newsletter band, blog loop grid, link in bio, offer popup, single post, archive, search, 404, my account, category tiles, shop filters and thank-you page. Import them from Laghavi Addons → Templates.
+26 ready sections, including hero slider, logo ticker, reviews, team carousel, restaurant menu, pricing comparison, hotspot product image, charts, parallax hero, contact form, multi-step quote form, newsletter band, blog loop grid, link in bio, offer popup, single post, archive, search, 404, my account, category tiles, shop filters and thank-you page. They appear, marked "Pro", in the Laghavi Templates library in the Elementor editor: click the pink Laghavi button in any "add section" area, then Insert.
 
 == Installation ==
 
 1. Install and activate Elementor and Laghavi Addons for Elementor.
 2. Upload this plugin from Plugins → Add New → Upload Plugin, then activate it.
 3. Go to Laghavi Addons → License, enter your license key and click Activate.
-4. Pro widgets, extensions and templates appear in the same places as the free ones, marked "Pro".
+4. Pro widgets, extensions and templates appear in the same places as the free ones, marked "Pro". Templates are in the Laghavi Templates library (pink Laghavi button in the Elementor editor).
 
 == Frequently Asked Questions ==
 
@@ -91,6 +91,10 @@ The plugin connects to these services only as described.
 Share and contact buttons are plain links to each network's own page (Facebook, X, LinkedIn, WhatsApp, Pinterest, Reddit, Telegram, Messenger). Nothing is loaded from them until the visitor clicks.
 
 == Changelog ==
+
+= 1.0.1 =
+* New: Pro templates now open in the Laghavi Templates library inside the Elementor editor, with preview pictures. Needs Laghavi Addons for Elementor 1.0.2.
+* Fix: opening a page that was not built with Elementor could hang the editor.
 
 = 1.0.0 =
 * First release: theme builder, popup builder, form builder, loop builder, dynamic tags, 57 Pro widgets, Pro extensions and 26 templates.

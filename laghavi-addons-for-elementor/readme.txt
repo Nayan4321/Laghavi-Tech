@@ -4,7 +4,7 @@ Tags: elementor, elementor addons, elementor widgets, header footer builder, tea
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,7 +36,7 @@ Build your header, footer or a block before the footer with Elementor and choose
 
 = Templates =
 
-Go to Laghavi Addons → Templates and click Import. The section is saved to Elementor's Templates → Saved Templates, and you insert it from the folder icon in the editor. There are 29 sections: team, hero, features, call to action, pricing, FAQ, stats, testimonials, gallery, logos, video, blog, timeline, headers, footers, page header, shop grid and more.
+Open a page in Elementor and click the pink Laghavi button next to the + and folder icons. The Laghavi Templates library opens with a preview picture of every section, categories and a search box. Click Insert and the section is added to your page right where you clicked, ready to edit. There are 29 sections: team, hero, features, call to action, pricing, FAQ, stats, testimonials, gallery, logos, video, blog, timeline, headers, footers, page header, shop grid and more.
 
 All images in the templates are made for this plugin and can be used freely.
 
@@ -61,9 +61,9 @@ No. Laghavi Addons for Elementor is made by Laghavi Digital and is not made, end
 
 Each widget loads its own small CSS and JavaScript file only on pages where it is used, and no jQuery plugins or icon fonts are added. Turn off what you do not need on the Widgets screen.
 
-= Where do imported templates go? =
+= Where do I find the templates? =
 
-To Elementor's Templates → Saved Templates, as a section. Insert it in any page from the folder icon in the editor.
+In the Elementor editor. Click the pink Laghavi button in any "add section" area (at the bottom of the page, or the + between sections). The section you pick is inserted at that spot.
 
 = Load more or the login form does not work =
 
@@ -94,6 +94,10 @@ Some widgets connect to outside services, but only when you add them to a page a
 To upload Lottie JSON files to the media library, turn on Elementor → Settings → Advanced → "Enable unfiltered file uploads", or link to the file instead.
 
 == Changelog ==
+
+= 1.0.2 =
+* New: Laghavi Templates library inside the Elementor editor. Browse every section with preview pictures, filter by category, search, and insert with one click where you want it. The old import screen under Laghavi Addons is removed.
+* Fix: a hang when opening a page in Elementor for the first time with some features turned on.
 
 = 1.0.1 =
 * Ready for Laghavi Addons Pro: add-ons can add widget groups, and Pro items are marked "Pro".

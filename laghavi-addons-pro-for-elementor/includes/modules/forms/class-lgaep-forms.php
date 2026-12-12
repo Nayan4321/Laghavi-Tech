@@ -391,7 +391,7 @@ class LGAEP_Forms {
 		if ( ! $doc ) {
 			return $fail;
 		}
-		$el = self::find_in( $doc->get_elements_data(), $element_id );
+		$el = self::find_in( $doc->get_json_meta( '_elementor_data' ), $element_id );
 		if ( ! $el || ! isset( $el['widgetType'] ) || ! in_array( $el['widgetType'], self::WIDGET_TYPES, true ) ) {
 			return $fail;
 		}

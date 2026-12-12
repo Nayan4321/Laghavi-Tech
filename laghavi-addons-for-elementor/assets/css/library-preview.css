@@ -1,0 +1,9 @@
+/* Laghavi Templates button in Elementor's "add section" area. */
+.elementor-editor-active .elementor-add-section .elementor-add-section-area-button.lgae-library-open {
+	display: inline-flex; align-items: center; justify-content: center;
+	background-color: #e2156b; color: #fff;
+}
+.elementor-editor-active .elementor-add-section .elementor-add-section-area-button.lgae-library-open:hover,
+.elementor-editor-active .elementor-add-section .elementor-add-section-area-button.lgae-library-open:focus { background-color: #b80f55; color: #fff; }
+.elementor-editor-active .elementor-add-section .elementor-add-section-area-button.lgae-library-open:focus-visible { outline: 2px solid #1b1449; outline-offset: 2px; }
+.elementor-editor-active .elementor-add-section .elementor-add-section-area-button.lgae-library-open svg { width: 16px; height: 16px; pointer-events: none; }

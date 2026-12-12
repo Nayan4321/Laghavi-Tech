@@ -585,7 +585,7 @@ class LGAEP_Woo_Pro {
 		if ( ! $post || 'page' !== $post->post_type || ! current_user_can( 'edit_post', $post->ID ) ) {
 			return;
 		}
-		$has = self::has_thankyou_widget( $document->get_elements_data() );
+		$has = self::has_thankyou_widget( isset( $data['elements'] ) && is_array( $data['elements'] ) ? $data['elements'] : (array) $document->get_json_meta( '_elementor_data' ) );
 		$now = (int) get_option( self::THANKYOU_OPTION, 0 );
 		if ( $has && current_user_can( 'manage_woocommerce' ) ) {
 			update_option( self::THANKYOU_OPTION, (int) $post->ID, false );

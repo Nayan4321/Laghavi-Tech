@@ -3,7 +3,7 @@
  * Plugin Name:       Laghavi Addons Pro for Elementor
  * Plugin URI:        https://laghavi.site/laghavi-addons-for-elementor/
  * Description:       Pro add-on for Laghavi Addons for Elementor: theme builder, popup builder, form builder with saved entries, loop builder, more widgets, motion effects, sticky elements, custom CSS and dynamic content.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  elementor, laghavi-addons-for-elementor
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LGAEP_VERSION', '1.0.0' );
+define( 'LGAEP_VERSION', '1.0.1' );
 define( 'LGAEP_FILE', __FILE__ );
 define( 'LGAEP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LGAEP_URL', plugin_dir_url( __FILE__ ) );
@@ -123,7 +123,7 @@ add_action(
 			add_action( 'admin_notices', 'lgaep_missing_free_plugin_notice' );
 			return;
 		}
-		if ( version_compare( LGAE_VERSION, '1.0.1', '<' ) ) {
+		if ( version_compare( LGAE_VERSION, '1.0.2', '<' ) ) {
 			add_action( 'admin_notices', 'lgaep_old_free_plugin_notice' );
 		}
 		// The license screen and updates always work, so a key can be entered.
@@ -146,7 +146,7 @@ function lgaep_missing_free_plugin_notice() {
  */
 function lgaep_old_free_plugin_notice() {
 	if ( current_user_can( 'update_plugins' ) ) {
-		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Laghavi Addons Pro works best with Laghavi Addons for Elementor 1.0.1 or newer. Please update the free plugin.', 'laghavi-addons-pro-for-elementor' ) . '</p></div>';
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Laghavi Addons Pro works best with Laghavi Addons for Elementor 1.0.2 or newer. Please update the free plugin.', 'laghavi-addons-pro-for-elementor' ) . '</p></div>';
 	}
 }
 

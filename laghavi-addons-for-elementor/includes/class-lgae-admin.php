@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin screens: turn widgets and extensions on or off, and import templates.
+ * Admin screens: turn widgets and extensions on or off. (Templates are inserted from the Elementor editor.)
  *
  * @package LaghaviAddons
  */
@@ -30,7 +30,6 @@ class LGAE_Admin {
 	public static function menu() {
 		add_menu_page( __( 'Laghavi Addons', 'laghavi-addons-for-elementor' ), __( 'Laghavi Addons', 'laghavi-addons-for-elementor' ), 'manage_options', self::SLUG, array( __CLASS__, 'widgets_page' ), 'dashicons-screenoptions', 58.6 );
 		add_submenu_page( self::SLUG, __( 'Widgets and extensions', 'laghavi-addons-for-elementor' ), __( 'Widgets', 'laghavi-addons-for-elementor' ), 'manage_options', self::SLUG, array( __CLASS__, 'widgets_page' ) );
-		add_submenu_page( self::SLUG, __( 'Templates', 'laghavi-addons-for-elementor' ), __( 'Templates', 'laghavi-addons-for-elementor' ), 'edit_posts', 'lgae-templates', array( __CLASS__, 'templates_page' ) );
 	}
 
 	/**
@@ -163,62 +162,5 @@ class LGAE_Admin {
 		LGAE_Settings::save( $w, $e );
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '&saved=1' ) );
 		exit;
-	}
-
-	/**
-	 * Templates.
-	 */
-	public static function templates_page() {
-		if ( ! current_user_can( 'edit_posts' ) ) {
-			return;
-		}
-		self::header( __( 'Templates', 'laghavi-addons-for-elementor' ) );
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice flags.
-		if ( isset( $_GET['lgae_imported'] ) ) {
-			$id = absint( $_GET['lgae_imported'] );
-			echo '<div class="notice notice-success is-dismissible"><p>';
-			echo esc_html__( 'Imported. In Elementor, open the folder icon (Add Template) › My Templates and insert it, or edit it now:', 'laghavi-addons-for-elementor' ) . ' ';
-			echo '<a href="' . esc_url( add_query_arg( array( 'post' => $id, 'action' => 'elementor' ), admin_url( 'post.php' ) ) ) . '">' . esc_html__( 'Edit with Elementor', 'laghavi-addons-for-elementor' ) . '</a>';
-			echo '</p></div>';
-		} elseif ( isset( $_GET['lgae_error'] ) ) {
-			echo '<div class="notice notice-error"><p>' . esc_html__( 'The template could not be imported. Is Elementor active?', 'laghavi-addons-for-elementor' ) . '</p></div>';
-		}
-		// phpcs:enable
-		$all = LGAE_Templates::all();
-		$cat = array_unique( wp_list_pluck( $all, 'category' ) );
-		sort( $cat );
-		?>
-		<p class="lgae-intro"><?php esc_html_e( 'Ready-made sections. Import one, then insert it on any page from Elementor › My Templates, and change the text, photos and colours.', 'laghavi-addons-for-elementor' ); ?></p>
-		<p class="lgae-cats">
-			<button type="button" class="button is-active" data-lgae-cat=""><?php esc_html_e( 'All', 'laghavi-addons-for-elementor' ); ?></button>
-			<?php foreach ( $cat as $c ) : ?>
-				<button type="button" class="button" data-lgae-cat="<?php echo esc_attr( $c ); ?>"><?php echo esc_html( $c ); ?></button>
-			<?php endforeach; ?>
-		</p>
-		<div class="lgae-templates">
-			<?php foreach ( $all as $slug => $t ) : ?>
-				<div class="lgae-tpl" data-cat="<?php echo esc_attr( $t['category'] ); ?>">
-					<div class="lgae-tpl__thumb">
-						<?php if ( $t['thumb'] ) : ?>
-							<img src="<?php echo esc_url( $t['thumb'] ); ?>" alt="" loading="lazy" />
-						<?php else : ?>
-							<span><?php echo esc_html( $t['title'] ); ?></span>
-						<?php endif; ?>
-					</div>
-					<div class="lgae-tpl__foot">
-						<strong><?php echo esc_html( $t['title'] ); ?><?php echo empty( $t['pro'] ) ? '' : ' <span class="lgae-pro">' . esc_html__( 'Pro', 'laghavi-addons-for-elementor' ) . '</span>'; ?></strong>
-						<span class="description"><?php echo esc_html( $t['category'] ); ?></span>
-						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-							<?php wp_nonce_field( 'lgae_import' ); ?>
-							<input type="hidden" name="action" value="lgae_import" />
-							<input type="hidden" name="template" value="<?php echo esc_attr( $slug ); ?>" />
-							<button class="button button-primary"><?php esc_html_e( 'Import', 'laghavi-addons-for-elementor' ); ?></button>
-						</form>
-					</div>
-				</div>
-			<?php endforeach; ?>
-		</div>
-		</div>
-		<?php
 	}
 }

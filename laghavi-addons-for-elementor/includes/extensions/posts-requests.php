@@ -587,7 +587,7 @@ class LGAE_Posts_Requests {
 		if ( ! $doc ) {
 			return null;
 		}
-		$data = self::find_element( $doc->get_elements_data(), $el_id );
+		$data = self::find_element( $doc->get_json_meta( '_elementor_data' ), $el_id );
 		if ( ! $data || empty( $data['widgetType'] ) || ! in_array( $data['widgetType'], $allowed, true ) ) {
 			return null;
 		}

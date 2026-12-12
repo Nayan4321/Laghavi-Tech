@@ -1,0 +1,53 @@
+/* Laghavi Templates – library window in the Elementor editor. */
+.lgae-lib { position: fixed; inset: 0; z-index: 99999; background: rgba(12, 13, 20, .72); display: flex; align-items: center; justify-content: center; padding: 3vh 3vw; font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.lgae-lib[hidden] { display: none; }
+.lgae-lib *, .lgae-lib *::before { box-sizing: border-box; }
+.lgae-lib__box { position: relative; width: 100%; max-width: 1240px; height: 100%; max-height: 860px; background: #f4f5f8; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+.lgae-lib__head { display: flex; align-items: center; gap: 14px; padding: 14px 20px; background: #fff; border-bottom: 1px solid #e3e5ea; }
+.lgae-lib__logo { width: 34px; height: 34px; border-radius: 50%; background: #e2156b; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.lgae-lib__head h2 { margin: 0; font-size: 17px; font-weight: 600; color: #1d2327; white-space: nowrap; }
+.lgae-lib__head h2 small { font-size: 12px; font-weight: 400; color: #6d7882; margin-left: 6px; }
+.lgae-lib__search { margin-left: auto; width: 260px; max-width: 40%; height: 36px; padding: 0 12px; border: 1px solid #d5d8dc; border-radius: 6px; font-size: 13px; background: #fff; color: #1d2327; }
+.lgae-lib__search:focus { outline: 2px solid #e2156b; border-color: transparent; }
+.lgae-lib__close { width: 36px; height: 36px; border: 0; border-radius: 6px; background: transparent; font-size: 26px; line-height: 1; color: #556068; cursor: pointer; }
+.lgae-lib__close:hover { background: #eef0f3; color: #1d2327; }
+.lgae-lib__body { flex: 1; display: flex; min-height: 0; }
+.lgae-lib__body[hidden] { display: none; }
+.lgae-lib__cats { width: 190px; flex: none; padding: 16px 10px; overflow-y: auto; background: #fff; border-right: 1px solid #e3e5ea; }
+.lgae-lib__cat { display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 0 0 2px; border: 0; border-radius: 6px; background: transparent; font-size: 13px; color: #3c434a; cursor: pointer; }
+.lgae-lib__cat:hover { background: #f4f5f8; }
+.lgae-lib__cat.is-active { background: #fde7f0; color: #b80f55; font-weight: 600; }
+.lgae-lib__grid { flex: 1; overflow-y: auto; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; align-content: start; grid-auto-rows: max-content; }
+.lgae-lib__none { flex: 1; padding: 40px; text-align: center; color: #6d7882; }
+.lgae-lib__none[hidden] { display: none; }
+.lgae-lib__card { position: relative; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); display: grid; grid-template-columns: 1fr auto; align-items: center; transition: box-shadow .2s ease, transform .2s ease; }
+.lgae-lib__card[hidden] { display: none; }
+.lgae-lib__card:hover { box-shadow: 0 10px 24px rgba(0,0,0,.12); transform: translateY(-2px); }
+.lgae-lib__thumb { grid-column: 1 / -1; position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; padding: 0; border: 0; background: #eceef2; cursor: zoom-in; overflow: hidden; }
+.lgae-lib__thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; transition: transform 1.6s ease, object-position 2.4s ease; }
+.lgae-lib__card:hover .lgae-lib__thumb img { object-position: bottom center; }
+.lgae-lib__thumb img.is-short { object-fit: contain; object-position: top center; background: #fff; }
+.lgae-lib__card:hover .lgae-lib__thumb img.is-short { object-position: top center; }
+.lgae-lib__thumb > span { display: flex; height: 100%; align-items: center; justify-content: center; padding: 16px; color: #556068; font-size: 14px; }
+.lgae-lib__thumb:focus-visible { outline: 3px solid #e2156b; outline-offset: -3px; }
+.lgae-lib__pro { position: absolute; top: 10px; right: 10px; background: #1d2327; color: #fff; font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 7px; border-radius: 3px; }
+.lgae-lib__meta { padding: 10px 12px; min-width: 0; }
+.lgae-lib__meta strong { display: block; font-size: 13px; font-weight: 600; color: #1d2327; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lgae-lib__meta span { font-size: 12px; color: #6d7882; }
+.lgae-lib__insert { margin-right: 12px; padding: 7px 14px; border: 0; border-radius: 5px; background: #e2156b; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+.lgae-lib__insert:hover { background: #b80f55; }
+.lgae-lib__insert:focus-visible, .lgae-lib__cat:focus-visible, .lgae-lib__back:focus-visible, .lgae-lib__close:focus-visible { outline: 2px solid #e2156b; outline-offset: 2px; }
+.lgae-lib__preview { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.lgae-lib__preview[hidden] { display: none; }
+.lgae-lib__pbar { display: flex; align-items: center; gap: 14px; padding: 10px 20px; background: #fff; border-bottom: 1px solid #e3e5ea; }
+.lgae-lib__pbar strong { flex: 1; font-size: 14px; color: #1d2327; }
+.lgae-lib__pbar .lgae-lib__insert { margin: 0; padding: 9px 22px; font-size: 13px; }
+.lgae-lib__back { border: 0; background: transparent; color: #3c434a; font-size: 13px; cursor: pointer; padding: 8px 10px; border-radius: 5px; }
+.lgae-lib__back:hover { background: #f4f5f8; }
+.lgae-lib__pimg { flex: 1; overflow-y: auto; padding: 24px; text-align: center; }
+.lgae-lib__pimg img { max-width: 100%; height: auto; box-shadow: 0 6px 24px rgba(0,0,0,.12); border-radius: 4px; }
+.lgae-lib__busy { position: absolute; inset: 0; background: rgba(255,255,255,.8); display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 14px; color: #1d2327; }
+.lgae-lib__busy[hidden] { display: none; }
+.lgae-lib__busy span { width: 22px; height: 22px; border: 3px solid #f5c6da; border-top-color: #e2156b; border-radius: 50%; animation: lgae-lib-spin .8s linear infinite; }
+@keyframes lgae-lib-spin { to { transform: rotate(360deg); } }
+@media (max-width: 782px) { .lgae-lib__cats { display: none; } .lgae-lib__search { width: auto; flex: 1; max-width: none; } }

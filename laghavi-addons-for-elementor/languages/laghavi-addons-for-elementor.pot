@@ -2,21 +2,21 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Laghavi Addons for Elementor 1.0.1\n"
+"Project-Id-Version: Laghavi Addons for Elementor 1.0.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laghavi-addons-for-elementor\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-11T12:13:36+00:00\n"
+"POT-Creation-Date: 2026-12-12T11:30:36+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: laghavi-addons-for-elementor\n"
 
 #. Plugin Name of the plugin
 #: laghavi-addons-for-elementor.php
-#: includes/class-lgae-admin.php:79
+#: includes/class-lgae-admin.php:78
 msgid "Laghavi Addons for Elementor"
 msgstr ""
 
@@ -41,7 +41,7 @@ msgid "https://laghavi.site/"
 msgstr ""
 
 #: includes/class-lgae-admin.php:31
-#: includes/class-lgae-plugin.php:56
+#: includes/class-lgae-plugin.php:57
 msgid "Laghavi Addons"
 msgstr ""
 
@@ -50,82 +50,66 @@ msgid "Widgets and extensions"
 msgstr ""
 
 #: includes/class-lgae-admin.php:32
-#: includes/class-lgae-admin.php:43
+#: includes/class-lgae-admin.php:42
 msgid "Widgets"
 msgstr ""
 
-#: includes/class-lgae-admin.php:33
-#: includes/class-lgae-admin.php:175
-msgid "Templates"
-msgstr ""
-
-#: includes/class-lgae-admin.php:68
+#: includes/class-lgae-admin.php:67
 msgid "Elementor is not active. Install and activate the free Elementor plugin to use these widgets."
 msgstr ""
 
-#: includes/class-lgae-admin.php:82
+#: includes/class-lgae-admin.php:81
 msgid "Saved."
 msgstr ""
 
-#: includes/class-lgae-admin.php:87
+#: includes/class-lgae-admin.php:86
 msgid "Turn off what you do not use: switched-off widgets load no code at all. Widgets that need another plugin show which one."
 msgstr ""
 
-#: includes/class-lgae-admin.php:92
+#: includes/class-lgae-admin.php:91
 msgid "Turn all on"
 msgstr ""
 
-#: includes/class-lgae-admin.php:93
+#: includes/class-lgae-admin.php:92
 msgid "Turn all off"
 msgstr ""
 
-#: includes/class-lgae-admin.php:94
+#: includes/class-lgae-admin.php:93
 msgid "Find a widget"
 msgstr ""
 
-#: includes/class-lgae-admin.php:117
-#: includes/class-lgae-admin.php:139
-#: includes/class-lgae-admin.php:209
+#: includes/class-lgae-admin.php:116
+#: includes/class-lgae-admin.php:138
+#: includes/class-lgae-library.php:76
 #: widgets/data-table.php:250
 msgid "Pro"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/class-lgae-admin.php:122
+#: includes/class-lgae-admin.php:121
 #, php-format
 msgid "Needs %s"
 msgstr ""
 
-#: includes/class-lgae-admin.php:133
+#: includes/class-lgae-admin.php:132
 msgid "Extensions"
 msgstr ""
 
-#: includes/class-lgae-admin.php:134
+#: includes/class-lgae-admin.php:133
 msgid "Extensions add options to every Elementor section, container or widget (look in their Advanced tab)."
 msgstr ""
 
-#: includes/class-lgae-admin.php:158
-#: includes/class-lgae-templates.php:151
+#: includes/class-lgae-admin.php:157
+#: includes/class-lgae-templates.php:118
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/class-lgae-admin.php:180
-msgid "Imported. In Elementor, open the folder icon (Add Template) › My Templates and insert it, or edit it now:"
+#: includes/class-lgae-library.php:68
+#: includes/class-lgae-library.php:69
+msgid "Laghavi Templates"
 msgstr ""
 
-#: includes/class-lgae-admin.php:181
-msgid "Edit with Elementor"
-msgstr ""
-
-#: includes/class-lgae-admin.php:184
-msgid "The template could not be imported. Is Elementor active?"
-msgstr ""
-
-#: includes/class-lgae-admin.php:191
-msgid "Ready-made sections. Import one, then insert it on any page from Elementor › My Templates, and change the text, photos and colours."
-msgstr ""
-
-#: includes/class-lgae-admin.php:193
+#: includes/class-lgae-library.php:70
 #: widgets/gallery.php:293
 #: widgets/gallery.php:727
 #: widgets/post-grid.php:343
@@ -133,11 +117,49 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: includes/class-lgae-admin.php:215
-msgid "Import"
+#: includes/class-lgae-library.php:71
+msgid "Search templates"
 msgstr ""
 
-#: includes/class-lgae-plugin.php:44
+#: includes/class-lgae-library.php:72
+msgid "Insert"
+msgstr ""
+
+#: includes/class-lgae-library.php:73
+msgid "Preview"
+msgstr ""
+
+#: includes/class-lgae-library.php:74
+msgid "Back to library"
+msgstr ""
+
+#: includes/class-lgae-library.php:75
+#: includes/woo/class-lgae-woo-widget.php:1173
+#: widgets/event-calendar.php:379
+#: widgets/event-calendar.php:411
+#: widgets/gallery.php:713
+#: widgets/modal-box.php:380
+#: widgets/product-images.php:154
+msgid "Close"
+msgstr ""
+
+#: includes/class-lgae-library.php:77
+msgid "Inserting…"
+msgstr ""
+
+#: includes/class-lgae-library.php:78
+msgid "No templates match your search."
+msgstr ""
+
+#: includes/class-lgae-library.php:79
+msgid "The template could not be inserted. Please try again."
+msgstr ""
+
+#: includes/class-lgae-library.php:80
+msgid "templates"
+msgstr ""
+
+#: includes/class-lgae-plugin.php:45
 msgid "Laghavi Addons for Elementor needs the free Elementor plugin. Please install and activate Elementor."
 msgstr ""
 
@@ -170,11 +192,7 @@ msgstr ""
 msgid "WooCommerce"
 msgstr ""
 
-#: includes/class-lgae-templates.php:119
-msgid "Elementor is not active."
-msgstr ""
-
-#: includes/class-lgae-templates.php:123
+#: includes/class-lgae-templates.php:124
 msgid "Template not found."
 msgstr ""
 
@@ -3585,15 +3603,6 @@ msgstr ""
 #: widgets/product-compare.php:199
 #: widgets/product-stock.php:59
 msgid "Out of stock"
-msgstr ""
-
-#: includes/woo/class-lgae-woo-widget.php:1173
-#: widgets/event-calendar.php:379
-#: widgets/event-calendar.php:411
-#: widgets/gallery.php:713
-#: widgets/modal-box.php:380
-#: widgets/product-images.php:154
-msgid "Close"
 msgstr ""
 
 #: includes/woo/class-lgae-woo-widget.php:1174

@@ -189,7 +189,7 @@ class LGAEP_Ext_Custom_CSS {
 			return $data;
 		}
 		if ( isset( $data['elements'] ) && is_array( $data['elements'] ) ) {
-			$old = LGAEP_Ext_Pro::settings_by_id( (array) $document->get_elements_data() );
+			$old = LGAEP_Ext_Pro::settings_by_id( (array) $document->get_json_meta( '_elementor_data' ) );
 			LGAEP_Ext_Pro::walk(
 				$data['elements'],
 				function ( &$el ) use ( $old ) {
