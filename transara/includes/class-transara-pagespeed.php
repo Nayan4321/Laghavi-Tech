@@ -62,7 +62,7 @@ class Transara_Pagespeed {
 							'default'     => 'off',
 						),
 						'psi_urls'     => array(
-							'type'        => 'lines',
+							'type'        => 'urls',
 							'label'       => __( 'Pages to test', 'laghavi-transara' ),
 							'description' => __( 'Full addresses, one per line (up to 10). Empty = your home page.', 'laghavi-transara' ),
 							'default'     => array(),
@@ -135,30 +135,76 @@ class Transara_Pagespeed {
 	}
 
 	/**
-	 * Test every page on phones and computers, and keep the results.
+	 * Queue a test of every page on phones and computers. Each test then runs in its own background
+	 * task, and its result is kept as soon as it arrives.
+	 *
+	 * @return bool False when tests are already running.
 	 */
-	public static function run() {
-		$history = self::history();
-		$errors  = array();
+	public static function start() {
+		if ( self::running() ) {
+			return false;
+		}
+		$queue = array();
 		foreach ( self::urls() as $url ) {
 			foreach ( array( 'mobile', 'desktop' ) as $strategy ) {
-				$r = self::test( $url, $strategy );
-				if ( is_wp_error( $r ) ) {
-					$errors[] = $r->get_error_message();
-					continue;
-				}
-				$history[] = $r;
+				$queue[] = array( $url, $strategy );
 			}
 		}
-		/**
-		 * Most results kept.
-		 *
-		 * @param int $max Results.
-		 */
-		$history = array_slice( $history, - (int) apply_filters( 'transara_speed_keep', 400 ) );
-		update_option( self::OPTION, $history, false );
-		update_option( 'transara_speed_last', time(), false );
-		update_option( 'transara_speed_error', $errors ? $errors[0] : '', false );
+		update_option( 'transara_speed_queue', $queue, false );
+		update_option( 'transara_speed_error', '', false );
+		wp_schedule_single_event( time(), 'transara_speed_run' );
+		return true;
+	}
+
+	/**
+	 * Whether tests are queued and their task is still scheduled.
+	 *
+	 * @return bool
+	 */
+	public static function running() {
+		return get_option( 'transara_speed_queue' ) && ( wp_next_scheduled( 'transara_speed_run' ) || get_transient( 'transara_speed_busy' ) );
+	}
+
+	/**
+	 * Background task: run the next queued test and keep its result.
+	 */
+	public static function run() {
+		$queue = get_option( 'transara_speed_queue' );
+		if ( ! $queue || ! is_array( $queue ) ) {
+			return;
+		}
+		if ( get_transient( 'transara_speed_busy' ) ) {
+			// Another test is still waiting for Google: try again in a minute.
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'transara_speed_run' );
+			return;
+		}
+		set_transient( 'transara_speed_busy', 1, 2 * MINUTE_IN_SECONDS );
+		list( $url, $strategy ) = array_shift( $queue );
+		update_option( 'transara_speed_queue', $queue, false );
+		if ( $queue ) {
+			// Scheduled before the test, so the queue goes on even if this request is cut short.
+			wp_schedule_single_event( time() + 5, 'transara_speed_run' );
+		}
+		$r = self::test( $url, $strategy );
+		if ( is_wp_error( $r ) ) {
+			if ( '' === (string) get_option( 'transara_speed_error' ) ) {
+				update_option( 'transara_speed_error', $r->get_error_message(), false );
+			}
+		} else {
+			$history   = self::history();
+			$history[] = $r;
+			/**
+			 * Most results kept.
+			 *
+			 * @param int $max Results.
+			 */
+			$history = array_slice( $history, - (int) apply_filters( 'transara_speed_keep', 400 ) );
+			update_option( self::OPTION, $history, false );
+		}
+		if ( ! $queue ) {
+			update_option( 'transara_speed_last', time(), false );
+		}
+		delete_transient( 'transara_speed_busy' );
 	}
 
 	/**
@@ -168,7 +214,7 @@ class Transara_Pagespeed {
 		$when = (string) Transara_Settings::get( 'psi_schedule' );
 		$days = 'daily' === $when ? 1 : ( 'weekly' === $when ? 7 : 0 );
 		if ( $days && time() - (int) get_option( 'transara_speed_last' ) >= $days * DAY_IN_SECONDS - HOUR_IN_SECONDS ) {
-			self::run();
+			self::start();
 		}
 	}
 
@@ -203,7 +249,10 @@ class Transara_Pagespeed {
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
-		wp_schedule_single_event( time(), 'transara_speed_run' );
+		if ( ! self::start() ) {
+			Transara_Admin::flash( __( 'A speed test is already running. Results appear here as each page is done.', 'laghavi-transara' ), 'warning' );
+			Transara_Admin::back();
+		}
 		spawn_cron();
 		Transara_Admin::flash( __( 'Speed test started. Each page takes about half a minute on Google\'s side; reload this screen in a few minutes.', 'laghavi-transara' ) );
 		Transara_Admin::back();

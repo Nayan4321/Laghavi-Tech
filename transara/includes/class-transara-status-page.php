@@ -81,6 +81,10 @@ class Transara_Status_Page {
 		if ( ! get_option( 'transara_monitor_db' ) ) {
 			return '';
 		}
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			// Live status: never keep this page in a page cache (Transara's or another plugin's).
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard constant that cache plugins read.
+		}
 		wp_enqueue_style( 'transara-status', TRANSARA_URL . 'assets/css/status.css', array(), TRANSARA_VERSION );
 		$monitors = array_values(
 			array_filter(
@@ -102,7 +106,11 @@ class Transara_Status_Page {
 		if ( '' !== $title ) {
 			$out .= '<h2 class="transara-status__title">' . esc_html( $title ) . '</h2>';
 		}
-		$out .= '<div class="transara-status__banner ' . ( $down ? 'is-down' : 'is-up' ) . '">' . esc_html( $down ? ( count( $down ) === count( $monitors ) ? __( 'Major outage', 'laghavi-transara' ) : __( 'Some systems have problems', 'laghavi-transara' ) ) : __( 'All systems operational', 'laghavi-transara' ) ) . '</div>';
+		if ( ! $monitors ) {
+			$out .= '<div class="transara-status__banner is-none">' . esc_html__( 'No monitors are shown on this page yet.', 'laghavi-transara' ) . '</div>';
+		} else {
+			$out .= '<div class="transara-status__banner ' . ( $down ? 'is-down' : 'is-up' ) . '">' . esc_html( $down ? ( count( $down ) === count( $monitors ) ? __( 'Major outage', 'laghavi-transara' ) : __( 'Some systems have problems', 'laghavi-transara' ) ) : __( 'All systems operational', 'laghavi-transara' ) ) . '</div>';
+		}
 		if ( '' !== $notice ) {
 			$out .= '<div class="transara-status__notice">' . esc_html( $notice ) . '</div>';
 		}

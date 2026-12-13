@@ -262,9 +262,32 @@ class Transara_Health {
 	 */
 	private static function php_version() {
 		$label = __( 'PHP version', 'laghavi-transara' );
-		if ( version_compare( PHP_VERSION, '8.1', '<' ) ) {
-			/* translators: %s: version */
-			return array( 'warn', $label, sprintf( __( 'PHP %s no longer gets security fixes. Ask your host for PHP 8.2 or newer.', 'laghavi-transara' ), PHP_VERSION ) );
+		// End of security support per PHP branch (https://www.php.net/supported-versions.php).
+		$eol    = array(
+			'7.4' => '2022-11-28',
+			'8.0' => '2023-11-26',
+			'8.1' => '2025-12-31',
+			'8.2' => '2026-12-31',
+			'8.3' => '2027-12-31',
+			'8.4' => '2028-12-31',
+			'8.5' => '2029-12-31',
+		);
+		$branch = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
+		$advice = '';
+		foreach ( $eol as $v => $date ) {
+			if ( strtotime( $date ) > time() + 180 * DAY_IN_SECONDS ) {
+				$advice = $v;
+				break;
+			}
+		}
+		$ends = isset( $eol[ $branch ] ) ? strtotime( $eol[ $branch ] . ' 23:59:59 UTC' ) : 0;
+		if ( version_compare( $branch, '7.4', '<' ) || ( $ends && $ends < time() ) ) {
+			/* translators: 1: PHP version, 2: recommended PHP version */
+			return array( 'warn', $label, sprintf( __( 'PHP %1$s no longer gets security fixes. Ask your host for PHP %2$s or newer.', 'laghavi-transara' ), PHP_VERSION, '' !== $advice ? $advice : '8.4' ) );
+		}
+		if ( $ends && $ends < time() + 180 * DAY_IN_SECONDS && '' !== $advice ) {
+			/* translators: 1: PHP version, 2: date, 3: recommended PHP version */
+			return array( 'warn', $label, sprintf( __( 'PHP %1$s gets security fixes only until %2$s. Ask your host for PHP %3$s or newer.', 'laghavi-transara' ), PHP_VERSION, wp_date( get_option( 'date_format' ), $ends ), $advice ) );
 		}
 		/* translators: %s: version */
 		return array( 'ok', $label, sprintf( __( 'PHP %s.', 'laghavi-transara' ), PHP_VERSION ) );

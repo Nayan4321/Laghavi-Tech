@@ -31,9 +31,16 @@ class Transara_Alerts {
 	 * @return array
 	 */
 	public static function schema( $schema ) {
-		$schema['monitoring'] = array(
-			'title'    => __( 'Monitoring', 'laghavi-transara' ),
-			'sections' => array(
+		if ( empty( $schema['monitoring'] ) ) {
+			$schema['monitoring'] = array(
+				'title'    => __( 'Monitoring', 'laghavi-transara' ),
+				'sections' => array(),
+			);
+		}
+		return Transara_Settings::insert_sections(
+			$schema,
+			'monitoring',
+			array(
 				'alerts' => array(
 					'title'       => __( 'Alerts', 'laghavi-transara' ),
 					'description' => __( 'Who hears about it when a monitor goes down, comes back up or a health check finds a problem.', 'laghavi-transara' ),
@@ -45,7 +52,7 @@ class Transara_Alerts {
 							'default'     => array(),
 						),
 						'alert_webhook' => array(
-							'type'        => 'text',
+							'type'        => 'url',
 							'label'       => __( 'Webhook address', 'laghavi-transara' ),
 							'description' => __( 'A Slack, Discord or Microsoft Teams incoming webhook, or any address that accepts JSON.', 'laghavi-transara' ),
 							'default'     => '',
@@ -62,9 +69,8 @@ class Transara_Alerts {
 						),
 					),
 				),
-			),
+			)
 		);
-		return $schema;
 	}
 
 	/**
@@ -131,7 +137,8 @@ class Transara_Alerts {
 	 * @param string[] $lines   Text lines.
 	 * @param array    $data    Data for the webhook.
 	 * @param bool     $force   Send even during maintenance.
-	 * @return bool Whether anything was sent.
+	 * @return array|false False when nothing was sent (maintenance or stopped by a filter), else
+	 *                     email (bool), webhook (bool|null: null = no webhook) and webhook_error (string).
 	 */
 	public static function send( $event, $subject, $lines, $data = array(), $force = false ) {
 		if ( ! $force && self::in_maintenance() ) {
@@ -146,13 +153,17 @@ class Transara_Alerts {
 		if ( ! is_array( $alert ) ) {
 			return false;
 		}
-		$sent   = false;
+		$sent   = array(
+			'email'         => false,
+			'webhook'       => null,
+			'webhook_error' => '',
+		);
 		$emails = array_filter( array_map( 'sanitize_email', Transara_Settings::lines( 'alert_emails' ) ) );
 		if ( ! $emails ) {
 			$emails = array( get_option( 'admin_email' ) );
 		}
 		$body = implode( "\n", $alert['lines'] ) . "\n\n" . sprintf( /* translators: %s: link */ __( 'Monitoring: %s', 'laghavi-transara' ), admin_url( 'admin.php?page=transara-monitoring' ) ) . "\n-- \n" . __( 'Sent by Transara', 'laghavi-transara' );
-		$sent = wp_mail( $emails, '[Transara] ' . $alert['subject'], $body ) || $sent;
+		$sent['email'] = (bool) wp_mail( $emails, '[Transara] ' . $alert['subject'], $body );
 		$hook = esc_url_raw( (string) Transara_Settings::get( 'alert_webhook' ) );
 		if ( '' !== $hook ) {
 			$text = $alert['subject'] . "\n" . implode( "\n", array_slice( $alert['lines'], 1 ) );
@@ -182,7 +193,14 @@ class Transara_Alerts {
 					'body'    => wp_json_encode( $payload ),
 				)
 			);
-			$sent = ( ! is_wp_error( $res ) && wp_remote_retrieve_response_code( $res ) < 400 ) || $sent;
+			$code            = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
+			$sent['webhook'] = $code >= 200 && $code < 400;
+			if ( is_wp_error( $res ) ) {
+				$sent['webhook_error'] = $res->get_error_message();
+			} elseif ( ! $sent['webhook'] ) {
+				/* translators: %d: HTTP status code */
+				$sent['webhook_error'] = sprintf( __( 'The webhook answered with status %d.', 'laghavi-transara' ), $code );
+			}
 		}
 		/**
 		 * An alert was sent.
@@ -219,8 +237,18 @@ class Transara_Alerts {
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
-		$ok = self::send( 'test', __( 'Test alert', 'laghavi-transara' ), array( __( 'This is a test alert from Transara. Alerts reach you here.', 'laghavi-transara' ) ), array(), true );
-		Transara_Admin::flash( $ok ? __( 'Test alert sent. Check your email and webhook.', 'laghavi-transara' ) : __( 'The test alert could not be sent. Check that your site can send email, and the webhook address.', 'laghavi-transara' ), $ok ? 'success' : 'error' );
+		$r = self::send( 'test', __( 'Test alert', 'laghavi-transara' ), array( __( 'This is a test alert from Transara. Alerts reach you here.', 'laghavi-transara' ) ), array(), true );
+		if ( ! is_array( $r ) ) {
+			Transara_Admin::flash( __( 'The test alert was stopped by another plugin.', 'laghavi-transara' ), 'error' );
+			Transara_Admin::back();
+		}
+		$msgs = array(
+			$r['email'] ? __( 'Email: sent. Check your inbox.', 'laghavi-transara' ) : __( 'Email: could not be sent. Check that your site can send email.', 'laghavi-transara' ),
+		);
+		if ( null !== $r['webhook'] ) {
+			$msgs[] = $r['webhook'] ? __( 'Webhook: delivered.', 'laghavi-transara' ) : __( 'Webhook: failed.', 'laghavi-transara' ) . ' ' . $r['webhook_error'];
+		}
+		Transara_Admin::flash( implode( ' ', $msgs ), $r['email'] && false !== $r['webhook'] ? 'success' : 'error' );
 		Transara_Admin::back();
 	}
 

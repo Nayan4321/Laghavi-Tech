@@ -1,9 +1,9 @@
 <?php
 /**
  * Monitors: websites (status code and keyword), ports, SSL certificates and heartbeat URLs that your
- * cron jobs or backups call. Checks run in parallel every minute in the background; a monitor is
- * marked down after the chosen number of failed checks in a row, which opens an incident and sends
- * alerts.
+ * cron jobs or backups call. While at least one monitor is active, the due checks run every minute in
+ * the background; a monitor is marked down after the chosen number of failed checks in a row, which
+ * opens an incident and sends alerts. No monitor is created until the site owner adds one.
  *
  * @package Transara
  */
@@ -23,6 +23,7 @@ class Transara_Monitors {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'schedule_events' ) );
 		add_action( 'admin_init', array( __CLASS__, 'maybe_install' ) );
+		add_action( 'admin_init', array( __CLASS__, 'sync_schedule' ), 20 );
 		add_action( 'transara_monitor_run', array( __CLASS__, 'run' ) );
 		add_action( 'transara_monitor_daily', array( __CLASS__, 'prune' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
@@ -32,11 +33,25 @@ class Transara_Monitors {
 	 * Background events (scheduled once WordPress is ready).
 	 */
 	public static function schedule_events() {
-		if ( ! wp_next_scheduled( 'transara_monitor_run' ) ) {
-			wp_schedule_event( time() + 60, 'transara_minute', 'transara_monitor_run' );
-		}
-		if ( ! wp_next_scheduled( 'transara_monitor_daily' ) ) {
+		if ( get_option( 'transara_monitor_db' ) && ! wp_next_scheduled( 'transara_monitor_daily' ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'transara_monitor_daily' );
+		}
+	}
+
+	/**
+	 * Keep the one-minute check task scheduled only while at least one monitor is active.
+	 */
+	public static function sync_schedule() {
+		global $wpdb;
+		$active = false;
+		if ( get_option( 'transara_monitor_db' ) ) {
+			$active = (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE paused = 0', self::table( 'monitors' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table, always fresh.
+		}
+		$next = wp_next_scheduled( 'transara_monitor_run' );
+		if ( $active && ! $next ) {
+			wp_schedule_event( time() + 60, 'transara_minute', 'transara_monitor_run' );
+		} elseif ( ! $active && $next ) {
+			wp_clear_scheduled_hook( 'transara_monitor_run' );
 		}
 	}
 
@@ -66,7 +81,7 @@ class Transara_Monitors {
 	}
 
 	/**
-	 * Create the tables and the first monitors.
+	 * Create the tables (monitors are only added by the site owner).
 	 */
 	public static function install() {
 		global $wpdb;
@@ -116,24 +131,29 @@ class Transara_Monitors {
 			) $c;"
 		);
 		update_option( 'transara_monitor_db', self::DB_VERSION, false );
-		if ( ! self::all() ) {
+	}
+
+	/**
+	 * Add the suggested monitors: this website and, on HTTPS, its certificate.
+	 */
+	public static function add_suggested() {
+		self::maybe_install();
+		self::save(
+			array(
+				'name'   => __( 'This website', 'laghavi-transara' ),
+				'type'   => 'http',
+				'target' => home_url( '/' ),
+				'public' => 1,
+			)
+		);
+		if ( 0 === strpos( home_url(), 'https://' ) ) {
 			self::save(
 				array(
-					'name'   => __( 'This website', 'laghavi-transara' ),
-					'type'   => 'http',
-					'target' => home_url( '/' ),
-					'public' => 1,
+					'name'   => __( 'SSL certificate', 'laghavi-transara' ),
+					'type'   => 'ssl',
+					'target' => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
 				)
 			);
-			if ( 0 === strpos( home_url(), 'https://' ) ) {
-				self::save(
-					array(
-						'name'   => __( 'SSL certificate', 'laghavi-transara' ),
-						'type'   => 'ssl',
-						'target' => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
-					)
-				);
-			}
 		}
 	}
 
@@ -230,16 +250,38 @@ class Transara_Monitors {
 			'public'      => isset( $data['public'] ) ? (int) (bool) $data['public'] : ( $old ? $old->public : 0 ),
 			'paused'      => isset( $data['paused'] ) ? (int) (bool) $data['paused'] : ( $old ? $old->paused : 0 ),
 		);
+		if ( 'heartbeat' === $type ) {
+			// A missed call is reported at the first check that finds it (see run()).
+			$row['retries'] = 1;
+		}
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Own table.
 		if ( $old ) {
+			if ( 'heartbeat' === $type && '' === (string) $old->token ) {
+				$row['token'] = wp_generate_password( 32, false );
+			}
+			if ( $type !== $old->type || $row['target'] !== $old->target || ( $row['paused'] && ! $old->paused ) ) {
+				// What is checked changed, or checks stop: start again from a clean state.
+				$now                = time();
+				$row['status']      = 'pending';
+				$row['fails']       = 0;
+				$row['last_check']  = 0;
+				$row['last_change'] = $now;
+				$wpdb->query( $wpdb->prepare( 'UPDATE %i SET ended = %d WHERE monitor_id = %d AND ended = 0', self::table( 'incidents' ), $now, $old->id ) );
+			}
+			if ( 'heartbeat' === $type && ( 'heartbeat' !== $old->type || ( $old->paused && ! $row['paused'] ) ) ) {
+				$row['created'] = time(); // A new or resumed heartbeat gets a full grace period.
+			}
 			$wpdb->update( self::table( 'monitors' ), $row, array( 'id' => $old->id ) );
+			self::sync_schedule();
 			return $old->id;
 		}
 		$row['created'] = time();
 		$row['token']   = 'heartbeat' === $type ? wp_generate_password( 32, false ) : '';
 		$wpdb->insert( self::table( 'monitors' ), $row );
 		// phpcs:enable
-		return (int) $wpdb->insert_id;
+		$id = (int) $wpdb->insert_id;
+		self::sync_schedule();
+		return $id;
 	}
 
 	/**
@@ -273,6 +315,8 @@ class Transara_Monitors {
 		$wpdb->delete( self::table( 'checks' ), array( 'monitor_id' => (int) $id ) );
 		$wpdb->delete( self::table( 'incidents' ), array( 'monitor_id' => (int) $id ) );
 		// phpcs:enable
+		delete_option( 'transara_hb_' . (int) $id );
+		self::sync_schedule();
 	}
 
 	/**
@@ -290,32 +334,66 @@ class Transara_Monitors {
 	 */
 
 	/**
-	 * Run the checks that are due (every minute, from WP-Cron).
+	 * Run the checks that are due (every minute, from WP-Cron, while a monitor is active).
 	 *
-	 * @param bool $force Check every monitor now.
+	 * Checks run one after another within a time budget; checks that do not fit stay due and run
+	 * first next time.
+	 *
+	 * @param bool $force Check every active monitor now ("Check all now").
 	 */
 	public static function run( $force = false ) {
 		if ( ! get_option( 'transara_monitor_db' ) ) {
 			return;
 		}
 		$lock = 'transara_monitor_lock';
-		if ( ! $force && get_transient( $lock ) ) {
+		if ( get_transient( $lock ) ) {
+			if ( $force ) {
+				// A run is in progress: check everything right after it.
+				wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'transara_monitor_run', array( true ) );
+			}
 			return;
 		}
-		set_transient( $lock, 1, 55 );
-		$now = time();
-		$due = array();
-		foreach ( self::all() as $m ) {
-			if ( ! $m->paused && ( $force || $m->last_check + $m->check_every * MINUTE_IN_SECONDS - 20 <= $now ) ) {
-				$due[] = $m;
+		/**
+		 * Seconds that one run of the checks may take.
+		 *
+		 * @param int $budget Seconds.
+		 */
+		$budget = max( 5, (int) apply_filters( 'transara_monitor_budget', 25 ) );
+		set_transient( $lock, 1, $budget + 70 );
+		$start    = microtime( true );
+		$now      = time();
+		$monitors = self::all();
+		usort(
+			$monitors,
+			static function ( $a, $b ) {
+				return $a->last_check - $b->last_check;
 			}
-		}
-		$http = array();
-		foreach ( $due as $m ) {
+		);
+		$done = 0;
+		foreach ( $monitors as $m ) {
+			if ( $m->paused ) {
+				continue;
+			}
+			$due = $force || $m->last_check + $m->check_every * MINUTE_IN_SECONDS - 20 <= $now;
+			if ( 'heartbeat' === $m->type ) {
+				// Only an option read: look every run, so a missed call is reported promptly.
+				$result = self::check_heartbeat( $m );
+				if ( $due || ( ! $result[0] && 'down' !== $m->status ) ) {
+					self::record( $m, $result );
+				}
+				continue;
+			}
+			if ( ! $due ) {
+				continue;
+			}
+			$elapsed = microtime( true ) - $start;
+			if ( $done && $elapsed + (int) $m->options['timeout'] > $budget ) {
+				continue; // Stays due for the next run.
+			}
 			switch ( $m->type ) {
 				case 'http':
 				case 'keyword':
-					$http[ $m->id ] = $m;
+					self::record( $m, self::check_http( $m ) );
 					break;
 				case 'tcp':
 					self::record( $m, self::check_tcp( $m ) );
@@ -323,17 +401,11 @@ class Transara_Monitors {
 				case 'ssl':
 					self::record( $m, self::check_ssl( $m ) );
 					break;
-				case 'heartbeat':
-					self::record( $m, self::check_heartbeat( $m ) );
-					break;
 			}
-		}
-		if ( $http ) {
-			foreach ( self::check_http( $http ) as $id => $result ) {
-				self::record( $http[ $id ], $result );
-			}
+			++$done;
 		}
 		delete_transient( $lock );
+		self::sync_schedule();
 	}
 
 	/**
@@ -369,62 +441,40 @@ class Transara_Monitors {
 	}
 
 	/**
-	 * Website checks, in parallel.
+	 * Website check, through the WordPress HTTP API.
 	 *
-	 * @param object[] $monitors id => monitor.
-	 * @return array id => result.
+	 * @param object $m Monitor.
+	 * @return array ok, code, ms, message.
 	 */
-	private static function check_http( $monitors ) {
-		$requests = array();
-		foreach ( $monitors as $id => $m ) {
-			$requests[ $id ] = array(
-				'url'     => $m->target,
-				'type'    => 'GET',
-				'headers' => array(
-					'User-Agent'    => 'Mozilla/5.0 (compatible; Transara-Monitor/' . TRANSARA_VERSION . '; +' . home_url() . ')',
-					'Cache-Control' => 'no-cache',
-				),
-				'options' => array(
-					'timeout'          => (int) $m->options['timeout'],
-					'connect_timeout'  => min( 10, (int) $m->options['timeout'] ),
-					'follow_redirects' => true,
-					'redirects'        => 5,
-					'verify'           => self::ca_bundle(),
-				),
-			);
-		}
-		$out   = array();
+	private static function check_http( $m ) {
 		$start = microtime( true );
-		try {
-			$responses = \WpOrg\Requests\Requests::request_multiple( $requests, array( 'timeout' => 30 ) );
-		} catch ( \Exception $e ) {
-			$responses = array();
+		$res   = wp_safe_remote_get(
+			$m->target,
+			array(
+				'timeout'             => (int) $m->options['timeout'],
+				'redirection'         => 5,
+				'user-agent'          => 'Mozilla/5.0 (compatible; Transara-Monitor/' . TRANSARA_VERSION . ')',
+				'headers'             => array( 'Cache-Control' => 'no-cache' ),
+				'limit_response_size' => 'keyword' === $m->type ? 5 * MB_IN_BYTES : 512 * KB_IN_BYTES,
+			)
+		);
+		$ms    = (int) round( ( microtime( true ) - $start ) * 1000 );
+		if ( is_wp_error( $res ) ) {
+			return array( false, 0, $ms, self::short_error( $res->get_error_message() ) );
 		}
-		foreach ( $monitors as $id => $m ) {
-			$r = isset( $responses[ $id ] ) ? $responses[ $id ] : null;
-			if ( ! $r instanceof \WpOrg\Requests\Response ) {
-				$msg        = $r instanceof \Exception ? $r->getMessage() : __( 'No answer', 'laghavi-transara' );
-				$out[ $id ] = array( false, 0, (int) round( ( microtime( true ) - $start ) * 1000 ), self::short_error( $msg ) );
-				continue;
-			}
-			$ms   = isset( $r->info['total_time'] ) ? (int) round( $r->info['total_time'] * 1000 ) : (int) round( ( microtime( true ) - $start ) * 1000 );
-			$code = (int) $r->status_code;
-			if ( ! self::code_ok( $code, $m->options['codes'] ) ) {
-				/* translators: %d: HTTP status code */
-				$out[ $id ] = array( false, $code, $ms, sprintf( __( 'Status %d', 'laghavi-transara' ), $code ) );
-				continue;
-			}
-			if ( 'keyword' === $m->type && '' !== $m->options['keyword'] ) {
-				$found = false !== stripos( (string) $r->body, $m->options['keyword'] );
-				if ( $found === (bool) $m->options['keyword_absent'] ) {
-					/* translators: %s: keyword */
-					$out[ $id ] = array( false, $code, $ms, sprintf( $m->options['keyword_absent'] ? __( '"%s" found on the page', 'laghavi-transara' ) : __( '"%s" not found on the page', 'laghavi-transara' ), $m->options['keyword'] ) );
-					continue;
-				}
-			}
-			$out[ $id ] = array( true, $code, $ms, '' );
+		$code = (int) wp_remote_retrieve_response_code( $res );
+		if ( ! self::code_ok( $code, $m->options['codes'] ) ) {
+			/* translators: %d: HTTP status code */
+			return array( false, $code, $ms, sprintf( __( 'Status %d', 'laghavi-transara' ), $code ) );
 		}
-		return $out;
+		if ( 'keyword' === $m->type && '' !== $m->options['keyword'] ) {
+			$found = false !== stripos( (string) wp_remote_retrieve_body( $res ), $m->options['keyword'] );
+			if ( $found === (bool) $m->options['keyword_absent'] ) {
+				/* translators: %s: keyword */
+				return array( false, $code, $ms, sprintf( $m->options['keyword_absent'] ? __( '"%s" found on the page', 'laghavi-transara' ) : __( '"%s" not found on the page', 'laghavi-transara' ), $m->options['keyword'] ) );
+			}
+		}
+		return array( true, $code, $ms, '' );
 	}
 
 	/**
@@ -442,6 +492,9 @@ class Transara_Monitors {
 		}
 		if ( preg_match( '/SSL|certificate/i', $msg ) ) {
 			return __( 'SSL error', 'laghavi-transara' );
+		}
+		if ( preg_match( '/valid URL was not provided/i', $msg ) ) {
+			return __( 'WordPress does not allow requests to this address (private network or unusual port)', 'laghavi-transara' );
 		}
 		if ( preg_match( '/refused/i', $msg ) ) {
 			return __( 'Connection refused', 'laghavi-transara' );
@@ -521,14 +574,16 @@ class Transara_Monitors {
 	 * @return array ok, code, ms, message.
 	 */
 	private static function check_heartbeat( $m ) {
-		$last  = (int) get_option( 'transara_hb_' . $m->id, 0 );
+		// The last call, or when the heartbeat was created or resumed if that is later.
+		$ping  = (int) get_option( 'transara_hb_' . $m->id, 0 );
+		$last  = max( $ping, $m->created );
 		$grace = $m->check_every * MINUTE_IN_SECONDS + 5 * MINUTE_IN_SECONDS;
-		if ( ! $last ) {
-			$last = $m->created;
-		}
 		if ( time() - $last > $grace ) {
 			/* translators: %s: time */
 			return array( false, 0, 0, sprintf( __( 'No ping for %s', 'laghavi-transara' ), human_time_diff( $last ) ) );
+		}
+		if ( $ping < $m->created ) {
+			return array( true, 0, 0, __( 'Waiting for the first call', 'laghavi-transara' ) );
 		}
 		/* translators: %s: time */
 		return array( true, 0, 0, sprintf( __( 'Last ping %s ago', 'laghavi-transara' ), human_time_diff( $last ) ) );
@@ -560,7 +615,7 @@ class Transara_Monitors {
 		$status = $m->status;
 		if ( $ok && 'up' !== $m->status ) {
 			$status = 'up';
-		} elseif ( ! $ok && $fails >= $m->retries && 'down' !== $m->status ) {
+		} elseif ( ! $ok && $fails >= ( 'heartbeat' === $m->type ? 1 : $m->retries ) && 'down' !== $m->status ) {
 			$status = 'down';
 		}
 		$changed = $status !== $m->status;

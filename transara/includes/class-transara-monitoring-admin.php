@@ -24,6 +24,7 @@ class Transara_Monitoring_Admin {
 		add_action( 'admin_post_transara_monitor_delete', array( __CLASS__, 'handle_delete' ) );
 		add_action( 'admin_post_transara_monitor_pause', array( __CLASS__, 'handle_pause' ) );
 		add_action( 'admin_post_transara_monitor_check', array( __CLASS__, 'handle_check' ) );
+		add_action( 'admin_post_transara_monitor_suggested', array( __CLASS__, 'handle_suggested' ) );
 		add_action( 'transara_dashboard_cards', array( __CLASS__, 'dashboard_card' ) );
 	}
 
@@ -114,9 +115,10 @@ class Transara_Monitoring_Admin {
 	private static function overview() {
 		$monitors = Transara_Monitors::all();
 		echo '<section class="transara-card"><h2>' . esc_html__( 'Monitors', 'laghavi-transara' ) . ' <a class="page-title-action" href="' . esc_url( self::view_url( 'add' ) ) . '">' . esc_html__( 'Add monitor', 'laghavi-transara' ) . '</a> ' . Transara_Admin::action_button( 'transara_monitor_check', __( 'Check all now', 'laghavi-transara' ), 'secondary' ) . '</h2>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
-		echo '<p class="transara-card__lead">' . esc_html__( 'Checks run from this site every minute in the background. A site cannot report its own complete outage, so pair it with a check from another server for this site itself.', 'laghavi-transara' ) . '</p>';
+		echo '<p class="transara-card__lead">' . esc_html__( 'While at least one monitor is active, checks run from this site in the background (due checks every minute). A site cannot report its own complete outage, so pair it with a check from another server for this site itself.', 'laghavi-transara' ) . '</p>';
 		if ( ! $monitors ) {
-			echo '<p>' . esc_html__( 'No monitors yet.', 'laghavi-transara' ) . '</p>';
+			echo '<p>' . esc_html__( 'No monitors yet. Nothing is checked until you add one.', 'laghavi-transara' ) . '</p>';
+			echo '<p>' . Transara_Admin::action_button( 'transara_monitor_suggested', __( 'Add suggested monitors', 'laghavi-transara' ), 'secondary' ) . ' <span class="description">' . esc_html__( 'Checks this website every 5 minutes and, on HTTPS, its certificate twice a day.', 'laghavi-transara' ) . '</span></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
 		} else {
 			echo '<table class="transara-table"><thead><tr><th>' . esc_html__( 'Monitor', 'laghavi-transara' ) . '</th><th>' . esc_html__( 'Status', 'laghavi-transara' ) . '</th><th>24h</th><th>7d</th><th>30d</th><th>' . esc_html__( 'Response', 'laghavi-transara' ) . '</th><th>' . esc_html__( 'Last check', 'laghavi-transara' ) . '</th><th></th></tr></thead><tbody>';
 			foreach ( $monitors as $m ) {
@@ -172,6 +174,11 @@ class Transara_Monitoring_Admin {
 	private static function speed_card() {
 		$latest = Transara_Pagespeed::latest();
 		echo '<section class="transara-card"><h2>' . esc_html__( 'Speed reports (Core Web Vitals)', 'laghavi-transara' ) . ' ' . Transara_Admin::action_button( 'transara_speed_test', __( 'Test now', 'laghavi-transara' ), 'secondary' ) . '</h2>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
+		if ( Transara_Pagespeed::running() ) {
+			$left = count( (array) get_option( 'transara_speed_queue' ) );
+			/* translators: %d: number of tests */
+			echo '<p class="description">' . esc_html( sprintf( _n( 'Testing: %d test left. Results appear as each one is done.', 'Testing: %d tests left. Results appear as each one is done.', $left, 'laghavi-transara' ), $left ) ) . '</p>';
+		}
 		$err = (string) get_option( 'transara_speed_error' );
 		if ( '' !== $err ) {
 			echo '<p class="transara-warn">' . esc_html( $err ) . '</p>';
@@ -411,8 +418,9 @@ class Transara_Monitoring_Admin {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
 		$type   = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : 'http';
-		$target = isset( $_POST['target'] ) ? sanitize_text_field( wp_unslash( $_POST['target'] ) ) : '';
-		if ( 'heartbeat' !== $type && '' === Transara_Monitors::clean_target( $type, $target ) ) {
+		// Cleaned for its type in clean_target() (esc_url_raw() for websites), which keeps %-encoded characters.
+		$target = isset( $_POST['target'] ) ? Transara_Monitors::clean_target( $type, wp_unslash( $_POST['target'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- See above.
+		if ( 'heartbeat' !== $type && '' === $target ) {
 			Transara_Admin::flash( __( 'Please enter an address.', 'laghavi-transara' ), 'error' );
 			Transara_Admin::back();
 		}
@@ -481,8 +489,24 @@ class Transara_Monitoring_Admin {
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
-		Transara_Monitors::run( true );
-		Transara_Admin::flash( __( 'All monitors checked.', 'laghavi-transara' ) );
+		wp_schedule_single_event( time(), 'transara_monitor_run', array( true ) );
+		spawn_cron();
+		Transara_Admin::flash( __( 'Checks started in the background. Reload this screen in a minute to see the results.', 'laghavi-transara' ) );
+		Transara_Admin::back();
+	}
+
+	/**
+	 * Add the suggested monitors.
+	 */
+	public static function handle_suggested() {
+		check_admin_referer( 'transara_monitor_suggested' );
+		if ( ! current_user_can( Transara_Admin::cap() ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
+		}
+		if ( ! Transara_Monitors::all() ) {
+			Transara_Monitors::add_suggested();
+			Transara_Admin::flash( __( 'Monitors added. Their first checks run within a minute.', 'laghavi-transara' ) );
+		}
 		Transara_Admin::back();
 	}
 }

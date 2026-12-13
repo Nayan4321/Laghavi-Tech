@@ -198,7 +198,11 @@ class Transara_Admin {
 				}
 				echo '</select>';
 				break;
+			case 'url':
+				echo '<input type="url" class="large-text code" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( (string) $value ) . '" />';
+				break;
 			case 'lines':
+			case 'urls':
 				echo '<textarea class="large-text code" rows="4" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '">' . esc_textarea( implode( "\n", is_array( $value ) ? $value : array() ) ) . '</textarea>';
 				break;
 			case 'secret':
