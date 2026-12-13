@@ -27,36 +27,52 @@ foreach ( array( 'settings', 'html', 'admin', 'cache', 'preload', 'server-rules'
 }
 unset( $transara_file );
 
-add_action(
-	'plugins_loaded',
-	static function () {
-		Transara_Settings::init();
-		Transara_Admin::init();
-		Transara_Cache::init();
-		Transara_Preload::init();
-		Transara_Server_Rules::init();
-		Transara_Files::init();
-		Transara_Media::init();
-		Transara_Fonts::init();
-		Transara_Housekeeping::init();
-		Transara_Cdn::init();
-		Transara_Ucss::init();
-		Transara_Monitors::init();
-		Transara_Alerts::init();
-		Transara_Health::init();
-		Transara_Pagespeed::init();
-		Transara_Monitoring_Admin::init();
-		Transara_Status_Page::init();
-		Transara_Hardening::init();
-		Transara_Activity::init();
-		Transara_Scanner::init();
-		Transara_Security_Admin::init();
-		/**
-		 * Transara is loaded: add-ons start here.
-		 */
-		do_action( 'transara_loaded' );
+/**
+ * Start every module once. Runs on plugins_loaded, and also on activation: WordPress has already
+ * run plugins_loaded then, and the drop-in and server rules must be written with every module's
+ * settings and filters (security headers included) in place.
+ */
+function transara_boot() {
+	static $done = false;
+	if ( $done ) {
+		return;
 	}
-);
+	$done = true;
+	Transara_Settings::init();
+	Transara_Admin::init();
+	Transara_Cache::init();
+	Transara_Preload::init();
+	Transara_Server_Rules::init();
+	Transara_Files::init();
+	Transara_Media::init();
+	Transara_Fonts::init();
+	Transara_Housekeeping::init();
+	Transara_Cdn::init();
+	Transara_Ucss::init();
+	Transara_Monitors::init();
+	Transara_Alerts::init();
+	Transara_Health::init();
+	Transara_Pagespeed::init();
+	Transara_Monitoring_Admin::init();
+	Transara_Status_Page::init();
+	Transara_Hardening::init();
+	Transara_Activity::init();
+	Transara_Scanner::init();
+	Transara_Security_Admin::init();
+	/**
+	 * Transara is loaded: add-ons start here.
+	 */
+	do_action( 'transara_loaded' );
+}
+add_action( 'plugins_loaded', 'transara_boot' );
 
-register_activation_hook( __FILE__, array( 'Transara_Cache', 'activate' ) );
+/**
+ * Activation: start the modules, then install the cache, server rules and preload.
+ */
+function transara_activate() {
+	transara_boot();
+	Transara_Cache::activate();
+}
+
+register_activation_hook( __FILE__, 'transara_activate' );
 register_deactivation_hook( __FILE__, array( 'Transara_Cache', 'deactivate' ) );

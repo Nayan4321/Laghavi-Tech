@@ -31,8 +31,15 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 		if ( empty( $config['enabled'] ) || ! in_array( $request['method'], array( 'GET', 'HEAD' ), true ) ) {
 			return '';
 		}
-		$uri  = (string) $request['uri'];
+		$uri = (string) $request['uri'];
+		// Very long addresses are never cached (they are not real page visits, and must not share a page's file).
+		if ( strlen( $uri ) > 2048 ) {
+			return '';
+		}
 		$path = (string) parse_url( $uri, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Runs before WordPress loads.
+		if ( false === parse_url( $uri ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Runs before WordPress loads.
+			return '';
+		}
 		$path = '' === $path ? '/' : $path;
 		if ( preg_match( '#/(wp-admin|wp-login\.php|wp-json|xmlrpc\.php|wp-cron\.php|wp-content|wp-includes)(/|$)|\.(php|xml|txt|xsl|json|ico|png|jpe?g|gif|webp|avif|svg|css|js|map|woff2?|ttf|pdf|zip)$|/feed/?$#i', $path ) ) {
 			return '';
@@ -69,6 +76,10 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 		$query = '';
 		$qs    = (string) parse_url( $uri, PHP_URL_QUERY ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Runs before WordPress loads.
 		if ( '' !== $qs ) {
+			// PHP reads at most max_input_vars parameters; with that many, later ones could be lost. Skip the cache.
+			if ( substr_count( $qs, '&' ) >= 100 ) {
+				return '';
+			}
 			parse_str( $qs, $params );
 			foreach ( array_keys( $params ) as $k ) {
 				foreach ( (array) $config['ignore_params'] as $ignore ) {
@@ -137,7 +148,8 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 		$https = isset( $_SERVER['HTTPS'] ) ? strtolower( $text( $_SERVER['HTTPS'], 10 ) ) : '';
 		$req   = array(
 			'host'    => isset( $_SERVER['HTTP_HOST'] ) ? preg_replace( '/[^A-Za-z0-9.\-:]/', '', $text( $_SERVER['HTTP_HOST'], 255 ) ) : '',
-			'uri'     => isset( $_SERVER['REQUEST_URI'] ) ? $text( $_SERVER['REQUEST_URI'] ) : '/',
+			// Not shortened: a cut address could hide later query parameters. Very long ones skip the cache.
+			'uri'     => isset( $_SERVER['REQUEST_URI'] ) ? $text( $_SERVER['REQUEST_URI'], PHP_INT_MAX ) : '/',
 			// Same test as is_ssl(): a client-sent X-Forwarded-Proto header is not trusted. Sites behind
 			// a proxy that ends HTTPS set $_SERVER['HTTPS'] in wp-config.php, which runs before this file.
 			'https'   => ( '' !== $https && 'off' !== $https ) || ( isset( $_SERVER['SERVER_PORT'] ) && 443 === (int) $_SERVER['SERVER_PORT'] ),

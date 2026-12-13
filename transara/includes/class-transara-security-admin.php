@@ -274,6 +274,7 @@ class Transara_Security_Admin {
 			'malware'         => __( 'Possible malware', 'laghavi-transara' ),
 			'upload_php'      => __( 'PHP in uploads', 'laghavi-transara' ),
 			'vuln'            => __( 'Known vulnerability', 'laghavi-transara' ),
+			'vuln_check_failed' => __( 'Vulnerability check failed', 'laghavi-transara' ),
 		);
 		echo '<table class="transara-table"><thead><tr><th>' . esc_html__( 'Severity', 'laghavi-transara' ) . '</th><th>' . esc_html__( 'Type', 'laghavi-transara' ) . '</th><th>' . esc_html__( 'File or item', 'laghavi-transara' ) . '</th><th>' . esc_html__( 'What was found', 'laghavi-transara' ) . '</th><th></th></tr></thead><tbody>';
 		$order = array(

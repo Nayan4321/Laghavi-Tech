@@ -828,19 +828,40 @@ class Transara_Scanner {
 	/**
 	 * Ask the vulnerability database.
 	 *
+	 * Only a valid answer is kept (12 hours). When the service cannot be reached or answers with
+	 * something unexpected, nothing is cached and null is returned, so the scan can say the check failed
+	 * instead of reporting "no vulnerabilities".
+	 *
 	 * @param string $kind core, plugin or theme.
 	 * @param string $slug Slug (or version for core).
-	 * @return array
+	 * @return array|null Vulnerabilities, or null when the check failed.
 	 */
 	private static function vuln_lookup( $kind, $slug ) {
 		$key  = 'transara_vuln_' . md5( $kind . $slug );
 		$data = get_transient( $key );
-		if ( ! is_array( $data ) ) {
-			$res  = wp_remote_get( 'https://www.wpvulnerability.net/' . $kind . '/' . rawurlencode( $slug ) . '/', array( 'timeout' => 15 ) );
-			$body = is_wp_error( $res ) ? null : json_decode( (string) wp_remote_retrieve_body( $res ), true );
-			$data = isset( $body['data']['vulnerability'] ) && is_array( $body['data']['vulnerability'] ) ? $body['data']['vulnerability'] : array();
-			set_transient( $key, $data, 12 * HOUR_IN_SECONDS );
+		if ( is_array( $data ) ) {
+			return $data;
 		}
+		$res = wp_remote_get( 'https://www.wpvulnerability.net/' . $kind . '/' . rawurlencode( $slug ) . '/', array( 'timeout' => 15 ) );
+		if ( is_wp_error( $res ) ) {
+			return null;
+		}
+		$code = (int) wp_remote_retrieve_response_code( $res );
+		if ( 404 === $code ) {
+			// Not in the database: nothing known.
+			$data = array();
+		} else {
+			$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+			if ( 200 !== $code || ! is_array( $body ) || ! array_key_exists( 'data', $body ) || ( ! empty( $body['error'] ) ) ) {
+				return null;
+			}
+			$list = isset( $body['data']['vulnerability'] ) ? $body['data']['vulnerability'] : array();
+			if ( null !== $list && ! is_array( $list ) ) {
+				return null;
+			}
+			$data = (array) $list;
+		}
+		set_transient( $key, $data, 12 * HOUR_IN_SECONDS );
 		return $data;
 	}
 
@@ -887,13 +908,19 @@ class Transara_Scanner {
 			'm' => 'medium',
 			'l' => 'low',
 		);
-		$n   = 0;
+		$n      = 0;
+		$failed = array();
 		foreach ( $items as $it ) {
 			if ( '.' === $it[1] || '' === $it[3] ) {
 				continue;
 			}
 			++$n;
-			foreach ( self::vuln_lookup( $it[0], $it[1] ) as $v ) {
+			$found = self::vuln_lookup( $it[0], $it[1] );
+			if ( null === $found ) {
+				$failed[] = $it[2];
+				continue;
+			}
+			foreach ( $found as $v ) {
 				if ( 'core' !== $it[0] && ! self::affected( $it[3], $v ) ) {
 					continue;
 				}
@@ -905,7 +932,19 @@ class Transara_Scanner {
 				$s   = self::add( $s, 'vuln', $level, $it[2] . ' ' . $it[3], $msg, $name );
 			}
 		}
-		$s['counts']['vulns'] = $n;
+		if ( $failed ) {
+			$s = self::add(
+				$s,
+				'vuln_check_failed',
+				'medium',
+				implode( ', ', array_slice( $failed, 0, 10 ) ) . ( count( $failed ) > 10 ? ' …' : '' ),
+				/* translators: %d: number of items */
+				sprintf( _n( 'The vulnerability check could not be done for %d item (the vulnerability database did not answer correctly). Run the scan again later.', 'The vulnerability check could not be done for %d items (the vulnerability database did not answer correctly). Run the scan again later.', count( $failed ), 'laghavi-transara' ), count( $failed ) ),
+				'vuln_check_failed'
+			);
+		}
+		$s['counts']['vulns']        = $n - count( $failed );
+		$s['counts']['vulns_failed'] = count( $failed );
 		return $s;
 	}
 

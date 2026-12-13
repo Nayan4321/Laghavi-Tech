@@ -76,7 +76,7 @@ class Transara_Hardening {
 					'title'       => __( 'Hardening', 'laghavi-transara' ),
 					'description' => __( 'Each switch closes a door that attackers try first. Every change can be undone here.', 'laghavi-transara' ),
 					'fields'      => array(
-						'hide_version'        => $f( __( 'Hide the WordPress version', 'laghavi-transara' ), __( 'Removes the version from the page source, feeds and file addresses.', 'laghavi-transara' ), 1 ),
+						'hide_version'        => $f( __( 'Hide the WordPress version', 'laghavi-transara' ), __( 'Removes the version from the page source and feeds, and replaces it in file addresses with a code that still changes on every update, so visitors always get fresh files.', 'laghavi-transara' ), 1 ),
 						'disable_file_edit'   => $f( __( 'Turn off the theme and plugin file editor', 'laghavi-transara' ), __( 'Code can no longer be changed from the dashboard, even with a stolen admin password.', 'laghavi-transara' ) ),
 						'hide_users'          => $f( __( 'Hide the user list from the REST API', 'laghavi-transara' ), __( 'Visitors can no longer read usernames at /wp-json/wp/v2/users.', 'laghavi-transara' ), 1 ),
 						'block_author_scan'   => $f( __( 'Stop username discovery through ?author=1', 'laghavi-transara' ), __( 'Visitors who try author numbers are sent to the home page.', 'laghavi-transara' ), 1 ),
@@ -129,15 +129,17 @@ class Transara_Hardening {
 	}
 
 	/**
-	 * Remove the WordPress version from file addresses.
+	 * Hide the WordPress version in file addresses without breaking cache busting: "ver=6.x" is replaced
+	 * by a short hash of the version and this site's salt. It still changes on every WordPress update,
+	 * so browsers fetch the new files, but it does not show which version runs.
 	 *
 	 * @param string $src Address.
 	 * @return string
 	 */
 	public static function strip_version( $src ) {
-		$ver = get_bloginfo( 'version' );
-		if ( is_string( $src ) && false !== strpos( $src, 'ver=' . $ver ) ) {
-			$src = remove_query_arg( 'ver', $src );
+		$ver = (string) get_bloginfo( 'version' );
+		if ( is_string( $src ) && '' !== $ver && preg_match( '/[?&]ver=' . preg_quote( rawurlencode( $ver ), '/' ) . '(&|$)/', $src ) ) {
+			$src = add_query_arg( 'ver', substr( wp_hash( 'transara-ver-' . $ver ), 0, 10 ), $src );
 		}
 		return $src;
 	}
