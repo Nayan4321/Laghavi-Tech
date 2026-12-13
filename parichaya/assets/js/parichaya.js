@@ -143,15 +143,10 @@
 			box.root.classList.toggle( 'is-busy', !! on );
 		}
 	}
-	function close( later ) {
+	// The popup has no close button: it only goes away after Allow or Deny.
+	function close() {
 		if ( ! box ) {
 			return;
-		}
-		if ( later ) {
-			sset( 'parichaya_later', '1' );
-			if ( ! box.answered ) {
-				api( 'view', 'POST', { kind: 'closed' } ).catch( function () {} );
-			}
 		}
 		var root = box.root;
 		var back = box.back;
@@ -175,13 +170,11 @@
 		box.root.classList.add( 'is-done' );
 		status( msg );
 		setTimeout( function () {
-			close( false );
+			close();
 		}, wait || 3000 );
 	}
 	function onKey( e ) {
-		if ( 'Escape' === e.key && box && ! box.root.classList.contains( 'is-busy' ) ) {
-			close( true );
-		} else if ( 'Tab' === e.key && box && box.modal ) {
+		if ( 'Tab' === e.key && box && box.modal ) {
 			var f = box.root.querySelectorAll( 'button:not([disabled]), a[href]' );
 			if ( ! f.length ) {
 				return;
@@ -210,12 +203,6 @@
 		if ( modal ) {
 			root.setAttribute( 'aria-modal', 'true' );
 		}
-		var x = el( 'button', 'parichaya__close', '×' );
-		x.type = 'button';
-		x.setAttribute( 'aria-label', t.close || 'Close' );
-		x.addEventListener( 'click', function () {
-			close( true );
-		} );
 		var title = el( 'p', 'parichaya__title', t.title );
 		title.id = 'parichaya-title';
 		var msg = el( 'p', 'parichaya__message', t.message );
@@ -235,16 +222,10 @@
 		allow.addEventListener( 'click', onAllow );
 		deny.addEventListener( 'click', onDeny );
 		actions.appendChild( allow );
-		if ( false !== cfg.showDeny ) {
-			actions.appendChild( deny );
-		} else {
-			deny = null;
-			actions.classList.add( 'parichaya__actions--single' );
-		}
+		actions.appendChild( deny );
 		var st = el( 'p', 'parichaya__status' );
 		st.setAttribute( 'role', 'status' );
 		st.setAttribute( 'aria-live', 'polite' );
-		root.appendChild( x );
 		root.appendChild( body );
 		root.appendChild( actions );
 		root.appendChild( st );
@@ -607,7 +588,6 @@
 				if ( getCookie() ) {
 					var again = button( t.askAgain, function () {
 						setCookie( '' );
-						sset( 'parichaya_later', null );
 						again.remove();
 						live.textContent = t.askAgainOk;
 					} );
@@ -653,9 +633,6 @@
 			setCookie( '' );
 		} else if ( m ) {
 			setCookie( '' );
-		}
-		if ( sget( 'parichaya_later' ) ) {
-			return;
 		}
 		setTimeout( show, Math.max( 0, ( cfg.delay || 0 ) * 1000 ) );
 	}

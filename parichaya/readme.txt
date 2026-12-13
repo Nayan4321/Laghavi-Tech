@@ -4,7 +4,7 @@ Tags: visitor details, consent, gdpr, google one tap, sign in with apple
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -135,6 +135,11 @@ No other outside services are used.
 7. Microsoft, Apple and Yahoo setup.
 
 == Changelog ==
+
+= 1.3.3 =
+* The popup no longer has a × close button and does not close with the Escape key. It stays until the visitor clicks Allow or Deny.
+* The Deny button is always shown (the setting to hide it was removed), so visitors can always refuse.
+* Insights: "closed it" is no longer counted; the popup card shows answered and left without answering.
 
 = 1.3.2 =
 * The Consent log now saves the IP address with every answer, Deny included (when the "IP address" setting is on), and shows it in a new column.

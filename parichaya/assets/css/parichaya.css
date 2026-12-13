@@ -53,10 +53,8 @@
 }
 .parichaya__btn--allow { background: var(--parichaya-accent, #2563eb); color: #fff; }
 .parichaya__btn:hover { filter: brightness(1.08); }
-.parichaya__btn:focus-visible, .parichaya__close:focus-visible, .parichaya__privacy:focus-visible { outline: 3px solid var(--parichaya-accent, #2563eb); outline-offset: 2px; }
+.parichaya__btn:focus-visible, .parichaya__privacy:focus-visible { outline: 3px solid var(--parichaya-accent, #2563eb); outline-offset: 2px; }
 .parichaya__btn[disabled] { opacity: .55; cursor: default; }
-.parichaya__close { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; padding: 0; margin: 0; border: 0; background: none; color: inherit; opacity: .6; font-size: 22px; line-height: 1; cursor: pointer; box-shadow: none; }
-.parichaya__close:hover { opacity: 1; background: none; }
 .parichaya__status { margin: 10px 0 0; font-size: 14px; font-weight: 600; min-height: 0; }
 .parichaya__status:empty { display: none; }
 .parichaya.is-done .parichaya__actions, .parichaya.is-done .parichaya__message, .parichaya.is-done .parichaya__privacy { display: none; }
