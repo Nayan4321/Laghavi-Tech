@@ -21,14 +21,43 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 	}
 
 	/**
+	 * A host name as used for its cache folder ('' when it cannot be one).
+	 *
+	 * @param string $host Host, with an optional port.
+	 * @return string
+	 */
+	function transara_cache_host( $host ) {
+		$host = strtolower( (string) preg_replace( '/[^a-z0-9.\-]/i', '', (string) $host ) );
+		return '' === trim( $host, '.' ) ? '' : $host;
+	}
+
+	/**
+	 * Name of the log-in cookie (LOGGED_IN_COOKIE, or the start of WordPress's default name).
+	 *
+	 * @param array $config Cache settings.
+	 * @return string
+	 */
+	function transara_cache_login_cookie( $config ) {
+		$name = isset( $config['login_cookie'] ) ? (string) preg_replace( '/[^A-Za-z0-9_\-.]/', '', (string) $config['login_cookie'] ) : '';
+		return '' === $name ? 'wordpress_logged_in_' : $name;
+	}
+
+	/**
 	 * The cache file for a request, or '' when the request must not be cached or served from cache.
 	 *
 	 * @param array $config  Cache settings (from the drop-in or the plugin).
 	 * @param array $request host, uri, https, method, cookies, ua.
+	 * @param bool  $ignored Set to true when an ignored (tracking) parameter was removed from the address.
 	 * @return string Absolute path without extension ('' = don't cache).
 	 */
-	function transara_cache_request_file( $config, $request ) {
+	function transara_cache_request_file( $config, $request, &$ignored = null ) {
+		$ignored = false;
 		if ( empty( $config['enabled'] ) || ! in_array( $request['method'], array( 'GET', 'HEAD' ), true ) ) {
+			return '';
+		}
+		// Only the site's own host names get a cache folder (any other Host header is not cached).
+		$host = transara_cache_host( $request['host'] );
+		if ( '' === $host || ( ! empty( $config['hosts'] ) && ! in_array( $host, (array) $config['hosts'], true ) ) ) {
 			return '';
 		}
 		$uri = (string) $request['uri'];
@@ -40,12 +69,14 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 		if ( false === parse_url( $uri ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Runs before WordPress loads.
 			return '';
 		}
-		$path = '' === $path ? '/' : $path;
+		$path    = '' === $path ? '/' : $path;
+		$decoded = rawurldecode( $path );
 		if ( preg_match( '#/(wp-admin|wp-login\.php|wp-json|xmlrpc\.php|wp-cron\.php|wp-content|wp-includes)(/|$)|\.(php|xml|txt|xsl|json|ico|png|jpe?g|gif|webp|avif|svg|css|js|map|woff2?|ttf|pdf|zip)$|/feed/?$#i', $path ) ) {
 			return '';
 		}
 		foreach ( (array) $config['reject_uri'] as $pattern ) {
-			if ( '' !== $pattern && @preg_match( '#^' . $pattern . '$#i', $path ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Patterns typed by the site owner may be invalid.
+			// Patterns may be typed with %-encoded or with plain (for example Arabic) characters.
+			if ( '' !== $pattern && ( @preg_match( '#^' . $pattern . '$#i', $path ) || ( $decoded !== $path && @preg_match( '#^' . $pattern . '$#iu', $decoded ) ) ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Patterns typed by the site owner may be invalid.
 				return '';
 			}
 		}
@@ -55,10 +86,11 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 				return '';
 			}
 		}
-		$user = '';
+		$user  = '';
+		$login = transara_cache_login_cookie( $config );
 		foreach ( (array) $request['cookies'] as $name => $value ) {
 			$name = (string) $name;
-			if ( 0 === strpos( $name, 'wordpress_logged_in_' ) ) {
+			if ( 0 === strpos( $name, $login ) ) {
 				// No key yet (a drop-in from before 1.2.0): don't cache logged-in visits until it is rewritten.
 				if ( empty( $config['logged_in'] ) || empty( $config['key'] ) ) {
 					return '';
@@ -85,6 +117,7 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 				foreach ( (array) $config['ignore_params'] as $ignore ) {
 					if ( $k === $ignore || ( '*' === substr( $ignore, -1 ) && 0 === strpos( $k, substr( $ignore, 0, -1 ) ) ) ) {
 						unset( $params[ $k ] );
+						$ignored = true;
 						break;
 					}
 				}
@@ -97,9 +130,8 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 				$query = '-q' . substr( md5( http_build_query( $params ) ), 0, 12 );
 			}
 		}
-		$host = strtolower( preg_replace( '/[^a-z0-9.\-]/i', '', (string) $request['host'] ) );
 		$dirs = array();
-		foreach ( explode( '/', trim( rawurldecode( $path ), '/' ) ) as $part ) {
+		foreach ( explode( '/', trim( $decoded, '/' ) ) as $part ) {
 			if ( '' === $part || '.' === $part || '..' === $part ) {
 				continue;
 			}
@@ -121,9 +153,10 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 	/**
 	 * The current request, read from the server variables.
 	 *
+	 * @param array $config Cache settings (for the log-in cookie's name).
 	 * @return array
 	 */
-	function transara_cache_current_request() {
+	function transara_cache_current_request( $config = array() ) {
 		/*
 		 * This runs in advanced-cache.php, before WordPress (and its sanitize_* functions) is loaded,
 		 * so every value is cleaned here with plain PHP as soon as it is read. The values only decide
@@ -135,6 +168,7 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 			return substr( (string) $v, 0, $max );
 		};
 		$cookies = array();
+		$login   = transara_cache_login_cookie( $config );
 		if ( is_array( $_COOKIE ) ) {
 			foreach ( $_COOKIE as $name => $value ) {
 				$name = preg_replace( '/[^A-Za-z0-9_\-.]/', '', (string) $name );
@@ -142,7 +176,7 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 					continue;
 				}
 				// Only the log-in cookie's value is used (hashed, to give each user their own cache copy).
-				$cookies[ $name ] = 0 === strpos( $name, 'wordpress_logged_in_' ) ? $text( $value, 1024 ) : '';
+				$cookies[ $name ] = 0 === strpos( $name, $login ) ? $text( $value, 1024 ) : '';
 			}
 		}
 		$https = isset( $_SERVER['HTTPS'] ) ? strtolower( $text( $_SERVER['HTTPS'], 10 ) ) : '';

@@ -21,7 +21,7 @@ class Transara_Preload {
 	 * Hook up.
 	 */
 	public static function init() {
-		add_filter( 'cron_schedules', array( __CLASS__, 'schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- One minute, for the background preload only while it has work.
+		add_filter( 'cron_schedules', array( __CLASS__, 'schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- One minute: used by the background preload only while it has pages to fetch, and by monitor checks only while at least one active (unpaused) monitor exists.
 		add_action( 'transara_preload_run', array( __CLASS__, 'run' ) );
 		add_action( 'transara_preload_build', array( __CLASS__, 'build' ) );
 		add_action( 'admin_post_transara_preload', array( __CLASS__, 'handle_start' ) );
@@ -52,7 +52,8 @@ class Transara_Preload {
 	 */
 	public static function speculation( $config ) {
 		$mode = (string) Transara_Settings::get( 'link_preload' );
-		if ( 'off' === $mode ) {
+		// WordPress turns speculative loading off (null) for logged-in users and without pretty permalinks.
+		if ( 'off' === $mode || null === $config ) {
 			return null;
 		}
 		if ( in_array( $mode, array( 'prefetch', 'prerender' ), true ) ) {
@@ -174,8 +175,14 @@ class Transara_Preload {
 		}
 		$batch  = array_splice( $queue, 0, self::BATCH );
 		$mobile = Transara_Settings::on( 'cache_mobile' );
+		$start  = time();
 		self::save( $queue );
-		foreach ( $batch as $url ) {
+		foreach ( $batch as $i => $url ) {
+			// Don't hold the background task for long: what is left waits for the next run.
+			if ( time() - $start > 30 ) {
+				self::save( array_merge( array_slice( $batch, $i ), $queue ) );
+				return;
+			}
 			if ( ! self::allowed( $url ) ) {
 				continue;
 			}
@@ -215,9 +222,11 @@ class Transara_Preload {
 		if ( wp_parse_url( $url, PHP_URL_HOST ) !== wp_parse_url( home_url(), PHP_URL_HOST ) ) {
 			return false;
 		}
-		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$path    = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$decoded = rawurldecode( $path );
 		foreach ( Transara_Settings::lines( 'preload_exclude' ) as $p ) {
-			if ( @preg_match( '#^' . $p . '$#i', $path ) || untrailingslashit( $p ) === untrailingslashit( $url ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Patterns typed by the site owner may be invalid.
+			// Patterns and addresses may be typed with %-encoded or with plain (for example Arabic) characters.
+			if ( @preg_match( '#^' . $p . '$#i', $path ) || @preg_match( '#^' . $p . '$#iu', $decoded ) || untrailingslashit( rawurldecode( $p ) ) === untrailingslashit( rawurldecode( $url ) ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Patterns typed by the site owner may be invalid.
 				return false;
 			}
 		}
@@ -268,19 +277,17 @@ class Transara_Preload {
 		$todo  = self::sitemaps();
 		$seen  = array();
 		$pages = array();
-		while ( $todo && count( $seen ) < 60 && count( $pages ) < $max ) {
+		$home  = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$start = time();
+		// At most 60 sitemaps, and about two minutes in all.
+		while ( $todo && count( $seen ) < 60 && count( $pages ) < $max && time() - $start < 120 ) {
 			$map = array_shift( $todo );
 			if ( isset( $seen[ $map ] ) ) {
 				continue;
 			}
 			$seen[ $map ] = true;
-			$res          = wp_remote_get(
-				$map,
-				array(
-					'timeout'   => 20,
-					'sslverify' => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter for requests to the own site.
-				)
-			);
+			// wp_safe_remote_get(): no requests to local or private network addresses (other than this site's own).
+			$res = wp_safe_remote_get( $map, array( 'timeout' => 20 ) );
 			if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
 				continue;
 			}
@@ -292,7 +299,10 @@ class Transara_Preload {
 			foreach ( $m[1] as $loc ) {
 				$loc = esc_url_raw( html_entity_decode( $loc, ENT_QUOTES | ENT_XML1 ) );
 				if ( $is_index ) {
-					$todo[] = $loc;
+					// Sitemap indexes are only followed to sitemaps on this site.
+					if ( strtolower( (string) wp_parse_url( $loc, PHP_URL_HOST ) ) === $home ) {
+						$todo[] = $loc;
+					}
 				} elseif ( self::allowed( $loc ) ) {
 					$pages[] = $loc;
 				}

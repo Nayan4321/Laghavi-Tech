@@ -40,7 +40,7 @@ class Transara_Settings {
 
 	/**
 	 * The schema: tab => [ title, sections => [ id => [ title, description, fields => [ key => field ] ] ] ].
-	 * Field: type (checkbox, text, number, select, lines), label, description, default, options, min, max, unit.
+	 * Field: type (checkbox, text, number, select, lines, url, urls), label, description, default, options, min, max, unit.
 	 * Labels are translated when the screen is shown; defaults never are.
 	 *
 	 * @return array
@@ -76,12 +76,13 @@ class Transara_Settings {
 								'default'     => 0,
 							),
 							'cache_lifespan'       => array(
-								'type'    => 'number',
-								'label'   => __( 'Clear cached pages after', 'laghavi-transara' ),
-								'unit'    => __( 'hours (0 = never)', 'laghavi-transara' ),
-								'min'     => 0,
-								'max'     => 8760,
-								'default' => 10,
+								'type'        => 'number',
+								'label'       => __( 'Clear cached pages after', 'laghavi-transara' ),
+								'unit'        => __( 'hours', 'laghavi-transara' ),
+								'description' => __( 'At most 12 hours: cached pages contain security codes (nonces) for forms and AJAX that WordPress only accepts for 12 to 24 hours.', 'laghavi-transara' ),
+								'min'         => 1,
+								'max'         => 12,
+								'default'     => 10,
 							),
 							'cache_reject_uri'     => array(
 								'type'        => 'lines',
@@ -108,7 +109,7 @@ class Transara_Settings {
 								'default'     => array(),
 							),
 							'cache_always_purge'   => array(
-								'type'        => 'lines',
+								'type'        => 'urls',
 								'label'       => __( 'Also clear these pages when any post changes', 'laghavi-transara' ),
 								'description' => __( 'Full addresses, one per line, for example a page that lists your latest posts.', 'laghavi-transara' ),
 								'default'     => array(),
@@ -126,7 +127,7 @@ class Transara_Settings {
 								'default'     => 1,
 							),
 							'preload_sitemaps' => array(
-								'type'    => 'lines',
+								'type'    => 'urls',
 								'label'   => __( 'Other sitemaps', 'laghavi-transara' ),
 								'default' => array(),
 							),
@@ -292,7 +293,32 @@ class Transara_Settings {
 				if ( isset( $field['max'] ) ) {
 					$n = min( $field['max'], $n );
 				}
-				return $n;
+				// Whole numbers unless the field's own values are fractions (an imported 0.5 must not become "0 = never").
+				$whole = true;
+				foreach ( array( 'default', 'min', 'max', 'step' ) as $k ) {
+					if ( isset( $field[ $k ] ) && is_float( $field[ $k ] ) ) {
+						$whole = false;
+					}
+				}
+				return $whole ? (int) round( $n ) : $n;
+			case 'url':
+				return is_string( $raw ) ? esc_url_raw( trim( $raw ) ) : '';
+			case 'urls':
+				// Web addresses keep their %-encoded characters (sanitize_text_field() would remove them).
+				if ( is_array( $raw ) ) {
+					$raw = implode( "\n", array_filter( $raw, 'is_string' ) );
+				}
+				return array_values(
+					array_filter(
+						array_map(
+							static function ( $l ) {
+								return esc_url_raw( trim( $l ) );
+							},
+							preg_split( '/\r\n|\r|\n/', is_string( $raw ) ? $raw : '' )
+						),
+						'strlen'
+					)
+				);
 			case 'select':
 				$raw = is_string( $raw ) ? $raw : '';
 				return isset( $field['options'][ $raw ] ) ? $raw : $field['default'];

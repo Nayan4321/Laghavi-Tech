@@ -15,10 +15,29 @@ class Transara_Server_Rules {
 	const MARKER = 'Transara';
 
 	/**
+	 * Option set while the rules could not be written to .htaccess.
+	 */
+	const FAILED = 'transara_htaccess_failed';
+
+	/**
 	 * Hook up.
 	 */
 	public static function init() {
 		add_action( 'transara_settings_saved', array( __CLASS__, 'write' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'failed_notice' ) );
+	}
+
+	/**
+	 * Tell the site owner on Transara's screens when .htaccess could not be changed.
+	 */
+	public static function failed_notice() {
+		$screen = get_current_screen();
+		if ( ! $screen || false === strpos( $screen->id, 'transara' ) || ! current_user_can( 'manage_options' ) || ! get_option( self::FAILED ) ) {
+			return;
+		}
+		echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Transara:', 'laghavi-transara' ) . '</strong> '
+			. esc_html__( 'The browser caching and compression rules could not be written, because the .htaccess file in your WordPress folder is not writable. Make it writable and save the settings again, or ask your host to add the rules.', 'laghavi-transara' )
+			. '</p></div>';
 	}
 
 	/**
@@ -92,32 +111,64 @@ class Transara_Server_Rules {
 	 */
 	public static function write() {
 		if ( ! self::apache() ) {
+			delete_option( self::FAILED );
 			return false;
 		}
-		$path = self::path();
-		if ( ( file_exists( $path ) && ! wp_is_writable( $path ) ) || ( ! file_exists( $path ) && ! wp_is_writable( dirname( $path ) ) ) ) {
+		// The .htaccess file serves every site of a network: only a super admin changes it there.
+		if ( ! Transara_Cache::may_write_network_files() ) {
 			return false;
 		}
-		if ( ! function_exists( 'insert_with_markers' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/misc.php';
+		$path  = self::path();
+		$lines = self::lines();
+		if ( ! $lines ) {
+			self::remove();
+			delete_option( self::FAILED );
+			return true;
 		}
-		return insert_with_markers( $path, self::MARKER, self::lines() );
+		$done = false;
+		if ( ( file_exists( $path ) && wp_is_writable( $path ) ) || ( ! file_exists( $path ) && wp_is_writable( dirname( $path ) ) ) ) {
+			if ( ! function_exists( 'insert_with_markers' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/misc.php';
+			}
+			$done = insert_with_markers( $path, self::MARKER, $lines );
+		}
+		if ( $done ) {
+			delete_option( self::FAILED );
+		} else {
+			update_option( self::FAILED, 1, false );
+		}
+		return $done;
 	}
 
 	/**
-	 * Remove the rules.
+	 * Remove the rules, markers included.
 	 */
 	public static function remove() {
 		if ( ! self::apache() ) {
 			return;
 		}
-		$path = self::path();
-		if ( file_exists( $path ) && wp_is_writable( $path ) ) {
-			if ( ! function_exists( 'insert_with_markers' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/misc.php';
-			}
-			insert_with_markers( $path, self::MARKER, array() );
+		self::remove_block( self::path(), self::MARKER );
+	}
+
+	/**
+	 * Remove a "# BEGIN marker" … "# END marker" block from a file (insert_with_markers() with no lines
+	 * would leave the empty markers behind).
+	 *
+	 * @param string $path   File.
+	 * @param string $marker Marker.
+	 * @return bool Whether the file has no such block now.
+	 */
+	public static function remove_block( $path, $marker ) {
+		$fs = Transara_Cache::fs();
+		if ( ! $fs->is_file( $path ) ) {
+			return true;
 		}
+		$code = (string) $fs->get_contents( $path );
+		$new  = preg_replace( '/^[ \t]*# BEGIN ' . preg_quote( $marker, '/' ) . '[ \t]*\R.*?^[ \t]*# END ' . preg_quote( $marker, '/' ) . '[ \t]*(?:\R|\z)/ms', '', $code );
+		if ( ! is_string( $new ) || $new === $code ) {
+			return is_string( $new );
+		}
+		return $fs->is_writable( $path ) && $fs->put_contents( $path, $new );
 	}
 
 	/**

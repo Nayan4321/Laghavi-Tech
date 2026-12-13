@@ -29,7 +29,15 @@ class Transara_Cache {
 	 *
 	 * @var string[]
 	 */
-	const IGNORE = array( 'utm_*', 'fbclid', 'gclid', 'gbraid', 'wbraid', 'msclkid', 'dclid', 'mc_cid', 'mc_eid', '_ga', '_gl', 'ref', 'srsltid', 'ttclid', 'twclid', 'li_fat_id', 'igshid', 'yclid' );
+	const IGNORE = array( 'utm_*', 'fbclid', 'gclid', 'gbraid', 'wbraid', 'msclkid', 'dclid', 'mc_cid', 'mc_eid', '_ga', '_gl', 'srsltid', 'ttclid', 'twclid', 'li_fat_id', 'igshid', 'yclid' );
+
+	/**
+	 * Response headers of other plugins that are saved with a cached page and sent again with it
+	 * (lower case). Cached pages are served before WordPress and plugins run.
+	 *
+	 * @var string[]
+	 */
+	const SAVED_HEADERS = array( 'x-robots-tag', 'content-security-policy', 'content-security-policy-report-only', 'link', 'content-language' );
 
 	/**
 	 * URLs cleared during this request (preloaded again at the end).
@@ -61,7 +69,8 @@ class Transara_Cache {
 		add_action( 'wp_trash_post', array( __CLASS__, 'purge_post' ) );
 		add_action( 'comment_post', array( __CLASS__, 'on_comment' ) );
 		add_action( 'edit_comment', array( __CLASS__, 'on_comment' ) );
-		add_action( 'wp_set_comment_status', array( __CLASS__, 'on_comment' ) );
+		add_action( 'delete_comment', array( __CLASS__, 'on_comment' ) );
+		add_action( 'transition_comment_status', array( __CLASS__, 'on_comment_status' ), 10, 3 );
 		add_action( 'edited_term', array( __CLASS__, 'on_term' ), 10, 3 );
 		add_action( 'delete_term', array( __CLASS__, 'on_term' ), 10, 3 );
 		add_action( 'woocommerce_product_set_stock', array( __CLASS__, 'on_product' ) );
@@ -165,17 +174,115 @@ class Transara_Cache {
 				'enabled'        => Transara_Settings::on( 'cache_enabled' ),
 				'mobile'         => Transara_Settings::on( 'cache_mobile' ),
 				'logged_in'      => Transara_Settings::on( 'cache_logged_in' ),
-				'lifespan'       => (int) Transara_Settings::get( 'cache_lifespan' ) * HOUR_IN_SECONDS,
+				'lifespan'       => self::lifespan(),
 				'reject_uri'     => array_values( array_unique( $reject_uri ) ),
 				'reject_cookies' => array_values( array_unique( $cookies ) ),
 				'reject_ua'      => Transara_Settings::lines( 'cache_reject_ua' ),
 				'query_strings'  => Transara_Settings::lines( 'cache_query_strings' ),
 				'ignore_params'  => self::IGNORE,
 				'dir'            => self::dir(),
+				'hosts'          => self::hosts(),
+				'login_cookie'   => defined( 'LOGGED_IN_COOKIE' ) ? LOGGED_IN_COOKIE : 'wordpress_logged_in_',
 				'key'            => self::cache_key(),
 				'key_file'       => TRANSARA_DIR . 'includes/cache-key.php',
 			)
 		);
+	}
+
+	/**
+	 * How long a cached page is used, in seconds: 1 to 12 hours, because cached pages contain nonces
+	 * that WordPress accepts for 12 to 24 hours. Values saved by older versions (0 = never) become 12.
+	 *
+	 * @return int
+	 */
+	public static function lifespan() {
+		$hours = (int) Transara_Settings::get( 'cache_lifespan' );
+		return ( $hours < 1 || $hours > 12 ? 12 : $hours ) * HOUR_IN_SECONDS;
+	}
+
+	/**
+	 * Host names whose pages are cached (cache folder names): the site's own host and its www or
+	 * non-www twin, and on a network every site's domain. Requests for any other Host are not cached.
+	 *
+	 * @return string[]
+	 */
+	public static function hosts() {
+		static $cached = array();
+		$blog = get_current_blog_id();
+		if ( isset( $cached[ $blog ] ) ) {
+			return $cached[ $blog ];
+		}
+		$names = array();
+		$parts = wp_parse_url( home_url() );
+		if ( ! empty( $parts['host'] ) ) {
+			$names[] = $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
+		}
+		if ( is_multisite() ) {
+			foreach ( get_sites( array( 'number' => 0 ) ) as $site ) {
+				$names[] = $site->domain;
+			}
+		}
+		$hosts = array();
+		foreach ( $names as $name ) {
+			$host = transara_cache_host( $name );
+			if ( '' !== $host ) {
+				$hosts[] = $host;
+				$hosts[] = 0 === strpos( $host, 'www.' ) ? substr( $host, 4 ) : 'www.' . $host;
+			}
+		}
+		/**
+		 * Host names whose pages are cached (as in the cache folder: lower case, port appended without ":").
+		 *
+		 * @param string[] $hosts Hosts.
+		 */
+		$hosts           = (array) apply_filters( 'transara_cache_hosts', $hosts );
+		$cached[ $blog ] = array_values( array_unique( array_filter( array_map( 'transara_cache_host', $hosts ), 'strlen' ) ) );
+		return $cached[ $blog ];
+	}
+
+	/**
+	 * Whether this request may change files shared by a whole network (advanced-cache.php, the
+	 * WP_CACHE line, the root .htaccess). On a network only super admins (or WP-CLI) may.
+	 *
+	 * @return bool
+	 */
+	public static function may_write_network_files() {
+		return ! is_multisite() || ( defined( 'WP_CLI' ) && WP_CLI ) || current_user_can( 'manage_network_options' );
+	}
+
+	/**
+	 * Whether Transara stays active on another site of the network (so the shared files must stay).
+	 *
+	 * @param bool $network_wide Whether Transara is being deactivated for the whole network.
+	 * @return bool
+	 */
+	private static function active_elsewhere( $network_wide ) {
+		if ( ! is_multisite() ) {
+			return false;
+		}
+		$plugin = plugin_basename( TRANSARA_FILE );
+		if ( ! $network_wide ) {
+			if ( ! function_exists( 'is_plugin_active_for_network' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+			if ( is_plugin_active_for_network( $plugin ) ) {
+				return true;
+			}
+		}
+		foreach ( get_sites(
+			array(
+				'number' => 0,
+				'fields' => 'ids',
+			)
+		) as $id ) {
+			if ( ! $network_wide && (int) $id === get_current_blog_id() ) {
+				continue;
+			}
+			if ( in_array( $plugin, (array) get_blog_option( (int) $id, 'active_plugins', array() ), true ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -242,28 +349,124 @@ class Transara_Cache {
 	 * Write the drop-in, the folder and WP_CACHE.
 	 */
 	public static function install() {
-		$fs  = self::fs();
-		$dir = self::dir();
-		if ( ! $fs->is_dir( $dir ) ) {
-			wp_mkdir_p( $dir );
-		}
-		if ( $fs->is_dir( $dir ) && ! $fs->exists( $dir . '/index.php' ) ) {
-			$fs->put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" );
+		self::protect_dir();
+		// advanced-cache.php and wp-config.php are shared by every site of a network: only a super admin changes them there.
+		if ( ! self::may_write_network_files() ) {
+			return;
 		}
 		if ( self::dropin_is_ours() ) {
-			$fs->put_contents( self::dropin_path(), self::dropin_code(), FS_CHMOD_FILE );
+			self::write_atomic( self::dropin_path(), self::dropin_code() );
 		}
-		if ( Transara_Settings::on( 'cache_enabled' ) ) {
+		// WP_CACHE only loads advanced-cache.php: never switch it on for a drop-in of another plugin.
+		if ( Transara_Settings::on( 'cache_enabled' ) && self::dropin_is_ours() && file_exists( self::dropin_path() ) ) {
 			self::set_wp_cache( true );
 		}
 		update_option( 'transara_cache_version', TRANSARA_VERSION, false );
 	}
 
 	/**
+	 * Create the cache folder and stop direct web access to the cached pages in it. Cached pages are only
+	 * ever sent by advanced-cache.php, which reads them from disk; pages of logged-in users must not be
+	 * downloadable by their address. The minified files (min/) and used CSS (ucss/) stay reachable.
+	 *
+	 * Nginx does not read .htaccess; there the same is done with:
+	 * location ~* /wp-content/cache/transara/.+/index[^/]*\.(html|gz|json|tmp)$ { deny all; }
+	 * Every folder also gets an index.php, so folders are never listed.
+	 */
+	private static function protect_dir() {
+		$fs  = self::fs();
+		$dir = self::dir();
+		if ( ! $fs->is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
+			return;
+		}
+		if ( ! $fs->exists( $dir . '/index.php' ) ) {
+			$fs->put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" );
+		}
+		$rules = "# Transara: cached pages are sent by wp-content/advanced-cache.php only, never directly.\n"
+			. "<FilesMatch \"^index.*\\.(html|gz|json|tmp)$\">\n"
+			. "\t<IfModule mod_authz_core.c>\n\t\tRequire all denied\n\t</IfModule>\n"
+			. "\t<IfModule !mod_authz_core.c>\n\t\tOrder allow,deny\n\t\tDeny from all\n\t</IfModule>\n"
+			. "</FilesMatch>\n";
+		if ( $fs->get_contents( $dir . '/.htaccess' ) !== $rules ) {
+			$fs->put_contents( $dir . '/.htaccess', $rules );
+		}
+	}
+
+	/**
+	 * Create the folders of a cached page, each with an index.php.
+	 *
+	 * @param string   $root Cache folder.
+	 * @param string[] $dirs Folder names below it.
+	 * @return bool Whether the last folder exists.
+	 */
+	private static function make_dirs( $root, $dirs ) {
+		$fs = self::fs();
+		if ( ! $fs->exists( $root . '/.htaccess' ) ) {
+			self::protect_dir();
+		}
+		$path = $root;
+		foreach ( $dirs as $dir ) {
+			$path .= '/' . $dir;
+			if ( $fs->is_dir( $path ) ) {
+				continue;
+			}
+			if ( ! wp_mkdir_p( $path ) ) {
+				return false;
+			}
+			$fs->put_contents( $path . '/index.php', "<?php\n// Silence is golden.\n" );
+		}
+		return true;
+	}
+
+	/**
+	 * Replace a file in one step: write a temporary file in the same folder, then rename it over the
+	 * file, so a full disk never leaves a cut-off file and no request reads a half-written one.
+	 *
+	 * @param string $path     File.
+	 * @param string $contents New contents.
+	 * @return bool
+	 */
+	private static function write_atomic( $path, $contents ) {
+		$fs   = self::fs();
+		$mode = file_exists( $path ) ? ( fileperms( $path ) & 0777 ) : FS_CHMOD_FILE;
+		if ( ! wp_is_writable( dirname( $path ) ) ) {
+			// No temporary file can be made next to it: the file itself can only be written in place.
+			return file_exists( $path ) && $fs->is_writable( $path ) && $fs->put_contents( $path, $contents, $mode );
+		}
+		// Ends in .php: a temporary file left behind (a crash) is run, never shown, by the web server.
+		$tmp = dirname( $path ) . '/' . basename( $path, '.php' ) . '-' . wp_generate_password( 8, false ) . '.tmp.php';
+		if ( ! $fs->put_contents( $tmp, $contents, $mode ) ) {
+			$fs->delete( $tmp );
+			return false;
+		}
+		return self::replace_file( $tmp, $path );
+	}
+
+	/**
+	 * Move a temporary file over a file in one step.
+	 *
+	 * @param string $tmp  Temporary file (same folder).
+	 * @param string $dest File.
+	 * @return bool
+	 */
+	private static function replace_file( $tmp, $dest ) {
+		// rename() swaps the file in one step. WP_Filesystem_Direct::move() deletes the old file first,
+		// which leaves a moment without it (for wp-config.php: WordPress would show its installer).
+		if ( @rename( $tmp, $dest ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename -- Atomic replace in a folder checked as writable; failure is handled below.
+			return true;
+		}
+		$done = self::fs()->move( $tmp, $dest, true );
+		if ( ! $done ) {
+			self::fs()->delete( $tmp );
+		}
+		return $done;
+	}
+
+	/**
 	 * Rewrite the drop-in after an update of the plugin.
 	 */
 	public static function maybe_upgrade() {
-		if ( get_option( 'transara_cache_version' ) !== TRANSARA_VERSION && current_user_can( 'manage_options' ) ) {
+		if ( get_option( 'transara_cache_version' ) !== TRANSARA_VERSION && current_user_can( 'manage_options' ) && self::may_write_network_files() ) {
 			self::install();
 		}
 	}
@@ -282,19 +485,27 @@ class Transara_Cache {
 			. '$transara_config = ' . var_export( $config, true ) . ";\n\n"
 			. "if ( ! is_file( \$transara_config['key_file'] ) ) {\n\treturn;\n}\n"
 			. "require_once \$transara_config['key_file'];\n"
-			. "\$transara_file = transara_cache_request_file( \$transara_config, transara_cache_current_request() );\n"
+			. "\$transara_ignored = false;\n"
+			. "\$transara_file    = transara_cache_request_file( \$transara_config, transara_cache_current_request( \$transara_config ), \$transara_ignored );\n"
 			. "if ( '' === \$transara_file ) {\n\treturn;\n}\n"
 			. "define( 'TRANSARA_CACHE_FILE', \$transara_file );\n"
+			. "if ( \$transara_ignored ) {\n\t// A tracking parameter was ignored: a cached copy may be sent, but this visit's page is not saved.\n\tdefine( 'TRANSARA_CACHE_IGNORED', true );\n}\n"
+			. "\$transara_vary = 'Vary: Accept-Encoding, Cookie' . ( empty( \$transara_config['mobile'] ) ? '' : ', User-Agent' );\n"
 			. "\$transara_html = \$transara_file . '.html';\n"
-			. "if ( ! is_file( \$transara_html ) ) {\n\theader( 'X-Transara-Cache: MISS' );\n\treturn;\n}\n"
+			. "if ( ! is_file( \$transara_html ) ) {\n\theader( \$transara_vary );\n\theader( 'X-Transara-Cache: MISS' );\n\treturn;\n}\n"
 			. "\$transara_time = (int) filemtime( \$transara_html );\n"
-			. "if ( \$transara_config['lifespan'] > 0 && \$transara_time + \$transara_config['lifespan'] < time() ) {\n\theader( 'X-Transara-Cache: EXPIRED' );\n\treturn;\n}\n"
+			. "if ( \$transara_config['lifespan'] > 0 && \$transara_time + \$transara_config['lifespan'] < time() ) {\n\theader( \$transara_vary );\n\theader( 'X-Transara-Cache: EXPIRED' );\n\treturn;\n}\n"
 			. "\$transara_since = isset( \$_SERVER['HTTP_IF_MODIFIED_SINCE'] ) ? strtotime( (string) \$_SERVER['HTTP_IF_MODIFIED_SINCE'] ) : false;\n"
 			. "header( 'Content-Type: text/html; charset=UTF-8' );\n"
 			. "header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', \$transara_time ) . ' GMT' );\n"
-			. "header( 'Vary: Accept-Encoding, Cookie' );\n"
+			. "header( \$transara_vary );\n"
 			. "header( 'X-Transara-Cache: HIT' );\n"
 			. "foreach ( isset( \$transara_config['headers'] ) ? (array) \$transara_config['headers'] : array() as \$transara_header ) {\n\theader( \$transara_header );\n}\n"
+			. "// Headers other plugins sent with the page (X-Robots-Tag, Link…), saved beside it.\n"
+			. "if ( is_file( \$transara_file . '.json' ) ) {\n"
+			. "\t\$transara_saved = json_decode( (string) file_get_contents( \$transara_file . '.json' ), true );\n"
+			. "\tforeach ( is_array( \$transara_saved ) ? \$transara_saved : array() as \$transara_header ) {\n"
+			. "\t\tif ( is_string( \$transara_header ) && ! preg_match( '/[\\r\\n]/', \$transara_header ) ) {\n\t\t\theader( \$transara_header, false );\n\t\t}\n\t}\n}\n"
 			. "if ( \$transara_since && \$transara_since >= \$transara_time ) {\n\thttp_response_code( 304 );\n\texit;\n}\n"
 			. "\$transara_gzip = isset( \$_SERVER['HTTP_ACCEPT_ENCODING'] ) && false !== strpos( (string) \$_SERVER['HTTP_ACCEPT_ENCODING'], 'gzip' ) && is_file( \$transara_html . '.gz' ) && ! ini_get( 'zlib.output_compression' );\n"
 			. "if ( \$transara_gzip ) {\n\theader( 'Content-Encoding: gzip' );\n\t\$transara_html .= '.gz';\n}\n"
@@ -343,13 +554,14 @@ class Transara_Cache {
 			if ( preg_match( '/define\s*\(\s*[\'"]WP_CACHE[\'"]/', $code ) ) {
 				return defined( 'WP_CACHE' ) && WP_CACHE;
 			}
-			$new = preg_replace( '/^<\?php\s*/', "<?php\n" . $line . "\n", $code, 1 );
-			return $new && $fs->put_contents( $path, $new );
+			// After the opening tag, and after a declare( strict_types=1 ) that must stay the first statement.
+			$new = preg_replace( '/^<\?php(\s*declare\s*\([^)]*\)\s*;)?\s*/i', '<?php${1}' . "\n" . $line . "\n", $code, 1 );
+			return is_string( $new ) && $new !== $code && self::write_atomic( $path, $new );
 		}
 		if ( false === strpos( $code, $line ) ) {
 			return true;
 		}
-		return $fs->put_contents( $path, str_replace( $line . "\n", '', $code ) );
+		return self::write_atomic( $path, str_replace( $line . "\n", '', $code ) );
 	}
 
 	/**
@@ -366,22 +578,53 @@ class Transara_Cache {
 
 	/**
 	 * Deactivation: remove what Transara added.
+	 *
+	 * @param bool $network_wide Whether Transara is deactivated for the whole network.
 	 */
-	public static function deactivate() {
+	public static function deactivate( $network_wide = false ) {
 		self::$deactivating = true;
-		if ( self::dropin_is_ours() && file_exists( self::dropin_path() ) ) {
-			wp_delete_file( self::dropin_path() );
+		$network_wide       = is_multisite() && $network_wide;
+		// Files shared by the whole network stay while Transara is still active on another site.
+		$shared = ! self::active_elsewhere( $network_wide );
+		if ( $shared ) {
+			if ( self::dropin_is_ours() && file_exists( self::dropin_path() ) ) {
+				wp_delete_file( self::dropin_path() );
+			}
+			self::set_wp_cache( false );
+			Transara_Server_Rules::remove();
 		}
-		self::set_wp_cache( false );
-		self::purge_all();
-		Transara_Server_Rules::remove();
+		self::purge_all( $shared );
+		$sites = $network_wide ? get_sites(
+			array(
+				'number' => 0,
+				'fields' => 'ids',
+			)
+		) : array( get_current_blog_id() );
+		foreach ( $sites as $site ) {
+			if ( $network_wide ) {
+				switch_to_blog( (int) $site );
+			}
+			self::deactivate_site();
+			if ( $network_wide ) {
+				restore_current_blog();
+			}
+		}
+	}
+
+	/**
+	 * Deactivation, for one site: its tasks, its state and its uploads rule.
+	 */
+	private static function deactivate_site() {
 		foreach ( self::cron_hooks() as $hook ) {
 			wp_clear_scheduled_hook( $hook );
 		}
 		delete_option( 'transara_cache_version' );
 		delete_option( 'transara_preload_queue' );
-		wp_clear_scheduled_hook( 'transara_preload_run' );
-		wp_clear_scheduled_hook( 'transara_preload_build' );
+		delete_option( Transara_Server_Rules::FAILED );
+		// The rule in the uploads folder that stops PHP from running there.
+		if ( class_exists( 'Transara_Hardening' ) && method_exists( 'Transara_Hardening', 'remove_uploads_rules' ) ) {
+			Transara_Hardening::remove_uploads_rules();
+		}
 	}
 
 	/**
@@ -547,6 +790,10 @@ class Transara_Cache {
 		if ( ! defined( 'TRANSARA_CACHE_FILE' ) || ( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE ) || 200 !== http_response_code() ) {
 			return false;
 		}
+		// The address had a tracking parameter (utm_source…): plugins may have put its value in the page.
+		if ( defined( 'TRANSARA_CACHE_IGNORED' ) && TRANSARA_CACHE_IGNORED ) {
+			return false;
+		}
 		if ( is_404() || is_search() || is_preview() || is_customize_preview() || self::builder_preview() || ( is_singular() && post_password_required() ) ) {
 			return false;
 		}
@@ -561,6 +808,11 @@ class Transara_Cache {
 				return false; // The page sets a personal cookie.
 			}
 			if ( 0 === stripos( $header, 'Content-Type:' ) && false === stripos( $header, 'text/html' ) ) {
+				return false;
+			}
+			// A plugin marked the page as personal or not to be stored. (WordPress itself sends this to
+			// every logged-in user; their pages are saved as separate copies for each user.)
+			if ( 0 === stripos( $header, 'Cache-Control:' ) && preg_match( '/no-store|private/i', $header ) && ! is_user_logged_in() ) {
 				return false;
 			}
 		}
@@ -579,22 +831,59 @@ class Transara_Cache {
 	 * @param string $html HTML.
 	 */
 	private static function save_file( $base, $html ) {
-		$fs  = self::fs();
-		$dir = dirname( $base );
-		if ( 0 !== strpos( $dir, self::dir() ) || ( ! $fs->is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) ) {
+		$fs   = self::fs();
+		$root = untrailingslashit( wp_normalize_path( self::dir() ) );
+		$base = wp_normalize_path( $base );
+		if ( 0 !== strpos( $base, $root . '/' ) ) {
+			return;
+		}
+		// Path parts are compared, so "." or ".." can never lead out of the folder of one of the site's hosts.
+		$parts = explode( '/', substr( $base, strlen( $root ) + 1 ) );
+		if ( count( $parts ) < 2 || array_intersect( $parts, array( '', '.', '..' ) ) || ! in_array( $parts[0], self::hosts(), true ) ) {
+			return;
+		}
+		if ( ! self::make_dirs( $root, array_slice( $parts, 0, -1 ) ) ) {
 			return;
 		}
 		$html .= "\n<!-- " . sprintf( 'Cached by Transara on %s', gmdate( 'Y-m-d H:i:s' ) . ' UTC' ) . ' -->';
 		$tmp   = $base . '.' . wp_generate_password( 6, false ) . '.tmp';
+		// Headers of other plugins that cached pages must send too.
+		$headers = self::headers_to_save();
+		if ( $headers ) {
+			if ( $fs->put_contents( $tmp, (string) wp_json_encode( $headers ) ) ) {
+				self::replace_file( $tmp, $base . '.json' );
+			}
+		} elseif ( $fs->exists( $base . '.json' ) ) {
+			$fs->delete( $base . '.json' );
+		}
 		if ( $fs->put_contents( $tmp, $html ) ) {
-			$fs->move( $tmp, $base . '.html', true );
+			self::replace_file( $tmp, $base . '.html' );
 		}
 		if ( function_exists( 'gzencode' ) ) {
 			$gz = gzencode( $html, 6 );
 			if ( false !== $gz && $fs->put_contents( $tmp, $gz ) ) {
-				$fs->move( $tmp, $base . '.html.gz', true );
+				self::replace_file( $tmp, $base . '.html.gz' );
 			}
 		}
+	}
+
+	/**
+	 * The response headers to send again with a cached page (see SAVED_HEADERS), except the ones
+	 * Transara itself sends with every cached page.
+	 *
+	 * @return string[]
+	 */
+	private static function headers_to_save() {
+		$config = self::config();
+		$own    = array_map( 'strtolower', array_map( 'trim', isset( $config['headers'] ) ? (array) $config['headers'] : array() ) );
+		$out    = array();
+		foreach ( headers_list() as $header ) {
+			$name = strtolower( trim( (string) strstr( $header, ':', true ) ) );
+			if ( in_array( $name, self::SAVED_HEADERS, true ) && ! in_array( strtolower( trim( $header ) ), $own, true ) ) {
+				$out[] = $header;
+			}
+		}
+		return $out;
 	}
 
 	/*
@@ -602,13 +891,32 @@ class Transara_Cache {
 	 */
 
 	/**
-	 * Clear everything.
+	 * Clear every cached page (the minified files in min/ and the used CSS in ucss/ are kept: pages
+	 * still held by browsers, proxies and CDNs link to them).
+	 *
+	 * @param bool $network Clear the pages of every site of a network, not only of this site.
 	 */
-	public static function purge_all() {
-		$dir = self::dir();
-		if ( self::fs()->is_dir( $dir ) ) {
-			foreach ( (array) glob( $dir . '/*', GLOB_ONLYDIR ) as $host ) {
-				self::fs()->delete( $host, true );
+	public static function purge_all( $network = false ) {
+		$fs   = self::fs();
+		$dir  = untrailingslashit( self::dir() );
+		$keep = array( 'min', 'ucss' );
+		if ( $fs->is_dir( $dir ) ) {
+			if ( $network || ! is_multisite() ) {
+				$folders = (array) glob( $dir . '/*', GLOB_ONLYDIR );
+			} else {
+				// One site of a network: its host folder, or on a network of sub-folders its own folder below it.
+				$folders = array();
+				$path    = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+				$own     = wp_parse_url( home_url() );
+				$own     = empty( $own['host'] ) ? '' : transara_cache_host( $own['host'] . ( isset( $own['port'] ) ? ':' . $own['port'] : '' ) );
+				foreach ( '' === $own ? array() : array( $own, 0 === strpos( $own, 'www.' ) ? substr( $own, 4 ) : 'www.' . $own ) as $host ) {
+					$folders[] = self::url_dir( 'http://' . $host . $path );
+				}
+			}
+			foreach ( $folders as $folder ) {
+				if ( is_string( $folder ) && '' !== $folder && untrailingslashit( $folder ) !== $dir && ! in_array( basename( $folder ), $keep, true ) && $fs->is_dir( $folder ) ) {
+					$fs->delete( $folder, true );
+				}
 			}
 		}
 		delete_transient( 'transara_cache_stats' );
@@ -675,7 +983,9 @@ class Transara_Cache {
 			return;
 		}
 		foreach ( (array) glob( $dir . '/index*' ) as $file ) {
-			wp_delete_file( $file );
+			if ( 'index.php' !== basename( $file ) ) {
+				wp_delete_file( $file );
+			}
 		}
 		self::$cleared[] = $url;
 		/**
@@ -788,7 +1098,8 @@ class Transara_Cache {
 	}
 
 	/**
-	 * Comment added or changed.
+	 * Comment added, edited or about to be deleted: only approved comments are on the cached pages,
+	 * so spam and comments waiting for moderation clear nothing.
 	 *
 	 * @param int $comment_id Comment.
 	 */
@@ -796,8 +1107,20 @@ class Transara_Cache {
 		$comment = get_comment( $comment_id );
 		if ( $comment && '1' === (string) $comment->comment_approved ) {
 			self::purge_post( (int) $comment->comment_post_ID );
-		} elseif ( $comment ) {
-			self::purge_url( get_permalink( (int) $comment->comment_post_ID ) );
+		}
+	}
+
+	/**
+	 * A comment was approved, or an approved comment was unapproved, marked as spam or trashed.
+	 * (Deleting is handled before the delete, by on_comment().)
+	 *
+	 * @param string     $new     New status.
+	 * @param string     $old     Old status.
+	 * @param WP_Comment $comment Comment.
+	 */
+	public static function on_comment_status( $new, $old, $comment ) {
+		if ( 'delete' !== $new && $new !== $old && in_array( 'approved', array( $new, $old ), true ) && is_object( $comment ) ) {
+			self::purge_post( (int) $comment->comment_post_ID );
 		}
 	}
 
@@ -877,7 +1200,7 @@ class Transara_Cache {
 	 * Delete expired files.
 	 */
 	public static function garbage_collect() {
-		$life = (int) Transara_Settings::get( 'cache_lifespan' ) * HOUR_IN_SECONDS;
+		$life = self::lifespan();
 		$dir  = self::dir();
 		if ( $life <= 0 || ! is_dir( $dir ) ) {
 			return;
@@ -885,7 +1208,7 @@ class Transara_Cache {
 		$limit = time() - $life;
 		$it    = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) );
 		foreach ( $it as $file ) {
-			if ( $file->isFile() && 0 === strpos( $file->getFilename(), 'index' ) && $file->getMTime() < $limit ) {
+			if ( $file->isFile() && 0 === strpos( $file->getFilename(), 'index' ) && 'index.php' !== $file->getFilename() && $file->getMTime() < $limit ) {
 				wp_delete_file( $file->getPathname() );
 			}
 		}
