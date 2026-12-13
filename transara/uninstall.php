@@ -78,3 +78,9 @@ Transara_Server_Rules::remove();
 
 // Cached pages and minified files of every site.
 transara_uninstall_rmdir( Transara_Cache::dir() );
+// wp-content/cache is shared with other plugins: remove it only when Transara left it empty.
+$transara_parent = dirname( Transara_Cache::dir() );
+if ( is_dir( $transara_parent ) && 'cache' === basename( $transara_parent ) && ! array_diff( (array) scandir( $transara_parent ), array( '.', '..' ) ) ) {
+	Transara_Cache::fs()->rmdir( $transara_parent );
+}
+unset( $transara_parent );

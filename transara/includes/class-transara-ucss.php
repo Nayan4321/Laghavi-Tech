@@ -17,7 +17,7 @@ class Transara_Ucss {
 	/**
 	 * Tokens that matter when splitting CSS into rules: strings, unquoted url() values, braces, semicolons.
 	 */
-	const TOKENS = '/"(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|url\(\s*[^\s"\')][^)]*\)|[{};]/is';
+	const TOKENS = '/"(?:[^"\\\\]++|\\\\.)*+"|\'(?:[^\'\\\\]++|\\\\.)*+\'|url\(\s*[^\s"\')][^)]*\)|[{};]/is';
 
 	/**
 	 * At-rules whose content is filtered rule by rule.
@@ -67,6 +67,13 @@ class Transara_Ucss {
 	 * @var string
 	 */
 	private static $enqueued = '';
+
+	/**
+	 * Name of this request's map file (null = not worked out yet, '' = this address gets no used CSS).
+	 *
+	 * @var string|null
+	 */
+	private static $page_key = null;
 
 	/**
 	 * Hook up.
@@ -180,14 +187,42 @@ class Transara_Ucss {
 	 * @return bool
 	 */
 	private static function request_skipped() {
-		if ( is_user_logged_in() || is_admin() || is_feed() || is_preview() || is_customize_preview() || Transara_Cache::builder_preview() ) {
+		// Search results and missing pages differ on every request: they are never cached, so their used CSS is not kept either.
+		if ( is_user_logged_in() || is_admin() || is_feed() || is_404() || is_search() || is_preview() || is_customize_preview() || Transara_Cache::builder_preview() ) {
 			return true;
 		}
 		if ( ( function_exists( 'amp_is_request' ) && amp_is_request() ) || ( function_exists( 'is_amp_endpoint' ) && is_amp_endpoint() ) ) {
 			return true;
 		}
 		$uri = self::request_uri();
-		return '' !== $uri && Transara_Html::matches( $uri, Transara_Settings::lines( 'ucss_exclude' ) );
+		if ( '' !== $uri && Transara_Html::matches( $uri, Transara_Settings::lines( 'ucss_exclude' ) ) ) {
+			return true;
+		}
+		return '' === self::page_key();
+	}
+
+	/**
+	 * Key of this address, taken from the page cache's file name for it, so addresses the page cache
+	 * treats as one page (tracking parameters left out) share their used CSS, and addresses it would
+	 * not store (unknown query strings, very long addresses) get none. The file name includes the host;
+	 * the site's id is added for networks.
+	 *
+	 * @return string '' = no used CSS for this address.
+	 */
+	private static function page_key() {
+		if ( null === self::$page_key ) {
+			self::$page_key = '';
+			if ( function_exists( 'transara_cache_request_file' ) && function_exists( 'transara_cache_current_request' ) ) {
+				$config = Transara_Cache::config();
+				// Used CSS also works when the page cache is off; the address rules are the same.
+				$config['enabled'] = true;
+				$file              = (string) transara_cache_request_file( $config, transara_cache_current_request( $config ) );
+				if ( '' !== $file ) {
+					self::$page_key = md5( get_current_blog_id() . '|' . strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) . '|' . $file );
+				}
+			}
+		}
+		return self::$page_key;
 	}
 
 	/**
@@ -206,7 +241,7 @@ class Transara_Ucss {
 	 * @return string
 	 */
 	private static function map_file( $mode ) {
-		return self::dir() . '/map/' . md5( $mode . '|' . self::request_uri() ) . '.txt';
+		return self::dir() . '/map/' . md5( $mode . '|' . self::page_key() ) . '.txt';
 	}
 
 	/**
@@ -622,7 +657,7 @@ class Transara_Ucss {
 	 */
 	private static function strip_comments( $css ) {
 		$out = preg_replace_callback(
-			'#("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')|/\*.*?\*/#s',
+			'#("(?:[^"\\\\]++|\\\\.)*+"|\'(?:[^\'\\\\]++|\\\\.)*+\')|/\*.*?\*/#s',
 			static function ( $m ) {
 				return isset( $m[1] ) && '' !== $m[1] ? $m[1] : '';
 			},
@@ -990,13 +1025,28 @@ class Transara_Ucss {
 	}
 
 	/**
-	 * Delete stored CSS older than a week (pages make it again when needed).
+	 * Delete stored CSS that no cached page can still use (pages make it again when needed).
+	 *
+	 * A file's time is renewed when a page using it is made (at most a day late), and a cached page
+	 * lives for the cache lifespan, so files are kept for at least the lifespan plus two days, and for
+	 * a week at the least. When cached pages never expire, used CSS is never deleted here.
 	 */
 	public static function garbage_collect() {
-		$limit = time() - WEEK_IN_SECONDS;
-		$files = array_merge( (array) glob( self::dir() . '/*.css' ), (array) glob( self::dir() . '/*.tmp' ), (array) glob( self::dir() . '/map/*.txt' ) );
+		$dir  = self::dir();
+		$life = Transara_Cache::lifespan();
+		$keep = $life > 0 ? max( WEEK_IN_SECONDS, $life + 2 * DAY_IN_SECONDS ) : 0;
+		// Unfinished writes and address maps can always go: a missing map only means the CSS is worked out again.
+		$files = array_merge( (array) glob( $dir . '/*.tmp' ), (array) glob( $dir . '/map/*.txt' ) );
 		foreach ( $files as $file ) {
-			if ( is_file( $file ) && filemtime( $file ) < $limit ) {
+			if ( is_file( $file ) && filemtime( $file ) < time() - WEEK_IN_SECONDS ) {
+				wp_delete_file( $file );
+			}
+		}
+		if ( $keep <= 0 ) {
+			return;
+		}
+		foreach ( (array) glob( $dir . '/*.css' ) as $file ) {
+			if ( is_file( $file ) && filemtime( $file ) < time() - $keep ) {
 				wp_delete_file( $file );
 			}
 		}

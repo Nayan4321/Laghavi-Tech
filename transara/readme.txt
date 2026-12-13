@@ -134,6 +134,16 @@ Transara only contacts the services below, and only when the feature that needs 
 * Database cleanup is off until you turn it on, and removes automatic drafts only when older than a week.
 * The activity log records plugin and theme installs, keeps non-English text and limits failed-login rows per IP.
 * The settings export leaves out the webhook address.
+* Fix: "Show text while Google Fonts load" kept only the last font family when a theme loads several in one link.
+* Google Fonts are copied to your site in the background, only from fonts.googleapis.com.
+* Scripts with inline code that runs right after them (and the scripts they need) are no longer deferred.
+* "Add missing image width and height" keeps a size the author set and only adds the missing one.
+* Delayed scripts: page load handlers run once, scripts added later in the page are not missed, and document.write no longer wipes the page.
+* Minify HTML keeps comments inside scripts, templates, text areas and pre blocks.
+* Minified files are written safely (a temporary file, then renamed).
+* Remove unused CSS: 404 and search pages are skipped, each site and address has its own map, used CSS is kept while cached pages use it, and stylesheets with large embedded images are read correctly.
+* A CDN address without https:// gets it automatically.
+* The YouTube preview files load only on pages with a video.
 
 = 1.2.1 =
 * Used CSS is now added with wp_enqueue_style(): it is made on a page's first visit and WordPress loads it from the next visit on.

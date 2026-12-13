@@ -53,7 +53,7 @@ class Transara_Cdn {
 							'default' => 0,
 						),
 						'cdn_url'       => array(
-							'type'        => 'text',
+							'type'        => 'url',
 							'label'       => __( 'CDN address', 'laghavi-transara' ),
 							'description' => __( 'For example https://cdn.example.com (a pull zone pointing to this site).', 'laghavi-transara' ),
 							'default'     => '',
@@ -104,7 +104,7 @@ class Transara_Cdn {
 	 * @return string
 	 */
 	public static function rewrite( $html ) {
-		$cdn = untrailingslashit( esc_url_raw( (string) Transara_Settings::get( 'cdn_url' ) ) );
+		$cdn = self::cdn_url();
 		if ( ! Transara_Settings::on( 'cdn_enabled' ) || '' === $cdn ) {
 			return $html;
 		}
@@ -123,6 +123,32 @@ class Transara_Cdn {
 			},
 			$html
 		);
+	}
+
+	/**
+	 * The CDN address, with https:// when no scheme was typed or the site uses https (an http:// file on
+	 * an https page is blocked by browsers).
+	 *
+	 * @return string '' when not set or not a web address.
+	 */
+	public static function cdn_url() {
+		$raw = trim( (string) Transara_Settings::get( 'cdn_url' ) );
+		if ( '' === $raw ) {
+			return '';
+		}
+		if ( 0 === strpos( $raw, '//' ) ) {
+			$raw = 'https:' . $raw;
+		} elseif ( ! preg_match( '#^https?://#i', $raw ) ) {
+			$raw = 'https://' . $raw;
+		}
+		$cdn = esc_url_raw( $raw, array( 'http', 'https' ) );
+		if ( '' === $cdn || ! wp_parse_url( $cdn, PHP_URL_HOST ) ) {
+			return '';
+		}
+		if ( is_ssl() || 'https' === wp_parse_url( home_url(), PHP_URL_SCHEME ) ) {
+			$cdn = set_url_scheme( $cdn, 'https' );
+		}
+		return untrailingslashit( $cdn );
 	}
 
 	/*

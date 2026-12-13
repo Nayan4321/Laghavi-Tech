@@ -25,13 +25,17 @@ class Transara_Html {
 	 *
 	 * @param string   $html Page.
 	 * @param string[] $tags Tags to protect.
+	 * @param string   $drop Pattern of comments to remove instead of setting aside ('' = keep all).
 	 * @return string
 	 */
-	public static function protect( $html, $tags = array( 'script', 'noscript', 'textarea', 'pre', 'style' ) ) {
+	public static function protect( $html, $tags = array( 'script', 'noscript', 'textarea', 'pre', 'style' ), $drop = '' ) {
 		$pattern = '#<!--.*?-->|<(' . implode( '|', array_map( 'preg_quote', $tags ) ) . ')\b[^>]*>.*?</\1\s*>#is';
 		return (string) preg_replace_callback(
 			$pattern,
-			static function ( $m ) {
+			static function ( $m ) use ( $drop ) {
+				if ( '' !== $drop && 0 === strpos( $m[0], '<!--' ) && preg_match( $drop, $m[0] ) ) {
+					return '';
+				}
 				$key                = '%%TRANSARA_KEPT_' . count( self::$kept ) . '%%';
 				self::$kept[ $key ] = $m[0];
 				return $key;

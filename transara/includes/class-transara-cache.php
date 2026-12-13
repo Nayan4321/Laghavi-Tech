@@ -658,7 +658,7 @@ class Transara_Cache {
 	 * @return string[]
 	 */
 	public static function cron_hooks() {
-		return array( 'transara_cache_gc', 'transara_preload_run', 'transara_preload_build', 'transara_monitor_run', 'transara_monitor_daily', 'transara_health_run', 'transara_speed_daily', 'transara_speed_run', 'transara_db_cleanup', 'transara_scan_continue', 'transara_scan_daily' );
+		return array( 'transara_cache_gc', 'transara_preload_run', 'transara_preload_build', 'transara_monitor_run', 'transara_monitor_daily', 'transara_health_run', 'transara_speed_daily', 'transara_speed_run', 'transara_db_cleanup', 'transara_scan_continue', 'transara_scan_daily', 'transara_google_fonts_copy' );
 	}
 
 	/**

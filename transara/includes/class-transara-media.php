@@ -35,7 +35,7 @@ class Transara_Media {
 			array(
 				'media' => array(
 					'title'       => __( 'Images and videos', 'laghavi-transara' ),
-					'description' => __( 'Load images and videos only when they come into view, keep the layout from jumping, and show the main image first.', 'laghavi-transara' ),
+					'description' => __( 'Load images only when they come into view, show YouTube videos as a light preview, keep the layout from jumping, and show the main image first.', 'laghavi-transara' ),
 					'fields'      => array(
 						'lazy_images'      => array(
 							'type'    => 'checkbox',
@@ -94,10 +94,6 @@ class Transara_Media {
 				}
 			);
 		}
-		if ( Transara_Settings::on( 'lazy_images' ) ) {
-			// Transara decides which images load at once; WordPress's own guess would compete with it.
-			add_filter( 'wp_img_tag_add_loading_optimization_attrs', '__return_false' );
-		}
 	}
 
 	/**
@@ -116,7 +112,7 @@ class Transara_Media {
 		}
 		$body = stripos( $html, '<body' );
 		if ( false === $body ) {
-			return $html;
+			return $yt ? self::remove_youtube_assets( $html ) : $html;
 		}
 		$head    = substr( $html, 0, $body );
 		$content = Transara_Html::protect( substr( $html, $body ) );
@@ -135,10 +131,7 @@ class Transara_Media {
 					return $tag;
 				}
 				if ( $dims && ( ! Transara_Html::has( $tag, 'width' ) || ! Transara_Html::has( $tag, 'height' ) ) ) {
-					$size = self::image_size( $tag, $src );
-					if ( $size ) {
-						$tag = Transara_Html::set( Transara_Html::set( $tag, 'width', (string) $size[0] ), 'height', (string) $size[1] );
-					}
+					$tag = self::add_dimensions( $tag, $src );
 				}
 				$excluded = Transara_Html::has( $tag, 'data-no-lazy' ) || Transara_Html::matches( $tag, array_merge( array( 'no-lazy', 'skip-lazy' ), $exclude ) );
 				$position = $index++;
@@ -171,16 +164,18 @@ class Transara_Media {
 			$content
 		);
 
+		$videos = 0;
 		if ( $yt ) {
 			$content = (string) preg_replace_callback(
 				'#<iframe\b[^>]*>\s*</iframe>#i',
-				static function ( $m ) use ( $exclude ) {
+				static function ( $m ) use ( $exclude, &$videos ) {
 					$tag = $m[0];
 					$src = (string) Transara_Html::attr( $tag, 'src' );
 					if ( '' === $src || Transara_Html::matches( $tag, array_merge( array( 'no-lazy', 'skip-lazy' ), $exclude ) ) ) {
 						return $tag;
 					}
 					if ( preg_match( '#(?:youtube(?:-nocookie)?\.com/embed/)([A-Za-z0-9_\-]{11})#', $src, $v ) ) {
+						++$videos;
 						return self::youtube( $tag, $src, $v[1] );
 					}
 					return $tag;
@@ -192,7 +187,54 @@ class Transara_Media {
 		if ( '' !== $preload ) {
 			$head = (string) preg_replace( '#</head>#i', $preload . "\n</head>", $head, 1 );
 		}
-		return $head . $content;
+		$html = $head . $content;
+		return $yt && ! $videos ? self::remove_youtube_assets( $html ) : $html;
+	}
+
+	/**
+	 * Take the YouTube preview's style and script out of a page without videos.
+	 *
+	 * @param string $html Page.
+	 * @return string
+	 */
+	private static function remove_youtube_assets( $html ) {
+		return (string) preg_replace(
+			array(
+				'#<noscript>\s*<link\b[^>]*\bid=["\']transara-youtube-css["\'][^>]*>\s*</noscript>\s*#i',
+				'#<link\b[^>]*\bid=["\']transara-youtube-css["\'][^>]*>\s*#i',
+				'#<script\b[^>]*\bid=["\']transara-youtube-js["\'][^>]*>\s*</script>\s*#i',
+			),
+			'',
+			$html
+		);
+	}
+
+	/**
+	 * Add the missing width or height of an image. When one of them is set, it is kept and the other
+	 * follows the image's proportions.
+	 *
+	 * @param string $tag Tag.
+	 * @param string $src Address.
+	 * @return string
+	 */
+	private static function add_dimensions( $tag, $src ) {
+		$size = self::image_size( $tag, $src );
+		if ( ! $size || $size[0] < 1 || $size[1] < 1 ) {
+			return $tag;
+		}
+		$w = trim( (string) Transara_Html::attr( $tag, 'width' ) );
+		$h = trim( (string) Transara_Html::attr( $tag, 'height' ) );
+		if ( '' === $w && '' === $h ) {
+			return Transara_Html::set( Transara_Html::set( $tag, 'width', (string) $size[0] ), 'height', (string) $size[1] );
+		}
+		// Only plain numbers (pixels) can be scaled; leave "100%" or "auto" as they are.
+		if ( '' !== $w && '' === $h && ctype_digit( $w ) && (int) $w > 0 ) {
+			return Transara_Html::set( $tag, 'height', (string) max( 1, (int) round( (int) $w * $size[1] / $size[0] ) ) );
+		}
+		if ( '' !== $h && '' === $w && ctype_digit( $h ) && (int) $h > 0 ) {
+			return Transara_Html::set( $tag, 'width', (string) max( 1, (int) round( (int) $h * $size[0] / $size[1] ) ) );
+		}
+		return $tag;
 	}
 
 	/**

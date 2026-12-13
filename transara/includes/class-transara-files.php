@@ -168,16 +168,23 @@ class Transara_Files {
 			require_once TRANSARA_DIR . 'vendor/autoload.php';
 			try {
 				$min = 'css' === $type ? new \MatthiasMullie\Minify\CSS( $path ) : new \MatthiasMullie\Minify\JS( $path );
-				// The output path lets the minifier rewrite relative url() paths in CSS.
-				$code = $min->minify( $dir . '/' . $name );
+				// The output path only lets the minifier rewrite relative url() paths in CSS; execute() writes no file.
+				$code = $min->execute( $dir . '/' . $name );
 			} catch ( \Exception $e ) {
 				return '';
 			}
 			if ( ! is_string( $code ) || '' === trim( $code ) ) {
 				return '';
 			}
-			if ( 'js' === $type ) {
-				Transara_Cache::fs()->put_contents( $dir . '/' . $name, $code . "\n;" );
+			// Written under a temporary name and then moved, so no visitor is sent a half-written file.
+			$fs  = Transara_Cache::fs();
+			$tmp = $dir . '/' . $name . '.' . wp_generate_password( 6, false ) . '.tmp';
+			if ( ! $fs->put_contents( $tmp, 'js' === $type ? $code . "\n;" : $code ) ) {
+				return '';
+			}
+			if ( ! $fs->move( $tmp, $dir . '/' . $name, true ) ) {
+				$fs->delete( $tmp );
+				return '';
 			}
 		}
 		return $url . '/' . $name;
@@ -242,10 +249,11 @@ class Transara_Files {
 				$html
 			);
 		}
+		$keep = $defer ? self::not_deferred( $html ) : array();
 		$html = (string) preg_replace_callback(
 			'#(<script\b[^>]*>)(.*?)</script>#is',
-			static function ( $m ) use ( $minify_js, $defer, $delay ) {
-				return self::script( $m[0], $m[1], $m[2], $minify_js, $defer, $delay );
+			static function ( $m ) use ( $minify_js, $defer, $delay, $keep ) {
+				return self::script( $m[0], $m[1], $m[2], $minify_js, $defer, $delay, $keep );
 			},
 			$html
 		);
@@ -261,9 +269,10 @@ class Transara_Files {
 	 * @param bool   $minify_js Minify.
 	 * @param bool   $defer     Defer.
 	 * @param bool   $delay     Delay.
+	 * @param array  $keep      Handles of scripts that must not be deferred (as keys).
 	 * @return string
 	 */
-	private static function script( $full, $open, $code, $minify_js, $defer, $delay ) {
+	private static function script( $full, $open, $code, $minify_js, $defer, $delay, $keep ) {
 		$type = strtolower( trim( (string) Transara_Html::attr( $open, 'type' ) ) );
 		if ( '' !== $type && ! in_array( $type, array( 'text/javascript', 'application/javascript', 'module' ), true ) ) {
 			return $full; // JSON, templates, speculation rules…
@@ -291,10 +300,57 @@ class Transara_Files {
 			}
 			return $open . $code . '</script>';
 		}
-		if ( $defer && '' !== $src && 'module' !== $type && ! Transara_Html::has( $open, 'defer' ) && ! Transara_Html::has( $open, 'async' ) && ! Transara_Html::matches( $src, Transara_Settings::lines( 'defer_exclude' ) ) ) {
+		$handle = preg_match( '#^(.+)-js$#', $id, $h ) ? $h[1] : '';
+		if ( $defer && '' !== $src && 'module' !== $type && ( '' === $handle || ! isset( $keep[ $handle ] ) ) && ! Transara_Html::has( $open, 'defer' ) && ! Transara_Html::has( $open, 'async' ) && ! Transara_Html::matches( $src, Transara_Settings::lines( 'defer_exclude' ) ) ) {
 			$open = Transara_Html::set( $open, 'defer', null );
 		}
 		return $open . $code . '</script>';
+	}
+
+	/**
+	 * Scripts that must run where they are, so are not deferred: scripts with inline code printed
+	 * right before or after them (WordPress's own "before" and "after" scripts, which use them at
+	 * once), scripts in the "Scripts not to defer" list, and every script these depend on.
+	 *
+	 * @param string $html Page.
+	 * @return array Handles (as keys).
+	 */
+	private static function not_deferred( $html ) {
+		$keep = array();
+		if ( ! preg_match_all( '#<script\b[^>]*>#i', $html, $m ) ) {
+			return $keep;
+		}
+		$wp      = wp_scripts();
+		$exclude = Transara_Settings::lines( 'defer_exclude' );
+		foreach ( $m[0] as $open ) {
+			$id = (string) Transara_Html::attr( $open, 'id' );
+			if ( preg_match( '#^(.+)-js-(?:after|before)$#', $id, $h ) ) {
+				$keep[ $h[1] ] = true;
+				continue;
+			}
+			if ( ! preg_match( '#^(.+)-js$#', $id, $h ) ) {
+				continue;
+			}
+			$src = (string) Transara_Html::attr( $open, 'src' );
+			if ( ( '' !== $src && Transara_Html::matches( $src, $exclude ) ) || $wp->get_data( $h[1], 'after' ) || $wp->get_data( $h[1], 'before' ) ) {
+				$keep[ $h[1] ] = true;
+			}
+		}
+		// A script that runs at once needs the scripts it depends on to have run before it.
+		$todo = array_keys( $keep );
+		while ( $todo ) {
+			$handle = array_pop( $todo );
+			if ( ! isset( $wp->registered[ $handle ] ) ) {
+				continue;
+			}
+			foreach ( (array) $wp->registered[ $handle ]->deps as $dep ) {
+				if ( ! isset( $keep[ $dep ] ) ) {
+					$keep[ $dep ] = true;
+					$todo[]       = $dep;
+				}
+			}
+		}
+		return $keep;
 	}
 
 	/**
@@ -307,17 +363,11 @@ class Transara_Files {
 		if ( ! Transara_Settings::on( 'minify_html' ) ) {
 			return $html;
 		}
-		$html = Transara_Html::protect( $html, array( 'script', 'style', 'pre', 'textarea', 'noscript' ) );
-		// Conditional comments and comments starting with "!" were set aside as well: restore keeps them.
+		// Comments are removed only outside scripts, styles, pre, textarea and noscript (whose content is
+		// set aside untouched). Conditional comments, "noindex" markers and Transara's own note are kept.
+		$html = Transara_Html::protect( $html, array( 'script', 'style', 'pre', 'textarea', 'noscript' ), '#^<!--(?!\[if|<!|\s*/?noindex|\s*Cached by Transara)#' );
 		$html = (string) preg_replace( array( '#>\s{2,}<#', '#\s{2,}#' ), array( '> <', ' ' ), $html );
-		$html = Transara_Html::restore( $html );
-		return (string) preg_replace_callback(
-			'#<!--(?!\[if|<!|\s*/?noindex|\s*Cached by Transara).*?-->#s',
-			static function () {
-				return '';
-			},
-			$html
-		);
+		return Transara_Html::restore( $html );
 	}
 
 	/**

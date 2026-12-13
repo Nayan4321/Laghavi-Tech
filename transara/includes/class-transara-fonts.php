@@ -16,6 +16,16 @@ class Transara_Fonts {
 	const MAP = 'transara_google_fonts';
 
 	/**
+	 * Stylesheets waiting to be copied by the background task.
+	 */
+	const QUEUE = 'transara_google_fonts_queue';
+
+	/**
+	 * Background task that copies Google Fonts.
+	 */
+	const HOOK = 'transara_google_fonts_copy';
+
+	/**
 	 * Hook up.
 	 */
 	public static function init() {
@@ -24,6 +34,7 @@ class Transara_Fonts {
 		add_filter( 'wp_resource_hints', array( __CLASS__, 'hints' ), 10, 2 );
 		add_filter( 'wp_preload_resources', array( __CLASS__, 'preload' ) );
 		add_action( 'transara_purged_all', array( __CLASS__, 'forget_missing' ) );
+		add_action( self::HOOK, array( __CLASS__, 'copy_queued' ) );
 	}
 
 	/**
@@ -44,7 +55,7 @@ class Transara_Fonts {
 						'google_fonts_local' => array(
 							'type'        => 'checkbox',
 							'label'       => __( 'Host Google Fonts on your site', 'laghavi-transara' ),
-							'description' => __( 'Each Google Fonts file your pages use is copied once into wp-content/uploads/transara-fonts.', 'laghavi-transara' ),
+							'description' => __( 'Each Google Fonts file your pages use is copied once, in the background, into wp-content/uploads/transara-fonts. Pages use Google\'s files until the copy is ready.', 'laghavi-transara' ),
 							'default'     => 0,
 						),
 						'font_display'       => array(
@@ -136,30 +147,107 @@ class Transara_Fonts {
 		if ( ( ! $local && ! $swap ) || false === strpos( $html, 'fonts.googleapis.com' ) ) {
 			return $html;
 		}
-		$fetched = 0;
+		$queued = 0;
 		return (string) preg_replace_callback(
 			'#<link\b[^>]*fonts\.googleapis\.com/css[^>]*>#i',
-			static function ( $m ) use ( $local, $swap, &$fetched ) {
+			static function ( $m ) use ( $local, $swap, &$queued ) {
 				$tag  = $m[0];
 				$href = html_entity_decode( (string) Transara_Html::attr( $tag, 'href' ), ENT_QUOTES );
 				if ( 0 === strpos( $href, '//' ) ) {
 					$href = 'https:' . $href;
 				}
+				if ( ! self::is_google_css( $href ) ) {
+					return $tag;
+				}
 				if ( $swap && false === strpos( $href, 'display=' ) ) {
-					$href = add_query_arg( 'display', 'swap', $href );
+					// Appended as text: add_query_arg() would keep only one of several family= parameters.
+					$href .= ( false === strpos( $href, '?' ) ? '?' : '&' ) . 'display=swap';
 				}
 				if ( $local ) {
-					// Copy at most one stylesheet per page view, so a first visit is never slowed much.
-					$copy = self::local_copy( $href, $fetched < 1 );
+					$copy = self::local_copy( $href );
 					if ( '' !== $copy ) {
 						return Transara_Html::remove( Transara_Html::set( $tag, 'href', $copy ), 'crossorigin' );
 					}
-					++$fetched;
+					// Not copied yet: the copy is made in the background, and Google's file is used until then.
+					if ( $queued < 5 && self::queue( $href ) ) {
+						++$queued;
+					}
 				}
 				return Transara_Html::set( $tag, 'href', $href );
 			},
 			$html
 		);
+	}
+
+	/**
+	 * Whether an address is a Google Fonts stylesheet (https://fonts.googleapis.com/css or /css2).
+	 *
+	 * @param string $href Address.
+	 * @return bool
+	 */
+	private static function is_google_css( $href ) {
+		$parts = wp_parse_url( $href );
+		return is_array( $parts )
+			&& isset( $parts['host'], $parts['path'] )
+			&& 'fonts.googleapis.com' === strtolower( $parts['host'] )
+			&& in_array( strtolower( isset( $parts['scheme'] ) ? $parts['scheme'] : '' ), array( 'http', 'https' ), true )
+			&& ! isset( $parts['port'] ) && ! isset( $parts['user'] )
+			&& (bool) preg_match( '#^/css2?$#', $parts['path'] );
+	}
+
+	/**
+	 * Key of a stylesheet's copy.
+	 *
+	 * @param string $href Google Fonts address.
+	 * @return string
+	 */
+	private static function key( $href ) {
+		return substr( md5( $href ), 0, 12 );
+	}
+
+	/**
+	 * Add a stylesheet to the background copy queue.
+	 *
+	 * @param string $href Google Fonts address.
+	 * @return bool Whether it was added now.
+	 */
+	private static function queue( $href ) {
+		$key = self::key( $href );
+		if ( get_transient( 'transara_gf_fail_' . $key ) ) {
+			return false;
+		}
+		$queue = get_option( self::QUEUE, array() );
+		$queue = is_array( $queue ) ? $queue : array();
+		if ( ! isset( $queue[ $key ] ) ) {
+			if ( count( $queue ) >= 20 ) {
+				return false;
+			}
+			$queue[ $key ] = $href;
+			update_option( self::QUEUE, $queue, false );
+		}
+		if ( ! wp_next_scheduled( self::HOOK ) ) {
+			wp_schedule_single_event( time(), self::HOOK );
+		}
+		return true;
+	}
+
+	/**
+	 * Background task: copy the queued stylesheets.
+	 */
+	public static function copy_queued() {
+		// One run at a time; a second run started meanwhile leaves the work to the first.
+		if ( get_transient( 'transara_gf_lock' ) ) {
+			return;
+		}
+		set_transient( 'transara_gf_lock', 1, 15 * MINUTE_IN_SECONDS );
+		$queue = get_option( self::QUEUE, array() );
+		delete_option( self::QUEUE );
+		foreach ( is_array( $queue ) ? array_slice( $queue, 0, 5, true ) : array() as $href ) {
+			if ( is_string( $href ) && self::is_google_css( $href ) ) {
+				self::make_copy( $href );
+			}
+		}
+		delete_transient( 'transara_gf_lock' );
 	}
 
 	/**
@@ -173,55 +261,68 @@ class Transara_Fonts {
 	}
 
 	/**
-	 * Local copy of a Google Fonts stylesheet (made now when $make is true).
+	 * Address of the local copy of a Google Fonts stylesheet, or '' when there is none yet.
 	 *
 	 * @param string $href Google Fonts address.
-	 * @param bool   $make Download now if missing.
 	 * @return string Local URL or ''.
 	 */
-	public static function local_copy( $href, $make ) {
+	public static function local_copy( $href ) {
 		list( $dir, $url ) = self::location();
-		$key               = substr( md5( $href ), 0, 12 );
+		$key               = self::key( $href );
 		$map               = get_option( self::MAP, array() );
-		$map               = is_array( $map ) ? $map : array();
-		if ( isset( $map[ $key ] ) && is_file( $dir . '/' . $key . '/fonts.css' ) ) {
+		if ( is_array( $map ) && isset( $map[ $key ] ) && is_file( $dir . '/' . $key . '/fonts.css' ) ) {
 			return $url . '/' . $key . '/fonts.css';
 		}
-		if ( ! $make || get_transient( 'transara_gf_fail_' . $key ) ) {
-			return '';
+		return '';
+	}
+
+	/**
+	 * Copy a Google Fonts stylesheet and its font files into the site.
+	 *
+	 * @param string $href Google Fonts address.
+	 * @return bool
+	 */
+	private static function make_copy( $href ) {
+		list( $dir ) = self::location();
+		$key         = self::key( $href );
+		if ( '' !== self::local_copy( $href ) || get_transient( 'transara_gf_fail_' . $key ) ) {
+			return false;
 		}
-		$res = wp_remote_get(
+		$res = wp_safe_remote_get(
 			$href,
 			array(
-				'timeout'    => 10,
+				'timeout'     => 10,
+				'redirection' => 0,
 				// A current browser's name, so Google sends woff2 files.
-				'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+				'user-agent'  => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
 			)
 		);
 		$css = is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ? '' : (string) wp_remote_retrieve_body( $res );
 		if ( '' === $css || ! preg_match_all( '#url\((https://fonts\.gstatic\.com/[^)]+)\)#', $css, $files ) ) {
 			set_transient( 'transara_gf_fail_' . $key, 1, HOUR_IN_SECONDS );
-			return '';
+			return false;
 		}
 		if ( ! wp_mkdir_p( $dir . '/' . $key ) ) {
-			return '';
+			return false;
 		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		$fs = Transara_Cache::fs();
-		foreach ( array_unique( $files[1] ) as $i => $remote ) {
+		foreach ( array_values( array_unique( $files[1] ) ) as $i => $remote ) {
 			$name = $i . '-' . sanitize_file_name( basename( (string) wp_parse_url( $remote, PHP_URL_PATH ) ) );
 			$tmp  = download_url( $remote, 15 );
 			if ( is_wp_error( $tmp ) ) {
 				set_transient( 'transara_gf_fail_' . $key, 1, HOUR_IN_SECONDS );
-				return '';
+				return false;
 			}
 			$fs->move( $tmp, $dir . '/' . $key . '/' . $name, true );
 			$css = str_replace( $remote, $name, $css );
 		}
 		$fs->put_contents( $dir . '/' . $key . '/fonts.css', '/* Google Fonts copied by Transara from ' . esc_url_raw( $href ) . " */\n" . $css );
+		$map         = get_option( self::MAP, array() );
+		$map         = is_array( $map ) ? $map : array();
 		$map[ $key ] = $href;
 		update_option( self::MAP, $map, false );
-		return $url . '/' . $key . '/fonts.css';
+		return true;
 	}
 
 	/**
