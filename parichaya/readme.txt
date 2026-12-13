@@ -4,7 +4,7 @@ Tags: visitor details, consent, gdpr, google one tap, sign in with apple
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,7 +47,7 @@ Parichaya looks the location up on your own server, from:
 
 * Allow and Deny are the same size: refusing is as easy as agreeing.
 * Clear default wording that says what you collect, where it comes from and that no account is created. You can change every text.
-* After Deny the visitor is not asked again for 30 days (you choose).
+* After Deny the visitor is not asked again for 30 days (you choose). The Deny answer is logged with the IP address it came from (when "IP address" is on), so you have a record of every answer.
 * Visitors whose browser sends Global Privacy Control are not asked.
 * A consent log records every answer with the version of the wording the visitor saw. Denials hold no personal data.
 * The `[parichaya_privacy]` shortcode lets visitors see what you hold, remove it, or be asked again.
@@ -135,6 +135,10 @@ No other outside services are used.
 7. Microsoft, Apple and Yahoo setup.
 
 == Changelog ==
+
+= 1.3.2 =
+* The Consent log now saves the IP address with every answer, Deny included (when the "IP address" setting is on), and shows it in a new column.
+* IP addresses in the Consent log are cleared when the visitor's details are erased, and after the retention period you set.
 
 = 1.3.1 =
 * New setting: show or hide the Deny button (Settings › Popup). When hidden, the popup shows Allow and the × close button.

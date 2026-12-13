@@ -224,6 +224,8 @@ class Parichaya_Store {
 			array(
 				'visitor_id'      => (int) $visitor_id,
 				'choice'          => in_array( $choice, array( 'allow', 'deny', 'withdraw', 'none' ), true ) ? $choice : 'none',
+				// The IP address is kept with every answer (Deny too) as a record of who answered, when the "IP address" setting is on.
+				'ip'              => Parichaya_Settings::get( 'store_ip' ) ? Parichaya_Geo::ip() : '',
 				'source'          => substr( sanitize_key( $source ), 0, 20 ),
 				'consent_version' => Parichaya_Settings::consent_version(),
 				'page'            => substr( esc_url_raw( $page ), 0, 255 ),
@@ -283,7 +285,14 @@ class Parichaya_Store {
 		$id = (int) $id;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Own tables.
 		$done = (bool) $wpdb->delete( Parichaya_Install::table( 'visitors' ), array( 'id' => $id ) );
-		$wpdb->update( Parichaya_Install::table( 'consents' ), array( 'visitor_id' => 0 ), array( 'visitor_id' => $id ) );
+		$wpdb->update(
+			Parichaya_Install::table( 'consents' ),
+			array(
+				'visitor_id' => 0,
+				'ip'         => '',
+			),
+			array( 'visitor_id' => $id )
+		);
 		// phpcs:enable
 		if ( $done && $withdraw ) {
 			self::log( 'withdraw' );
@@ -471,11 +480,13 @@ class Parichaya_Store {
 		$since = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
 		$v     = Parichaya_Install::table( 'visitors' );
 		$c     = Parichaya_Install::table( 'consents' );
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own tables.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Own tables, names from $wpdb->prefix.
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$v} WHERE last_seen < %s", $since ) );
 		$k = Parichaya_Install::table( 'counts' );
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$k} WHERE day < %s", substr( $since, 0, 10 ) ) );
 		$wpdb->query( $wpdb->prepare( "UPDATE {$c} c LEFT JOIN {$v} v ON v.id = c.visitor_id SET c.visitor_id = 0 WHERE c.visitor_id > 0 AND v.id IS NULL AND c.created < %s", $since ) );
+		// IP addresses in the consent log are kept for the same time as visitor details.
+		$wpdb->query( $wpdb->prepare( "UPDATE {$c} SET ip = '' WHERE ip <> '' AND created < %s", $since ) );
 		// phpcs:enable
 	}
 }

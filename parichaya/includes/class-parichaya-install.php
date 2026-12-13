@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Parichaya_Install {
 
-	const DB_VERSION = '3';
+	const DB_VERSION = '4';
 
 	/**
 	 * Hooks.
@@ -80,6 +80,7 @@ class Parichaya_Install {
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				visitor_id bigint(20) unsigned NOT NULL DEFAULT 0,
 				choice varchar(10) NOT NULL DEFAULT '',
+				ip varchar(45) NOT NULL DEFAULT '',
 				source varchar(20) NOT NULL DEFAULT '',
 				consent_version varchar(20) NOT NULL DEFAULT '',
 				page varchar(255) NOT NULL DEFAULT '',

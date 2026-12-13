@@ -305,7 +305,7 @@ class Parichaya_Admin {
 			'none'     => __( 'Allowed, nothing to share', 'parichaya' ),
 		);
 		self::header( 'parichaya-log', __( 'Consent log', 'parichaya' ) );
-		echo '<p class="description">' . esc_html__( 'Every answer to the popup, with the version of the wording the visitor saw. Denials and withdrawals hold no personal details.', 'parichaya' ) . ' ' . esc_html(
+		echo '<p class="description">' . esc_html__( 'Every answer to the popup (Allow and Deny), with the IP address it came from and the version of the wording the visitor saw. Denials hold no name or email.', 'parichaya' ) . ' ' . esc_html(
 			/* translators: %s: version code. */
 			sprintf( __( 'Current wording version: %s', 'parichaya' ), Parichaya_Settings::consent_version() )
 		) . '</p>';
@@ -315,19 +315,21 @@ class Parichaya_Admin {
 				<th scope="col"><?php esc_html_e( 'When', 'parichaya' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Answer', 'parichaya' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Visitor', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'IP address', 'parichaya' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Shared from', 'parichaya' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Wording version', 'parichaya' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Page', 'parichaya' ); ?></th>
 			</tr></thead>
 			<tbody>
 			<?php if ( ! $log['rows'] ) : ?>
-				<tr><td colspan="6"><?php esc_html_e( 'No answers yet.', 'parichaya' ); ?></td></tr>
+				<tr><td colspan="7"><?php esc_html_e( 'No answers yet.', 'parichaya' ); ?></td></tr>
 			<?php endif; ?>
 			<?php foreach ( $log['rows'] as $row ) : ?>
 				<tr>
 					<td data-label="<?php esc_attr_e( 'When', 'parichaya' ); ?>"><?php echo esc_html( self::date( $row->created ) ); ?></td>
 					<td data-label="<?php esc_attr_e( 'Answer', 'parichaya' ); ?>"><span class="parichaya-choice parichaya-choice--<?php echo esc_attr( $row->choice ); ?>"><?php echo esc_html( isset( $choices[ $row->choice ] ) ? $choices[ $row->choice ] : $row->choice ); ?></span></td>
 					<td data-label="<?php esc_attr_e( 'Visitor', 'parichaya' ); ?>"><?php echo esc_html( $row->email ? $row->email : '—' ); ?></td>
+					<td data-label="<?php esc_attr_e( 'IP address', 'parichaya' ); ?>"><?php echo '' !== (string) $row->ip ? '<code>' . esc_html( $row->ip ) . '</code>' : '—'; ?></td>
 					<td data-label="<?php esc_attr_e( 'Shared from', 'parichaya' ); ?>"><?php echo esc_html( isset( $sources[ $row->source ] ) ? $sources[ $row->source ] : '—' ); ?></td>
 					<td data-label="<?php esc_attr_e( 'Wording version', 'parichaya' ); ?>"><code><?php echo esc_html( $row->consent_version ); ?></code></td>
 					<td data-label="<?php esc_attr_e( 'Page', 'parichaya' ); ?>"><?php echo $row->page ? '<a href="' . esc_url( $row->page ) . '">' . esc_html( wp_parse_url( $row->page, PHP_URL_PATH ) ? wp_parse_url( $row->page, PHP_URL_PATH ) : '/' ) . '</a>' : '—'; ?></td>
@@ -475,7 +477,7 @@ class Parichaya_Admin {
 				<?php
 				self::check( 'store_phone', __( 'Phone number, when the visitor already gave it to this website (account, WooCommerce billing) or it is in the newsletter link', 'parichaya' ) );
 				self::check( 'store_company', __( 'Company website, taken from a work email address (for example name@acme.com gives acme.com; Gmail, Yahoo, Outlook and similar are skipped)', 'parichaya' ) );
-				self::check( 'store_ip', __( 'IP address', 'parichaya' ) );
+				self::check( 'store_ip', __( 'IP address', 'parichaya' ), __( 'Saved with visitor details, and with every answer in the Consent log, Deny included.', 'parichaya' ) );
 				self::check( 'store_location', __( 'Approximate location: city, region, country (worked out from the IP address on your own server)', 'parichaya' ) );
 				?>
 			</div>
