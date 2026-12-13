@@ -176,12 +176,20 @@ class Transara_Security_Admin {
 		if ( 0 !== strpos( home_url(), 'https://' ) ) {
 			$take( 10, __( 'The site does not use HTTPS.', 'laghavi-transara' ) );
 		}
-		foreach ( array(
+		$checks = array(
 			'disable_file_edit' => array( 5, __( 'The file editor is on.', 'laghavi-transara' ) ),
 			'headers_basic'     => array( 5, __( 'Security headers are off.', 'laghavi-transara' ) ),
 			'hide_users'        => array( 3, __( 'Usernames can be read from the REST API.', 'laghavi-transara' ) ),
-			'block_php_uploads' => array( 4, __( 'PHP can run in the uploads folder.', 'laghavi-transara' ) ),
-		) as $key => $p ) {
+		);
+		// Transara's uploads rule is an .htaccess file, which only Apache and LiteSpeed read.
+		if ( Transara_Server_Rules::apache() ) {
+			$checks['block_php_uploads'] = array( 4, __( 'PHP can run in the uploads folder.', 'laghavi-transara' ) );
+		}
+		foreach ( $checks as $key => $p ) {
+			// The file editor also counts as off when wp-config.php turns it off.
+			if ( 'disable_file_edit' === $key && defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT ) {
+				continue;
+			}
 			if ( ! Transara_Settings::on( $key ) ) {
 				$take( $p[0], $p[1] );
 			}
@@ -246,35 +254,52 @@ class Transara_Security_Admin {
 		$scan = Transara_Scanner::state();
 		echo '<section class="transara-card"><h2>' . esc_html__( 'Security scan', 'laghavi-transara' ) . ' ' . Transara_Admin::action_button( 'transara_scan', __( 'Scan now', 'laghavi-transara' ), 'secondary' ) . '</h2>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
 		if ( 'never' === $scan['status'] ) {
-			echo '<p>' . esc_html__( 'No scan yet. The first automatic scan runs within a few hours, or click "Scan now".', 'laghavi-transara' ) . '</p></section>';
+			if ( 'off' !== (string) Transara_Settings::get( 'scan_schedule' ) ) {
+				echo '<p>' . esc_html__( 'No scan yet. The first automatic scan runs within a few hours, or click "Scan now".', 'laghavi-transara' ) . '</p></section>';
+			} else {
+				echo '<p>' . esc_html__( 'No scan yet. Scans run only when you click "Scan now", or automatically once you turn on "Scan automatically" below.', 'laghavi-transara' ) . '</p></section>';
+			}
+			return;
+		}
+		if ( Transara_Scanner::stuck( $scan ) ) {
+			echo '<p class="transara-warn">' . esc_html( sprintf( /* translators: %s: time ago */ __( 'The last scan, started %s ago, did not finish (the server stopped it). Click "Scan now" to run it again.', 'laghavi-transara' ), human_time_diff( (int) $scan['started'] ) ) ) . '</p></section>';
 			return;
 		}
 		if ( 'running' === $scan['status'] ) {
-			echo '<p class="transara-warn">' . esc_html( sprintf( /* translators: 1: step, 2: files done, 3: files total */ __( 'Scanning (%1$s) %2$d of %3$d files… Reload in a minute.', 'laghavi-transara' ), $scan['step'], (int) $scan['offset'], (int) $scan['files'] ) ) . '</p>';
+			if ( 'malware' === $scan['step'] ) {
+				echo '<p class="transara-warn">' . esc_html( sprintf( /* translators: 1: files done, 2: files total */ __( 'Scanning files for malware: %1$d of %2$d… Reload in a minute.', 'laghavi-transara' ), (int) $scan['offset'], (int) $scan['files'] ) ) . '</p>';
+			} else {
+				echo '<p class="transara-warn">' . esc_html__( 'Scanning… Reload in a minute.', 'laghavi-transara' ) . '</p>';
+			}
 		} else {
 			$c = $scan['counts'];
 			echo '<p class="transara-card__lead">' . esc_html( sprintf( /* translators: 1: time ago, 2: core files, 3: plugins, 4: themes, 5: files, 6: items */ __( 'Last scan %1$s ago: %2$s WordPress files, %3$d plugins and %4$d themes compared with WordPress.org, %5$d files searched for malware and changes, %6$d items checked for vulnerabilities.', 'laghavi-transara' ), human_time_diff( (int) $scan['finished'] ), isset( $c['core'] ) && $c['core'] >= 0 ? number_format_i18n( $c['core'] ) : __( 'no', 'laghavi-transara' ), isset( $c['plugins'] ) ? (int) $c['plugins'] : 0, isset( $c['themes'] ) ? (int) $c['themes'] : 0, isset( $c['files'] ) ? (int) $c['files'] : 0, isset( $c['vulns'] ) ? (int) $c['vulns'] : 0 ) ) . '</p>';
 		}
 		if ( ! $scan['findings'] ) {
-			if ( 'done' === $scan['status'] ) {
+			$c        = $scan['counts'];
+			$complete = ( ! isset( $c['core'] ) || $c['core'] >= 0 ) && empty( $c['sums_failed'] ) && empty( $c['vulns_failed'] );
+			if ( 'done' === $scan['status'] && $complete ) {
 				echo '<p><span class="transara-pill is-ok">' . esc_html__( 'Nothing found', 'laghavi-transara' ) . '</span></p>';
+			} elseif ( 'done' === $scan['status'] ) {
+				echo '<p><span class="transara-pill is-warn">' . esc_html__( 'Nothing found, but not every check could be done. Run the scan again later.', 'laghavi-transara' ) . '</span></p>';
 			}
 			echo '</section>';
 			return;
 		}
 		$types = array(
-			'core_modified'   => __( 'Changed WordPress file', 'laghavi-transara' ),
-			'core_unknown'    => __( 'Unknown file in WordPress folders', 'laghavi-transara' ),
-			'plugin_modified' => __( 'Changed plugin file', 'laghavi-transara' ),
-			'plugin_unknown'  => __( 'Added file in a plugin', 'laghavi-transara' ),
-			'theme_modified'  => __( 'Changed theme file', 'laghavi-transara' ),
-			'theme_unknown'   => __( 'Added file in a theme', 'laghavi-transara' ),
-			'file_changed'    => __( 'Changed since last scan', 'laghavi-transara' ),
-			'file_added'      => __( 'New PHP file since last scan', 'laghavi-transara' ),
-			'malware'         => __( 'Possible malware', 'laghavi-transara' ),
-			'upload_php'      => __( 'PHP in uploads', 'laghavi-transara' ),
-			'vuln'            => __( 'Known vulnerability', 'laghavi-transara' ),
-			'vuln_check_failed' => __( 'Vulnerability check failed', 'laghavi-transara' ),
+			'core_modified'         => __( 'Changed WordPress file', 'laghavi-transara' ),
+			'core_unknown'          => __( 'Unknown file in WordPress folders', 'laghavi-transara' ),
+			'plugin_modified'       => __( 'Changed plugin file', 'laghavi-transara' ),
+			'plugin_unknown'        => __( 'Added file in a plugin', 'laghavi-transara' ),
+			'theme_modified'        => __( 'Changed theme file', 'laghavi-transara' ),
+			'theme_unknown'         => __( 'Added file in a theme', 'laghavi-transara' ),
+			'file_changed'          => __( 'Changed since last scan', 'laghavi-transara' ),
+			'file_added'            => __( 'New PHP file since last scan', 'laghavi-transara' ),
+			'malware'               => __( 'Possible malware', 'laghavi-transara' ),
+			'upload_php'            => __( 'PHP in uploads', 'laghavi-transara' ),
+			'vuln'                  => __( 'Known vulnerability', 'laghavi-transara' ),
+			'vuln_check_failed'     => __( 'Vulnerability check failed', 'laghavi-transara' ),
+			'checksum_check_failed' => __( 'File comparison failed', 'laghavi-transara' ),
 		);
 		echo '<table class="transara-table"><thead><tr><th>' . esc_html__( 'Severity', 'laghavi-transara' ) . '</th><th>' . esc_html__( 'Type', 'laghavi-transara' ) . '</th><th>' . esc_html__( 'File or item', 'laghavi-transara' ) . '</th><th>' . esc_html__( 'What was found', 'laghavi-transara' ) . '</th><th></th></tr></thead><tbody>';
 		$order = array(
@@ -292,10 +317,11 @@ class Transara_Security_Admin {
 		foreach ( $list as $f ) {
 			$cls = 'high' === $f['severity'] ? 'is-bad' : ( 'medium' === $f['severity'] ? 'is-warn' : '' );
 			echo '<tr><td><span class="transara-pill ' . esc_attr( $cls ) . '">' . esc_html( ucfirst( $f['severity'] ) ) . '</span></td><td>' . esc_html( isset( $types[ $f['type'] ] ) ? $types[ $f['type'] ] : $f['type'] ) . '</td><td><code>' . esc_html( $f['item'] ) . '</code></td><td>' . esc_html( $f['message'] ) . '</td><td>';
-			if ( 'vuln' !== $f['type'] ) {
-				echo '<a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=transara_scan_ignore&key=' . $f['key'] ), 'transara_scan_ignore' ) ) . '" data-transara-confirm="' . esc_attr__( 'Mark this file as safe? Only do this if you know why it differs.', 'laghavi-transara' ) . '">' . esc_html__( 'Mark as safe', 'laghavi-transara' ) . '</a>';
-			} else {
+			if ( 'vuln' === $f['type'] ) {
 				echo '<a href="' . esc_url( admin_url( 'update-core.php' ) ) . '">' . esc_html__( 'Updates', 'laghavi-transara' ) . '</a>';
+			} elseif ( ! in_array( $f['type'], array( 'vuln_check_failed', 'checksum_check_failed' ), true ) ) {
+				// A check that could not be done is not marked as safe: the next scan tries again.
+				echo '<a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=transara_scan_ignore&key=' . $f['key'] ), 'transara_scan_ignore' ) ) . '" data-transara-confirm="' . esc_attr__( 'Mark this file as safe? Only do this if you know why it differs.', 'laghavi-transara' ) . '">' . esc_html__( 'Mark as safe', 'laghavi-transara' ) . '</a>';
 			}
 			echo '</td></tr>';
 		}

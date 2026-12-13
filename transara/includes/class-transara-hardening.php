@@ -35,7 +35,8 @@ class Transara_Hardening {
 			$out[] = 'X-Content-Type-Options: nosniff';
 			$out[] = 'X-Frame-Options: SAMEORIGIN';
 			$out[] = 'Referrer-Policy: strict-origin-when-cross-origin';
-			$out[] = 'Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()';
+			// The site itself keeps camera, microphone and location (store locators, scanners, chat); frames from other sites do not.
+			$out[] = 'Permissions-Policy: camera=(self), microphone=(self), geolocation=(self)';
 		}
 		if ( Transara_Settings::on( 'headers_hsts' ) && 0 === strpos( home_url(), 'https://' ) ) {
 			$out[] = 'Strict-Transport-Security: max-age=31536000; includeSubDomains';
@@ -78,7 +79,7 @@ class Transara_Hardening {
 					'fields'      => array(
 						'hide_version'        => $f( __( 'Hide the WordPress version', 'laghavi-transara' ), __( 'Removes the version from the page source and feeds, and replaces it in file addresses with a code that still changes on every update, so visitors always get fresh files.', 'laghavi-transara' ), 1 ),
 						'disable_file_edit'   => $f( __( 'Turn off the theme and plugin file editor', 'laghavi-transara' ), __( 'Code can no longer be changed from the dashboard, even with a stolen admin password.', 'laghavi-transara' ) ),
-						'hide_users'          => $f( __( 'Hide the user list from the REST API', 'laghavi-transara' ), __( 'Visitors can no longer read usernames at /wp-json/wp/v2/users.', 'laghavi-transara' ), 1 ),
+						'hide_users'          => $f( __( 'Hide the user list from the REST API', 'laghavi-transara' ), __( 'Visitors who are not logged in can no longer read usernames at /wp-json/wp/v2/users. Logged-in users (the block editor needs it) are not affected.', 'laghavi-transara' ), 1 ),
 						'block_author_scan'   => $f( __( 'Stop username discovery through ?author=1', 'laghavi-transara' ), __( 'Visitors who try author numbers are sent to the home page.', 'laghavi-transara' ), 1 ),
 						'generic_login_error' => $f( __( 'One login error message', 'laghavi-transara' ), __( 'Says "wrong username or password" instead of telling which one was wrong.', 'laghavi-transara' ), 1 ),
 						'block_php_uploads'   => $f( __( 'Block PHP files in the uploads folder', 'laghavi-transara' ), __( 'A planted script in wp-content/uploads can\'t run (Apache and LiteSpeed).', 'laghavi-transara' ) ),
@@ -90,7 +91,7 @@ class Transara_Hardening {
 					'title'       => __( 'Security headers', 'laghavi-transara' ),
 					'description' => __( 'Instructions your site sends to browsers with every page.', 'laghavi-transara' ),
 					'fields'      => array(
-						'headers_basic' => $f( __( 'Basic security headers', 'laghavi-transara' ), __( 'Stops other sites from showing your pages in a frame (clickjacking), stops browsers from guessing file types, sends less data in the referrer, and turns off camera, microphone and location for embedded content.', 'laghavi-transara' ), 1 ),
+						'headers_basic' => $f( __( 'Basic security headers', 'laghavi-transara' ), __( 'Stops other sites from showing your pages in a frame (clickjacking), stops browsers from guessing file types, sends less data in the referrer, and lets only your own site, not content embedded from other sites, ask for the camera, microphone and location.', 'laghavi-transara' ), 1 ),
 						'headers_hsts'  => $f( __( 'Always use HTTPS (HSTS)', 'laghavi-transara' ), __( 'Browsers remember to use HTTPS for a year. Turn on only when HTTPS works on every page and subdomain: it is hard to undo.', 'laghavi-transara' ) ),
 					),
 				),
@@ -159,13 +160,14 @@ class Transara_Hardening {
 	}
 
 	/**
-	 * Hide user endpoints from people who can't list users.
+	 * Hide user endpoints from visitors who are not logged in (the block editor of authors and editors
+	 * uses /wp/v2/users/me and the author lookup).
 	 *
 	 * @param array $endpoints Endpoints.
 	 * @return array
 	 */
 	public static function hide_user_endpoints( $endpoints ) {
-		if ( ! current_user_can( 'list_users' ) ) {
+		if ( ! is_user_logged_in() ) {
 			foreach ( array_keys( $endpoints ) as $route ) {
 				if ( 0 === strpos( $route, '/wp/v2/users' ) ) {
 					unset( $endpoints[ $route ] );
@@ -193,7 +195,9 @@ class Transara_Hardening {
 	 * @return WP_Error
 	 */
 	public static function login_error( $errors ) {
-		if ( ! $errors instanceof WP_Error ) {
+		// Only the log-in form: "invalid_email" also means "no such account" on the lost-password form.
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only reads which wp-login.php screen this is.
+		if ( ! $errors instanceof WP_Error || 'login' !== $action ) {
 			return $errors;
 		}
 		$codes = array( 'invalid_username', 'invalid_email', 'incorrect_password' );
@@ -243,6 +247,30 @@ class Transara_Hardening {
 			$lines[] = '</FilesMatch>';
 		}
 		return $lines;
+	}
+
+	/**
+	 * Remove Transara's block from the uploads .htaccess completely (markers included), on deactivation.
+	 * The file itself is deleted when nothing else is left in it.
+	 */
+	public static function remove_uploads_rules() {
+		$up   = wp_upload_dir( null, false );
+		$path = trailingslashit( $up['basedir'] ) . '.htaccess';
+		if ( ! is_file( $path ) || ! wp_is_writable( $path ) ) {
+			return;
+		}
+		$fs  = Transara_Cache::fs();
+		$old = (string) $fs->get_contents( $path );
+		if ( false === strpos( $old, '# BEGIN Transara' ) ) {
+			return;
+		}
+		$new = (string) preg_replace( '/\n?# BEGIN Transara\r?\n.*?# END Transara\r?\n?/s', "\n", "\n" . $old );
+		$new = ltrim( $new, "\r\n" );
+		if ( '' === trim( $new ) ) {
+			wp_delete_file( $path );
+			return;
+		}
+		$fs->put_contents( $path, $new );
 	}
 
 	/**

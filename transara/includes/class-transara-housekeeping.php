@@ -66,9 +66,10 @@ class Transara_Housekeeping {
 							'default' => 3,
 						),
 						'db_auto_drafts'      => array(
-							'type'    => 'checkbox',
-							'label'   => __( 'Automatic drafts', 'laghavi-transara' ),
-							'default' => 1,
+							'type'        => 'checkbox',
+							'label'       => __( 'Automatic drafts', 'laghavi-transara' ),
+							'description' => __( 'Only those older than 7 days, as WordPress itself does, so posts being written are never touched.', 'laghavi-transara' ),
+							'default'     => 1,
 						),
 						'db_trashed_posts'    => array(
 							'type'    => 'checkbox',
@@ -105,7 +106,7 @@ class Transara_Housekeeping {
 								'weekly'  => __( 'Every week', 'laghavi-transara' ),
 								'monthly' => __( 'Every month', 'laghavi-transara' ),
 							),
-							'default' => 'weekly',
+							'default' => 'off',
 						),
 					),
 				),
@@ -127,10 +128,11 @@ class Transara_Housekeeping {
 							'default'     => 'default',
 						),
 						'heartbeat_front'  => array(
-							'type'    => 'select',
-							'label'   => __( 'On the website', 'laghavi-transara' ),
-							'options' => $beat,
-							'default' => 'off',
+							'type'        => 'select',
+							'label'       => __( 'On the website', 'laghavi-transara' ),
+							'description' => __( 'Never turned off for logged-in users or in previews, where page builders and front-end editors need it.', 'laghavi-transara' ),
+							'options'     => $beat,
+							'default'     => 'default',
 						),
 					),
 				),
@@ -181,6 +183,10 @@ class Transara_Housekeeping {
 	 * No Heartbeat.
 	 */
 	public static function heartbeat_off() {
+		// Front-end editors, page builders and previews of logged-in users depend on Heartbeat.
+		if ( ! is_admin() && ( is_user_logged_in() || is_preview() || is_customize_preview() ) ) {
+			return;
+		}
 		if ( 'off' === self::heartbeat_mode() ) {
 			wp_deregister_script( 'heartbeat' );
 		}
@@ -201,7 +207,7 @@ class Transara_Housekeeping {
 		$keep = (int) Transara_Settings::get( 'db_keep_revisions' );
 		return array(
 			'db_revisions'        => array( __( 'Revisions', 'laghavi-transara' ), count( self::old_revisions( $keep ) ) ),
-			'db_auto_drafts'      => array( __( 'Automatic drafts', 'laghavi-transara' ), (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_status = %s", 'auto-draft' ) ) ),
+			'db_auto_drafts'      => array( __( 'Automatic drafts', 'laghavi-transara' ), (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_status = %s AND post_date < DATE_SUB( NOW(), INTERVAL 7 DAY )", 'auto-draft' ) ) ),
 			'db_trashed_posts'    => array( __( 'Trashed posts', 'laghavi-transara' ), (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_status = %s", 'trash' ) ) ),
 			'db_spam_comments'    => array( __( 'Spam comments', 'laghavi-transara' ), (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->comments} WHERE comment_approved = %s", 'spam' ) ) ),
 			'db_trashed_comments' => array( __( 'Trashed comments', 'laghavi-transara' ), (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->comments} WHERE comment_approved = %s", 'trash' ) ) ),
@@ -252,7 +258,12 @@ class Transara_Housekeeping {
 			$posts[] = 'trash';
 		}
 		foreach ( $posts as $status ) {
-			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_status = %s LIMIT 2000", $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- One-off cleanup query.
+			if ( 'auto-draft' === $status ) {
+				// Like WordPress itself (wp_delete_auto_drafts), only auto-drafts older than 7 days: newer ones may be posts being written.
+				$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_status = %s AND post_date < DATE_SUB( NOW(), INTERVAL 7 DAY ) LIMIT 2000", $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- One-off cleanup query.
+			} else {
+				$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_status = %s LIMIT 2000", $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- One-off cleanup query.
+			}
 			foreach ( $ids as $id ) {
 				$done += wp_delete_post( (int) $id, true ) ? 1 : 0;
 			}
@@ -275,7 +286,13 @@ class Transara_Housekeeping {
 			++$done;
 		}
 		if ( Transara_Settings::on( 'db_optimize' ) ) {
-			$tables = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Table maintenance.
+			// Only this site's WordPress tables (on multisite the global tables only from the main site) and Transara's own.
+			$tables = array_values( $wpdb->tables( is_main_site() ? 'all' : 'blog' ) );
+			foreach ( array( 'monitors', 'checks', 'incidents', 'activity' ) as $own ) {
+				$tables[] = $wpdb->prefix . 'transara_' . $own;
+			}
+			$exist  = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Table maintenance.
+			$tables = array_intersect( array_unique( $tables ), (array) $exist );
 			foreach ( $tables as $table ) {
 				$wpdb->query( $wpdb->prepare( 'OPTIMIZE TABLE %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Table maintenance.
 			}
@@ -325,10 +342,13 @@ class Transara_Housekeeping {
 	 * Schedule the automatic cleanup.
 	 */
 	public static function schedule() {
-		$when = (string) Transara_Settings::get( 'db_schedule' );
-		wp_clear_scheduled_hook( 'transara_db_cleanup' );
-		if ( in_array( $when, array( 'daily', 'weekly', 'monthly' ), true ) ) {
+		// Follows the setting whichever tab was saved: a daily check only while "Clean automatically" is on.
+		$on   = in_array( (string) Transara_Settings::get( 'db_schedule' ), array( 'daily', 'weekly', 'monthly' ), true );
+		$next = wp_next_scheduled( 'transara_db_cleanup' );
+		if ( $on && ! $next ) {
 			wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'transara_db_cleanup' );
+		} elseif ( ! $on && $next ) {
+			wp_clear_scheduled_hook( 'transara_db_cleanup' );
 		}
 	}
 
@@ -427,12 +447,21 @@ class Transara_Housekeeping {
 		}
 		echo '</p></section>';
 
-		echo '<section class="transara-card"><h2>' . esc_html__( 'Export and import settings', 'laghavi-transara' ) . '</h2><p>' . esc_html__( 'Copy your settings to another site. Passwords and keys are not exported.', 'laghavi-transara' ) . '</p><p>' . Transara_Admin::action_button( 'transara_export', __( 'Download settings', 'laghavi-transara' ), 'secondary' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
+		echo '<section class="transara-card"><h2>' . esc_html__( 'Export and import settings', 'laghavi-transara' ) . '</h2><p>' . esc_html__( 'Copy your settings to another site. Passwords, keys and the alert webhook address are not exported.', 'laghavi-transara' ) . '</p><p>' . Transara_Admin::action_button( 'transara_export', __( 'Download settings', 'laghavi-transara' ), 'secondary' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in action_button().
 		echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="transara_import" />';
 		wp_nonce_field( 'transara_import' );
 		echo '<input type="file" name="transara_file" accept=".json,application/json" required /> ';
 		submit_button( __( 'Import', 'laghavi-transara' ), 'secondary', 'submit', false );
 		echo '</form></section>';
+	}
+
+	/**
+	 * Settings that act like keys and are never exported or imported (a webhook address is enough to post to it).
+	 *
+	 * @return string[]
+	 */
+	private static function not_exported() {
+		return array( 'alert_webhook' );
 	}
 
 	/**
@@ -445,7 +474,7 @@ class Transara_Housekeeping {
 		}
 		$out = array();
 		foreach ( Transara_Settings::fields() as $key => $field ) {
-			if ( 'secret' !== $field['type'] ) {
+			if ( 'secret' !== $field['type'] && ! in_array( $key, self::not_exported(), true ) ) {
 				$out[ $key ] = Transara_Settings::get( $key );
 			}
 		}
@@ -478,7 +507,7 @@ class Transara_Housekeeping {
 		}
 		$values = array();
 		foreach ( Transara_Settings::fields() as $key => $field ) {
-			if ( 'secret' === $field['type'] || ! array_key_exists( $key, $data['settings'] ) ) {
+			if ( 'secret' === $field['type'] || in_array( $key, self::not_exported(), true ) || ! array_key_exists( $key, $data['settings'] ) ) {
 				continue;
 			}
 			$raw            = $data['settings'][ $key ];

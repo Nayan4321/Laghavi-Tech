@@ -17,6 +17,7 @@ class Transara_Scanner {
 	const STATE   = 'transara_scan';
 	const IGNORED = 'transara_scan_ignored';
 	const CHUNK   = 400;
+	const LOCK    = 'transara_scan_lock';
 
 	/**
 	 * Hook up.
@@ -97,18 +98,31 @@ class Transara_Scanner {
 		$s = get_option( self::STATE, array() );
 		return array_merge(
 			array(
-				'status'   => 'never',
-				'started'  => 0,
-				'finished' => 0,
-				'step'     => '',
-				'files'    => 0,
-				'offset'   => 0,
-				'findings' => array(),
-				'counts'   => array(),
-				'previous' => array(),
+				'status'        => 'never',
+				'started'       => 0,
+				'last_progress' => 0,
+				'finished'      => 0,
+				'step'          => '',
+				'files'         => 0,
+				'offset'        => 0,
+				'findings'      => array(),
+				'counts'        => array(),
+				'previous'      => array(),
 			),
 			is_array( $s ) ? $s : array()
 		);
+	}
+
+	/**
+	 * Whether a scan is marked as running but made no progress for over an hour (the PHP process
+	 * that ran it died). Such a scan did not finish and can be started again.
+	 *
+	 * @param array|null $s State (default: the saved one).
+	 * @return bool
+	 */
+	public static function stuck( $s = null ) {
+		$s = null === $s ? self::state() : $s;
+		return 'running' === $s['status'] && time() - max( (int) $s['last_progress'], (int) $s['started'] ) > HOUR_IN_SECONDS;
 	}
 
 	/**
@@ -121,25 +135,34 @@ class Transara_Scanner {
 	}
 
 	/**
-	 * Start a scan.
+	 * Start a scan (a new one replaces one that is running or did not finish).
+	 *
+	 * @return bool False when a step of a scan is running at this moment.
 	 */
 	public static function start() {
+		if ( get_transient( self::LOCK ) ) {
+			// A step is running right now in another request; it continues the scan.
+			return false;
+		}
+		wp_clear_scheduled_hook( 'transara_scan_continue' );
 		$old = self::state();
 		self::save(
 			array(
-				'status'   => 'running',
-				'started'  => time(),
-				'finished' => 0,
-				'step'     => 'core',
-				'files'    => 0,
-				'offset'   => 0,
-				'findings' => array(),
-				'counts'   => array(),
-				'previous' => array_keys( self::keyed( $old['findings'] ) ),
+				'status'        => 'running',
+				'started'       => time(),
+				'last_progress' => time(),
+				'finished'      => 0,
+				'step'          => 'core',
+				'files'         => 0,
+				'offset'        => 0,
+				'findings'      => array(),
+				'counts'        => array(),
+				'previous'      => array_keys( self::keyed( $old['findings'] ) ),
 			)
 		);
 		wp_delete_file( self::snapshot_file( 'new' ) );
 		Transara_Activity::log( 'scan', __( 'Started', 'laghavi-transara' ) );
+		return true;
 	}
 
 	/**
@@ -149,25 +172,32 @@ class Transara_Scanner {
 		$when = (string) Transara_Settings::get( 'scan_schedule' );
 		$days = 'daily' === $when ? 1 : ( 'weekly' === $when ? 7 : 0 );
 		$s    = self::state();
-		if ( $days && 'running' !== $s['status'] && time() - (int) $s['finished'] >= $days * DAY_IN_SECONDS - HOUR_IN_SECONDS ) {
-			self::start();
+		if ( $days && ( 'running' !== $s['status'] || self::stuck( $s ) ) && time() - (int) $s['finished'] >= $days * DAY_IN_SECONDS - HOUR_IN_SECONDS && self::start() ) {
 			self::work();
 		}
 	}
 
 	/**
-	 * Do as much as fits in about 20 seconds, then continue in the background.
+	 * Do as much as fits in about 15 seconds, then continue in the background. Every step checks the
+	 * time before each request to WordPress.org, so one run stays well below PHP's time limit.
 	 */
 	public static function work() {
 		$s = self::state();
-		if ( 'running' !== $s['status'] ) {
+		if ( 'running' !== $s['status'] || get_transient( self::LOCK ) ) {
 			return;
 		}
-		$until = microtime( true ) + 20;
+		// Only one request works on the scan at a time (cron and "Scan now" can overlap).
+		set_transient( self::LOCK, 1, 2 * MINUTE_IN_SECONDS );
+		$until = microtime( true ) + 15;
 		while ( 'running' === $s['status'] && microtime( true ) < $until ) {
 			switch ( $s['step'] ) {
 				case 'core':
 					$s           = self::scan_core( $s );
+					$s['step']   = 'core_extra';
+					$s['offset'] = 0;
+					break;
+				case 'core_extra':
+					$s           = self::core_extra( $s );
 					$s['step']   = 'plugins';
 					$s['offset'] = 0;
 					break;
@@ -188,21 +218,65 @@ class Transara_Scanner {
 					$s = self::scan_malware( $s, $until );
 					break;
 				case 'vulns':
-					$s         = Transara_Settings::on( 'scan_vulns' ) ? self::scan_vulns( $s ) : $s;
-					$s['step'] = 'done';
+					if ( Transara_Settings::on( 'scan_vulns' ) ) {
+						$s = self::scan_vulns( $s, $until );
+					} else {
+						$s['step'] = 'done';
+					}
 					break;
 				default:
+					$s             = self::checks_failed( $s );
 					$s['status']   = 'done';
 					$s['finished'] = time();
 					$s['files']    = 0;
 					wp_delete_file( self::list_file() );
 					self::finish( $s );
 			}
+			$s['last_progress'] = time();
 			self::save( $s );
 		}
+		delete_transient( self::LOCK );
 		if ( 'running' === $s['status'] ) {
 			wp_schedule_single_event( time() + 5, 'transara_scan_continue' );
 		}
+	}
+
+	/**
+	 * Remember an item whose original checksums could not be downloaded.
+	 *
+	 * @param array  $s    State.
+	 * @param string $name Name.
+	 * @return array
+	 */
+	private static function sum_failed( $s, $name ) {
+		$s['sum_failed']   = isset( $s['sum_failed'] ) ? (array) $s['sum_failed'] : array();
+		$s['sum_failed'][] = $name;
+		return $s;
+	}
+
+	/**
+	 * One finding for everything that could not be compared with WordPress.org, so a scan never says
+	 * "nothing found" when files were not checked.
+	 *
+	 * @param array $s State.
+	 * @return array
+	 */
+	private static function checks_failed( $s ) {
+		$failed                     = isset( $s['sum_failed'] ) ? (array) $s['sum_failed'] : array();
+		$s['counts']['sums_failed'] = count( $failed );
+		unset( $s['sum_failed'] );
+		if ( $failed ) {
+			$s = self::add(
+				$s,
+				'checksum_check_failed',
+				'medium',
+				implode( ', ', array_slice( $failed, 0, 10 ) ) . ( count( $failed ) > 10 ? ' …' : '' ),
+				/* translators: %d: number of items */
+				sprintf( _n( 'The files of %d item could not be compared with the originals (WordPress.org did not answer, or has no checksums for this version). Run the scan again later.', 'The files of %d items could not be compared with the originals (WordPress.org did not answer, or has no checksums for this version). Run the scan again later.', count( $failed ), 'laghavi-transara' ), count( $failed ) ),
+				'checksum_check_failed'
+			);
+		}
+		return $s;
 	}
 
 	/**
@@ -271,7 +345,7 @@ class Transara_Scanner {
 					),
 					'https://api.wordpress.org/core/checksums/1.0/'
 				),
-				array( 'timeout' => 20 )
+				array( 'timeout' => 8 )
 			);
 			$data = is_wp_error( $res ) ? null : json_decode( (string) wp_remote_retrieve_body( $res ), true );
 			$sums = isset( $data['checksums'] ) && is_array( $data['checksums'] ) ? $data['checksums'] : array();
@@ -284,7 +358,7 @@ class Transara_Scanner {
 						),
 						'https://api.wordpress.org/core/checksums/1.0/'
 					),
-					array( 'timeout' => 20 )
+					array( 'timeout' => 8 )
 				);
 				$data = is_wp_error( $res ) ? null : json_decode( (string) wp_remote_retrieve_body( $res ), true );
 				$sums = isset( $data['checksums'] ) && is_array( $data['checksums'] ) ? $data['checksums'] : array();
@@ -295,7 +369,7 @@ class Transara_Scanner {
 		}
 		if ( ! $sums ) {
 			$s['counts']['core'] = -1;
-			return $s;
+			return self::sum_failed( $s, 'WordPress' );
 		}
 		$checked = 0;
 		foreach ( $sums as $file => $md5 ) {
@@ -313,9 +387,25 @@ class Transara_Scanner {
 				$s = self::add( $s, 'core_modified', 'high', $file, __( 'This WordPress file is different from the original.', 'laghavi-transara' ), (string) $have );
 			}
 		}
-		// Files in wp-admin and wp-includes that WordPress doesn't ship.
+		$s['counts']['core'] = $checked;
+		return $s;
+	}
+
+	/**
+	 * Files in wp-admin and wp-includes that WordPress doesn't ship (needs the checksums kept by scan_core()).
+	 *
+	 * @param array $s State.
+	 * @return array
+	 */
+	private static function core_extra( $s ) {
+		global $wp_version;
+		$sums = get_transient( 'transara_core_sums_' . $wp_version );
+		if ( ! is_array( $sums ) || ! $sums ) {
+			return $s;
+		}
 		foreach ( array( 'wp-admin', WPINC ) as $dir ) {
-			$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( ABSPATH . $dir, FilesystemIterator::SKIP_DOTS ) );
+			// CATCH_GET_CHILD: an unreadable folder is skipped instead of stopping the scan.
+			$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( ABSPATH . $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
 			foreach ( $it as $f ) {
 				if ( ! $f->isFile() ) {
 					continue;
@@ -326,7 +416,6 @@ class Transara_Scanner {
 				}
 			}
 		}
-		$s['counts']['core'] = $checked;
 		return $s;
 	}
 
@@ -378,9 +467,10 @@ class Transara_Scanner {
 				return $s;
 			}
 			++$s['offset'];
-			$res  = wp_remote_get( 'https://downloads.wordpress.org/plugin-checksums/' . rawurlencode( $slug ) . '/' . rawurlencode( $p[1] ) . '.json', array( 'timeout' => 15 ) );
+			$res  = wp_remote_get( 'https://downloads.wordpress.org/plugin-checksums/' . rawurlencode( $slug ) . '/' . rawurlencode( $p[1] ) . '.json', array( 'timeout' => 8 ) );
 			$data = is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ? null : json_decode( (string) wp_remote_retrieve_body( $res ), true );
 			if ( empty( $data['files'] ) || ! is_array( $data['files'] ) ) {
+				$s = self::sum_failed( $s, $slug );
 				continue;
 			}
 			$s['counts']['plugins'] = ( isset( $s['counts']['plugins'] ) ? $s['counts']['plugins'] : 0 ) + 1;
@@ -417,7 +507,7 @@ class Transara_Scanner {
 		if ( ! is_dir( $dir ) ) {
 			return $s;
 		}
-		$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) );
+		$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
 		$n  = 0;
 		foreach ( $it as $f ) {
 			if ( ! $f->isFile() || ! preg_match( '/\.(php\d?|phtml|phar)$/i', $f->getFilename() ) ) {
@@ -490,7 +580,7 @@ class Transara_Scanner {
 				return array();
 			}
 		}
-		$tmp = download_url( 'https://downloads.wordpress.org/theme/' . rawurlencode( $slug ) . '.' . rawurlencode( $version ) . '.zip', 30 );
+		$tmp = download_url( 'https://downloads.wordpress.org/theme/' . rawurlencode( $slug ) . '.' . rawurlencode( $version ) . '.zip', 10 );
 		if ( is_wp_error( $tmp ) ) {
 			return array();
 		}
@@ -550,6 +640,7 @@ class Transara_Scanner {
 			++$s['offset'];
 			$sums = self::theme_sums( $slug, $t[0] );
 			if ( ! $sums ) {
+				$s = self::sum_failed( $s, $slug );
 				continue;
 			}
 			$s['counts']['themes'] = ( isset( $s['counts']['themes'] ) ? $s['counts']['themes'] : 0 ) + 1;
@@ -599,15 +690,22 @@ class Transara_Scanner {
 	 * @return string[]
 	 */
 	private static function content_files() {
-		$out  = array();
-		$skip = wp_normalize_path( TRANSARA_DIR );
-		$it   = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( WP_CONTENT_DIR, FilesystemIterator::SKIP_DOTS ) );
+		$out   = array();
+		$skip  = wp_normalize_path( TRANSARA_DIR );
+		$cache = trailingslashit( wp_normalize_path( Transara_Cache::dir() ) );
+		// CATCH_GET_CHILD: an unreadable folder (a root-owned backup, for example) is skipped instead of stopping the scan.
+		$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( WP_CONTENT_DIR, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
 		foreach ( $it as $f ) {
 			$path = wp_normalize_path( $f->getPathname() );
-			if ( ! $f->isFile() || 0 === strpos( $path, $skip ) || false !== strpos( $path, '/cache/' ) || false !== strpos( $path, '/node_modules/' ) ) {
+			if ( ! $f->isFile() || 0 === strpos( $path, $skip ) || 0 === strpos( $path, $cache ) ) {
 				continue;
 			}
-			if ( preg_match( '/\.(php\d?|phtml|phar|inc|js|html?|svg|ico)$/i', $path ) && $f->getSize() < 3 * MB_IN_BYTES ) {
+			$php = (bool) preg_match( '/\.(php\d?|phtml|phar|inc)$/i', $path );
+			// Other cache and node_modules folders: only PHP files (they can hold thousands of pages and scripts).
+			if ( ! $php && ( false !== strpos( $path, '/cache/' ) || false !== strpos( $path, '/node_modules/' ) ) ) {
+				continue;
+			}
+			if ( ( $php || preg_match( '/\.(js|html?|svg|ico)$/i', $path ) ) && $f->getSize() < 3 * MB_IN_BYTES ) {
 				$out[] = $path;
 			}
 			if ( count( $out ) >= 60000 ) {
@@ -708,8 +806,9 @@ class Transara_Scanner {
 		}
 		$s['counts']['files'] = (int) $s['offset'];
 		if ( $s['offset'] >= count( $files ) ) {
-			$s         = self::compare_snapshots( $s );
-			$s['step'] = 'vulns';
+			$s           = self::compare_snapshots( $s );
+			$s['step']   = 'vulns';
+			$s['offset'] = 0;
 		}
 		return $s;
 	}
@@ -842,7 +941,7 @@ class Transara_Scanner {
 		if ( is_array( $data ) ) {
 			return $data;
 		}
-		$res = wp_remote_get( 'https://www.wpvulnerability.net/' . $kind . '/' . rawurlencode( $slug ) . '/', array( 'timeout' => 15 ) );
+		$res = wp_remote_get( 'https://www.wpvulnerability.net/' . $kind . '/' . rawurlencode( $slug ) . '/', array( 'timeout' => 8 ) );
 		if ( is_wp_error( $res ) ) {
 			return null;
 		}
@@ -885,12 +984,13 @@ class Transara_Scanner {
 	}
 
 	/**
-	 * Check WordPress, plugins and themes.
+	 * Check WordPress, plugins and themes (a few items per step, like the other steps).
 	 *
-	 * @param array $s State.
+	 * @param array $s     State.
+	 * @param float $until Stop time.
 	 * @return array
 	 */
-	private static function scan_vulns( $s ) {
+	private static function scan_vulns( $s, $until ) {
 		global $wp_version;
 		if ( ! function_exists( 'get_plugins' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -908,9 +1008,15 @@ class Transara_Scanner {
 			'm' => 'medium',
 			'l' => 'low',
 		);
-		$n      = 0;
-		$failed = array();
-		foreach ( $items as $it ) {
+		$n      = isset( $s['vuln_n'] ) ? (int) $s['vuln_n'] : 0;
+		$failed = isset( $s['vuln_failed'] ) ? (array) $s['vuln_failed'] : array();
+		foreach ( array_slice( $items, (int) $s['offset'] ) as $it ) {
+			if ( microtime( true ) > $until ) {
+				$s['vuln_n']      = $n;
+				$s['vuln_failed'] = $failed;
+				return $s;
+			}
+			++$s['offset'];
 			if ( '.' === $it[1] || '' === $it[3] ) {
 				continue;
 			}
@@ -926,10 +1032,7 @@ class Transara_Scanner {
 				}
 				$level = isset( $v['impact']['cvss']['severity'] ) && isset( $sev[ $v['impact']['cvss']['severity'] ] ) ? $sev[ $v['impact']['cvss']['severity'] ] : 'medium';
 				$name  = isset( $v['name'] ) ? (string) $v['name'] : __( 'Known vulnerability', 'laghavi-transara' );
-				$fix   = isset( $v['operator']['max_version'] ) ? (string) $v['operator']['max_version'] : '';
-				/* translators: 1: vulnerability, 2: version */
-				$msg = $fix ? sprintf( __( '%1$s. Update to a version newer than %2$s.', 'laghavi-transara' ), $name, $fix ) : $name;
-				$s   = self::add( $s, 'vuln', $level, $it[2] . ' ' . $it[3], $msg, $name );
+				$s     = self::add( $s, 'vuln', $level, $it[2] . ' ' . $it[3], self::fix_message( $name, $v ), $name );
 			}
 		}
 		if ( $failed ) {
@@ -945,7 +1048,36 @@ class Transara_Scanner {
 		}
 		$s['counts']['vulns']        = $n - count( $failed );
 		$s['counts']['vulns_failed'] = count( $failed );
+		unset( $s['vuln_n'], $s['vuln_failed'] );
+		$s['step']   = 'done';
+		$s['offset'] = 0;
 		return $s;
+	}
+
+	/**
+	 * What to do about a vulnerability: which version fixes it, by the database's operator.
+	 *
+	 * @param string $name Vulnerability.
+	 * @param array  $v    Vulnerability data.
+	 * @return string
+	 */
+	private static function fix_message( $name, $v ) {
+		$op  = isset( $v['operator'] ) && is_array( $v['operator'] ) ? $v['operator'] : array();
+		$max = isset( $op['max_version'] ) ? (string) $op['max_version'] : '';
+		if ( ! empty( $op['unfixed'] ) && '0' !== (string) $op['unfixed'] ) {
+			/* translators: %s: vulnerability */
+			return sprintf( __( '%s. No fixed version is available yet: consider turning it off or replacing it.', 'laghavi-transara' ), $name );
+		}
+		if ( '' === $max ) {
+			return $name;
+		}
+		$opr = isset( $op['max_operator'] ) ? (string) $op['max_operator'] : '';
+		if ( 'lt' === $opr ) {
+			/* translators: 1: vulnerability, 2: version */
+			return sprintf( __( '%1$s. Fixed in version %2$s: update to %2$s or newer.', 'laghavi-transara' ), $name, $max );
+		}
+		/* translators: 1: vulnerability, 2: version */
+		return sprintf( __( '%1$s. Update to a version newer than %2$s.', 'laghavi-transara' ), $name, $max );
 	}
 
 	/**
@@ -993,7 +1125,10 @@ class Transara_Scanner {
 		if ( ! current_user_can( Transara_Admin::cap() ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'laghavi-transara' ), 403 );
 		}
-		self::start();
+		if ( ! self::start() ) {
+			Transara_Admin::flash( __( 'A scan is running right now. Reload this screen in a minute to see the results.', 'laghavi-transara' ) );
+			Transara_Admin::back();
+		}
 		self::work();
 		$s = self::state();
 		Transara_Admin::flash( 'done' === $s['status'] ? __( 'Scan finished.', 'laghavi-transara' ) : __( 'The scan continues in the background. Reload this screen in a minute to see the results.', 'laghavi-transara' ) );

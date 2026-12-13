@@ -156,11 +156,12 @@ class Transara_Activity {
 			array(
 				'time'       => time(),
 				'user_id'    => $user ? (int) $user->ID : 0,
-				'user_login' => $user && $user->ID ? substr( $user->user_login, 0, 60 ) : '',
+				'user_login' => $user && $user->ID ? mb_substr( $user->user_login, 0, 60 ) : '',
 				'ip'         => self::ip(),
 				'event'      => substr( $event, 0, 40 ),
-				'object'     => substr( (string) $object, 0, 255 ),
-				'details'    => substr( (string) $details, 0, 255 ),
+				// Cut by characters, not bytes: a cut multi-byte character would make the insert fail.
+				'object'     => mb_substr( (string) $object, 0, 255 ),
+				'details'    => mb_substr( (string) $details, 0, 255 ),
 			)
 		);
 	}
@@ -215,7 +216,34 @@ class Transara_Activity {
 	 * @param string $login Username tried.
 	 */
 	public static function on_login_failed( $login ) {
-		self::log( 'login_failed', sanitize_user( (string) $login ), '', new WP_User( 0 ) );
+		global $wpdb;
+		if ( ! Transara_Settings::on( 'activity_on' ) || ! get_option( 'transara_activity_db' ) ) {
+			return;
+		}
+		// A brute-force attack must not grow the table without limit: at most this many rows per IP
+		// address per hour; later attempts only raise a counter on the last row.
+		$cap = 20;
+		$ip  = self::ip();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Own table.
+		$n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE event = %s AND ip = %s AND time > %d', self::table(), 'login_failed', $ip, time() - HOUR_IN_SECONDS ) );
+		if ( $n < $cap ) {
+			self::log( 'login_failed', sanitize_user( (string) $login ), '', new WP_User( 0 ) );
+		} else {
+			$last = $wpdb->get_row( $wpdb->prepare( 'SELECT id, details FROM %i WHERE event = %s AND ip = %s ORDER BY id DESC LIMIT 1', self::table(), 'login_failed', $ip ) );
+			$more = $last && preg_match( '/\d+/', (string) $last->details, $m ) ? (int) $m[0] + 1 : 1;
+			if ( $last ) {
+				$wpdb->update(
+					self::table(),
+					array(
+						/* translators: %d: number of attempts */
+						'details' => sprintf( _n( 'and %d more failed attempt from this IP address within the hour (not logged one by one)', 'and %d more failed attempts from this IP address within the hour (not logged one by one)', $more, 'laghavi-transara' ), $more ),
+						'time'    => time(),
+					),
+					array( 'id' => (int) $last->id )
+				);
+			}
+		}
+		// phpcs:enable
 	}
 
 	/**
@@ -332,11 +360,24 @@ class Transara_Activity {
 	 * @param array       $info     Info.
 	 */
 	public static function on_upgrade( $upgrader, $info ) {
-		unset( $upgrader );
 		$type   = isset( $info['type'] ) ? $info['type'] : '';
 		$action = isset( $info['action'] ) && 'install' === $info['action'] ? 'installed' : 'updated';
 		$items  = array();
-		if ( 'core' === $type ) {
+		if ( 'installed' === $action ) {
+			// Installs (and uploaded zips) only say "install"; what was installed is known to the upgrader.
+			if ( 'plugin' === $type && is_object( $upgrader ) && method_exists( $upgrader, 'plugin_info' ) ) {
+				$file = $upgrader->plugin_info();
+				$name = ! empty( $upgrader->new_plugin_data['Name'] ) ? (string) $upgrader->new_plugin_data['Name'] : '';
+				if ( $file ) {
+					$items[] = '' !== $name ? $name . ' (' . $file . ')' : $file;
+				}
+			} elseif ( 'theme' === $type && is_object( $upgrader ) && method_exists( $upgrader, 'theme_info' ) ) {
+				$theme = $upgrader->theme_info();
+				if ( $theme instanceof WP_Theme ) {
+					$items[] = $theme->get( 'Name' ) . ' (' . $theme->get_stylesheet() . ')';
+				}
+			}
+		} elseif ( 'core' === $type ) {
 			$items[] = 'WordPress ' . get_bloginfo( 'version' );
 		} elseif ( ! empty( $info['plugins'] ) ) {
 			$items = (array) $info['plugins'];
