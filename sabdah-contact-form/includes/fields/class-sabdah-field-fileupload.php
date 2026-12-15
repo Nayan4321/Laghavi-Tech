@@ -436,7 +436,14 @@ class Sabdah_Field_Fileupload extends Sabdah_Field {
 			 * @param array $form      Form.
 			 */
 			$overrides = apply_filters( 'sabdah_upload_overrides', $overrides, $field, $form );
-			$result    = wp_handle_upload( $f, $overrides );
+			/**
+			 * Upload handler: 'wp_handle_upload' (default, real browser uploads) or 'wp_handle_sideload'
+			 * (files already on the server, for imports and tests).
+			 *
+			 * @param string $handler Function name.
+			 */
+			$handler = 'wp_handle_sideload' === apply_filters( 'sabdah_upload_handler', 'wp_handle_upload', $field, $form ) ? 'wp_handle_sideload' : 'wp_handle_upload';
+			$result  = 'wp_handle_sideload' === $handler ? wp_handle_sideload( $f, $overrides ) : wp_handle_upload( $f, $overrides );
 			if ( is_array( $result ) && ! empty( $result['url'] ) && empty( $result['error'] ) ) {
 				$urls[] = $result['url'];
 				++$count;
