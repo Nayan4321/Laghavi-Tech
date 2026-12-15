@@ -51,8 +51,8 @@ class Sabdah_Review {
 			return (int) $cached;
 		}
 		$e = Sabdah_Install::table( 'entries' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table, no input.
-		$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$e} WHERE status = 'active'" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table, cached above.
+		$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status = 'active'", $e ) );
 		wp_cache_set( 'sabdah_review_entries', $n, 'sabdah', 300 );
 		return $n;
 	}

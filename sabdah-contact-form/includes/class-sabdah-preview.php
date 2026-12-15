@@ -211,8 +211,8 @@ class Sabdah_Preview {
 	private static function has_input_fields( $form_id ) {
 		global $wpdb;
 		$m = Sabdah_Install::table( 'form_meta' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
-		$json = $wpdb->get_var( $wpdb->prepare( "SELECT display_meta FROM {$m} WHERE form_id = %d", $form_id ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table.
+		$json = $wpdb->get_var( $wpdb->prepare( 'SELECT display_meta FROM %i WHERE form_id = %d', $m, $form_id ) );
 		$meta = json_decode( (string) $json, true );
 		if ( ! is_array( $meta ) || empty( $meta['fields'] ) || ! is_array( $meta['fields'] ) ) {
 			return false;

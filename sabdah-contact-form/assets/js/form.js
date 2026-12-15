@@ -1968,6 +1968,10 @@
 						window.setTimeout( function () {
 							copy.textContent = old;
 						}, 2000 );
+					} ).catch( function () {
+						// No clipboard permission: select the link so it can be copied by hand.
+						url.focus();
+						url.select();
 					} );
 				} );
 			}

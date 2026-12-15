@@ -1,4 +1,4 @@
-=== Sabdah Contact Form – Drag & Drop Form Builder with Custom Design ===
+=== Sabdah Contact Form ===
 Contributors: nayan4321
 Tags: contact form, form builder, forms, custom form design, multi-page form
 Requires at least: 6.3

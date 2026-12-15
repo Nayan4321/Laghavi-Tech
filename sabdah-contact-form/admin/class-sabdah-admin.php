@@ -62,8 +62,8 @@ class Sabdah_Admin {
 		}
 		$e = Sabdah_Install::table( 'entries' );
 		$f = Sabdah_Install::table( 'forms' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own tables, no input.
-		$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$e} e INNER JOIN {$f} f ON f.id = e.form_id AND f.is_trash = 0 WHERE e.status = 'active' AND e.is_read = 0" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own tables, cached above.
+		$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i e INNER JOIN %i f ON f.id = e.form_id AND f.is_trash = 0 WHERE e.status = 'active' AND e.is_read = 0", $e, $f ) );
 		wp_cache_set( 'sabdah_unread_total', $n, 'sabdah', 60 );
 		return $n;
 	}

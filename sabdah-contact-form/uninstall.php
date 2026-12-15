@@ -50,7 +50,7 @@ function sabdah_uninstall_site() { // phpcs:ignore Generic.WhiteSpace.ScopeInden
 
 	foreach ( array( 'forms', 'form_meta', 'form_views', 'entries', 'entry_meta', 'entry_notes', 'drafts' ) as $name ) {
 		$table = $wpdb->prefix . 'sabdah_' . $name;
-		$wpdb->query( "DROP TABLE IF EXISTS `{$table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Fixed table names, uninstall.
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Fixed table names, uninstall.
 	}
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Uninstall clean-up.

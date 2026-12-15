@@ -1088,8 +1088,8 @@ class Sabdah_Submit {
 			return null;
 		}
 		$t = Sabdah_Install::table( 'drafts' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE uuid = %s", $uuid ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE uuid = %s', $t, $uuid ), ARRAY_A );
 		if ( ! $row ) {
 			return null;
 		}
@@ -1126,8 +1126,8 @@ class Sabdah_Submit {
 		global $wpdb;
 		$t   = Sabdah_Install::table( 'drafts' );
 		$old = gmdate( 'Y-m-d H:i:s', time() - self::DRAFT_DAYS * DAY_IN_SECONDS );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$t} WHERE date_created < %s", $old ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE date_created < %s', $t, $old ) );
 	}
 
 	/**

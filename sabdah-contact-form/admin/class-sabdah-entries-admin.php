@@ -2066,8 +2066,8 @@ class Sabdah_Entries_Admin {
 		}
 		$e  = Sabdah_Install::table( 'entries' );
 		$in = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Own table, placeholders built above.
-		$found = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$e} WHERE form_id = %d AND id IN ($in)", array_merge( array( absint( $form_id ) ), $ids ) ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Own table, %d placeholders built above.
+		$found = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE form_id = %d AND id IN ($in)", array_merge( array( $e, absint( $form_id ) ), $ids ) ) );
 		return array_map( 'absint', (array) $found );
 	}
 
@@ -2299,8 +2299,8 @@ class Sabdah_Entries_Admin {
 		$note_id = isset( $_GET['note'] ) ? absint( $_GET['note'] ) : 0;
 		$lid     = isset( $_GET['lid'] ) ? absint( $_GET['lid'] ) : 0;
 		$n       = Sabdah_Install::table( 'entry_notes' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$n} WHERE id = %d AND entry_id = %d", $note_id, $lid ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table.
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d AND entry_id = %d', $n, $note_id, $lid ), ARRAY_A );
 		$entry = Sabdah_Entries::get( $lid );
 		if ( ! $row || ! $entry ) {
 			wp_die( esc_html__( 'This note does not exist.', 'sabdah-contact-form' ) );

@@ -351,8 +351,8 @@ class Sabdah_Editor {
 	public static function fields_with_entries( $form_id ) {
 		global $wpdb;
 		$t = Sabdah_Install::table( 'entry_meta' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
-		$keys = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT meta_key FROM {$t} WHERE form_id = %d", $form_id ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table.
+		$keys = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT meta_key FROM %i WHERE form_id = %d', $t, $form_id ) );
 		$ids  = array();
 		foreach ( (array) $keys as $k ) {
 			if ( preg_match( '/^(\d+)(\.\d+)?$/', (string) $k, $m ) ) {

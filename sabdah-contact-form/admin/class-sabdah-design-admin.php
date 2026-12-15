@@ -498,6 +498,8 @@ class Sabdah_Design_Admin {
 			<?php wp_nonce_field( 'sabdah_design_save_' . $form['id'] ); ?>
 			<input type="hidden" name="sabdah_design_save" value="1" />
 			<input type="hidden" name="preset" value="<?php echo esc_attr( $design['preset'] ); ?>" id="sabdah-design-preset" />
+			<?php // First submit button in the form: pressing Enter in a field saves the design (not "Use for all new forms"). ?>
+			<button type="submit" class="screen-reader-text" tabindex="-1" aria-hidden="true"><?php esc_html_e( 'Save design', 'sabdah-contact-form' ); ?></button>
 
 			<div class="sabdah-design__head">
 				<div class="sabdah-design__intro">

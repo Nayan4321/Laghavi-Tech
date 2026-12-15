@@ -138,13 +138,13 @@ class Sabdah_Entries {
 			$order_by = 'so.meta_value';
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Parts are fixed or prepared.
-		$count_sql = "SELECT COUNT(*) FROM {$e} e WHERE {$where_sql}";
+		$count_sql = "SELECT COUNT(*) FROM %i e WHERE {$where_sql}";
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Parts are fixed or prepared.
-		$list_sql = "SELECT e.* FROM {$e} e{$join} WHERE {$where_sql} ORDER BY {$order_by} {$order}, e.id {$order} LIMIT %d OFFSET %d";
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Prepared here when values exist.
-		$total = (int) $wpdb->get_var( $vals ? $wpdb->prepare( $count_sql, $vals ) : $count_sql );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Prepared here.
-		$rows = $wpdb->get_results( $wpdb->prepare( $list_sql, array_merge( $vals, array( $per, $offset ) ) ), ARRAY_A );
+		$list_sql = "SELECT e.* FROM %i e{$join} WHERE {$where_sql} ORDER BY {$order_by} {$order}, e.id {$order} LIMIT %d OFFSET %d";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Own table; WHERE is built in where() from fixed parts with placeholders, prepared here.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( $count_sql, array_merge( array( $e ), $vals ) ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Own table; JOIN, WHERE and ORDER BY are fixed parts or prepared, prepared here.
+		$rows = $wpdb->get_results( $wpdb->prepare( $list_sql, array_merge( array( $e ), $vals, array( $per, $offset ) ) ), ARRAY_A );
 		return array(
 			'entries' => self::attach_values( (array) $rows ),
 			'total'   => $total,
@@ -162,9 +162,9 @@ class Sabdah_Entries {
 		global $wpdb;
 		list( $where_sql, $vals ) = self::where( $form_id, $args );
 		$e                        = Sabdah_Install::table( 'entries' );
-		$sql                      = "SELECT COUNT(*) FROM {$e} e WHERE {$where_sql}";
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Prepared here when values exist.
-		return (int) $wpdb->get_var( $vals ? $wpdb->prepare( $sql, $vals ) : $sql );
+		$sql                      = "SELECT COUNT(*) FROM %i e WHERE {$where_sql}";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Own table; WHERE is built in where() from fixed parts with placeholders, prepared here.
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, array_merge( array( $e ), $vals ) ) );
 	}
 
 	/**
@@ -307,8 +307,8 @@ class Sabdah_Entries {
 			array(
 				'entry_id'   => (int) $entry_id,
 				'form_id'    => (int) $form_id,
-				'meta_key'   => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- Own table.
-				'meta_value' => self::to_text( $value ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value -- Own table.
+				'meta_key'   => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Own table.
+				'meta_value' => self::to_text( $value ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Own table.
 			)
 		);
 	}
@@ -357,7 +357,7 @@ class Sabdah_Entries {
 			$m,
 			array(
 				'entry_id' => absint( $entry_id ),
-				'meta_key' => (string) $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- Own table.
+				'meta_key' => (string) $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Own table.
 			)
 		);
 		if ( '' === self::to_text( $value ) ) {

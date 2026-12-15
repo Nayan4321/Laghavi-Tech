@@ -58,8 +58,8 @@ class Sabdah_Toolbar {
 		}
 		$f     = Sabdah_Install::table( 'forms' );
 		$place = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Own table, placeholders built above.
-		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT id, title FROM {$f} WHERE is_trash = 0 AND id IN ({$place})", $ids ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Own table, %d placeholders built above.
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT id, title FROM %i WHERE is_trash = 0 AND id IN ({$place})", array_merge( array( $f ), $ids ) ), ARRAY_A );
 		$names = array();
 		foreach ( (array) $rows as $r ) {
 			$names[ (int) $r['id'] ] = (string) $r['title'];

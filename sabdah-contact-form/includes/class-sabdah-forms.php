@@ -511,15 +511,12 @@ class Sabdah_Forms {
 		$orderby = isset( $orders[ $args['orderby'] ] ) ? $orders[ $args['orderby'] ] : 'f.title';
 		$order   = 'DESC' === strtoupper( (string) $args['order'] ) ? 'DESC' : 'ASC';
 		$sql     = "SELECT f.id, f.title, f.is_active, f.is_trash, f.date_created, f.date_updated,
-			(SELECT COUNT(*) FROM {$e} e WHERE e.form_id = f.id AND e.status = 'active') AS entries,
-			(SELECT COUNT(*) FROM {$e} e WHERE e.form_id = f.id AND e.status = 'active' AND e.is_read = 0) AS unread,
-			(SELECT COALESCE(SUM(v.count),0) FROM {$v} v WHERE v.form_id = f.id) AS views
-			FROM {$f} f WHERE " . implode( ' AND ', $where ) . " ORDER BY {$orderby} {$order}, f.id ASC";
-		if ( $vals ) {
-			$sql = $wpdb->prepare( $sql, $vals ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Built from fixed parts above.
-		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Prepared above when there are values; otherwise fixed SQL.
-		$rows = (array) $wpdb->get_results( $sql, ARRAY_A );
+			(SELECT COUNT(*) FROM %i e WHERE e.form_id = f.id AND e.status = 'active') AS entries,
+			(SELECT COUNT(*) FROM %i e WHERE e.form_id = f.id AND e.status = 'active' AND e.is_read = 0) AS unread,
+			(SELECT COALESCE(SUM(v.count),0) FROM %i v WHERE v.form_id = f.id) AS views
+			FROM %i f WHERE " . implode( ' AND ', $where ) . " ORDER BY {$orderby} {$order}, f.id ASC";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Own tables; WHERE and ORDER BY are built from fixed parts above, values are placeholders.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, array_merge( array( $e, $e, $v, $f ), $vals ) ), ARRAY_A );
 		foreach ( $rows as &$r ) {
 			$r['id']         = (int) $r['id'];
 			$r['is_active']  = (int) $r['is_active'];
@@ -540,8 +537,8 @@ class Sabdah_Forms {
 	public static function status_counts() {
 		global $wpdb;
 		$f = Sabdah_Install::table( 'forms' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table, no input.
-		$r = $wpdb->get_row( "SELECT SUM(is_trash = 0) AS all_forms, SUM(is_trash = 0 AND is_active = 1) AS active, SUM(is_trash = 0 AND is_active = 0) AS inactive, SUM(is_trash = 1) AS trash FROM {$f}", ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table, no input.
+		$r = $wpdb->get_row( $wpdb->prepare( 'SELECT SUM(is_trash = 0) AS all_forms, SUM(is_trash = 0 AND is_active = 1) AS active, SUM(is_trash = 0 AND is_active = 0) AS inactive, SUM(is_trash = 1) AS trash FROM %i', $f ), ARRAY_A );
 		return array(
 			'all'      => isset( $r['all_forms'] ) ? (int) $r['all_forms'] : 0,
 			'active'   => isset( $r['active'] ) ? (int) $r['active'] : 0,
