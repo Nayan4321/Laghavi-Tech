@@ -12,6 +12,7 @@ Static previews are in `previews/` (desktop and mobile, full page).
 | A · Majlis | `concept-a-majlis.html` | Warm, editorial, heritage (arched frames, Najdi divider) | OA management, residents, family offices |
 | B · Vision | `concept-b-vision.html` | Modern corporate, data-led (bento grid, K-One dashboard) | Developers, institutions, tenders |
 | C · Sadu | `concept-c-sadu.html` | Dark, premium, cinematic (Al Sadu pattern, full-screen hero) | Premium developments, family offices |
+| C · Sadu Light (client's pick) | `concept-c-sadu-light.html` · PDF: `KAIZEN-Saudi-Concept-C-Sadu-Light.pdf` | Same Sadu layout on cream/white/sand; red accents, maroon footer only | Chosen direction |
 
 ## Brand (unchanged from kaizenams.com)
 
