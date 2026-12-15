@@ -17,7 +17,8 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
  * @param string $base   Uploads base folder.
  * @param string $folder Folder name directly inside uploads.
  */
-function sabdah_uninstall_remove_folder( $base, $folder ) {
+if ( ! function_exists( 'sabdah_uninstall_remove_folder' ) ) :
+function sabdah_uninstall_remove_folder( $base, $folder ) { // phpcs:ignore Generic.WhiteSpace.ScopeIndent -- Guarded definition.
 	$base_real = realpath( $base );
 	$path      = trailingslashit( $base ) . $folder;
 	if ( ! $base_real || ! is_dir( $path ) || is_link( $path ) ) {
@@ -33,11 +34,13 @@ function sabdah_uninstall_remove_folder( $base, $folder ) {
 	$fs = new WP_Filesystem_Direct( null );
 	$fs->delete( $real, true, 'd' );
 }
+endif;
 
 /**
  * Remove Sabdah data from the current site.
  */
-function sabdah_uninstall_site() {
+if ( ! function_exists( 'sabdah_uninstall_site' ) ) :
+function sabdah_uninstall_site() { // phpcs:ignore Generic.WhiteSpace.ScopeIndent -- Guarded definition.
 	global $wpdb;
 
 	$settings = get_option( 'sabdah_settings', array() );
@@ -82,6 +85,7 @@ function sabdah_uninstall_site() {
 	wp_cache_flush();
 	return true;
 }
+endif;
 
 global $wpdb;
 

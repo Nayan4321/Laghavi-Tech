@@ -307,6 +307,127 @@ class Sabdah_Fields {
 	}
 
 	/**
+	 * Length check message for a value: '' when fine. Uses $field['maxLength'] and $field['minLength'].
+	 *
+	 * @param array  $field Field or sub input with maxLength / minLength.
+	 * @param string $value Value.
+	 * @return string
+	 */
+	public static function length_error( $field, $value ) {
+		$value = trim( str_replace( array( "\r\n", "\r" ), "\n", (string) $value ) );
+		$len   = function_exists( 'mb_strlen' ) ? mb_strlen( $value ) : strlen( $value );
+		$max   = isset( $field['maxLength'] ) ? (int) $field['maxLength'] : 0;
+		$min   = isset( $field['minLength'] ) ? (int) $field['minLength'] : 0;
+		if ( $max > 0 && $len > $max ) {
+			/* translators: 1: maximum number of characters, 2: number used. */
+			return sprintf( __( 'Please use %1$d characters or fewer. You used %2$d.', 'sabdah-contact-form' ), $max, $len );
+		}
+		if ( $min > 0 && $len > 0 && $len < $min ) {
+			/* translators: 1: minimum number of characters, 2: number used. */
+			return sprintf( __( 'Please use at least %1$d characters. You used %2$d.', 'sabdah-contact-form' ), $min, $len );
+		}
+		return '';
+	}
+
+	/**
+	 * Does a text contain a link: http(s)://, www., [url=, <a, or a bare domain like example.com
+	 * or name.ru. Emails and numbers like 3.5 are not links.
+	 *
+	 * @param string $text Text.
+	 * @return bool
+	 */
+	public static function has_link( $text ) {
+		$text = (string) $text;
+		if ( '' === trim( $text ) ) {
+			return false;
+		}
+		if ( preg_match( '~(https?:/{1,}|\bwww\.|\[url[=\]]|<a[\s>]|\bhxxps?://)~i', $text ) ) {
+			return true;
+		}
+		// Remove email addresses, then look for word.tld (lowercase ending of 2 to 24 letters).
+		$text = preg_replace( '/[^\s@<>()\[\]]+@[^\s@<>()\[\]]+/u', ' ', $text );
+		if ( ! preg_match_all( '~(?<![\w.@-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,24}|xn--[a-z0-9-]{2,20})(?=$|[\s/:?#,;!)\]>"\'.]|\.\s|\.$)~iu', $text, $m ) ) {
+			return false;
+		}
+		foreach ( $m[0] as $match ) {
+			if ( self::looks_like_domain( $match ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Is a word.tld match a real-looking domain (lowercase ending, not a plain abbreviation).
+	 *
+	 * @param string $match Match.
+	 * @return bool
+	 */
+	private static function looks_like_domain( $match ) {
+		$match = rtrim( $match, '.' );
+		$parts = explode( '.', $match );
+		$tld   = end( $parts );
+		if ( strtolower( $tld ) !== $tld ) {
+			return false; // "end.Next" is a missing space, not a link.
+		}
+		$common = array( 'com', 'net', 'org', 'info', 'biz', 'io', 'co', 'ru', 'xyz', 'top', 'online', 'site', 'shop', 'store', 'app', 'dev', 'club', 'live', 'link', 'click', 'pro', 'me', 'tv', 'cc', 'us', 'uk', 'de', 'cn', 'in', 'fr', 'nl', 'pl', 'br', 'au', 'ca', 'es', 'it', 'eu', 'ly', 'su', 'ua', 'tk', 'ml', 'ga', 'cf', 'gq', 'buzz', 'win', 'bid', 'loan', 'work', 'icu', 'vip', 'fun', 'space', 'website', 'tech', 'blog', 'news', 'today', 'agency', 'media', 'email', 'cloud', 'host', 'ai', 'gg', 'to', 'ws', 'cam', 'rest', 'porn', 'sex', 'xxx', 'casino', 'bet', 'mobi', 'name', 'asia', 'ae', 'sa', 'pk', 'bd', 'ng', 'za', 'ke', 'id', 'vn', 'th', 'ph', 'my', 'sg', 'jp', 'kr', 'tw', 'hk', 'mx', 'ar', 'cl', 'pe', 'tr', 'ir', 'kz', 'by', 'gov', 'edu' );
+		if ( 0 === strpos( $tld, 'xn--' ) || in_array( $tld, $common, true ) ) {
+			return true;
+		}
+		// Other two-letter (country) endings count when the name part looks like a site name.
+		$name = $parts[ count( $parts ) - 2 ];
+		return 2 === strlen( $tld ) && strlen( $name ) >= 3 && (bool) preg_match( '/[a-z]/i', $name ) && ! in_array( $tld, array( 'eg', 'ie', 'am', 'pm', 'vs', 'js', 'mr', 'ms', 'dr', 'st', 'jr', 'sr', 'no' ), true );
+	}
+
+	/**
+	 * Link rule of a field: allow|block|spam. The website field is never checked.
+	 *
+	 * @param array $field Field.
+	 * @return string
+	 */
+	public static function link_rule( $field ) {
+		if ( ! isset( $field['type'] ) || ! in_array( $field['type'], array( 'text', 'textarea' ), true ) ) {
+			return 'allow';
+		}
+		$r = isset( $field['linkRule'] ) ? (string) $field['linkRule'] : 'allow';
+		return in_array( $r, array( 'allow', 'block', 'spam' ), true ) ? $r : 'allow';
+	}
+
+	/**
+	 * Should this value mark the entry as spam (field rule 'spam' and the value has a link).
+	 *
+	 * @param array $field Field.
+	 * @param mixed $value Value (string, or array of strings).
+	 * @return bool
+	 */
+	public static function link_spam( $field, $value ) {
+		if ( 'spam' !== self::link_rule( $field ) ) {
+			return false;
+		}
+		foreach ( (array) $value as $v ) {
+			if ( is_scalar( $v ) && self::has_link( (string) $v ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Link block message for a field ('' when fine).
+	 *
+	 * @param array  $field Field.
+	 * @param string $value Value.
+	 * @return string
+	 */
+	public static function link_error( $field, $value ) {
+		if ( 'block' !== self::link_rule( $field ) || ! self::has_link( (string) $value ) ) {
+			return '';
+		}
+		$m = isset( $field['linkErrorMessage'] ) ? trim( (string) $field['linkErrorMessage'] ) : '';
+		return '' !== $m ? $m : __( 'Links are not allowed in this field.', 'sabdah-contact-form' );
+	}
+
+	/**
 	 * Free-text field types (used by link checks and merge tag pickers).
 	 *
 	 * @return array
@@ -1201,19 +1322,14 @@ abstract class Sabdah_Field {
 	}
 
 	/**
-	 * Check max length (characters).
+	 * Check max and min length (characters, after trim; a line break counts as one).
 	 *
-	 * @param array  $field Field.
+	 * @param array  $field Field (maxLength, minLength).
 	 * @param string $value Value.
 	 * @return string
 	 */
 	protected function check_max_length( $field, $value ) {
-		$max = (int) $this->opt( $field, 'maxLength', 0 );
-		if ( $max > 0 && $this->strlen( (string) $value ) > $max ) {
-			/* translators: %d: number of characters. */
-			return $this->error_or( $field, sprintf( _n( 'Please enter no more than %d character.', 'Please enter no more than %d characters.', $max, 'sabdah-contact-form' ), $max ) );
-		}
-		return '';
+		return Sabdah_Fields::length_error( $field, $value );
 	}
 
 	/**

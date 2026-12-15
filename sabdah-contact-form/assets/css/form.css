@@ -187,11 +187,19 @@
 }
 
 .sabdah-wrap .sabdah-counter {
+	display: block;
+	font-variant-numeric: tabular-nums;
 	text-align: end;
 }
 
-.sabdah-wrap .sabdah-counter.is-low {
+.sabdah-wrap .sabdah-counter.is-near {
+	color: var(--sabdah-warning, #a15c00);
+	font-weight: 600;
+}
+
+.sabdah-wrap .sabdah-counter.is-over {
 	color: var(--_error);
+	font-weight: 700;
 }
 
 /* Labels left / right (form setting or per field). */
@@ -440,6 +448,10 @@
 	flex: 1 1 100%;
 	max-inline-size: 22rem;
 	margin-inline-start: 1.8em;
+}
+
+.sabdah-js .sabdah-choice--other:not(.is-checked) .sabdah-choice__other-text {
+	display: none;
 }
 
 /* Image choices: cards. */

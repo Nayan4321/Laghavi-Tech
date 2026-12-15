@@ -663,7 +663,12 @@ class Sabdah_Submit {
 			if ( '' === $msg && ! empty( $field['isRequired'] ) && 'fileupload' !== $field['type'] && self::looks_empty( $value ) ) {
 				$msg = isset( $field['errorMessage'] ) && '' !== trim( (string) $field['errorMessage'] ) ? (string) $field['errorMessage'] : __( 'This field is required.', 'sabdah-contact-form' );
 			}
-			if ( '' === $msg && 'off' !== $link_mode && in_array( $field['type'], array( 'text', 'textarea', 'name', 'address' ), true ) && self::has_link( $value ) ) {
+			$rule = isset( $field['linkRule'] ) ? (string) $field['linkRule'] : 'allow';
+			if ( '' === $msg && 'spam' === $rule && class_exists( 'Sabdah_Fields' ) && method_exists( 'Sabdah_Fields', 'link_spam' ) && Sabdah_Fields::link_spam( $field, $value ) ) {
+				$link_spam = true;
+			}
+			// The form-wide link check only covers fields whose own rule is "allow".
+			if ( '' === $msg && in_array( $rule, array( '', 'allow' ), true ) && 'off' !== $link_mode && in_array( $field['type'], array( 'text', 'textarea', 'name', 'address' ), true ) && self::has_link( $value ) ) {
 				if ( 'invalid' === $link_mode ) {
 					$msg = __( 'Links are not allowed in this field.', 'sabdah-contact-form' );
 				} elseif ( 'spam' === $link_mode ) {
@@ -726,6 +731,9 @@ class Sabdah_Submit {
 	 */
 	private static function has_link( $value ) {
 		$text = is_array( $value ) ? implode( ' ', array_filter( array_map( 'strval', array_filter( $value, 'is_scalar' ) ) ) ) : (string) $value;
+		if ( class_exists( 'Sabdah_Fields' ) && method_exists( 'Sabdah_Fields', 'has_link' ) ) {
+			return (bool) Sabdah_Fields::has_link( $text );
+		}
 		return (bool) preg_match( '#(https?://|www\.[a-z0-9-]+\.|\[url|<a\s)#i', $text );
 	}
 

@@ -74,6 +74,7 @@ class Sabdah_Render {
 					'stepOf'       => __( 'Step %1$s of %2$s', 'sabdah-contact-form' ),
 					'pageChanged'  => __( 'Page %1$s of %2$s', 'sabdah-contact-form' ),
 					'copied'       => __( 'Link copied.', 'sabdah-contact-form' ),
+					'links'        => __( 'Links are not allowed in this field.', 'sabdah-contact-form' ),
 					'errorsCount1' => __( 'There is 1 error. Please check the field below.', 'sabdah-contact-form' ),
 					'errorsCount'  => __( 'There are %s errors. Please check the fields below.', 'sabdah-contact-form' ),
 				),

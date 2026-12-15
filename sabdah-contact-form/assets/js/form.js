@@ -261,6 +261,7 @@
 		this.form = wrap.querySelector( 'form.sabdah-form' );
 		this.hidden = {};
 		this.busy = false;
+		wrap.classList.add( 'sabdah-js' );
 		this.bindSaveBox();
 		if ( ! this.form ) {
 			return;
@@ -604,6 +605,11 @@
 				self.checkEmailConfirm( tg.closest( '.sabdah-email-confirm' ) );
 			}
 			self.updateCounter( tg );
+			if ( e.type === 'input' ) {
+				self.scheduleLinkCheck( tg );
+			} else {
+				self.checkLinks( tg );
+			}
 			self.syncChoices( tg );
 			self.calculate();
 			self.applyLogic( true );
@@ -628,10 +634,8 @@
 				}
 			}
 		} );
-		qsa( this.form, 'input[maxlength], textarea[maxlength]' ).forEach( function ( el ) {
-			if ( el.type !== 'hidden' ) {
-				self.updateCounter( el );
-			}
+		qsa( this.form, 'input, textarea' ).forEach( function ( el ) {
+			self.updateCounter( el );
 		} );
 		qsa( this.form, '.sabdah-choice__other-text' ).forEach( function ( el ) {
 			self.syncChoices( el );
@@ -672,27 +676,122 @@
 
 	/* Counters, choices, select all, lists, files -------------------------- */
 
-	SabdahForm.prototype.updateCounter = function ( el ) {
-		if ( ! el || ! el.getAttribute || ! el.getAttribute( 'maxlength' ) || el.type === 'hidden' ) {
-			return;
+	/**
+	 * Character limit of a text input (data-sabdah-max or maxlength). Number inputs use
+	 * data-sabdah-min/max for their range, so they are skipped.
+	 */
+	function charLimit( el ) {
+		if ( ! el || ! el.getAttribute || el.type === 'hidden' || el.hasAttribute( 'data-sabdah-number-format' ) ) {
+			return 0;
 		}
-		var max = parseInt( el.getAttribute( 'maxlength' ), 10 );
-		if ( ! max || max < 1 ) {
+		if ( el.tagName !== 'TEXTAREA' && ! /^(text|email|tel|url|search)$/.test( el.type ) ) {
+			return 0;
+		}
+		return parseInt( el.getAttribute( 'data-sabdah-max' ) || el.getAttribute( 'maxlength' ) || 0, 10 ) || 0;
+	}
+
+	function charCount( v ) {
+		return Array.from( String( v ).replace( /\r\n/g, '\n' ).trim() ).length;
+	}
+
+	SabdahForm.prototype.updateCounter = function ( el ) {
+		var max = charLimit( el );
+		if ( ! max ) {
 			return;
 		}
 		var c = el.__sabdahCounter;
 		if ( ! c ) {
-			c = document.createElement( 'div' );
-			c.className = 'sabdah-counter';
-			c.id = ( el.id || 'sabdah-c' + Math.random().toString( 36 ).slice( 2 ) ) + '-counter';
-			el.insertAdjacentElement( 'afterend', c );
+			var field = el.closest( '.sabdah-field' );
+			var subs = field ? qsa( field, 'input, textarea' ).filter( function ( i ) {
+				return charLimit( i ) > 0;
+			} ) : [];
+			// One counter per field (B2 prints one); sub inputs of name/address get their own.
+			c = subs.length === 1 && field ? field.querySelector( '.sabdah-counter' ) : null;
+			if ( ! c ) {
+				c = document.createElement( 'span' );
+				c.className = 'sabdah-counter';
+				el.insertAdjacentElement( 'afterend', c );
+			}
+			if ( ! c.id ) {
+				c.id = ( el.id || 'sabdah-c' + Math.random().toString( 36 ).slice( 2 ) ) + '-counter';
+			}
 			el.__sabdahCounter = c;
-			var by = el.getAttribute( 'aria-describedby' );
-			el.setAttribute( 'aria-describedby', ( by ? by + ' ' : '' ) + c.id );
+			var by = ( el.getAttribute( 'aria-describedby' ) || '' ).split( /\s+/ ).filter( Boolean );
+			if ( by.indexOf( c.id ) === -1 ) {
+				by.push( c.id );
+				el.setAttribute( 'aria-describedby', by.join( ' ' ) );
+			}
 		}
-		var left = Math.max( 0, max - Array.from( el.value ).length );
-		c.textContent = t( 'charsLeft', left, max );
-		c.classList.toggle( 'is-low', left <= Math.max( 3, Math.round( max * 0.1 ) ) );
+		var n = charCount( el.value );
+		c.textContent = n + ' / ' + max;
+		c.hidden = false;
+		c.classList.toggle( 'is-over', n > max );
+		c.classList.toggle( 'is-near', n <= max && n >= max * 0.9 );
+	};
+
+	/* Links (per field rule 'block'; 'spam' stays silent and is handled on the server) */
+
+	var LINK_RE = /(https?:\/\/|\bwww\.|\[url|<a\s)/i;
+	var DOMAIN_RE = /(^|[^@\w.\-\/])((?:[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?\.)+[a-z]{2,24})(?![\w@\-])(?:[\/:?#]\S*)?/i;
+
+	function hasLink( text ) {
+		text = String( text || '' );
+		if ( LINK_RE.test( text ) ) {
+			return true;
+		}
+		var m = text.match( DOMAIN_RE );
+		return !! ( m && /[a-z]/i.test( m[ 2 ].split( '.' ).slice( -1 )[ 0 ] ) );
+	}
+
+	SabdahForm.prototype.linkMessage = function ( el ) {
+		var field = el.closest( '.sabdah-field' );
+		return el.getAttribute( 'data-sabdah-link-error' ) || ( field && field.getAttribute( 'data-sabdah-link-error' ) ) || t( 'links' ) || 'Links are not allowed in this field.';
+	};
+
+	SabdahForm.prototype.checkLinks = function ( el ) {
+		if ( ! el || ! el.getAttribute || el.getAttribute( 'data-sabdah-links' ) !== 'block' ) {
+			return true;
+		}
+		var field = el.closest( '.sabdah-field' );
+		var bad = qsa( field, '[data-sabdah-links="block"]' ).some( function ( i ) {
+			return hasLink( i.value );
+		} );
+		this.fieldError( field, bad ? this.linkMessage( el ) : '', true );
+		return ! bad;
+	};
+
+	SabdahForm.prototype.scheduleLinkCheck = function ( el ) {
+		var self = this;
+		if ( ! el || ! el.getAttribute || el.getAttribute( 'data-sabdah-links' ) !== 'block' ) {
+			return;
+		}
+		window.clearTimeout( el.__sabdahLinkTimer );
+		el.__sabdahLinkTimer = window.setTimeout( function () {
+			self.checkLinks( el );
+		}, 600 );
+	};
+
+	/**
+	 * Checks done in the browser before sending: links ('block') and character limits.
+	 * Returns the first field with a problem, or null.
+	 */
+	SabdahForm.prototype.localProblems = function ( pageOnly ) {
+		var self = this, first = null, scope = pageOnly ? this.currentPage() : this.form;
+		qsa( scope, '[data-sabdah-links="block"]' ).forEach( function ( el ) {
+			var pg = el.closest( '.sabdah-page' );
+			if ( el.closest( '.sabdah-field[hidden]' ) || ( pg && self.pageHidden( parseInt( pg.getAttribute( 'data-page' ), 10 ) ) ) ) {
+				return;
+			}
+			if ( ! self.checkLinks( el ) && ! first ) {
+				first = el.closest( '.sabdah-field' );
+			}
+		} );
+		qsa( scope, 'input[type=file]' ).forEach( function ( f ) {
+			if ( f.__sabdahBad && ! f.closest( '.sabdah-field[hidden]' ) && ! first ) {
+				first = f.closest( '.sabdah-field' );
+			}
+		} );
+		return first;
 	};
 
 	SabdahForm.prototype.syncChoices = function ( tg ) {
@@ -1250,16 +1349,23 @@
 		}
 		if ( action === 'next' ) {
 			e.preventDefault();
+			var badp = this.localProblems( true );
+			if ( badp ) {
+				this.focusField( badp );
+				return;
+			}
 			this.validatePage( sub );
 			return;
 		}
-		// Submit: client file checks first.
-		var bad = qsa( this.form, 'input[type=file]' ).filter( function ( f ) {
-			return f.__sabdahBad && ! f.closest( '[hidden]' );
-		} );
-		if ( bad.length ) {
+		// Submit: browser checks first (links, files). The server checks again.
+		var bad = this.localProblems( false );
+		if ( bad ) {
 			e.preventDefault();
-			this.focusField( bad[ 0 ].closest( '.sabdah-field' ) );
+			var pg = parseInt( ( bad.closest( '.sabdah-page' ) || {} ).getAttribute ? bad.closest( '.sabdah-page' ).getAttribute( 'data-page' ) : this.page, 10 );
+			if ( pg && pg !== this.page ) {
+				this.goTo( pg );
+			}
+			this.focusField( bad );
 			return;
 		}
 		if ( ! this.cfg.ajax ) {
