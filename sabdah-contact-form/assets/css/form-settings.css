@@ -124,3 +124,4 @@
 	.sabdah-rule { align-items: stretch; }
 	.sabdah-page .sabdah-rule__field, .sabdah-page .sabdah-rule__op, .sabdah-rule__value, .sabdah-rule__value select, .sabdah-rule__value input, .sabdah-page .sabdah-rule__email { width: 100%; }
 }
+.sabdah-page .sabdah-logic__head select { width: auto; min-width: 92px; padding-inline-end: 28px; }

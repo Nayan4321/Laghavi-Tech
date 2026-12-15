@@ -269,6 +269,7 @@ class Sabdah_Design {
 				__( 'Previous button', 'sabdah-contact-form' ),
 				array(
 					'options' => array(
+						'neutral' => __( 'Light', 'sabdah-contact-form' ),
 						'outline' => __( 'Outline', 'sabdah-contact-form' ),
 						'filled'  => __( 'Filled', 'sabdah-contact-form' ),
 						'text'    => __( 'Text', 'sabdah-contact-form' ),
@@ -290,12 +291,13 @@ class Sabdah_Design {
 				__( 'Message box style', 'sabdah-contact-form' ),
 				array(
 					'options' => array(
+						'bar'     => __( 'Side bar', 'sabdah-contact-form' ),
 						'soft'    => __( 'Soft box', 'sabdah-contact-form' ),
 						'outline' => __( 'Outline', 'sabdah-contact-form' ),
-						'bar'     => __( 'Side bar', 'sabdah-contact-form' ),
-						'plain'   => __( 'Plain text', 'sabdah-contact-form' ),
+						'plain'   => __( 'Plain', 'sabdah-contact-form' ),
 					),
 					'out'     => 'none',
+					'ui'      => 'segment',
 				),
 			),
 
@@ -309,9 +311,9 @@ class Sabdah_Design {
 				__( 'Steps style', 'sabdah-contact-form' ),
 				array(
 					'options' => array(
-						'pills'   => __( 'Pills', 'sabdah-contact-form' ),
 						'circles' => __( 'Numbers', 'sabdah-contact-form' ),
-						'plain'   => __( 'Plain text', 'sabdah-contact-form' ),
+						'pills'   => __( 'Pills', 'sabdah-contact-form' ),
+						'plain'   => __( 'Text only', 'sabdah-contact-form' ),
 					),
 					'out'     => 'none',
 					'ui'      => 'segment',
@@ -364,63 +366,63 @@ class Sabdah_Design {
 			'form-blur'           => '0px',
 			'font'                => 'inherit',
 			'font-size'           => '16px',
-			'title-color'         => '#1d2333',
-			'title-size'          => '28px',
+			'title-color'         => '#1c1640',
+			'title-size'          => '26px',
 			'title-weight'        => '700',
 			'title-align'         => 'start',
-			'desc-color'          => '#5b6275',
+			'desc-color'          => '#5d6178',
 			'desc-size'           => '16px',
-			'label-color'         => '#1d2333',
+			'label-color'         => '#1c1640',
 			'label-size'          => '15px',
 			'label-weight'        => '600',
 			'label-case'          => 'none',
 			'label-spacing'       => '8px',
 			'required-color'      => '#c62828',
-			'sublabel-color'      => '#6b7280',
+			'sublabel-color'      => '#5d6178',
 			'sublabel-size'       => '13px',
-			'help-color'          => '#6b7280',
+			'help-color'          => '#5d6178',
 			'help-size'           => '13px',
 			'input-bg'            => '#ffffff',
-			'input-color'         => '#1d2333',
+			'input-color'         => '#1c1640',
 			'input-size'          => '15px',
-			'placeholder'         => '#9aa1b1',
-			'input-border'        => '#cfd4df',
+			'placeholder'         => '#8a8fa6',
+			'input-border'        => '#c9cdda',
 			'input-border-width'  => '1px',
 			'input-border-style'  => 'full',
-			'input-radius'        => '6px',
+			'input-radius'        => '8px',
 			'input-pad-y'         => '10px',
 			'input-pad-x'         => '14px',
 			'input-height'        => '0px',
 			'focus'               => '#5b3df5',
 			'focus-ring'          => 'soft',
-			'row-gap'             => '22px',
-			'col-gap'             => '16px',
+			'row-gap'             => '24px',
+			'col-gap'             => '20px',
 			'choice-accent'       => '#5b3df5',
 			'choice-gap'          => '10px',
 			'button-style'        => 'filled',
 			'button-bg'           => '#5b3df5',
 			'button-color'        => '#ffffff',
-			'button-hover-bg'     => '#4527e0',
+			'button-hover-bg'     => '#4a2fd6',
 			'button-hover-color'  => '#ffffff',
 			'button-border-color' => 'transparent',
 			'button-border-width' => '0px',
-			'button-radius'       => '6px',
+			'button-radius'       => '8px',
 			'button-size'         => '15px',
 			'button-weight'       => '600',
 			'button-pad-y'        => '12px',
 			'button-pad-x'        => '26px',
 			'button-width'        => 'auto',
 			'button-align'        => 'start',
-			'prev-style'          => 'outline',
+			'prev-style'          => 'neutral',
 			'error'               => '#c62828',
-			'error-bg'            => '#fdeeee',
-			'success'             => '#0b7a43',
-			'success-bg'          => '#e7f6ee',
-			'message-style'       => 'soft',
+			'error-bg'            => '#fdf1f1',
+			'success'             => '#0f7a45',
+			'success-bg'          => '#eefaf3',
+			'message-style'       => 'bar',
 			'progress'            => '#5b3df5',
-			'progress-track'      => '#e6e8f0',
+			'progress-track'      => '#e8e4fd',
 			'progress-height'     => '8px',
-			'steps-style'         => 'pills',
+			'steps-style'         => 'circles',
 		);
 	}
 
@@ -906,85 +908,100 @@ class Sabdah_Design {
 
 		$rules = array();
 
-		// Container.
-		$rules[] = $s . ' { font-family: var(--sabdah-font); font-size: var(--sabdah-font-size); background: var(--sabdah-form-bg); padding: var(--sabdah-form-padding); border: var(--sabdah-form-border); border-radius: var(--sabdah-form-radius); box-shadow: var(--sabdah-form-shadow); max-width: var(--sabdah-form-max-width); box-sizing: border-box; }';
+		// Container (colours, padding, border, radius and shadow come from the variables in form.css).
+		$rules[] = $s . ' { font-size: var(--sabdah-font-size); }';
 		$margins = array(
 			'start'  => 'margin-inline-start: 0; margin-inline-end: auto;',
 			'center' => 'margin-inline-start: auto; margin-inline-end: auto;',
 			'end'    => 'margin-inline-start: auto; margin-inline-end: 0;',
 		);
-		if ( ! self::is_zero( $v['form-max-width'] ) && isset( $margins[ $v['form-align'] ] ) ) {
-			$rules[] = $s . ' { ' . $margins[ $v['form-align'] ] . ' }';
+		if ( ! self::is_zero( $v['form-max-width'] ) ) {
+			$rules[] = $s . ' { max-inline-size: min(100%, ' . $v['form-max-width'] . '); ' . ( isset( $margins[ $v['form-align'] ] ) ? $margins[ $v['form-align'] ] : '' ) . ' }';
 		}
 		if ( ! self::is_zero( $v['form-blur'] ) ) {
 			$rules[] = $s . ' { -webkit-backdrop-filter: blur(' . $v['form-blur'] . '); backdrop-filter: blur(' . $v['form-blur'] . '); }';
 		}
 
 		// Title.
-		$rules[] = $s . ' .sabdah-heading { text-align: ' . $v['title-align'] . '; }';
+		if ( 'start' !== $v['title-align'] ) {
+			$rules[] = $s . ' .sabdah-heading { text-align: ' . $v['title-align'] . '; }';
+		}
 
 		// Labels.
-		$rules[] = $s . ' .sabdah-label { margin-bottom: var(--sabdah-label-spacing); text-transform: ' . $v['label-case'] . ';' . ( 'uppercase' === $v['label-case'] ? ' letter-spacing: .06em;' : '' ) . ' }';
+		$rules[] = $s . ' .sabdah-label { margin-block-end: var(--sabdah-label-spacing); }';
+		if ( 'none' !== $v['label-case'] ) {
+			$rules[] = $s . ' .sabdah-label { text-transform: ' . $v['label-case'] . ';' . ( 'uppercase' === $v['label-case'] ? ' letter-spacing: .06em;' : '' ) . ' }';
+		}
 
-		// Fields.
-		$inputs  = $s . ' .sabdah-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), ' . $s . ' select.sabdah-input, ' . $s . ' textarea.sabdah-input';
-		$single  = $s . ' input.sabdah-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), ' . $s . ' select.sabdah-input:not([multiple])';
-		$focused = $s . ' .sabdah-input:not([type="checkbox"]):not([type="radio"]):focus';
-		$rules[] = $focused . ' { outline: none; border-color: var(--sabdah-focus); box-shadow: var(--sabdah-focus-ring); }';
+		// Fields: same selectors as form.css uses for text inputs.
+		$not     = ':not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"])';
+		$parts   = array( '.sabdah-input' . $not, '.sabdah-input-wrap input' . $not, '.sabdah-input-wrap select', '.sabdah-input-wrap textarea' );
+		$inputs  = array();
+		$focused = array();
+		$single  = array();
+		foreach ( $parts as $p ) {
+			$inputs[]  = $s . ' ' . $p;
+			$focused[] = $s . ' .sabdah-field:not(.sabdah-field--error) ' . $p . ':focus';
+		}
+		$single[] = $s . ' input.sabdah-input' . $not;
+		$single[] = $s . ' .sabdah-input-wrap input' . $not;
+		$single[] = $s . ' .sabdah-input-wrap select:not([multiple])';
+		$inputs   = implode( ', ', $inputs );
+		$focused  = implode( ', ', $focused );
+		$rules[]  = $focused . ' { border-color: var(--sabdah-focus); outline: 2px solid transparent; box-shadow: var(--sabdah-focus-ring); }';
 		if ( 'bottom' === $v['input-border-style'] ) {
-			$rules[] = $inputs . ' { border-width: 0 0 var(--sabdah-input-border-width) 0; border-radius: var(--sabdah-input-radius) var(--sabdah-input-radius) 0 0; }';
+			$rules[] = $inputs . ' { border-width: 0 0 var(--sabdah-input-border-width) 0; border-radius: var(--sabdah-input-radius) var(--sabdah-input-radius) 0 0; box-shadow: none; }';
 			$rules[] = $focused . ' { box-shadow: 0 1px 0 0 var(--sabdah-focus); }';
 		} elseif ( 'none' === $v['input-border-style'] ) {
-			$rules[] = $inputs . ' { border-width: 0; }';
+			$rules[] = $inputs . ' { border-color: transparent; box-shadow: none; }';
 		}
 		if ( ! self::is_zero( $v['input-height'] ) ) {
-			$rules[] = $single . ' { height: ' . $v['input-height'] . '; min-height: 0; padding-top: 0; padding-bottom: 0; }';
+			$rules[] = implode( ', ', $single ) . ' { block-size: ' . $v['input-height'] . '; min-block-size: 0; padding-block: 0; }';
 		}
-		$rules[] = $s . ' .sabdah-choices { gap: var(--sabdah-choice-gap); }';
-		$rules[] = $s . ' .sabdah-choice input[type="checkbox"], ' . $s . ' .sabdah-choice input[type="radio"], ' . $s . ' .sabdah-field--consent input[type="checkbox"] { accent-color: var(--sabdah-choice-accent); }';
+		$rules[] = $s . ' .sabdah-choices { row-gap: var(--sabdah-choice-gap); }';
+		$rules[] = $s . ' .sabdah-choices--inline { column-gap: calc(var(--sabdah-choice-gap) * 2.4); }';
 
 		// Buttons.
-		$btn     = $s . ' .sabdah-button:not(.sabdah-button--prev)';
-		$prev    = $s . ' .sabdah-button.sabdah-button--prev';
-		$rules[] = $s . ' .sabdah-button { border: var(--sabdah-button-border); }';
-		$rules[] = self::button_rules( $btn, $v['button-style'], $v );
-		$rules[] = self::button_rules( $prev, $v['prev-style'], $v );
+		$main    = $s . ' .sabdah-button:not(.sabdah-button--prev):not(.sabdah-button--image)';
+		$prev    = $s . ' .sabdah-button.sabdah-button--prev:not(.sabdah-button--image)';
+		$rules[] = $main . ' { border: var(--sabdah-button-border); }';
+		$rules[] = self::button_rules( $main, $v['button-style'], $v );
+		if ( 'neutral' !== $v['prev-style'] ) {
+			$rules[] = $prev . ' { border: var(--sabdah-button-border); }';
+			$rules[] = self::button_rules( $prev, $v['prev-style'], $v );
+		}
 		$justify = array(
-			'start'  => 'flex-start',
 			'center' => 'center',
 			'end'    => 'flex-end',
 		);
-		$rules[] = $s . ' .sabdah-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: ' . ( isset( $justify[ $v['button-align'] ] ) ? $justify[ $v['button-align'] ] : 'flex-start' ) . '; }';
+		if ( isset( $justify[ $v['button-align'] ] ) ) {
+			$rules[] = $s . ' .sabdah-footer { justify-content: ' . $justify[ $v['button-align'] ] . '; }';
+		}
 		if ( 'full' === $v['button-width'] ) {
-			$rules[] = $s . ' .sabdah-footer .sabdah-button { flex: 1 1 0; width: 100%; justify-content: center; }';
+			$rules[] = $s . ' .sabdah-footer .sabdah-button:not(.sabdah-button--prev) { flex: 1 1 0; inline-size: auto; }';
 		}
 
-		// Messages.
+		// Messages ('bar' is the look of form.css).
 		$boxes = array(
 			'error'   => $s . ' .sabdah-message--error',
 			'success' => $s . ' .sabdah-confirmation',
 		);
 		foreach ( $boxes as $kind => $sel ) {
-			$c  = 'var(--sabdah-' . $kind . ')';
-			$bg = 'var(--sabdah-' . $kind . '-bg)';
+			$c = 'var(--sabdah-' . $kind . ')';
 			switch ( $v['message-style'] ) {
-				case 'outline':
-					$rules[] = $sel . ' { color: ' . $c . '; background: transparent; border: 1px solid ' . $c . '; border-radius: var(--sabdah-input-radius); }';
+				case 'soft':
+					$rules[] = $sel . ' { border: 1px solid ' . self::with_alpha( $v[ $kind ], 0.3 ) . '; }';
 					break;
-				case 'bar':
-					$rules[] = $sel . ' { color: ' . $c . '; background: ' . $bg . '; border: 0; border-inline-start: 4px solid ' . $c . '; border-radius: 0; }';
+				case 'outline':
+					$rules[] = $sel . ' { border: 1.5px solid ' . $c . '; background: transparent; }';
 					break;
 				case 'plain':
-					$rules[] = $sel . ' { color: ' . $c . '; background: transparent; border: 0; padding-inline: 0; }';
+					$rules[] = $sel . ' { border: 0; background: transparent; padding-inline: 0; }';
 					break;
-				default:
-					$rules[] = $sel . ' { color: ' . $c . '; background: ' . $bg . '; border: 1px solid ' . self::with_alpha( 'success' === $kind ? $v['success'] : $v['error'], 0.25 ) . '; border-radius: var(--sabdah-input-radius); }';
 			}
 		}
 
-		// Progress.
-		$rules[] = $s . ' .sabdah-progress__bar { height: var(--sabdah-progress-height); background: var(--sabdah-progress-track); border-radius: 999px; overflow: hidden; }';
-		$rules[] = $s . ' .sabdah-progress__fill { background: var(--sabdah-progress); }';
+		// Steps ('circles' is the look of form.css).
 		$rules[] = self::steps_rules( $s, $v['steps-style'] );
 
 		$css .= implode( "\n", array_filter( $rules ) ) . "\n";
@@ -1040,15 +1057,16 @@ class Sabdah_Design {
 		$done   = $s . ' .sabdah-step.is-done';
 		switch ( $style ) {
 			case 'plain':
-				return $step . ' { background: transparent; border: 0; padding: 0; opacity: .6; }' . "\n" . $active . ' { opacity: 1; color: var(--sabdah-progress); font-weight: 600; }';
-			case 'circles':
-				return $s . ' .sabdah-step__num { display: inline-flex; align-items: center; justify-content: center; width: 2em; height: 2em; border-radius: 50%; background: var(--sabdah-progress-track); }'
-					. "\n" . $active . ' .sabdah-step__num, ' . $done . ' .sabdah-step__num { background: var(--sabdah-progress); color: #fff; }'
-					. "\n" . $step . ' { background: transparent; border: 0; }';
-			default:
-				return $step . ' { border-radius: 999px; background: var(--sabdah-progress-track); }'
-					. "\n" . $active . ', ' . $done . ' { background: var(--sabdah-progress); color: #fff; }';
+				return $s . ' .sabdah-step__num { display: none; }'
+					. "\n" . $active . ' { color: var(--sabdah-progress); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .45em; }';
+			case 'pills':
+				return $step . ' { padding: .3em .9em .3em .3em; border-radius: 999px; background: var(--sabdah-progress-track); }'
+					. "\n" . $s . ' .sabdah-step__num { border: 0; background: #fff; color: var(--sabdah-progress); }'
+					. "\n" . $active . ' { background: var(--sabdah-progress); color: #fff; }'
+					. "\n" . $active . ' .sabdah-step__num { background: #fff; color: var(--sabdah-progress); }'
+					. "\n" . $s . ' .sabdah-steps { gap: .5em; }';
 		}
+		return '';
 	}
 
 	/**
