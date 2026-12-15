@@ -138,7 +138,7 @@
 		}
 		var clearBtn = wrap.querySelector( '.wp-picker-clear, .wp-picker-default' );
 		if ( clearBtn ) {
-			clearBtn.value = cfg.i18n.resetValue;
+			clearBtn.value = cfg.i18n.reset;
 			clearBtn.setAttribute( 'aria-label', cfg.i18n.resetValue );
 		}
 		if ( alpha ) {

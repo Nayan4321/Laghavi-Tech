@@ -74,6 +74,7 @@ class Sabdah_Field_Textarea extends Sabdah_Field {
 				'data-sabdah-max'   => $max > 0 ? $max : null,
 				'data-sabdah-min'   => (int) $this->opt( $field, 'minLength', 0 ) > 0 ? (int) $field['minLength'] : null,
 				'data-sabdah-links' => Sabdah_Fields::link_rule( $field ),
+				'data-sabdah-link-error' => ( 'block' === Sabdah_Fields::link_rule( $field ) && ! empty( $field['linkErrorMessage'] ) ) ? $field['linkErrorMessage'] : null,
 				'style'       => $height > 0 ? 'height:' . $height . 'px' : null,
 			)
 		);

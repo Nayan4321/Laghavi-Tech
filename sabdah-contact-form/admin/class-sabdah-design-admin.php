@@ -174,6 +174,7 @@ class Sabdah_Design_Admin {
 					'unsaved'      => __( 'You have changes that are not saved.', 'sabdah-contact-form' ),
 					'changed'      => __( 'changed', 'sabdah-contact-form' ),
 					'resetValue'   => __( 'Reset to preset value', 'sabdah-contact-form' ),
+					'reset'        => __( 'Reset', 'sabdah-contact-form' ),
 					'opacity'      => __( 'Opacity', 'sabdah-contact-form' ),
 					'confirmDefault' => __( 'Use this design for all new forms? Forms you already have will not change.', 'sabdah-contact-form' ),
 				),

@@ -67,7 +67,7 @@ class Sabdah_Embed {
 	 * @return string
 	 */
 	public static function shortcode( $form_id ) {
-		return '[sabdah_form id="' . absint( $form_id ) . '" title="true" description="true"]';
+		return '[sabdah_form id="' . absint( $form_id ) . '"]';
 	}
 
 	/**

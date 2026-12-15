@@ -74,6 +74,7 @@ class Sabdah_Field_Text extends Sabdah_Field {
 			'data-sabdah-max'   => $max > 0 ? $max : null,
 			'data-sabdah-min'   => $min > 0 ? $min : null,
 			'data-sabdah-links' => Sabdah_Fields::link_rule( $field ),
+			'data-sabdah-link-error' => ( 'block' === Sabdah_Fields::link_rule( $field ) && ! empty( $field['linkErrorMessage'] ) ) ? $field['linkErrorMessage'] : null,
 			'data-sabdah-mask'  => '' !== $mask ? $mask : null,
 		);
 	}

@@ -109,7 +109,7 @@
 		formId = parseInt( this.getAttribute( 'data-sabdah-embed' ), 10 );
 		var title = this.getAttribute( 'data-sabdah-title' ) || '';
 		modal.querySelector( '.sabdah-embed__form-name' ).textContent = title ? '“' + title + '”' : '';
-		modal.querySelector( '#sabdah-embed-code' ).textContent = '[sabdah_form id="' + formId + '" title="true" description="true"]';
+		modal.querySelector( '#sabdah-embed-code' ).textContent = '[sabdah_form id="' + formId + '"]';
 		var newTitle = modal.querySelector( '.sabdah-embed__title' );
 		if ( newTitle ) {
 			newTitle.value = title;
@@ -176,9 +176,7 @@
 					label.textContent = t.copy;
 				}, 1600 );
 			};
-			if ( navigator.clipboard && window.isSecureContext ) {
-				navigator.clipboard.writeText( code ).then( done );
-			} else {
+			var fallback = function () {
 				var ta = document.createElement( 'textarea' );
 				ta.value = code;
 				ta.style.position = 'fixed';
@@ -190,6 +188,11 @@
 				} catch ( err ) {}
 				document.body.removeChild( ta );
 				done();
+			};
+			if ( navigator.clipboard && window.isSecureContext ) {
+				navigator.clipboard.writeText( code ).then( done, fallback );
+			} else {
+				fallback();
 			}
 			return;
 		}
