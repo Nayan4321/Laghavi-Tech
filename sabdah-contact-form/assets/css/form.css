@@ -586,34 +586,48 @@
 	border-color: var(--_error);
 }
 
-.sabdah-wrap .sabdah-phone > select,
-.sabdah-wrap .sabdah-phone > input,
+.sabdah-wrap .sabdah-phone select,
+.sabdah-wrap .sabdah-phone input,
 .sabdah-wrap .sabdah-phone .sabdah-input {
 	min-block-size: 0;
+	block-size: 100%;
 	border: 0 !important;
 	border-radius: 0;
 	background-color: transparent !important;
 	box-shadow: none !important;
 }
 
-.sabdah-wrap .sabdah-phone > select {
+.sabdah-wrap .sabdah-phone__cc {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: stretch;
+}
+
+.sabdah-wrap .sabdah-phone > select,
+.sabdah-wrap .sabdah-phone__cc > select {
 	flex: 0 0 auto;
 	inline-size: auto;
 	max-inline-size: 9.5em;
 	border-inline-end: var(--_bw) solid var(--_border) !important;
 }
 
+.sabdah-wrap .sabdah-phone__number,
 .sabdah-wrap .sabdah-phone > input {
+	display: flex;
 	flex: 1 1 auto;
 	min-inline-size: 0;
 }
 
-.sabdah-wrap .sabdah-phone > input:focus,
-.sabdah-wrap .sabdah-phone > select:focus {
+.sabdah-wrap .sabdah-phone__number > input {
+	inline-size: 100%;
+}
+
+.sabdah-wrap .sabdah-phone input:focus,
+.sabdah-wrap .sabdah-phone select:focus {
 	outline: none;
 }
 
-.sabdah-wrap .sabdah-phone.is-enhanced > select.sabdah-phone__native {
+.sabdah-wrap .sabdah-phone.is-enhanced select.sabdah-phone__native {
 	position: absolute;
 	inline-size: 1px;
 	block-size: 1px;
@@ -623,10 +637,8 @@
 	pointer-events: none;
 }
 
-.sabdah-wrap .sabdah-phone__cc {
-	position: static;
+.sabdah-wrap .sabdah-phone__picker {
 	display: flex;
-	flex: 0 0 auto;
 }
 
 .sabdah-wrap .sabdah-phone__btn {

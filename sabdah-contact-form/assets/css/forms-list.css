@@ -60,7 +60,7 @@ a.sabdah-forms-table__title:hover, a.sabdah-forms-table__title:focus { color: va
 .sabdah-toggle--status .sabdah-toggle__text { min-width: 54px; font-size: 13px; color: var(--sabdah-muted); }
 .sabdah-toggle--status input:checked ~ .sabdah-toggle__text { color: var(--sabdah-success); font-weight: 500; }
 .sabdah-toggle--status input:disabled + .sabdah-toggle__ui { opacity: .5; }
-.sabdah-toggle input:checked + .sabdah-toggle__ui { background: var(--sabdah-success); }
+.sabdah-toggle--status input:checked + .sabdah-toggle__ui { background: var(--sabdah-success); }
 .sabdah-status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 1px solid var(--sabdah-border); border-radius: 12px; color: var(--sabdah-muted); font-size: 12px; }
 .sabdah-status-pill.is-on { border-color: #b7e3c9; color: #0b6b3c; }
 .sabdah-count { color: var(--sabdah-primary); text-decoration: none; }

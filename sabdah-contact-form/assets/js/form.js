@@ -353,7 +353,7 @@
 		this.select.setAttribute( 'aria-hidden', 'true' );
 
 		var wrap = document.createElement( 'div' );
-		wrap.className = 'sabdah-phone__cc';
+		wrap.className = 'sabdah-phone__picker';
 		var btn = document.createElement( 'button' );
 		btn.type = 'button';
 		btn.className = 'sabdah-phone__btn';
@@ -622,7 +622,7 @@
 
 	SabdahPhone.prototype.autoCountry = function () {
 		var def = String( this.cfg.default || this.cfg.country || '' ).toLowerCase();
-		if ( def !== 'auto' || this.input.value.trim() !== '' || this.box.hasAttribute( 'data-sabdah-phone-set' ) ) {
+		if ( ( def !== 'auto' && this.cfg.auto !== true ) || this.input.value.trim() !== '' || this.box.hasAttribute( 'data-sabdah-phone-set' ) ) {
 			return;
 		}
 		var langs = navigator.languages && navigator.languages.length ? navigator.languages : [ navigator.language || '' ];
@@ -1115,7 +1115,11 @@
 		if ( ! el || ! el.getAttribute || el.type === 'hidden' || el.hasAttribute( 'data-sabdah-number-format' ) ) {
 			return 0;
 		}
-		if ( el.tagName !== 'TEXTAREA' && ! /^(text|email|tel|url|search)$/.test( el.type ) ) {
+		if ( el.tagName !== 'TEXTAREA' && el.type !== 'text' ) {
+			return 0;
+		}
+		var f = el.closest( '.sabdah-field' ), ft = f ? f.getAttribute( 'data-type' ) : '';
+		if ( ft && [ 'text', 'textarea', 'name', 'address' ].indexOf( ft ) === -1 ) {
 			return 0;
 		}
 		return parseInt( el.getAttribute( 'data-sabdah-max' ) || el.getAttribute( 'maxlength' ) || 0, 10 ) || 0;
