@@ -826,6 +826,18 @@
 			badges.appendChild( el( 'span.sabdah-ed-badge', { text: controls.visibility && controls.visibility.options ? controls.visibility.options[ f.visibility ] : f.visibility } ) );
 		}
 		n.querySelector( '.sabdah-ed-field__resize' ).hidden = 'page' === f.type;
+		var counter = n.querySelector( '.sabdah-ed-field__counter' );
+		var max = parseInt( f.maxLength, 10 );
+		var showCounter = ( 'text' === f.type || 'textarea' === f.type ) && max > 0;
+		if ( showCounter && ! counter ) {
+			counter = el( 'div.sabdah-ed-field__counter', { 'aria-hidden': 'true' } );
+			n.insertBefore( counter, n.querySelector( '.sabdah-ed-field__badges' ) );
+		}
+		if ( counter ) {
+			counter.hidden = ! showCounter;
+			counter.textContent = showCounter ? T.counter.replace( '%1$s', '0' ).replace( '%2$s', String( max ) ) : '';
+			counter.classList.toggle( 'has-links-rule', showCounter && f.linkRule && 'allow' !== f.linkRule );
+		}
 	}
 
 	function renderFields() {
@@ -985,6 +997,14 @@
 			f.label = t ? t.title : type;
 		}
 		f.columnSpan = 12;
+		if ( 'textarea' === type || 'text' === type ) {
+			if ( undefined === f.maxLength || '' === f.maxLength ) {
+				f.maxLength = 'textarea' === type ? 1000 : 255;
+			}
+			if ( undefined === f.linkRule || '' === f.linkRule ) {
+				f.linkRule = 'textarea' === type ? 'block' : 'allow';
+			}
+		}
 		if ( 'page' === type ) {
 			f.nextButton = f.nextButton || { type: 'text', text: T.next, imageUrl: '', conditionalLogic: null };
 			f.previousButton = f.previousButton || { type: 'text', text: T.previous, imageUrl: '' };
@@ -1809,6 +1829,21 @@
 		}, { id: id } ), id );
 	};
 
+	R.linkrule = function ( f, c ) {
+		var id = uid();
+		var box = el( 'div' );
+		box.appendChild( row( c.label, c.help, selectInput( c.options || {}, f.linkRule || 'allow', function ( v ) {
+			update( f, { linkRule: v }, { rerender: true, nopreview: true } );
+		}, { id: id } ), id ) );
+		if ( 'block' === f.linkRule ) {
+			var eid = uid();
+			box.appendChild( row( T.linkError, null, textInput( f.linkErrorMessage, function ( v ) {
+				update( f, { linkErrorMessage: v }, { nopreview: true } );
+			}, { id: eid, placeholder: T.linkErrorDefault } ), eid, 'sabdah-ed-setting--nested' ) );
+		}
+		return box;
+	};
+
 	R.autocomplete = function ( f, c ) {
 		var id = uid();
 		var listId = uid( 'sabdah-ac-' );
@@ -2548,7 +2583,7 @@
 			}
 			panels[ c.panel ] = panels[ c.panel ] || el( 'div.sabdah-ed-panelbody' );
 			if ( c.group && lastGroup[ c.panel ] !== c.group ) {
-				panels[ c.panel ].appendChild( el( 'div.sabdah-ed-subhead', { text: c.group } ) );
+				panels[ c.panel ].appendChild( el( 'div.sabdah-ed-subhead' + ( c.groupHelp ? '.sabdah-ed-subhead--spam' : '' ), {}, [ c.groupHelp ? icon( 'dashicons-shield' ) : null, el( 'span', { text: c.group } ), tip( c.groupHelp ) ] ) );
 			}
 			lastGroup[ c.panel ] = c.group || '';
 			var node = R[ c.control ]( f, c, key );

@@ -338,3 +338,11 @@
 	.sabdah-ed-side { transition: none; }
 	.sabdah-ed-canvas-wrap { scroll-behavior: auto; }
 }
+
+/* Anti-spam: counter under limited fields + settings group */
+.sabdah-ed-field__counter { margin-top: 6px; font-size: 12px; color: var(--sabdah-muted); text-align: end; font-variant-numeric: tabular-nums; pointer-events: none; }
+.sabdah-ed-field__counter[hidden] { display: none; }
+.sabdah-ed-subhead--spam { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--sabdah-border-soft); color: var(--sabdah-primary-dark); }
+.sabdah-ed-subhead--spam .dashicons { width: 16px; height: 16px; font-size: 16px; margin-inline-end: 4px; }
+.sabdah-ed-subhead .sabdah-tip { text-transform: none; letter-spacing: 0; }
+.sabdah-ed-setting--nested { margin-top: -6px; padding-inline-start: 14px; border-inline-start: 2px solid var(--sabdah-primary-soft); }

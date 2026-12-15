@@ -152,7 +152,9 @@ return array(
 			'textarea',
 			__( 'Cover letter', 'sabdah-contact-form' ),
 			array(
-				'maxLength'   => 2000, 'placeholder' => __( 'Why do you want this job?', 'sabdah-contact-form' ) )
+				'maxLength'   => 2000,
+				'placeholder' => __( 'Why do you want this job?', 'sabdah-contact-form' ),
+			)
 		),
 		$t::field(
 			14,

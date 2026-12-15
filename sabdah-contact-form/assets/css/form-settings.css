@@ -23,6 +23,8 @@
 .sabdah-page .sabdah-inline-input:disabled { background: var(--sabdah-bg, #f6f7fb); opacity: .7; }
 
 /* Radios and checkboxes */
+.sabdah-page .sabdah-row > label.sabdah-toggle, .sabdah-page .sabdah-row > label.sabdah-check, .sabdah-page .sabdah-sub > label.sabdah-check { display: inline-flex; margin-bottom: 0; font-weight: 400; }
+.sabdah-toggle__ui { display: inline-block; }
 .sabdah-radios { display: flex; flex-direction: column; gap: 8px; }
 .sabdah-radios--inline { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
 .sabdah-radio, .sabdah-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sabdah-ink, #1c1640); cursor: pointer; }

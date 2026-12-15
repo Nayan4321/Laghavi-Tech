@@ -161,6 +161,14 @@ class Sabdah_Editor {
 			$out = self::fallback_types();
 		}
 		foreach ( $out as $type => $t ) {
+			if ( 'text' === $type || 'textarea' === $type ) {
+				foreach ( array( 'max_length', 'min_length', 'link_rule' ) as $k ) {
+					if ( ! in_array( $k, $t['settings'], true ) ) {
+						$out[ $type ]['settings'][] = $k;
+					}
+				}
+				$t = $out[ $type ];
+			}
 			if ( ! in_array( 'column_span', $t['settings'], true ) && 'page' !== $type ) {
 				$out[ $type ]['settings'][] = 'column_span';
 			}
@@ -522,6 +530,10 @@ class Sabdah_Editor {
 			'collapseSidebar'  => __( 'Hide fields panel', 'sabdah-contact-form' ),
 			'tooWide'          => __( 'A row can hold up to 4 fields.', 'sabdah-contact-form' ),
 			'unnamed'          => __( 'Untitled', 'sabdah-contact-form' ),
+			'linkError'        => __( 'Error message', 'sabdah-contact-form' ),
+			'linkErrorDefault' => __( 'Links are not allowed in this field.', 'sabdah-contact-form' ),
+			/* translators: 1: characters typed, 2: limit. */
+			'counter'          => __( '%1$s / %2$s', 'sabdah-contact-form' ),
 			'none2'            => __( '- none -', 'sabdah-contact-form' ),
 		);
 	}
@@ -798,9 +810,9 @@ class Sabdah_Editor {
 	 */
 	private static function prop_rules() {
 		return array(
-			'text'  => array( 'label', 'adminLabel', 'placeholder', 'defaultValue', 'errorMessage', 'inputMask', 'autocomplete', 'dateMin', 'dateMax', 'defaultCountry', 'defaultState', 'allowedExtensions', 'calculationFormula' ),
+			'text'  => array( 'label', 'adminLabel', 'placeholder', 'defaultValue', 'errorMessage', 'inputMask', 'autocomplete', 'dateMin', 'dateMax', 'defaultCountry', 'defaultState', 'allowedExtensions', 'calculationFormula', 'linkErrorMessage' ),
 			'html'  => array( 'description', 'content', 'consentText', 'consentDescription' ),
-			'int'   => array( 'isRequired', 'noDuplicates', 'maxLength', 'enableChoiceValue', 'enableOtherChoice', 'enableSelectAll', 'emailConfirmEnabled', 'maxFileSize', 'multipleFiles', 'maxFiles', 'enableColumns', 'maxRows', 'textareaHeight', 'allowsPrepopulate', 'enableCalculation', 'multiple', 'imageChoiceShowLabel' ),
+			'int'   => array( 'isRequired', 'noDuplicates', 'maxLength', 'minLength', 'enableChoiceValue', 'enableOtherChoice', 'enableSelectAll', 'emailConfirmEnabled', 'maxFileSize', 'multipleFiles', 'maxFiles', 'enableColumns', 'maxRows', 'textareaHeight', 'allowsPrepopulate', 'enableCalculation', 'multiple', 'imageChoiceShowLabel' ),
 			'enum'  => array(
 				'size'                 => array( 'small', 'medium', 'large' ),
 				'visibility'           => array( 'visible', 'hidden', 'administrative' ),
@@ -817,6 +829,7 @@ class Sabdah_Editor {
 				'addressType'          => array( 'international', 'us', 'canadian' ),
 				'nameFormat'           => array( 'simple', 'advanced' ),
 				'calculationRounding'  => array( '', '0', '1', '2', '3', '4' ),
+				'linkRule'             => array( 'allow', 'block', 'spam' ),
 			),
 		);
 	}
@@ -849,7 +862,7 @@ class Sabdah_Editor {
 			} elseif ( in_array( $key, $rules['html'], true ) ) {
 				$field[ $key ] = is_scalar( $value ) ? wp_kses_post( (string) $value ) : '';
 			} elseif ( in_array( $key, $rules['int'], true ) ) {
-				$field[ $key ] = ( '' === $value || null === $value ) && in_array( $key, array( 'maxLength', 'maxFileSize', 'maxFiles', 'maxRows', 'textareaHeight' ), true ) ? '' : absint( $value );
+				$field[ $key ] = ( '' === $value || null === $value ) && in_array( $key, array( 'maxLength', 'minLength', 'maxFileSize', 'maxFiles', 'maxRows', 'textareaHeight' ), true ) ? '' : absint( $value );
 			} elseif ( isset( $rules['enum'][ $key ] ) ) {
 				$value         = is_scalar( $value ) ? (string) $value : '';
 				$field[ $key ] = in_array( $value, $rules['enum'][ $key ], true ) ? $value : $rules['enum'][ $key ][0];

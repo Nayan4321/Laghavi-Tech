@@ -271,13 +271,6 @@ if ( ! function_exists( 'sabdah_editor_controls' ) ) {
 				'label'   => __( 'Maximum Rows', 'sabdah-contact-form' ),
 				'help'    => __( 'How many rows people can add. Leave empty for no limit.', 'sabdah-contact-form' ),
 			),
-			'max_length'            => array(
-				'panel'   => 'general',
-				'control' => 'number',
-				'prop'    => 'maxLength',
-				'label'   => __( 'Maximum Characters', 'sabdah-contact-form' ),
-				'help'    => __( 'The most characters people can type. Leave empty for no limit.', 'sabdah-contact-form' ),
-			),
 			'next_button'           => array(
 				'panel'   => 'general',
 				'control' => 'pagebutton',
@@ -293,6 +286,14 @@ if ( ! function_exists( 'sabdah_editor_controls' ) ) {
 				'label'   => __( 'Previous Button', 'sabdah-contact-form' ),
 				'help'    => __( 'The button that goes back to the page before.', 'sabdah-contact-form' ),
 			),
+			'no_duplicates'         => array(
+				'panel'   => 'general',
+				'control' => 'toggle',
+				'prop'    => 'noDuplicates',
+				'label'   => __( 'No Duplicates', 'sabdah-contact-form' ),
+				'help'    => __( 'Stop a value that was already sent in an earlier entry.', 'sabdah-contact-form' ),
+				'group'   => __( 'Rules', 'sabdah-contact-form' ),
+			),
 			'required'              => array(
 				'panel'   => 'general',
 				'control' => 'toggle',
@@ -301,13 +302,37 @@ if ( ! function_exists( 'sabdah_editor_controls' ) ) {
 				'help'    => __( 'People must fill in this field before they can send the form.', 'sabdah-contact-form' ),
 				'group'   => __( 'Rules', 'sabdah-contact-form' ),
 			),
-			'no_duplicates'         => array(
-				'panel'   => 'general',
-				'control' => 'toggle',
-				'prop'    => 'noDuplicates',
-				'label'   => __( 'No Duplicates', 'sabdah-contact-form' ),
-				'help'    => __( 'Stop a value that was already sent in an earlier entry.', 'sabdah-contact-form' ),
-				'group'   => __( 'Rules', 'sabdah-contact-form' ),
+			'max_length'            => array(
+				'panel'     => 'general',
+				'control'   => 'number',
+				'prop'      => 'maxLength',
+				'label'     => __( 'Maximum characters', 'sabdah-contact-form' ),
+				'help'      => __( 'The most characters people can type. Leave empty for no limit.', 'sabdah-contact-form' ),
+				'group'     => __( 'Spam protection', 'sabdah-contact-form' ),
+				'groupHelp' => __( 'Stop spam and very long messages. These checks also run on the server, so bots cannot skip them.', 'sabdah-contact-form' ),
+			),
+			'min_length'            => array(
+				'panel'     => 'general',
+				'control'   => 'number',
+				'prop'      => 'minLength',
+				'label'     => __( 'Minimum characters', 'sabdah-contact-form' ),
+				'help'      => __( 'The fewest characters people must type. Leave empty for no minimum.', 'sabdah-contact-form' ),
+				'group'     => __( 'Spam protection', 'sabdah-contact-form' ),
+				'groupHelp' => __( 'Stop spam and very long messages. These checks also run on the server, so bots cannot skip them.', 'sabdah-contact-form' ),
+			),
+			'link_rule'             => array(
+				'panel'     => 'general',
+				'control'   => 'linkrule',
+				'prop'      => 'linkRule',
+				'label'     => __( 'Links in this field', 'sabdah-contact-form' ),
+				'help'      => __( 'Spam often has links. Block shows an error. Mark as spam saves the entry as spam and sends no email.', 'sabdah-contact-form' ),
+				'group'     => __( 'Spam protection', 'sabdah-contact-form' ),
+				'groupHelp' => __( 'Stop spam and very long messages. These checks also run on the server, so bots cannot skip them.', 'sabdah-contact-form' ),
+				'options'   => array(
+					'allow' => __( 'Allow links', 'sabdah-contact-form' ),
+					'block' => __( 'Block — show an error', 'sabdah-contact-form' ),
+					'spam'  => __( 'Mark the entry as spam', 'sabdah-contact-form' ),
+				),
 			),
 			// Appearance.
 			'placeholder'           => array(
