@@ -1151,6 +1151,7 @@
 				c.id = ( el.id || 'sabdah-c' + Math.random().toString( 36 ).slice( 2 ) ) + '-counter';
 			}
 			el.__sabdahCounter = c;
+			c.setAttribute( 'aria-live', 'off' );
 			var by = ( el.getAttribute( 'aria-describedby' ) || '' ).split( /\s+/ ).filter( Boolean );
 			if ( by.indexOf( c.id ) === -1 ) {
 				by.push( c.id );
@@ -1166,16 +1167,41 @@
 
 	/* Links (per field rule 'block'; 'spam' stays silent and is handled on the server) */
 
-	var LINK_RE = /(https?:\/\/|\bwww\.|\[url|<a\s)/i;
-	var DOMAIN_RE = /(^|[^@\w.\-\/])((?:[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?\.)+[a-z]{2,24})(?![\w@\-])(?:[\/:?#]\S*)?/i;
+	// Same rules as the server (Sabdah_Fields::has_link): schemes, www., [url, <a, or a bare domain.
+	var LINK_RE = /(https?:\/{1,}|\bwww\.|\[url[=\]]|<a[\s>]|\bhxxps?:\/\/)/i;
+	var DOMAIN_RE = /(^|[^\w.@\-])((?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,24}|xn--[a-z0-9\-]{2,20}))(?=$|[\s\/:?#,;!)\]>"'.])/gi;
+	var COMMON_TLD = ( 'com net org info biz io co ru xyz top online site shop store app dev club live link click pro me tv cc us uk de cn in fr nl pl br au ca es it eu ly su ua tk ml ga cf gq buzz win bid loan work icu vip fun space website tech blog news today agency media email cloud host ai gg to ws cam rest porn sex xxx casino bet mobi name asia ae sa pk bd ng za ke id vn th ph my sg jp kr tw hk mx ar cl pe tr ir kz by gov edu' ).split( ' ' );
+	var NOT_TLD = [ 'eg', 'ie', 'am', 'pm', 'vs', 'js', 'mr', 'ms', 'dr', 'st', 'jr', 'sr', 'no' ];
+
+	function looksLikeDomain( m ) {
+		var parts = m.replace( /\.+$/, '' ).split( '.' ), tld = parts[ parts.length - 1 ];
+		if ( tld.toLowerCase() !== tld ) {
+			return false;
+		}
+		if ( tld.indexOf( 'xn--' ) === 0 || COMMON_TLD.indexOf( tld ) > -1 ) {
+			return true;
+		}
+		var name = parts[ parts.length - 2 ] || '';
+		return tld.length === 2 && name.length >= 3 && /[a-z]/i.test( name ) && NOT_TLD.indexOf( tld ) === -1;
+	}
 
 	function hasLink( text ) {
 		text = String( text || '' );
+		if ( ! text.trim() ) {
+			return false;
+		}
 		if ( LINK_RE.test( text ) ) {
 			return true;
 		}
-		var m = text.match( DOMAIN_RE );
-		return !! ( m && /[a-z]/i.test( m[ 2 ].split( '.' ).slice( -1 )[ 0 ] ) );
+		text = text.replace( /[^\s@<>()\[\]]+@[^\s@<>()\[\]]+/g, ' ' );
+		var m;
+		DOMAIN_RE.lastIndex = 0;
+		while ( ( m = DOMAIN_RE.exec( text ) ) ) {
+			if ( looksLikeDomain( m[ 2 ] ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	SabdahForm.prototype.linkMessage = function ( el ) {
