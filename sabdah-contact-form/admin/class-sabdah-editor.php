@@ -169,6 +169,21 @@ class Sabdah_Editor {
 				}
 				$t = $out[ $type ];
 			}
+			if ( 'phone' === $type ) {
+				$keys = array_values( array_diff( $out[ $type ]['settings'], array( 'phone_format' ) ) );
+				$pos  = array_search( 'required', $keys, true );
+				$pos  = false === $pos ? 1 : $pos;
+				foreach ( array( 'phone_only', 'phone_preferred', 'phone_country' ) as $k ) {
+					if ( ! in_array( $k, $keys, true ) ) {
+						array_splice( $keys, $pos, 0, array( $k ) );
+					}
+				}
+				$out[ $type ]['settings'] = $keys;
+				if ( ! isset( $out[ $type ]['defaults']['phonePreferred'] ) ) {
+					$out[ $type ]['defaults']['phonePreferred'] = array( 'AE', 'IN', 'US', 'GB', 'SA' );
+				}
+				$t = $out[ $type ];
+			}
 			if ( ! in_array( 'column_span', $t['settings'], true ) && 'page' !== $type ) {
 				$out[ $type ]['settings'][] = 'column_span';
 			}
@@ -302,6 +317,32 @@ class Sabdah_Editor {
 	}
 
 	/**
+	 * Countries for the phone field settings: code, name, dial code.
+	 *
+	 * @return array
+	 */
+	public static function phone_countries() {
+		$file  = SABDAH_DIR . 'includes/fields/phone-countries.php';
+		$dials = is_readable( $file ) ? include $file : array();
+		$names = class_exists( 'Sabdah_Field_Address' ) && method_exists( 'Sabdah_Field_Address', 'countries' ) ? (array) Sabdah_Field_Address::countries() : array();
+		$out   = array();
+		foreach ( (array) $dials as $code => $dial ) {
+			$out[] = array(
+				'code' => (string) $code,
+				'name' => isset( $names[ $code ] ) ? (string) $names[ $code ] : (string) $code,
+				'dial' => (string) $dial,
+			);
+		}
+		usort(
+			$out,
+			static function ( $a, $b ) {
+				return strcasecmp( $a['name'], $b['name'] );
+			}
+		);
+		return $out;
+	}
+
+	/**
 	 * Field ids that have saved values in entries.
 	 *
 	 * @param int $form_id Form id.
@@ -376,6 +417,7 @@ class Sabdah_Editor {
 			'masks'        => $masks,
 			'bulk'         => $bulk,
 			'countries'    => sabdah_editor_countries(),
+			'phoneCountries' => self::phone_countries(),
 			'autocomplete' => sabdah_editor_autocomplete_tokens(),
 			'displayTypes' => self::DISPLAY_TYPES,
 			'logic'        => self::logic_strings(),
@@ -534,6 +576,11 @@ class Sabdah_Editor {
 			'linkErrorDefault' => __( 'Links are not allowed in this field.', 'sabdah-contact-form' ),
 			/* translators: 1: characters typed, 2: limit. */
 			'counter'          => __( '%1$s / %2$s', 'sabdah-contact-form' ),
+			'detectCountry'    => __( 'Detect from the visitor\'s browser language', 'sabdah-contact-form' ),
+			'searchCountry'    => __( 'Search countries', 'sabdah-contact-form' ),
+			'removeCountry'    => __( 'Remove', 'sabdah-contact-form' ),
+			'noneSelected'     => __( 'None selected.', 'sabdah-contact-form' ),
+			'clearAll'         => __( 'Clear all', 'sabdah-contact-form' ),
 			'none2'            => __( '- none -', 'sabdah-contact-form' ),
 		);
 	}
@@ -866,6 +913,18 @@ class Sabdah_Editor {
 			} elseif ( isset( $rules['enum'][ $key ] ) ) {
 				$value         = is_scalar( $value ) ? (string) $value : '';
 				$field[ $key ] = in_array( $value, $rules['enum'][ $key ], true ) ? $value : $rules['enum'][ $key ][0];
+			} elseif ( 'phoneCountry' === $key ) {
+				$value         = is_scalar( $value ) ? strtoupper( (string) $value ) : '';
+				$field[ $key ] = 'AUTO' === $value ? 'auto' : ( preg_match( '/^[A-Z]{2}$/', $value ) ? $value : '' );
+			} elseif ( 'phonePreferred' === $key || 'phoneOnly' === $key ) {
+				$codes = array();
+				foreach ( is_array( $value ) ? $value : array() as $code ) {
+					$code = is_scalar( $code ) ? strtoupper( (string) $code ) : '';
+					if ( preg_match( '/^[A-Z]{2}$/', $code ) ) {
+						$codes[ $code ] = $code;
+					}
+				}
+				$field[ $key ] = array_values( $codes );
 			} elseif ( 'columnSpan' === $key ) {
 				$field[ $key ] = min( 12, max( 1, absint( $value ) ) );
 			} elseif ( 'rangeMin' === $key || 'rangeMax' === $key ) {

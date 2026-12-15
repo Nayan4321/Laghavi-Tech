@@ -30,7 +30,7 @@ class Sabdah_Field_Name extends Sabdah_Field {
 	 * @return array
 	 */
 	public function settings() {
-		return array( 'label', 'description', 'name_format', 'sub_labels', 'required', 'error_message', 'input_placeholders', 'css_class', 'label_placement', 'description_placement', 'sub_label_placement', 'admin_label', 'default_input_values', 'autocomplete', 'visibility', 'prepopulate', 'conditional_logic', 'column_span' );
+		return array( 'label', 'description', 'name_format', 'sub_labels', 'max_length', 'required', 'error_message', 'input_placeholders', 'css_class', 'label_placement', 'description_placement', 'sub_label_placement', 'admin_label', 'default_input_values', 'autocomplete', 'visibility', 'prepopulate', 'conditional_logic', 'column_span' );
 	}
 
 	/**
@@ -236,6 +236,7 @@ class Sabdah_Field_Name extends Sabdah_Field {
 						'placeholder'   => '' !== $ph ? $ph : null,
 						'autocomplete'  => $in['autocomplete'],
 						'aria-required' => $req ? 'true' : null,
+						'maxlength'     => ! empty( $in['maxLength'] ) ? (int) $in['maxLength'] : null,
 					)
 				);
 				$control = '<input' . $this->attrs( $a ) . ' />';
@@ -258,6 +259,14 @@ class Sabdah_Field_Name extends Sabdah_Field {
 			return parent::validate( $field, $value, $form );
 		}
 		$value = is_array( $value ) ? $value : array();
+		foreach ( $this->inputs( $field ) as $in ) {
+			if ( empty( $in['isHidden'] ) && isset( $value[ $in['id'] ] ) ) {
+				$msg = Sabdah_Fields::length_error( $in, (string) $value[ $in['id'] ] );
+				if ( '' !== $msg ) {
+					return $in['label'] . ': ' . $msg;
+				}
+			}
+		}
 		if ( ! $this->is_required( $field ) ) {
 			return '';
 		}

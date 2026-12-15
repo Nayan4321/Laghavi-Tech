@@ -137,6 +137,7 @@ class Sabdah_Field_Radio extends Sabdah_Field_Select {
 			$field,
 			(string) $i,
 			array(
+				'name'          => $this->input_name( $field ),
 				'type'          => 'radio',
 				'value'         => $c['value'],
 				'class'         => 'sabdah-choice__input',

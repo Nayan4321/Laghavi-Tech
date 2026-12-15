@@ -1009,6 +1009,9 @@
 			f.nextButton = f.nextButton || { type: 'text', text: T.next, imageUrl: '', conditionalLogic: null };
 			f.previousButton = f.previousButton || { type: 'text', text: T.previous, imageUrl: '' };
 		}
+		if ( 'phone' === type && undefined === f.phonePreferred ) {
+			f.phonePreferred = [ 'AE', 'IN', 'US', 'GB', 'SA' ];
+		}
 		reIdInputs( f );
 		if ( 'checkbox' === type || 'image_choice' === type ) {
 			regenChoiceInputs( f );
@@ -1844,6 +1847,102 @@
 		return box;
 	};
 
+	function flag( code ) {
+		if ( ! /^[A-Z]{2}$/.test( code || '' ) ) {
+			return '';
+		}
+		return String.fromCodePoint( 0x1F1E6 + code.charCodeAt( 0 ) - 65, 0x1F1E6 + code.charCodeAt( 1 ) - 65 );
+	}
+
+	function phoneCountry( code ) {
+		var list = D.phoneCountries || [];
+		for ( var i = 0; i < list.length; i++ ) {
+			if ( list[ i ].code === code ) {
+				return list[ i ];
+			}
+		}
+		return null;
+	}
+
+	R.phonecountry = function ( f, c ) {
+		var id = uid();
+		var pairs = [ [ '', T.noCountry ], [ 'auto', T.detectCountry ] ].concat( ( D.phoneCountries || [] ).map( function ( x ) {
+			return [ x.code, flag( x.code ) + ' ' + x.name + ' (+' + x.dial + ')' ];
+		} ) );
+		return row( c.label, c.help, orderedSelect( pairs, f.phoneCountry || '', function ( v ) {
+			update( f, { phoneCountry: v } );
+		}, { id: id } ), id );
+	};
+
+	R.countrymulti = function ( f, c ) {
+		var picked = Array.isArray( f[ c.prop ] ) ? f[ c.prop ].slice() : [];
+		var box = el( 'div.sabdah-ed-cmulti' );
+		var chips = el( 'div.sabdah-ed-cmulti__chips' );
+		var sid = uid();
+		var search = el( 'input.sabdah-ed-input.sabdah-ed-cmulti__search', { type: 'search', id: sid, placeholder: T.searchCountry, autocomplete: 'off' } );
+		var list = el( 'div.sabdah-ed-cmulti__list', { role: 'group', 'aria-label': c.label } );
+		function save() {
+			var ch = {};
+			ch[ c.prop ] = picked.slice();
+			update( f, ch );
+		}
+		function drawChips() {
+			chips.innerHTML = '';
+			if ( ! picked.length ) {
+				chips.appendChild( el( 'span.sabdah-ed-cmulti__none', { text: T.noneSelected } ) );
+				return;
+			}
+			picked.forEach( function ( code ) {
+				var pc = phoneCountry( code );
+				chips.appendChild( el( 'span.sabdah-ed-chip', {}, [
+					el( 'span', { text: flag( code ) + ' ' + ( pc ? pc.name : code ) } ),
+					el( 'button.sabdah-ed-chip__x', {
+						type: 'button',
+						'aria-label': T.removeCountry + ': ' + ( pc ? pc.name : code ),
+						onclick: function () {
+							picked = picked.filter( function ( x ) {
+								return x !== code;
+							} );
+							var cb = list.querySelector( 'input[value="' + code + '"]' );
+							if ( cb ) {
+								cb.checked = false;
+							}
+							drawChips();
+							save();
+						}
+					}, [ icon( 'dashicons-no-alt' ) ] )
+				] ) );
+			} );
+		}
+		( D.phoneCountries || [] ).forEach( function ( x ) {
+			var cb = el( 'input', { type: 'checkbox', value: x.code } );
+			cb.checked = picked.indexOf( x.code ) !== -1;
+			cb.addEventListener( 'change', function () {
+				if ( cb.checked ) {
+					picked.push( x.code );
+				} else {
+					picked = picked.filter( function ( y ) {
+						return y !== x.code;
+					} );
+				}
+				drawChips();
+				save();
+			} );
+			list.appendChild( el( 'label.sabdah-ed-cmulti__item', { 'data-search': ( x.name + ' ' + x.code + ' +' + x.dial ).toLowerCase() }, [ cb, el( 'span', { text: flag( x.code ) + ' ' + x.name } ), el( 'span.sabdah-ed-cmulti__dial', { text: '+' + x.dial } ) ] ) );
+		} );
+		search.addEventListener( 'input', function () {
+			var q = search.value.trim().toLowerCase();
+			list.querySelectorAll( '.sabdah-ed-cmulti__item' ).forEach( function ( it ) {
+				it.hidden = !! q && it.getAttribute( 'data-search' ).indexOf( q ) === -1;
+			} );
+		} );
+		drawChips();
+		box.appendChild( chips );
+		box.appendChild( search );
+		box.appendChild( list );
+		return row( c.label, c.help, box, sid );
+	};
+
 	R.autocomplete = function ( f, c ) {
 		var id = uid();
 		var listId = uid( 'sabdah-ac-' );
@@ -2640,8 +2739,10 @@
 			markDirty();
 			renderSubmit();
 		}, T.buttonLocation ) ) );
+		if ( undefined === S.openPanels[ 'button-general' ] ) {
+			S.openPanels[ 'button-general' ] = true;
+		}
 		settingsBox.appendChild( accordion( 'button-general', D.panels.general, body ) );
-		S.openPanels[ 'button-general' ] = true;
 		var lbox = el( 'div.sabdah-ed-logicwrap', {}, [ el( 'p.sabdah-ed-note', { text: T.buttonLogicHelp } ) ] );
 		var holder = el( 'div' );
 		lbox.appendChild( holder );
@@ -2705,8 +2806,10 @@
 				markDirty();
 			} ) );
 		}
+		if ( undefined === S.openPanels[ 'paging-general' ] ) {
+			S.openPanels[ 'paging-general' ] = true;
+		}
 		settingsBox.appendChild( accordion( 'paging-general', D.panels.general, body ) );
-		S.openPanels[ 'paging-general' ] = true;
 		var lb = S.form.lastPageButton = S.form.lastPageButton || { type: 'text', text: T.previous, imageUrl: '' };
 		var last = el( 'div.sabdah-ed-panelbody', {}, [ el( 'p.sabdah-ed-note', { text: T.lastPageHelp } ), buttonEditor( lb, function () {
 			markDirty();

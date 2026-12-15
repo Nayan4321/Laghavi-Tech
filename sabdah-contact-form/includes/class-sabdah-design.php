@@ -137,9 +137,9 @@ class Sabdah_Design {
 					),
 				),
 			),
-			'form-max-width'      => array( 'container', 'size', __( 'Max width', 'sabdah-contact-form' ), array( 'units' => array( 'px', '%' ), 'max' => 1600, 'step' => 10, 'help' => __( '0 means full width.', 'sabdah-contact-form' ) ) ),
+			'form-max-width'      => array( 'container', 'size', __( 'Max width', 'sabdah-contact-form' ), array( 'units' => array( 'px', '%' ), 'max' => 1600, 'step' => 10, 'out' => 'none', 'help' => __( '0 means full width.', 'sabdah-contact-form' ) ) ),
 			'form-align'          => array( 'container', 'select', __( 'Position', 'sabdah-contact-form' ), array( 'options' => $align, 'out' => 'none', 'ui' => 'segment', 'help' => __( 'Used when the form is narrower than the page.', 'sabdah-contact-form' ) ) ),
-			'form-blur'           => array( 'container', 'size', __( 'Background blur', 'sabdah-contact-form' ), array( 'units' => $px, 'max' => 40, 'help' => __( 'Frosted glass look. Works with a see-through background.', 'sabdah-contact-form' ) ) ),
+			'form-blur'           => array( 'container', 'size', __( 'Background blur', 'sabdah-contact-form' ), array( 'units' => $px, 'max' => 40, 'out' => 'none', 'help' => __( 'Frosted glass look. Works with a see-through background.', 'sabdah-contact-form' ) ) ),
 
 			// Typography.
 			'font'                => array( 'typography', 'select', __( 'Font', 'sabdah-contact-form' ), array( 'options' => $fonts, 'out' => 'map', 'map' => $stacks, 'help' => __( 'Fonts that are already on the visitor\'s device. Nothing is loaded from other sites.', 'sabdah-contact-form' ) ) ),
@@ -149,7 +149,7 @@ class Sabdah_Design {
 			'title-color'         => array( 'title', 'color', __( 'Title colour', 'sabdah-contact-form' ), array() ),
 			'title-size'          => array( 'title', 'size', __( 'Title size', 'sabdah-contact-form' ), array( 'units' => $pxem, 'min' => 12, 'max' => 64 ) ),
 			'title-weight'        => array( 'title', 'select', __( 'Title weight', 'sabdah-contact-form' ), array( 'options' => $weight ) ),
-			'title-align'         => array( 'title', 'select', __( 'Alignment', 'sabdah-contact-form' ), array( 'options' => $align, 'ui' => 'segment' ) ),
+			'title-align'         => array( 'title', 'select', __( 'Alignment', 'sabdah-contact-form' ), array( 'options' => $align, 'ui' => 'segment', 'out' => 'none' ) ),
 			'desc-color'          => array( 'title', 'color', __( 'Description colour', 'sabdah-contact-form' ), array() ),
 			'desc-size'           => array( 'title', 'size', __( 'Description size', 'sabdah-contact-form' ), array( 'units' => $pxem, 'min' => 10, 'max' => 32 ) ),
 
@@ -168,6 +168,7 @@ class Sabdah_Design {
 						'capitalize' => __( 'Capitalize', 'sabdah-contact-form' ),
 					),
 					'ui'      => 'segment',
+					'out'     => 'none',
 				),
 			),
 			'label-spacing'       => array( 'labels', 'size', __( 'Space below label', 'sabdah-contact-form' ), array( 'units' => $px, 'max' => 32 ) ),
@@ -201,7 +202,7 @@ class Sabdah_Design {
 			'input-radius'        => array( 'fields', 'size', __( 'Corner radius', 'sabdah-contact-form' ), array( 'units' => $px, 'max' => 40 ) ),
 			'input-pad-y'         => array( 'fields', 'size', __( 'Inner space top/bottom', 'sabdah-contact-form' ), array( 'units' => $pxem, 'max' => 32 ) ),
 			'input-pad-x'         => array( 'fields', 'size', __( 'Inner space left/right', 'sabdah-contact-form' ), array( 'units' => $pxem, 'max' => 40 ) ),
-			'input-height'        => array( 'fields', 'size', __( 'Single line height', 'sabdah-contact-form' ), array( 'units' => $px, 'max' => 90, 'help' => __( '0 means automatic.', 'sabdah-contact-form' ) ) ),
+			'input-height'        => array( 'fields', 'size', __( 'Single line height', 'sabdah-contact-form' ), array( 'units' => $px, 'max' => 90, 'out' => 'none', 'help' => __( '0 means automatic.', 'sabdah-contact-form' ) ) ),
 			'focus'               => array( 'fields', 'color', __( 'Focus colour', 'sabdah-contact-form' ), array() ),
 			'focus-ring'          => array(
 				'fields',

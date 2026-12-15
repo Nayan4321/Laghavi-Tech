@@ -30,7 +30,7 @@ class Sabdah_Field_Address extends Sabdah_Field {
 	 * @return array
 	 */
 	public function settings() {
-		return array( 'label', 'description', 'address_type', 'sub_labels', 'default_country', 'required', 'error_message', 'input_placeholders', 'css_class', 'label_placement', 'description_placement', 'sub_label_placement', 'admin_label', 'default_input_values', 'autocomplete', 'visibility', 'prepopulate', 'conditional_logic', 'column_span' );
+		return array( 'label', 'description', 'address_type', 'sub_labels', 'max_length', 'default_country', 'required', 'error_message', 'input_placeholders', 'css_class', 'label_placement', 'description_placement', 'sub_label_placement', 'admin_label', 'default_input_values', 'autocomplete', 'visibility', 'prepopulate', 'conditional_logic', 'column_span' );
 	}
 
 	/**
@@ -248,6 +248,7 @@ class Sabdah_Field_Address extends Sabdah_Field {
 						'type'        => 'text',
 						'value'       => $v,
 						'placeholder' => '' !== $ph ? $ph : null,
+						'maxlength'   => ! empty( $in['maxLength'] ) ? (int) $in['maxLength'] : null,
 					)
 				);
 				$control = '<input' . $this->attrs( $a ) . ' />';
@@ -342,6 +343,9 @@ class Sabdah_Field_Address extends Sabdah_Field {
 			}
 			if ( $this->is_required( $field ) && 'street2' !== $in['key'] && '' === $v ) {
 				$missing[] = $in['label'];
+			}
+			if ( '' !== $v && '' === $msg && '' !== Sabdah_Fields::length_error( $in, $v ) ) {
+				$msg = $in['label'] . ': ' . Sabdah_Fields::length_error( $in, $v );
 			}
 			if ( '' !== $v && 'country' === $in['key'] && ! in_array( $v, self::countries(), true ) ) {
 				$msg = __( 'Please select a valid country.', 'sabdah-contact-form' );

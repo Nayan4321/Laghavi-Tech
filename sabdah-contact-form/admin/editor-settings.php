@@ -206,6 +206,27 @@ if ( ! function_exists( 'sabdah_editor_controls' ) ) {
 					'standard'      => '(###) ###-####',
 				),
 			),
+			'phone_country'         => array(
+				'panel'   => 'general',
+				'control' => 'phonecountry',
+				'prop'    => 'phoneCountry',
+				'label'   => __( 'Default country', 'sabdah-contact-form' ),
+				'help'    => __( 'The country code that is selected when the form loads. "Detect" uses the language of the visitor\'s browser.', 'sabdah-contact-form' ),
+			),
+			'phone_preferred'       => array(
+				'panel'   => 'general',
+				'control' => 'countrymulti',
+				'prop'    => 'phonePreferred',
+				'label'   => __( 'Countries at the top of the list', 'sabdah-contact-form' ),
+				'help'    => __( 'These countries are shown first in the country code list.', 'sabdah-contact-form' ),
+			),
+			'phone_only'            => array(
+				'panel'   => 'general',
+				'control' => 'countrymulti',
+				'prop'    => 'phoneOnly',
+				'label'   => __( 'Allow only these countries', 'sabdah-contact-form' ),
+				'help'    => __( 'Leave empty to allow phone numbers from all countries.', 'sabdah-contact-form' ),
+			),
 			'number_format'         => array(
 				'panel'   => 'general',
 				'control' => 'select',

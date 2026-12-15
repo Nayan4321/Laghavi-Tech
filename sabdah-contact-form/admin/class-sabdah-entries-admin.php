@@ -1876,8 +1876,13 @@ class Sabdah_Entries_Admin {
 					echo '<p><label for="sabdah-' . esc_attr( $name ) . '">' . esc_html( $in['label'] ) . '</label><input type="text" class="sabdah-wide" id="sabdah-' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $val ) . '" /></p>';
 				}
 				echo '</div></fieldset>';
+			} elseif ( ! is_scalar( $value ) || in_array( $field['type'], array( 'consent', 'list' ), true ) ) {
+				// No editor for this value type here: show it, keep it unchanged.
+				echo '<div class="sabdah-entry-edit__label">' . esc_html( $label ) . '</div>';
+				echo '<div class="sabdah-entry-edit__readonly">' . wp_kses_post( self::display( $field, $entry, 'html' ) ) . '</div>';
+				echo '<p class="description">' . esc_html__( 'This value cannot be changed here.', 'sabdah-contact-form' ) . '</p>';
 			} else {
-				$val  = is_scalar( $value ) ? (string) $value : '';
+				$val  = (string) $value;
 				$name = 'input_' . $fid;
 				echo '<label class="sabdah-entry-edit__label" for="sabdah-' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label>';
 				if ( in_array( $field['type'], array( 'textarea', 'list' ), true ) || false !== strpos( $val, "\n" ) ) {
@@ -2083,13 +2088,12 @@ class Sabdah_Entries_Admin {
 		$n      = self::apply( array( $id ), $do );
 		if ( $n && in_array( $do, array( 'spam', 'trash', 'unspam', 'restore' ), true ) ) {
 			$labels = array(
-				'spam'    => __( 'marked the entry as spam', 'sabdah-contact-form' ),
-				'trash'   => __( 'moved the entry to the trash', 'sabdah-contact-form' ),
-				'unspam'  => __( 'marked the entry as not spam', 'sabdah-contact-form' ),
-				'restore' => __( 'restored the entry from the trash', 'sabdah-contact-form' ),
+				'spam'    => __( 'Marked as spam.', 'sabdah-contact-form' ),
+				'trash'   => __( 'Moved to the trash.', 'sabdah-contact-form' ),
+				'unspam'  => __( 'Marked as not spam.', 'sabdah-contact-form' ),
+				'restore' => __( 'Restored from the trash.', 'sabdah-contact-form' ),
 			);
-			/* translators: 1: user name, 2: what happened. */
-			Sabdah_Entries::add_note( $id, sprintf( __( '%1$s %2$s.', 'sabdah-contact-form' ), self::user_name(), $labels[ $do ] ), 'system' );
+			Sabdah_Entries::add_note( $id, $labels[ $do ], 'system' );
 		}
 		self::back( $return, $n ? $do : '', $n );
 	}
@@ -2158,6 +2162,9 @@ class Sabdah_Entries_Admin {
 					$changed[] = self::label( $field );
 				}
 				continue;
+			}
+			if ( ! self::field_obj( $field ) && ! self::sub_inputs( $field ) && ! isset( $_POST[ 'input_' . (int) $field['id'] ] ) ) {
+				continue; // Shown read-only: nothing posted, keep the stored value.
 			}
 			$new  = self::posted_value( $field, $form );
 			$subs = self::sub_inputs( $field );
@@ -2552,8 +2559,8 @@ class Sabdah_Entries_Admin {
 				$names[] = isset( $n['name'] ) ? $n['name'] : '';
 			}
 			if ( $names ) {
-				/* translators: 1: user name, 2: notification names. */
-				Sabdah_Entries::add_note( $id, sprintf( __( '%1$s sent notifications again: %2$s.', 'sabdah-contact-form' ), self::user_name(), implode( ', ', $names ) ), 'system' );
+				/* translators: %s: notification names. */
+				Sabdah_Entries::add_note( $id, sprintf( __( 'Notifications sent again: %s.', 'sabdah-contact-form' ), implode( ', ', $names ) ), 'system' );
 			}
 		}
 		if ( ! $sent && $failed ) {

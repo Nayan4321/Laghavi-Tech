@@ -562,6 +562,236 @@
 	font-size: 0.875rem;
 }
 
+/* Phone: country code + number as one control ------------------------------ */
+
+.sabdah-wrap .sabdah-phone {
+	position: relative;
+	display: flex;
+	align-items: stretch;
+	inline-size: 100%;
+	min-block-size: 2.75em;
+	border: var(--_bw) solid var(--_border);
+	border-radius: var(--_radius);
+	background: var(--_in-bg);
+	box-shadow: 0 1px 2px rgba(28, 22, 64, 0.05);
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sabdah-wrap .sabdah-phone:focus-within {
+	border-color: var(--_accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--_accent) 22%, transparent);
+}
+
+.sabdah-wrap .sabdah-field--error .sabdah-phone {
+	border-color: var(--_error);
+}
+
+.sabdah-wrap .sabdah-phone > select,
+.sabdah-wrap .sabdah-phone > input,
+.sabdah-wrap .sabdah-phone .sabdah-input {
+	min-block-size: 0;
+	border: 0 !important;
+	border-radius: 0;
+	background-color: transparent !important;
+	box-shadow: none !important;
+}
+
+.sabdah-wrap .sabdah-phone > select {
+	flex: 0 0 auto;
+	inline-size: auto;
+	max-inline-size: 9.5em;
+	border-inline-end: var(--_bw) solid var(--_border) !important;
+}
+
+.sabdah-wrap .sabdah-phone > input {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+
+.sabdah-wrap .sabdah-phone > input:focus,
+.sabdah-wrap .sabdah-phone > select:focus {
+	outline: none;
+}
+
+.sabdah-wrap .sabdah-phone.is-enhanced > select.sabdah-phone__native {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.sabdah-wrap .sabdah-phone__cc {
+	position: static;
+	display: flex;
+	flex: 0 0 auto;
+}
+
+.sabdah-wrap .sabdah-phone__btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	margin: 0;
+	padding: 0 0.75em;
+	border: 0;
+	border-inline-end: var(--_bw) solid var(--_border);
+	border-start-start-radius: var(--_radius);
+	border-end-start-radius: var(--_radius);
+	background: color-mix(in srgb, var(--_in-bg) 94%, var(--_text));
+	color: var(--_in-color);
+	font-family: var(--_font);
+	font-size: var(--_in-size);
+	line-height: 1;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.sabdah-wrap .sabdah-phone__btn:hover {
+	background: color-mix(in srgb, var(--_in-bg) 88%, var(--_text));
+}
+
+.sabdah-wrap .sabdah-phone__btn:focus-visible {
+	outline: 2px solid var(--_accent);
+	outline-offset: -2px;
+}
+
+.sabdah-wrap .sabdah-phone__flag {
+	font-size: 1.2em;
+	line-height: 1;
+	font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+.sabdah-wrap .sabdah-phone__dial {
+	font-variant-numeric: tabular-nums;
+}
+
+.sabdah-wrap .sabdah-phone__chev {
+	inline-size: 0.5em;
+	block-size: 0.5em;
+	margin-inline-start: 0.15em;
+	border-inline-end: 1.5px solid currentColor;
+	border-block-end: 1.5px solid currentColor;
+	opacity: 0.6;
+	transform: translateY(-0.15em) rotate(45deg);
+}
+
+.sabdah-wrap .sabdah-phone.is-open .sabdah-phone__chev {
+	transform: translateY(0.1em) rotate(-135deg);
+}
+
+.sabdah-wrap .sabdah-phone__pop {
+	position: absolute;
+	inset-block-start: calc(100% + 6px);
+	inset-inline-start: -1px;
+	z-index: 50;
+	inline-size: min(22rem, 100vw - 2rem);
+	padding: 0.5em;
+	border: 1px solid var(--_border);
+	border-radius: var(--_radius);
+	background: var(--_in-bg);
+	box-shadow: 0 12px 32px rgba(28, 22, 64, 0.16), 0 2px 6px rgba(28, 22, 64, 0.08);
+}
+
+.sabdah-wrap .sabdah-phone__search {
+	display: block;
+	inline-size: 100%;
+	margin: 0 0 0.4em;
+	padding: 0.55em 0.75em;
+	border: 1px solid var(--_border);
+	border-radius: calc(var(--_radius) - 2px);
+	background: var(--_in-bg);
+	color: var(--_in-color);
+	font-family: var(--_font);
+	font-size: var(--_in-size);
+}
+
+.sabdah-wrap .sabdah-phone__search:focus {
+	border-color: var(--_accent);
+	outline: none;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--_accent) 18%, transparent);
+}
+
+.sabdah-wrap .sabdah-phone__list {
+	max-block-size: 16rem;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	list-style: none;
+}
+
+.sabdah-wrap .sabdah-phone__option {
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+	margin: 0;
+	padding: 0.5em 0.6em;
+	border-radius: calc(var(--_radius) - 3px);
+	color: var(--_in-color);
+	font-size: 0.95rem;
+	cursor: pointer;
+}
+
+.sabdah-wrap .sabdah-phone__name {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sabdah-wrap .sabdah-phone__code {
+	color: var(--_muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.sabdah-wrap .sabdah-phone__option:hover,
+.sabdah-wrap .sabdah-phone__option.is-active {
+	background: color-mix(in srgb, var(--_accent) 10%, var(--_in-bg));
+}
+
+.sabdah-wrap .sabdah-phone__option[aria-selected="true"] {
+	font-weight: 600;
+}
+
+.sabdah-wrap .sabdah-phone__option[aria-selected="true"]::after {
+	content: "";
+	inline-size: 0.35em;
+	block-size: 0.7em;
+	border-inline-end: 2px solid var(--_accent);
+	border-block-end: 2px solid var(--_accent);
+	transform: rotate(45deg);
+}
+
+[dir="rtl"] .sabdah-wrap .sabdah-phone__option[aria-selected="true"]::after {
+	transform: rotate(-45deg);
+}
+
+.sabdah-wrap .sabdah-phone__sep {
+	block-size: 1px;
+	margin: 0.35em 0.25em;
+	background: var(--_border);
+}
+
+.sabdah-wrap .sabdah-phone__none {
+	padding: 0.75em;
+	color: var(--_muted);
+	font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+	.sabdah-wrap .sabdah-phone__pop {
+		inset-inline: -1px;
+		inline-size: auto;
+	}
+
+	.sabdah-wrap .sabdah-phone__list {
+		max-block-size: 50vh;
+	}
+}
+
 /* Section and HTML ---------------------------------------------------------- */
 
 .sabdah-wrap .sabdah-field--section {

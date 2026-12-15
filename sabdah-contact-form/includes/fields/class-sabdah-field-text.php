@@ -29,7 +29,7 @@ class Sabdah_Field_Text extends Sabdah_Field {
 	 * @return array
 	 */
 	public function settings() {
-		return array( 'label', 'description', 'required', 'max_length', 'error_message', 'placeholder', 'size', 'css_class', 'label_placement', 'description_placement', 'input_mask', 'admin_label', 'default_value', 'autocomplete', 'visibility', 'prepopulate', 'no_duplicates', 'conditional_logic', 'column_span' );
+		return array( 'label', 'description', 'required', 'max_length', 'min_length', 'link_rule', 'error_message', 'placeholder', 'size', 'css_class', 'label_placement', 'description_placement', 'input_mask', 'admin_label', 'default_value', 'autocomplete', 'visibility', 'prepopulate', 'no_duplicates', 'conditional_logic', 'column_span' );
 	}
 
 	/**
@@ -39,10 +39,13 @@ class Sabdah_Field_Text extends Sabdah_Field {
 	 */
 	protected function type_defaults() {
 		return array(
-			'maxLength'    => '',
-			'inputMask'    => '',
-			'autocomplete' => '',
-			'noDuplicates' => 0,
+			'maxLength'        => 255,
+			'minLength'        => '',
+			'linkRule'         => 'allow',
+			'linkErrorMessage' => '',
+			'inputMask'        => '',
+			'autocomplete'     => '',
+			'noDuplicates'     => 0,
 		);
 	}
 
@@ -65,9 +68,13 @@ class Sabdah_Field_Text extends Sabdah_Field {
 	protected function extra_attrs( $field ) {
 		$mask = (string) $this->opt( $field, 'inputMask', '' );
 		$max  = (int) $this->opt( $field, 'maxLength', 0 );
+		$min  = (int) $this->opt( $field, 'minLength', 0 );
 		return array(
-			'maxlength'        => $max > 0 ? $max : null,
-			'data-sabdah-mask' => '' !== $mask ? $mask : null,
+			'maxlength'         => $max > 0 ? $max : null,
+			'data-sabdah-max'   => $max > 0 ? $max : null,
+			'data-sabdah-min'   => $min > 0 ? $min : null,
+			'data-sabdah-links' => Sabdah_Fields::link_rule( $field ),
+			'data-sabdah-mask'  => '' !== $mask ? $mask : null,
 		);
 	}
 
@@ -93,8 +100,12 @@ class Sabdah_Field_Text extends Sabdah_Field {
 			'placeholder'  => '' !== $ph ? $ph : null,
 			'autocomplete' => '' !== $auto ? $auto : $this->default_autocomplete(),
 		) + $this->extra_attrs( $field );
-		$a = $this->control_attrs( $field, '', $a + array( 'class' => 'sabdah-input ' . $this->size_class( $field ) ) );
-		return '<input' . $this->attrs( $a ) . ' />';
+		$a    = $this->control_attrs( $field, '', $a + array( 'class' => 'sabdah-input ' . $this->size_class( $field ) ) );
+		$html = '<input' . $this->attrs( $a ) . ' />';
+		if ( 'text' === $this->type && (int) $this->opt( $field, 'maxLength', 0 ) > 0 ) {
+			$html .= '<span class="sabdah-counter" aria-live="polite"></span>';
+		}
+		return $html;
 	}
 
 	/**
@@ -116,6 +127,9 @@ class Sabdah_Field_Text extends Sabdah_Field {
 	 */
 	protected function validate_value( $field, $value, $form ) {
 		$msg = $this->check_max_length( $field, (string) $value );
+		if ( '' === $msg ) {
+			$msg = Sabdah_Fields::link_error( $field, (string) $value );
+		}
 		if ( '' !== $msg ) {
 			return $msg;
 		}

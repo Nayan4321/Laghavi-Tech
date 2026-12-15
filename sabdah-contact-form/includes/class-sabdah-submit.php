@@ -771,7 +771,8 @@ class Sabdah_Submit {
 			}
 			$key = (string) $field['id'];
 			if ( 'fileupload' === $field['type'] ) {
-				$value = self::save_files( $field, $form );
+				$value = self::save_files( $field, $form, isset( $values[ $key ] ) ? $values[ $key ] : array() );
+				$value = '' === $value ? '' : $obj->sanitize( $field, $value );
 			} else {
 				$value = $obj->sanitize( $field, isset( $values[ $key ] ) ? $values[ $key ] : '' );
 			}
@@ -807,25 +808,19 @@ class Sabdah_Submit {
 	}
 
 	/**
-	 * Save uploaded files of a field. Returns a URL, a JSON list of URLs, or ''.
+	 * Save uploaded files of a field (B2 moves them into the form's upload folder).
 	 *
 	 * @param array $field Field.
 	 * @param array $form  Form.
-	 * @return string
+	 * @param mixed $files File list from the field's get_value_submission().
+	 * @return array|string URLs, or '' when none.
 	 */
-	private static function save_files( $field, $form ) {
-		if ( ! class_exists( 'Sabdah_Field_Fileupload' ) || ! method_exists( 'Sabdah_Field_Fileupload', 'save_files' ) ) {
+	private static function save_files( $field, $form, $files ) {
+		if ( ! class_exists( 'Sabdah_Field_Fileupload' ) || ! method_exists( 'Sabdah_Field_Fileupload', 'save_files' ) || ! is_array( $files ) || ! $files ) {
 			return '';
 		}
-		$urls = Sabdah_Field_Fileupload::save_files( $field, $form );
-		if ( is_string( $urls ) ) {
-			return $urls;
-		}
-		$urls = array_values( array_filter( array_map( 'strval', (array) $urls ) ) );
-		if ( ! $urls ) {
-			return '';
-		}
-		return empty( $field['multipleFiles'] ) ? $urls[0] : (string) wp_json_encode( $urls );
+		$urls = array_values( array_filter( array_map( 'strval', (array) Sabdah_Field_Fileupload::save_files( $field, $form, $files ) ) ) );
+		return $urls ? $urls : '';
 	}
 
 	/**

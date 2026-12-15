@@ -916,6 +916,33 @@ class Sabdah_Form_Settings {
 	}
 
 	/**
+	 * Link for the Aarye line: open, activate, install or details, by plugin status.
+	 *
+	 * @return array url, text
+	 */
+	private static function aarye_link() {
+		$fallback = array( admin_url( 'plugin-install.php?s=aarye-marketing-addon&tab=search&type=term' ), __( 'Get Aarye Marketing Addon', 'sabdah-contact-form' ) );
+		if ( ! class_exists( 'Sabdah_Aarye' ) ) {
+			return $fallback;
+		}
+		$status = method_exists( 'Sabdah_Aarye', 'status' ) ? Sabdah_Aarye::status() : 'not_installed';
+		if ( 'active' === $status && method_exists( 'Sabdah_Aarye', 'admin_url' ) ) {
+			return array( Sabdah_Aarye::admin_url(), __( 'Open Aarye Marketing Addon', 'sabdah-contact-form' ) );
+		}
+		if ( 'inactive' === $status && method_exists( 'Sabdah_Aarye', 'activate_url' ) && Sabdah_Aarye::activate_url() ) {
+			return array( Sabdah_Aarye::activate_url(), __( 'Activate Aarye Marketing Addon', 'sabdah-contact-form' ) );
+		}
+		$install = method_exists( 'Sabdah_Aarye', 'install_url' ) ? Sabdah_Aarye::install_url() : '';
+		if ( '' !== $install ) {
+			return array( $install, __( 'Install Aarye Marketing Addon (free)', 'sabdah-contact-form' ) );
+		}
+		if ( method_exists( 'Sabdah_Aarye', 'details_url' ) ) {
+			return array( Sabdah_Aarye::details_url(), __( 'About Aarye Marketing Addon', 'sabdah-contact-form' ) );
+		}
+		return $fallback;
+	}
+
+	/**
 	 * Form Settings subview.
 	 *
 	 * @param array $form Form.
@@ -1159,8 +1186,8 @@ class Sabdah_Form_Settings {
 		self::toggle( 'sabdah[spamConfirmation]', $s['spamConfirmation'], __( 'Use a custom confirmation for spam', 'sabdah-contact-form' ) );
 		echo '</div>';
 
-		$aarye = class_exists( 'Sabdah_Aarye' ) && method_exists( 'Sabdah_Aarye', 'install_url' ) ? Sabdah_Aarye::install_url() : admin_url( 'plugin-install.php?s=aarye-marketing-addon&tab=search&type=term' );
-		echo '<p class="sabdah-fs__aarye"><span class="dashicons dashicons-shield" aria-hidden="true"></span> ' . esc_html__( 'For a security question, CAPTCHA and IP blocking, use the free Aarye Marketing Addon.', 'sabdah-contact-form' ) . ' <a class="sabdah-link" href="' . esc_url( $aarye ) . '">' . esc_html__( 'Get Aarye Marketing Addon', 'sabdah-contact-form' ) . '</a></p>';
+		list( $aarye_url, $aarye_text ) = self::aarye_link();
+		echo '<p class="sabdah-fs__aarye"><span class="dashicons dashicons-shield" aria-hidden="true"></span> ' . esc_html__( 'For a security question, CAPTCHA and IP blocking, use the free Aarye Marketing Addon.', 'sabdah-contact-form' ) . ' <a class="sabdah-link" href="' . esc_url( $aarye_url ) . '">' . esc_html( $aarye_text ) . '</a></p>';
 		self::card_close();
 
 		// Form Options.

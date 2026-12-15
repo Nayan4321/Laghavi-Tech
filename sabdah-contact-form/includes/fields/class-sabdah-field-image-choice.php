@@ -112,6 +112,7 @@ class Sabdah_Field_Image_Choice extends Sabdah_Field_Radio {
 				$field,
 				(string) $i,
 				array(
+					'name'          => $this->input_name( $field ),
 					'type'          => $multi ? 'checkbox' : 'radio',
 					'value'         => $c['value'],
 					'class'         => 'sabdah-choice__input sabdah-image-choice__input',

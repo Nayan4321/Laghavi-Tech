@@ -235,3 +235,10 @@ body.sabdah-print { margin: 0; padding: 24px 32px; background: #fff; color: #1b1
 .sabdah-entries select, .sabdah-ie select, .sabdah-entry-layout select { height: 40px; min-height: 40px; padding-block: 0; padding-inline: 12px 32px; line-height: 38px; }
 .sabdah-entries-search select, .sabdah-entries-search input[type="search"], .sabdah-entries-search input[type="date"], .sabdah-entries-search .sabdah-btn, .sabdah-tablenav .sabdah-btn { height: 38px; min-height: 38px; }
 .sabdah-entries-search select { line-height: 36px; height: 38px; min-height: 38px; }
+.sabdah-page input[type="tel"] { min-height: 38px; border: 1px solid var(--sabdah-border, #d8dbe5); border-radius: 6px; padding: 6px 12px; font-size: 14px; box-shadow: none; }
+.sabdah-entry-edit__input .sabdah-complex { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; }
+.sabdah-entry-edit__input .sabdah-sub { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.sabdah-entry-edit__input .sabdah-sublabel { font-size: 12px; color: var(--sabdah-muted, #646a7a); }
+.sabdah-entry-edit__input input.sabdah-input, .sabdah-entry-edit__input select.sabdah-input, .sabdah-entry-edit__input textarea.sabdah-input { width: 100%; }
+.sabdah-entry-edit__readonly { padding: 10px 12px; border: 1px dashed var(--sabdah-border, #d8dbe5); border-radius: 6px; background: var(--sabdah-bg, #f6f7fb); font-size: 13px; }
+.sabdah-entry-edit .description { margin: 6px 0 0; font-size: 12px; color: var(--sabdah-muted, #646a7a); }

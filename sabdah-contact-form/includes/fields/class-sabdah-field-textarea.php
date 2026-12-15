@@ -29,7 +29,7 @@ class Sabdah_Field_Textarea extends Sabdah_Field {
 	 * @return array
 	 */
 	public function settings() {
-		return array( 'label', 'description', 'required', 'max_length', 'error_message', 'placeholder', 'size', 'textarea_height', 'css_class', 'label_placement', 'description_placement', 'admin_label', 'default_value', 'visibility', 'prepopulate', 'no_duplicates', 'conditional_logic', 'column_span' );
+		return array( 'label', 'description', 'required', 'max_length', 'min_length', 'link_rule', 'error_message', 'placeholder', 'size', 'textarea_height', 'css_class', 'label_placement', 'description_placement', 'admin_label', 'default_value', 'visibility', 'prepopulate', 'no_duplicates', 'conditional_logic', 'column_span' );
 	}
 
 	/**
@@ -39,8 +39,11 @@ class Sabdah_Field_Textarea extends Sabdah_Field {
 	 */
 	protected function type_defaults() {
 		return array(
-			'maxLength'      => '',
-			'textareaHeight' => '',
+			'maxLength'        => 1000,
+			'minLength'        => '',
+			'linkRule'         => 'block',
+			'linkErrorMessage' => '',
+			'textareaHeight'   => '',
 			'useRichText'    => 0,
 			'noDuplicates'   => 0,
 		);
@@ -68,11 +71,17 @@ class Sabdah_Field_Textarea extends Sabdah_Field {
 				'cols'        => '50',
 				'placeholder' => '' !== $ph ? $ph : null,
 				'maxlength'   => $max > 0 ? $max : null,
-				'data-sabdah-maxlength' => $max > 0 ? $max : null,
+				'data-sabdah-max'   => $max > 0 ? $max : null,
+				'data-sabdah-min'   => (int) $this->opt( $field, 'minLength', 0 ) > 0 ? (int) $field['minLength'] : null,
+				'data-sabdah-links' => Sabdah_Fields::link_rule( $field ),
 				'style'       => $height > 0 ? 'height:' . $height . 'px' : null,
 			)
 		);
-		return '<textarea' . $this->attrs( $a ) . '>' . esc_textarea( is_scalar( $value ) ? (string) $value : '' ) . '</textarea>';
+		$html = '<textarea' . $this->attrs( $a ) . '>' . esc_textarea( is_scalar( $value ) ? (string) $value : '' ) . '</textarea>';
+		if ( $max > 0 ) {
+			$html .= '<span class="sabdah-counter" aria-live="polite"></span>';
+		}
+		return $html;
 	}
 
 	/**
@@ -84,8 +93,9 @@ class Sabdah_Field_Textarea extends Sabdah_Field {
 	 * @return string
 	 */
 	protected function validate_value( $field, $value, $form ) {
-		// Count line breaks as one character, like the browser does.
-		return $this->check_max_length( $field, str_replace( "\r\n", "\n", (string) $value ) );
+		// Line breaks count as one character, like the browser does.
+		$msg = $this->check_max_length( $field, (string) $value );
+		return '' !== $msg ? $msg : Sabdah_Fields::link_error( $field, (string) $value );
 	}
 
 	/**

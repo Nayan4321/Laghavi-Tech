@@ -539,7 +539,7 @@ class Sabdah_Merge_Tags {
 				if ( 'section' === $r[0] ) {
 					$out .= "\n--------------------------------\n" . $r[1] . "\n--------------------------------\n";
 				} else {
-					$out .= $r[1] . ': ' . wp_strip_all_tags( (string) $r[2] ) . "\n";
+					$out .= $r[1] . ': ' . (string) $r[2] . "\n";
 				}
 			}
 			return trim( $out );

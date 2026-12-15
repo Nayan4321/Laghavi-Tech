@@ -248,6 +248,433 @@
 		return out;
 	}
 
+
+	/* ------------------------------------------------------------ phone */
+
+	function flag( iso ) {
+		iso = String( iso || '' ).toUpperCase();
+		if ( ! /^[A-Z]{2}$/.test( iso ) || ! String.fromCodePoint ) {
+			return '';
+		}
+		return String.fromCodePoint( 0x1F1E6 + iso.charCodeAt( 0 ) - 65, 0x1F1E6 + iso.charCodeAt( 1 ) - 65 );
+	}
+
+	var phoneSeq = 0;
+
+	/**
+	 * Searchable country code picker on top of the plain <select name="input_X_cc">.
+	 * The select stays in the form (hidden) and is always kept in sync, so the post is the same with or without JS.
+	 */
+	function SabdahPhone( box, owner ) {
+		this.box = box;
+		this.owner = owner;
+		this.select = box.querySelector( 'select' );
+		this.input = box.querySelector( 'input[type=tel], input[type=text]' );
+		if ( ! this.select || ! this.input || box.__sabdahPhone ) {
+			return;
+		}
+		box.__sabdahPhone = this;
+		var cfg = {};
+		try {
+			cfg = JSON.parse( box.getAttribute( 'data-sabdah-phone' ) || ( box.closest( '[data-sabdah-phone]' ) || box ).getAttribute( 'data-sabdah-phone' ) || '{}' ) || {};
+		} catch ( e ) {}
+		this.cfg = cfg;
+		this.countries = this.readCountries();
+		if ( ! this.countries.length ) {
+			return;
+		}
+		this.id = 'sabdah-phone-' + ( ++phoneSeq );
+		this.build();
+		this.autoCountry();
+		this.sync();
+	}
+
+	SabdahPhone.prototype.readCountries = function () {
+		var names = {}, dials = {}, cfg = this.cfg;
+		( cfg.countries || [] ).forEach( function ( c ) {
+			var iso = Array.isArray( c ) ? c[ 0 ] : ( c.iso || c.code );
+			if ( iso ) {
+				names[ iso ] = Array.isArray( c ) ? c[ 1 ] : c.name;
+				dials[ iso ] = String( Array.isArray( c ) ? c[ 2 ] : ( c.dial || '' ) ).replace( /\D/g, '' );
+			}
+		} );
+		var preferred = ( cfg.preferred || [] ).map( function ( x ) {
+			return String( x ).toUpperCase();
+		} );
+		var out = [];
+		qsa( this.select, 'option' ).forEach( function ( o ) {
+			var text = o.textContent.trim(), val = o.value;
+			var iso = ( o.getAttribute( 'data-iso' ) || ( /^[A-Za-z]{2}$/.test( val ) ? val : ( text.match( /\b([A-Z]{2})\b/ ) || [] )[ 1 ] ) || '' ).toUpperCase();
+			var dial = ( o.getAttribute( 'data-dial' ) || dials[ iso ] || ( ( text + ' ' + val ).match( /\+\s?(\d{1,4})/ ) || [] )[ 1 ] || '' ).replace( /\D/g, '' );
+			if ( ! iso || ! dial ) {
+				return;
+			}
+			var name = o.getAttribute( 'data-name' ) || names[ iso ] || o.getAttribute( 'title' ) || text.replace( /\(?\+\s?\d+\)?/, '' ).replace( new RegExp( '^' + iso + '\\b' ), '' ).trim() || iso;
+			out.push( { iso: iso, dial: dial, name: name, option: o, pref: preferred.indexOf( iso ) } );
+		} );
+		var seen = {};
+		return out.filter( function ( c ) {
+			if ( seen[ c.iso ] ) {
+				return false;
+			}
+			seen[ c.iso ] = true;
+			return true;
+		} );
+	};
+
+	SabdahPhone.prototype.ordered = function () {
+		var pref = this.countries.filter( function ( c ) {
+			return c.pref > -1;
+		} ).sort( function ( a, b ) {
+			return a.pref - b.pref;
+		} );
+		var rest = this.countries.filter( function ( c ) {
+			return c.pref === -1;
+		} ).sort( function ( a, b ) {
+			return a.name.localeCompare( b.name );
+		} );
+		return { pref: pref, rest: rest };
+	};
+
+	SabdahPhone.prototype.current = function () {
+		var v = this.select.value, opt = this.select.options[ this.select.selectedIndex ];
+		return this.countries.filter( function ( c ) {
+			return c.option === opt || c.option.value === v;
+		} )[ 0 ] || this.countries[ 0 ];
+	};
+
+	SabdahPhone.prototype.build = function () {
+		var self = this;
+		var field = this.box.closest( '.sabdah-field' );
+		var label = field && field.querySelector( '.sabdah-label' );
+		this.box.classList.add( 'is-enhanced' );
+		this.select.classList.add( 'sabdah-phone__native' );
+		this.select.setAttribute( 'tabindex', '-1' );
+		this.select.setAttribute( 'aria-hidden', 'true' );
+
+		var wrap = document.createElement( 'div' );
+		wrap.className = 'sabdah-phone__cc';
+		var btn = document.createElement( 'button' );
+		btn.type = 'button';
+		btn.className = 'sabdah-phone__btn';
+		btn.id = this.id + '-btn';
+		btn.setAttribute( 'aria-haspopup', 'listbox' );
+		btn.setAttribute( 'aria-expanded', 'false' );
+		btn.setAttribute( 'aria-controls', this.id + '-pop' );
+		btn.innerHTML = '<span class="sabdah-phone__flag" aria-hidden="true"></span><span class="sabdah-phone__dial"></span><span class="sabdah-phone__chev" aria-hidden="true"></span>';
+		var pop = document.createElement( 'div' );
+		pop.className = 'sabdah-phone__pop';
+		pop.id = this.id + '-pop';
+		pop.hidden = true;
+		var search = document.createElement( 'input' );
+		search.type = 'search';
+		search.className = 'sabdah-phone__search';
+		search.setAttribute( 'role', 'combobox' );
+		search.setAttribute( 'aria-expanded', 'true' );
+		search.setAttribute( 'aria-autocomplete', 'list' );
+		search.setAttribute( 'aria-controls', this.id + '-list' );
+		search.setAttribute( 'autocomplete', 'off' );
+		search.placeholder = I18N.phoneSearch || 'Search country or code';
+		search.setAttribute( 'aria-label', I18N.phoneSearch || 'Search country or code' );
+		var list = document.createElement( 'ul' );
+		list.className = 'sabdah-phone__list';
+		list.id = this.id + '-list';
+		list.setAttribute( 'role', 'listbox' );
+		list.setAttribute( 'aria-label', ( label ? label.textContent.replace( /\(.*?\)|\*/g, '' ).trim() + ': ' : '' ) + ( I18N.phoneCountry || 'Country code' ) );
+		list.tabIndex = -1;
+		pop.appendChild( search );
+		pop.appendChild( list );
+		wrap.appendChild( btn );
+		wrap.appendChild( pop );
+		this.select.insertAdjacentElement( 'beforebegin', wrap );
+		this.btn = btn;
+		this.pop = pop;
+		this.search = search;
+		this.list = list;
+		this.active = -1;
+
+		btn.addEventListener( 'click', function () {
+			if ( self.pop.hidden ) {
+				self.open();
+			} else {
+				self.close( true );
+			}
+		} );
+		btn.addEventListener( 'keydown', function ( e ) {
+			if ( e.key === 'ArrowDown' || e.key === 'ArrowUp' ) {
+				e.preventDefault();
+				self.open();
+			}
+		} );
+		search.addEventListener( 'input', function () {
+			self.render( search.value );
+		} );
+		search.addEventListener( 'keydown', function ( e ) {
+			self.onKey( e );
+		} );
+		list.addEventListener( 'click', function ( e ) {
+			var li = e.target.closest( '[role=option]' );
+			if ( li ) {
+				self.choose( li.getAttribute( 'data-iso' ), true );
+			}
+		} );
+		list.addEventListener( 'mousedown', function ( e ) {
+			e.preventDefault();
+		} );
+		this.onDoc = function ( e ) {
+			if ( ! wrap.contains( e.target ) ) {
+				self.close( false );
+			}
+		};
+		this.select.addEventListener( 'change', function () {
+			self.sync();
+		} );
+		this.input.addEventListener( 'input', function () {
+			self.detectCode();
+		} );
+		this.input.addEventListener( 'paste', function () {
+			window.setTimeout( function () {
+				self.detectCode();
+			}, 0 );
+		} );
+		if ( ! this.input.getAttribute( 'inputmode' ) ) {
+			this.input.setAttribute( 'inputmode', 'tel' );
+		}
+	};
+
+	SabdahPhone.prototype.sync = function () {
+		var c = this.current();
+		if ( ! c ) {
+			return;
+		}
+		this.btn.querySelector( '.sabdah-phone__flag' ).textContent = flag( c.iso );
+		this.btn.querySelector( '.sabdah-phone__dial' ).textContent = '+' + c.dial;
+		this.btn.setAttribute( 'aria-label', ( I18N.phoneCountry || 'Country code' ) + ': ' + c.name + ' +' + c.dial );
+		this.btn.title = c.name;
+	};
+
+	SabdahPhone.prototype.choose = function ( iso, focusInput ) {
+		var c = this.countries.filter( function ( x ) {
+			return x.iso === iso;
+		} )[ 0 ];
+		if ( ! c ) {
+			return;
+		}
+		this.select.value = c.option.value;
+		c.option.selected = true;
+		this.sync();
+		this.select.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		this.close( false );
+		if ( focusInput ) {
+			this.input.focus();
+		}
+	};
+
+	SabdahPhone.prototype.open = function () {
+		this.pop.hidden = false;
+		this.btn.setAttribute( 'aria-expanded', 'true' );
+		this.box.classList.add( 'is-open' );
+		this.search.value = '';
+		this.render( '' );
+		this.search.focus();
+		document.addEventListener( 'mousedown', this.onDoc );
+		document.addEventListener( 'touchstart', this.onDoc );
+	};
+
+	SabdahPhone.prototype.close = function ( focusBtn ) {
+		if ( this.pop.hidden ) {
+			return;
+		}
+		this.pop.hidden = true;
+		this.btn.setAttribute( 'aria-expanded', 'false' );
+		this.box.classList.remove( 'is-open' );
+		document.removeEventListener( 'mousedown', this.onDoc );
+		document.removeEventListener( 'touchstart', this.onDoc );
+		if ( focusBtn ) {
+			this.btn.focus();
+		}
+	};
+
+	SabdahPhone.prototype.render = function ( q ) {
+		var self = this, groups = this.ordered(), cur = this.current();
+		q = lower( q ).replace( /^\+/, '' );
+		var match = function ( c ) {
+			if ( ! q ) {
+				return true;
+			}
+			return lower( c.name ).indexOf( q ) > -1 || lower( c.iso ) === q || c.dial.indexOf( q.replace( /\D/g, '' ) || '#' ) === 0;
+		};
+		var items = [];
+		var pref = groups.pref.filter( match ), rest = groups.rest.filter( match );
+		this.list.innerHTML = '';
+		var add = function ( c, prefix ) {
+			var li = document.createElement( 'li' );
+			li.setAttribute( 'role', 'option' );
+			li.id = self.id + '-' + prefix + c.iso;
+			li.className = 'sabdah-phone__option';
+			li.setAttribute( 'data-iso', c.iso );
+			li.setAttribute( 'aria-selected', cur && c.iso === cur.iso ? 'true' : 'false' );
+			li.innerHTML = '<span class="sabdah-phone__flag" aria-hidden="true"></span><span class="sabdah-phone__name"></span><span class="sabdah-phone__code"></span>';
+			li.children[ 0 ].textContent = flag( c.iso );
+			li.children[ 1 ].textContent = c.name;
+			li.children[ 2 ].textContent = '+' + c.dial;
+			self.list.appendChild( li );
+			items.push( li );
+		};
+		pref.forEach( function ( c ) {
+			add( c, 'p' );
+		} );
+		if ( pref.length && rest.length ) {
+			var sep = document.createElement( 'li' );
+			sep.className = 'sabdah-phone__sep';
+			sep.setAttribute( 'role', 'presentation' );
+			this.list.appendChild( sep );
+		}
+		rest.forEach( function ( c ) {
+			add( c, 'a' );
+		} );
+		if ( ! items.length ) {
+			var none = document.createElement( 'li' );
+			none.className = 'sabdah-phone__none';
+			none.setAttribute( 'role', 'presentation' );
+			none.textContent = I18N.phoneNone || 'No country found.';
+			this.list.appendChild( none );
+		}
+		this.items = items;
+		var sel = -1;
+		items.forEach( function ( li, i ) {
+			if ( sel === -1 && li.getAttribute( 'aria-selected' ) === 'true' ) {
+				sel = i;
+			}
+		} );
+		this.setActive( q ? 0 : Math.max( 0, sel ) );
+	};
+
+	SabdahPhone.prototype.setActive = function ( i ) {
+		if ( ! this.items || ! this.items.length ) {
+			this.search.removeAttribute( 'aria-activedescendant' );
+			return;
+		}
+		i = Math.max( 0, Math.min( this.items.length - 1, i ) );
+		if ( this.items[ this.active ] ) {
+			this.items[ this.active ].classList.remove( 'is-active' );
+		}
+		this.active = i;
+		var li = this.items[ i ];
+		li.classList.add( 'is-active' );
+		this.search.setAttribute( 'aria-activedescendant', li.id );
+		var top = li.offsetTop, bottom = top + li.offsetHeight;
+		if ( top < this.list.scrollTop ) {
+			this.list.scrollTop = top;
+		} else if ( bottom > this.list.scrollTop + this.list.clientHeight ) {
+			this.list.scrollTop = bottom - this.list.clientHeight;
+		}
+	};
+
+	SabdahPhone.prototype.onKey = function ( e ) {
+		switch ( e.key ) {
+			case 'ArrowDown':
+				e.preventDefault();
+				this.setActive( this.active + 1 );
+				break;
+			case 'ArrowUp':
+				e.preventDefault();
+				this.setActive( this.active - 1 );
+				break;
+			case 'Home':
+				if ( ! this.search.value ) {
+					e.preventDefault();
+					this.setActive( 0 );
+				}
+				break;
+			case 'End':
+				if ( ! this.search.value ) {
+					e.preventDefault();
+					this.setActive( this.items.length - 1 );
+				}
+				break;
+			case 'Enter':
+				e.preventDefault();
+				e.stopPropagation();
+				if ( this.items[ this.active ] ) {
+					this.choose( this.items[ this.active ].getAttribute( 'data-iso' ), true );
+				}
+				break;
+			case 'Escape':
+				e.preventDefault();
+				e.stopPropagation();
+				this.close( true );
+				break;
+			case 'Tab':
+				this.close( false );
+				break;
+		}
+	};
+
+	SabdahPhone.prototype.allowed = function () {
+		var only = ( this.cfg.only || [] ).map( function ( x ) {
+			return String( x ).toUpperCase();
+		} );
+		return this.countries.filter( function ( c ) {
+			return ! only.length || only.indexOf( c.iso ) > -1;
+		} );
+	};
+
+	SabdahPhone.prototype.autoCountry = function () {
+		var def = String( this.cfg.default || this.cfg.country || '' ).toLowerCase();
+		if ( def !== 'auto' || this.input.value.trim() !== '' || this.box.hasAttribute( 'data-sabdah-phone-set' ) ) {
+			return;
+		}
+		var langs = navigator.languages && navigator.languages.length ? navigator.languages : [ navigator.language || '' ];
+		for ( var i = 0; i < langs.length; i++ ) {
+			var m = String( langs[ i ] ).match( /[-_]([A-Za-z]{2})\b/ );
+			if ( m ) {
+				var iso = m[ 1 ].toUpperCase();
+				if ( this.allowed().some( function ( c ) {
+					return c.iso === iso;
+				} ) ) {
+					this.choose( iso, false );
+					return;
+				}
+			}
+		}
+	};
+
+	/**
+	 * "+971 50..." or "00971 50..." typed or pasted: pick the country and keep only the national number.
+	 */
+	SabdahPhone.prototype.detectCode = function () {
+		var v = this.input.value, m = v.match( /^\s*(\+|00)\s*([\d\s\-().]+)$/ );
+		if ( ! m ) {
+			return;
+		}
+		var digits = m[ 2 ].replace( /\D/g, '' );
+		if ( digits.length < 6 ) {
+			return; // Wait until enough is typed.
+		}
+		var best = null, cur = this.current();
+		this.allowed().forEach( function ( c ) {
+			if ( digits.indexOf( c.dial ) === 0 && ( ! best || c.dial.length > best.dial.length || ( c.dial.length === best.dial.length && cur && c.iso === cur.iso ) ) ) {
+				best = c;
+			}
+		} );
+		if ( ! best ) {
+			return;
+		}
+		if ( ! cur || cur.dial !== best.dial ) {
+			this.choose( best.iso, false );
+		}
+		var rest = m[ 2 ].replace( /^[\s\-().]*/, '' );
+		var n = 0, cut = 0;
+		while ( cut < rest.length && n < best.dial.length ) {
+			if ( /\d/.test( rest.charAt( cut ) ) ) {
+				n++;
+			}
+			cut++;
+		}
+		this.input.value = rest.slice( cut ).replace( /^[\s\-().]+/, '' );
+	};
+
 	/* ------------------------------------------------------------ form */
 
 	function SabdahForm( wrap ) {
@@ -274,6 +701,10 @@
 			src.value = window.location.href.split( '#' )[ 0 ];
 		}
 		this.bind();
+		var owner = this;
+		qsa( this.form, '.sabdah-phone' ).forEach( function ( box ) {
+			new SabdahPhone( box, owner );
+		} );
 		this.calculate();
 		this.applyLogic( false );
 		this.updateProgress();
@@ -929,7 +1360,9 @@
 		var field = input.closest( '.sabdah-field' );
 		var m = field ? this.meta( field.getAttribute( 'data-field-id' ) ) : {};
 		var ext = input.getAttribute( 'data-sabdah-extensions' ) || input.getAttribute( 'data-extensions' ) || m.ext || '';
-		var size = parseFloat( input.getAttribute( 'data-sabdah-max-size' ) || input.getAttribute( 'data-max-size' ) || m.size || 0 );
+		// data-sabdah-max-size is in bytes (B2); the config value is in MB.
+		var bytes = parseFloat( input.getAttribute( 'data-sabdah-max-size' ) || 0 );
+		var size = bytes ? bytes / 1048576 : parseFloat( m.size || 0 );
 		var maxf = parseInt( input.getAttribute( 'data-sabdah-max-files' ) || input.getAttribute( 'data-max-files' ) || m.maxf || 0, 10 );
 		return {
 			field: field,
@@ -946,7 +1379,7 @@
 			if ( lim.ext.length && lim.ext.indexOf( e ) === -1 ) {
 				errors.push( f.name + ': ' + t( 'fileType', lim.ext.join( ', ' ) ) );
 			} else if ( lim.size && f.size > lim.size * 1048576 ) {
-				errors.push( f.name + ': ' + t( 'fileSize', lim.size ) );
+				errors.push( f.name + ': ' + t( 'fileSize', Math.round( lim.size * 100 ) / 100 ) );
 			}
 		} );
 		if ( lim.maxf && files.length > lim.maxf ) {
