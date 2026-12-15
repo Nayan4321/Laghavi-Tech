@@ -46,6 +46,7 @@ class AARYE_Protect {
 		add_action( 'fluentform/render_item_submit_button', array( __CLASS__, 'render_fluentform' ), 1, 2 );
 		add_filter( 'frm_submit_button_html', array( __CLASS__, 'render_formidable' ), 99, 2 );
 		add_filter( 'forminator_render_button_markup', array( __CLASS__, 'render_forminator' ), 99 );
+		add_filter( 'sabdah_submit_button', array( __CLASS__, 'render_sabdah' ), 99, 2 );
 
 		// Checked before the form plugin accepts the entry (no email, no saved entry when refused).
 		add_filter( 'wpcf7_spam', array( __CLASS__, 'cf7' ), 20, 2 );
@@ -56,6 +57,7 @@ class AARYE_Protect {
 		add_filter( 'fluentform/validation_errors', array( __CLASS__, 'fluentform' ), 5, 4 );
 		add_filter( 'frm_validate_entry', array( __CLASS__, 'formidable' ), 5, 2 );
 		add_filter( 'forminator_custom_form_submit_errors', array( __CLASS__, 'forminator' ), 5, 3 );
+		add_filter( 'sabdah_validation', array( __CLASS__, 'sabdah' ), 10, 4 );
 	}
 
 	/**
@@ -620,6 +622,17 @@ class AARYE_Protect {
 	}
 
 	/**
+	 * Sabdah Contact Form (the submit button is only on the last page of a multi-page form).
+	 *
+	 * @param string $button Button HTML.
+	 * @param array  $form   Form.
+	 * @return string
+	 */
+	public static function render_sabdah( $button, $form ) {
+		return self::box( 'sabdah:' . ( is_array( $form ) && isset( $form['id'] ) ? $form['id'] : '' ) ) . $button;
+	}
+
+	/**
 	 * REST route that hands out questions (pages may be cached, questions must not be).
 	 */
 	public static function routes() {
@@ -873,5 +886,39 @@ class AARYE_Protect {
 			$errors[] = array( 'aarye' => $message );
 		}
 		return $errors;
+	}
+
+	/**
+	 * Sabdah Contact Form. Sabdah also runs this filter for each page of a multi-page form when the
+	 * visitor clicks "Next"; the question sits next to the submit button on the last page, so only the
+	 * full submission (every page checked) is refused.
+	 *
+	 * @param array $result Validation result: is_valid, errors, message.
+	 * @param array $form   Form.
+	 * @param array $values Posted values.
+	 * @param array $pages  Page numbers being checked.
+	 * @return array
+	 */
+	public static function sabdah( $result, $form = array(), $values = array(), $pages = array() ) {
+		if ( ! is_array( $result ) || ! is_array( $form ) ) {
+			return $result;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only reads which Sabdah AJAX action is running.
+		$ajax_action = isset( $_POST['action'] ) && is_scalar( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
+		if ( 'sabdah_validate_page' === $ajax_action ) {
+			return $result;
+		}
+		if ( class_exists( 'Sabdah_Render' ) && method_exists( 'Sabdah_Render', 'pages' ) ) {
+			$all = array_map( 'intval', array_keys( (array) Sabdah_Render::pages( $form ) ) );
+			if ( array_diff( $all, array_map( 'intval', (array) $pages ) ) ) {
+				return $result; // One page of several ("Next"), not the final submission.
+			}
+		}
+		$message = self::refuse( 'sabdah', isset( $form['id'] ) ? (string) $form['id'] : '' );
+		if ( '' !== $message ) {
+			$result['is_valid'] = false;
+			$result['message']  = $message;
+		}
+		return $result;
 	}
 }

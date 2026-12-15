@@ -1,7 +1,8 @@
 <?php
 /**
  * Form plugin integrations: catch every successful submission of Contact Form 7, WPForms, Elementor Pro
- * Forms, Fluent Forms, Gravity Forms, Forminator, Ninja Forms, Formidable Forms, JetFormBuilder and MetForm.
+ * Forms, Fluent Forms, Gravity Forms, Forminator, Ninja Forms, Formidable Forms, JetFormBuilder, MetForm and
+ * Sabdah Contact Form.
  *
  * Each handler only reads what the form plugin passes and never stops or changes the submission: errors
  * here are caught so a form always keeps working.
@@ -52,6 +53,7 @@ class AARYE_Integrations {
 		add_action( 'frm_after_create_entry', array( __CLASS__, 'formidable' ), 30, 3 );
 		add_action( 'jet-form-builder/form-handler/after-send', array( __CLASS__, 'jetformbuilder' ), 10, 2 );
 		add_action( 'metform_after_store_form_data', array( __CLASS__, 'metform' ), 10, 4 );
+		add_action( 'sabdah_after_submission', array( __CLASS__, 'sabdah' ), 10, 2 );
 	}
 
 	/**
@@ -76,6 +78,7 @@ class AARYE_Integrations {
 			'formidable'     => array( 'name' => 'Formidable Forms' ),
 			'jetformbuilder' => array( 'name' => 'JetFormBuilder' ),
 			'metform'        => array( 'name' => 'MetForm' ),
+			'sabdah'         => array( 'name' => 'Sabdah Contact Form' ),
 		) );
 	}
 
@@ -107,6 +110,8 @@ class AARYE_Integrations {
 				return function_exists( 'jet_form_builder' );
 			case 'metform':
 				return class_exists( '\MetForm\Plugin' );
+			case 'sabdah':
+				return class_exists( 'Sabdah_Forms' );
 		}
 		/**
 		 * Whether an add-on's entry source is active.
@@ -465,6 +470,76 @@ class AARYE_Integrations {
 				return array(
 					'plugin'          => 'gravity',
 					'form_id'         => isset( $form['id'] ) ? $form['id'] : '',
+					'form_name'       => isset( $form['title'] ) ? $form['title'] : '',
+					'source_entry_id' => isset( $entry['id'] ) ? $entry['id'] : '',
+					'fields'          => $fields,
+					'files'           => $files,
+				);
+			}
+		);
+	}
+
+	// ------------------------------------------------------------------ Sabdah Contact Form.
+
+	/**
+	 * Sabdah Contact Form (only fires for entries that are not spam).
+	 *
+	 * @param array $entry Entry: id, form_id and value keys ("5", "1.3").
+	 * @param array $form  Form: id, title, fields.
+	 */
+	public static function sabdah( $entry, $form ) {
+		self::safely(
+			static function () use ( $entry, $form ) {
+				if ( ! is_array( $entry ) || ! is_array( $form ) || ( isset( $entry['status'] ) && 'active' !== $entry['status'] ) ) {
+					return null;
+				}
+				$fields = array();
+				$files  = array();
+				foreach ( isset( $form['fields'] ) ? (array) $form['fields'] : array() as $field ) {
+					if ( ! is_array( $field ) || ! isset( $field['id'], $field['type'] ) ) {
+						continue;
+					}
+					$obj = class_exists( 'Sabdah_Fields' ) && method_exists( 'Sabdah_Fields', 'of' ) ? Sabdah_Fields::of( $field ) : null;
+					if ( ( $obj && method_exists( $obj, 'has_input' ) && ! $obj->has_input() ) || in_array( $field['type'], array( 'html', 'section', 'page' ), true ) ) {
+						continue;
+					}
+					$label = class_exists( 'Sabdah_Fields' ) && method_exists( 'Sabdah_Fields', 'label' ) ? Sabdah_Fields::label( $field ) : ( isset( $field['label'] ) ? wp_strip_all_tags( (string) $field['label'] ) : '' );
+					$key   = (string) (int) $field['id'];
+					if ( 'fileupload' === $field['type'] ) {
+						if ( $obj && method_exists( $obj, 'file_urls' ) ) {
+							$urls = (array) $obj->file_urls( $field, $entry );
+						} else {
+							$raw  = isset( $entry[ $key ] ) ? (string) $entry[ $key ] : '';
+							$list = json_decode( $raw, true );
+							$urls = is_array( $list ) ? $list : array_filter( array( $raw ), 'strlen' );
+						}
+						foreach ( $urls as $url ) {
+							if ( ! is_string( $url ) || '' === $url ) {
+								continue;
+							}
+							$files[] = array(
+								'label' => $label,
+								'url'   => $url,
+								'path'  => self::path_from_url( $url ),
+							);
+						}
+						continue;
+					}
+					if ( $obj && method_exists( $obj, 'display' ) ) {
+						$value = $obj->display( $field, $entry, 'text' );
+					} else {
+						$value = isset( $entry[ $key ] ) && is_scalar( $entry[ $key ] ) ? (string) $entry[ $key ] : '';
+					}
+					$fields[] = array(
+						'name'  => 'input_' . $key,
+						'label' => $label,
+						'type'  => (string) $field['type'],
+						'value' => $value,
+					);
+				}
+				return array(
+					'plugin'          => 'sabdah',
+					'form_id'         => isset( $form['id'] ) ? $form['id'] : ( isset( $entry['form_id'] ) ? $entry['form_id'] : '' ),
 					'form_name'       => isset( $form['title'] ) ? $form['title'] : '',
 					'source_entry_id' => isset( $entry['id'] ) ? $entry['id'] : '',
 					'fields'          => $fields,
@@ -835,6 +910,11 @@ class AARYE_Integrations {
 						$out[] = array( 'id' => (string) $form->get_id(), 'title' => (string) $form->get_setting( 'title' ) );
 					}
 					return $out;
+				case 'sabdah':
+					foreach ( class_exists( 'Sabdah_Forms' ) && method_exists( 'Sabdah_Forms', 'all' ) ? (array) Sabdah_Forms::all() : array() as $form ) {
+						$out[] = array( 'id' => (string) $form['id'], 'title' => '' !== (string) $form['title'] ? (string) $form['title'] : '#' . $form['id'] );
+					}
+					return $out;
 				case 'elementor':
 					return self::elementor_forms();
 				default:
@@ -926,6 +1006,8 @@ class AARYE_Integrations {
 				return admin_url( 'post.php?post=' . rawurlencode( $id ) . '&action=edit' );
 			case 'forminator':
 				return admin_url( 'admin.php?page=forminator-entries&form_type=forminator_forms&form_id=' . rawurlencode( $e->form_id ) );
+			case 'sabdah':
+				return admin_url( 'admin.php?page=sabdah_entries&id=' . rawurlencode( $e->form_id ) . '&view=entry&lid=' . rawurlencode( $id ) );
 		}
 		return '';
 	}

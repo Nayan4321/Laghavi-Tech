@@ -4,7 +4,7 @@ Tags: utm tracking, lead tracking, lead source, contact form 7, marketing attrib
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,7 +69,7 @@ Entries from your team (logged-in editors, your company email domain, your offic
 
 = Works with your forms =
 
-Contact Form 7, WPForms (Lite and Pro), Elementor Pro Forms, Fluent Forms, Gravity Forms, Forminator, Ninja Forms, Formidable Forms, JetFormBuilder and MetForm, plus theme forms and hand-made HTML forms. Nothing to change in your forms.
+Contact Form 7, WPForms (Lite and Pro), Elementor Pro Forms, Fluent Forms, Gravity Forms, Forminator, Ninja Forms, Formidable Forms, JetFormBuilder, MetForm and Sabdah Contact Form, plus theme forms and hand-made HTML forms. Nothing to change in your forms.
 
 = One dashboard =
 
@@ -147,7 +147,7 @@ Yes, with the Form widget of Elementor Pro. Forms built into themes and hand-mad
 
 = How do I stop spam and bot submissions on Contact Form 7 or Elementor forms without reCAPTCHA? =
 
-Open **Aarye Leads > Spam protection** and turn on the security question for all forms or only the ones you choose. A short sum appears above the submit button; bots that post forms directly can't answer it. You can also block the IP address of a spammer on one form or all forms. Works with Elementor Pro, Contact Form 7, WPForms, Gravity Forms, Fluent Forms, Formidable Forms and Forminator.
+Open **Aarye Leads > Spam protection** and turn on the security question for all forms or only the ones you choose. A short sum appears above the submit button; bots that post forms directly can't answer it. You can also block the IP address of a spammer on one form or all forms. Works with Elementor Pro, Contact Form 7, WPForms, Gravity Forms, Fluent Forms, Formidable Forms, Forminator and Sabdah Contact Form.
 
 = Can I block someone from sending my form without blocking my website? =
 
@@ -235,6 +235,9 @@ The plugin also makes a background request to your own website (wp-admin/admin-p
 5. Google Sheets: each lead as a row with its source.
 
 == Changelog ==
+
+= 1.3.2 =
+* New: Sabdah Contact Form support (lead capture, past-entry import, security question).
 
 = 1.3.1 =
 * New: Aarye Leads › Blocked senders lists everyone you blocked, with the name, email and phone of the lead they came from, the form, the date, and how many times they were refused since. Search, unblock, or block an address yourself.

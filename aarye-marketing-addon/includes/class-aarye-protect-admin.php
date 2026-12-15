@@ -56,7 +56,7 @@ class AARYE_Protect_Admin {
 		$blocks = AARYE_Protect::blocks();
 		$log    = AARYE_Protect::log_entries();
 		$action = esc_url( admin_url( 'admin-post.php' ) );
-		$ok     = array( 'elementor', 'cf7', 'wpforms', 'gravity', 'fluentform', 'formidable', 'forminator' );
+		$ok     = array( 'elementor', 'cf7', 'wpforms', 'gravity', 'fluentform', 'formidable', 'forminator', 'sabdah' );
 		?>
 		<div class="wrap aarye">
 			<h1><?php esc_html_e( 'Spam protection', 'aarye-marketing-addon' ); ?></h1>
@@ -88,7 +88,7 @@ class AARYE_Protect_Admin {
 						<label class="aarye-form-choice"><input type="checkbox" name="question_forms[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, $chosen, true ) ); ?> <?php disabled( ! in_array( $form['plugin'], $ok, true ) ); ?> /> <?php echo esc_html( $form['title'] ); ?> <span class="aarye-muted">· <?php echo esc_html( $form['plugin_name'] ); ?><?php echo in_array( $form['plugin'], $ok, true ) ? '' : ' · ' . esc_html__( 'not supported', 'aarye-marketing-addon' ); ?></span></label>
 					<?php endforeach; ?>
 				</div>
-				<p class="description"><?php esc_html_e( 'Works with Elementor Pro, Contact Form 7, WPForms, Gravity Forms, Fluent Forms, Formidable Forms and Forminator.', 'aarye-marketing-addon' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Works with Elementor Pro, Contact Form 7, WPForms, Gravity Forms, Fluent Forms, Formidable Forms, Forminator and Sabdah Contact Form.', 'aarye-marketing-addon' ); ?></p>
 				<?php
 				/**
 				 * More protection settings (Aarye Pro adds reCAPTCHA here).

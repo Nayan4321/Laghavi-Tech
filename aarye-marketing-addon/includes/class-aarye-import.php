@@ -94,6 +94,9 @@ class AARYE_Import {
 		if ( class_exists( 'GFAPI' ) ) {
 			$out['gravity'] = array( 'name' => 'Gravity Forms', 'total' => (int) GFAPI::count_entries( 0, array( 'status' => 'active' ) ), 'note' => '' );
 		}
+		if ( class_exists( 'Sabdah_Forms' ) && class_exists( 'Sabdah_Entries' ) && method_exists( 'Sabdah_Entries', 'count' ) ) {
+			$out['sabdah'] = array( 'name' => 'Sabdah Contact Form', 'total' => (int) Sabdah_Entries::count( 0, array( 'status' => 'active' ) ), 'note' => '' );
+		}
 		if ( self::table_exists( $wpdb->prefix . 'fluentform_submissions' ) ) {
 			$out['fluentform'] = array( 'name' => 'Fluent Forms', 'total' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status NOT IN ('trashed','spam')", $wpdb->prefix . 'fluentform_submissions' ) ), 'note' => '' );
 		}
@@ -240,6 +243,39 @@ class AARYE_Import {
 						self::base( $entry['date_created'], rgar( $entry, 'source_url' ), rgar( $entry, 'ip' ), rgar( $entry, 'user_agent' ) ),
 						static function () use ( $entry, $forms, $fid ) {
 							AARYE_Integrations::gravity( $entry, $forms[ $fid ] );
+						}
+					);
+				}
+				break;
+
+			case 'sabdah':
+				if ( ! class_exists( 'Sabdah_Entries' ) || ! class_exists( 'Sabdah_Forms' ) || ! method_exists( 'Sabdah_Entries', 'query' ) ) {
+					break;
+				}
+				// Sabdah pages its entries: read the page(s) that hold rows $offset to $offset + $limit.
+				$args    = array( 'status' => 'active', 'orderby' => 'id', 'order' => 'ASC', 'per_page' => $limit );
+				$page    = intdiv( $offset, $limit ) + 1;
+				$skip    = $offset % $limit;
+				$found   = Sabdah_Entries::query( 0, array_merge( $args, array( 'page' => $page ) ) );
+				$entries = isset( $found['entries'] ) ? (array) $found['entries'] : array();
+				if ( $skip ) {
+					$more    = Sabdah_Entries::query( 0, array_merge( $args, array( 'page' => $page + 1 ) ) );
+					$entries = array_slice( array_merge( $entries, isset( $more['entries'] ) ? (array) $more['entries'] : array() ), $skip, $limit );
+				}
+				$forms = array();
+				foreach ( $entries as $entry ) {
+					$fid = isset( $entry['form_id'] ) ? (int) $entry['form_id'] : 0;
+					if ( ! isset( $forms[ $fid ] ) ) {
+						$forms[ $fid ] = Sabdah_Forms::get( $fid );
+					}
+					if ( ! is_array( $forms[ $fid ] ) ) {
+						$results[] = 0;
+						continue;
+					}
+					$results[] = self::through(
+						self::base( isset( $entry['date_created'] ) ? $entry['date_created'] : '', isset( $entry['source_url'] ) ? $entry['source_url'] : '', isset( $entry['ip'] ) ? $entry['ip'] : '', isset( $entry['user_agent'] ) ? $entry['user_agent'] : '' ),
+						static function () use ( $entry, $forms, $fid ) {
+							AARYE_Integrations::sabdah( $entry, $forms[ $fid ] );
 						}
 					);
 				}

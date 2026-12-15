@@ -73,7 +73,7 @@ class AARYE_Other_Forms {
 	public static function skip_selector() {
 		$known = array(
 			'.wpcf7-form', '.wpforms-form', '.elementor-form', '.frm-fluent-form', 'form[id^="gform_"]', '.forminator-custom-form',
-			'.nf-form-cont form', '.frm-show-form', '.jet-form-builder', '.metform-form-content', '.mf-form-wrapper form',
+			'.nf-form-cont form', '.frm-show-form', '.jet-form-builder', '.metform-form-content', '.mf-form-wrapper form', '.sabdah-form',
 			'#commentform', '.comment-form', 'form[role="search"]', '.search-form', '.searchform', '.wp-block-search', 'form[action*="?s="]',
 			'#loginform', '#registerform', '#lostpasswordform', '.woocommerce-form-login', '.woocommerce-form-register', '.woocommerce-cart-form',
 			'form.cart', 'form.checkout', '.woocommerce-checkout', 'form.woocommerce-ordering', '#adminbarsearch',

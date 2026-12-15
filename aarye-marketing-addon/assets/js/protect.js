@@ -34,6 +34,9 @@
 		if ( form.classList.contains( 'frm-show-form' ) ) {
 			return 'formidable:' + input( 'form_id' );
 		}
+		if ( form.classList.contains( 'sabdah-form' ) ) {
+			return 'sabdah:' + input( 'sabdah_form_id' );
+		}
 		return '';
 	}
 
@@ -147,7 +150,7 @@
 		}
 		var box = build();
 		var anchor = button;
-		var wrap = button.closest( '.elementor-field-type-submit, .wpforms-submit-container, .gform_footer, .gform-footer, .ff_submit_btn_wrapper, .forminator-row-last, .frm_submit' );
+		var wrap = button.closest( '.elementor-field-type-submit, .wpforms-submit-container, .gform_footer, .gform-footer, .ff_submit_btn_wrapper, .forminator-row-last, .frm_submit, .sabdah-footer--last' );
 		if ( wrap && form.contains( wrap ) ) {
 			anchor = wrap;
 		}

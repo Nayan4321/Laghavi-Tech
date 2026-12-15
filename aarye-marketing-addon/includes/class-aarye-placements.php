@@ -54,6 +54,7 @@ class AARYE_Placements {
 			'fluentform'     => array( $sc( 'fluentform' ), $block( 'fluentfom/guten-block', 'formId' ), $block( 'fluent-forms/guten-block', 'formId' ) ),
 			'jetformbuilder' => array( $sc( 'jet_fb_form', 'form_id' ), $block( 'jet-forms/form-block', 'form_id' ) ),
 			'metform'        => array( $sc( 'metform', 'form_id' ) ),
+			'sabdah'         => array( $sc( 'sabdah_form' ), $block( 'sabdah/form', 'formId' ) ),
 		);
 	}
 
@@ -90,7 +91,7 @@ class AARYE_Placements {
 		};
 
 		// Classic and block content.
-		$likes = array( '[contact-form-7', '[wpforms', '[gravityform', '[forminator_form', '[ninja_form', '[formidable', '[fluentform', '[jet_fb_form', '[metform', 'wp:contact-form-7/', 'wp:wpforms/', 'wp:gravityforms/', 'wp:forminator/', 'wp:ninja-forms/', 'wp:formidable/', 'wp:fluentfom/', 'wp:fluent-forms/', 'wp:jet-forms/form-block' );
+		$likes = array( '[contact-form-7', '[wpforms', '[gravityform', '[forminator_form', '[ninja_form', '[formidable', '[fluentform', '[jet_fb_form', '[metform', '[sabdah_form', 'wp:contact-form-7/', 'wp:wpforms/', 'wp:gravityforms/', 'wp:forminator/', 'wp:ninja-forms/', 'wp:formidable/', 'wp:fluentfom/', 'wp:fluent-forms/', 'wp:jet-forms/form-block', 'wp:sabdah/form' );
 		$where = implode( ' OR ', array_fill( 0, count( $likes ), 'post_content LIKE %s' ) );
 		$args  = array_map(
 			static function ( $l ) use ( $wpdb ) {
@@ -134,6 +135,8 @@ class AARYE_Placements {
 						$add( 'metform', (string) $set['mf_form_id'], $post_id );
 					} elseif ( 'wpforms' === $type && ! empty( $set['form_id'] ) ) {
 						$add( 'wpforms', (string) $set['form_id'], $post_id );
+					} elseif ( 'sabdah-form' === $type && ! empty( $set['form_id'] ) ) {
+						$add( 'sabdah', (string) $set['form_id'], $post_id );
 					}
 					foreach ( $set as $value ) {
 						if ( is_string( $value ) && false !== strpos( $value, '[' ) ) {
