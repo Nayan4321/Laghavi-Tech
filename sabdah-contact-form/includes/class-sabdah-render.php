@@ -65,13 +65,19 @@ class Sabdah_Render {
 					'error'        => __( 'There was a problem with your submission. Please check the fields below.', 'sabdah-contact-form' ),
 					'network'      => __( 'The form could not be sent. Please check your connection and try again.', 'sabdah-contact-form' ),
 					'sending'      => __( 'Sending...', 'sabdah-contact-form' ),
+					/* translators: %s: maximum file size in megabytes. */
 					'fileSize'     => __( 'This file is too big. The largest size allowed is %s MB.', 'sabdah-contact-form' ),
+					/* translators: %s: list of allowed file extensions. */
 					'fileType'     => __( 'This file type is not allowed. Allowed types: %s.', 'sabdah-contact-form' ),
+					/* translators: %s: maximum number of files. */
 					'fileCount'    => __( 'You can upload up to %s files.', 'sabdah-contact-form' ),
 					'removeFile'   => __( 'Remove file', 'sabdah-contact-form' ),
+					/* translators: %1$s: characters left, %2$s: maximum characters. */
 					'charsLeft'    => __( '%1$s of %2$s characters left', 'sabdah-contact-form' ),
 					'emailMatch'   => __( 'The email addresses do not match.', 'sabdah-contact-form' ),
+					/* translators: %1$s: current step number, %2$s: total number of steps. */
 					'stepOf'       => __( 'Step %1$s of %2$s', 'sabdah-contact-form' ),
+					/* translators: %1$s: current page number, %2$s: total number of pages. */
 					'pageChanged'  => __( 'Page %1$s of %2$s', 'sabdah-contact-form' ),
 					'copied'       => __( 'Link copied.', 'sabdah-contact-form' ),
 					'links'        => __( 'Links are not allowed in this field.', 'sabdah-contact-form' ),
@@ -79,6 +85,7 @@ class Sabdah_Render {
 					'phoneCountry' => __( 'Country code', 'sabdah-contact-form' ),
 					'phoneNone'    => __( 'No country found.', 'sabdah-contact-form' ),
 					'errorsCount1' => __( 'There is 1 error. Please check the field below.', 'sabdah-contact-form' ),
+					/* translators: %s: number of errors. */
 					'errorsCount'  => __( 'There are %s errors. Please check the fields below.', 'sabdah-contact-form' ),
 				),
 			)

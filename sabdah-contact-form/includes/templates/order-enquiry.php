@@ -7,9 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
-$delivery = __( 'Delivery to my address', 'sabdah-contact-form' );
+$sabdah_delivery = __( 'Delivery to my address', 'sabdah-contact-form' );
 
 return array(
 	'title'        => __( 'Order Enquiry', 'sabdah-contact-form' ),
@@ -18,8 +18,8 @@ return array(
 	'icon'         => 'dashicons-cart',
 	'description'  => __( 'Ask about price and stock before you order. We reply with a quote.', 'sabdah-contact-form' ),
 	'fields'       => array(
-		$t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
-		$t::field(
+		$sabdah_t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
+		$sabdah_t::field(
 			2,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -29,7 +29,7 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'phone',
 			__( 'Phone', 'sabdah-contact-form' ),
@@ -38,7 +38,7 @@ return array(
 				'phoneFormat' => 'international',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'select',
 			__( 'Product', 'sabdah-contact-form' ),
@@ -54,7 +54,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			5,
 			'number',
 			__( 'Quantity', 'sabdah-contact-form' ),
@@ -66,38 +66,38 @@ return array(
 				'rangeMax'     => '1000',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			6,
 			'text',
 			__( 'Which product?', 'sabdah-contact-form' ),
 			array(
 				'isRequired'       => 1,
-				'conditionalLogic' => $t::logic( array( array( '4', 'is', __( 'Something else', 'sabdah-contact-form' ) ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '4', 'is', __( 'Something else', 'sabdah-contact-form' ) ) ) ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			7,
 			'radio',
 			__( 'Delivery', 'sabdah-contact-form' ),
 			array(
 				'isRequired' => 1,
 				'choices'    => array(
-					array( $delivery, '', true ),
+					array( $sabdah_delivery, '', true ),
 					__( 'I will pick it up', 'sabdah-contact-form' ),
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			8,
 			'address',
 			__( 'Delivery address', 'sabdah-contact-form' ),
 			array(
 				'isRequired'       => 1,
 				'addressType'      => 'international',
-				'conditionalLogic' => $t::logic( array( array( '7', 'is', $delivery ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '7', 'is', $sabdah_delivery ) ) ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			9,
 			'date',
 			__( 'Needed by', 'sabdah-contact-form' ),
@@ -107,7 +107,7 @@ return array(
 				'size'       => 'medium',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			10,
 			'textarea',
 			__( 'Notes', 'sabdah-contact-form' ),

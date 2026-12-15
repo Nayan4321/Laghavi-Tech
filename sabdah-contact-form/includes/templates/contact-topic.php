@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
 return array(
 	'title'        => __( 'Contact Form with Phone and Topic', 'sabdah-contact-form' ),
@@ -16,13 +16,13 @@ return array(
 	'icon'         => 'dashicons-phone',
 	'description'  => __( 'Choose a topic so your message reaches the right person.', 'sabdah-contact-form' ),
 	'fields'       => array(
-		$t::field(
+		$sabdah_t::field(
 			1,
 			'name',
 			__( 'Name', 'sabdah-contact-form' ),
 			array( 'isRequired' => 1 )
 		),
-		$t::field(
+		$sabdah_t::field(
 			2,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -33,7 +33,7 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'phone',
 			__( 'Phone', 'sabdah-contact-form' ),
@@ -43,7 +43,7 @@ return array(
 				'autocomplete' => 'tel',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'select',
 			__( 'Topic', 'sabdah-contact-form' ),
@@ -59,17 +59,17 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			5,
 			'text',
 			__( 'Order number', 'sabdah-contact-form' ),
 			array(
 				'placeholder'      => __( 'For example 10234', 'sabdah-contact-form' ),
 				'description'      => __( 'You can find it in your order email.', 'sabdah-contact-form' ),
-				'conditionalLogic' => $t::logic( array( array( '4', 'is', __( 'Order question', 'sabdah-contact-form' ) ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '4', 'is', __( 'Order question', 'sabdah-contact-form' ) ) ) ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			6,
 			'textarea',
 			__( 'Message', 'sabdah-contact-form' ),

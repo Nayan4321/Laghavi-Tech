@@ -111,6 +111,7 @@ class Sabdah_Embed {
 					'nothing'    => __( 'Nothing found.', 'sabdah-contact-form' ),
 					'loading'    => __( 'Loading...', 'sabdah-contact-form' ),
 					'pick'       => __( 'Please choose a page first.', 'sabdah-contact-form' ),
+					/* translators: %s: page title. */
 					'inserted'   => __( 'The form was added to the end of "%s".', 'sabdah-contact-form' ),
 					'editLink'   => __( 'Open in the editor', 'sabdah-contact-form' ),
 					'viewLink'   => __( 'View', 'sabdah-contact-form' ),

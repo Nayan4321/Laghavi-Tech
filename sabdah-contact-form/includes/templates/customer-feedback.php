@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
 return array(
 	'title'        => __( 'Customer Feedback', 'sabdah-contact-form' ),
@@ -16,7 +16,7 @@ return array(
 	'icon'         => 'dashicons-star-filled',
 	'description'  => __( 'How did we do? Your answers help us get better.', 'sabdah-contact-form' ),
 	'fields'       => array(
-		$t::field(
+		$sabdah_t::field(
 			1,
 			'radio',
 			__( 'How happy are you with us overall?', 'sabdah-contact-form' ),
@@ -33,7 +33,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			2,
 			'radio',
 			__( 'Would you recommend us to a friend?', 'sabdah-contact-form' ),
@@ -46,26 +46,26 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'textarea',
 			__( 'What did you like most?', 'sabdah-contact-form' ),
 			array(
 				'textareaHeight'   => 100,
-				'conditionalLogic' => $t::logic( array( array( '1', '>', '3' ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '1', '>', '3' ) ) ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'textarea',
 			__( 'What can we do better?', 'sabdah-contact-form' ),
 			array(
 				'isRequired'       => 1,
 				'textareaHeight'   => 100,
-				'conditionalLogic' => $t::logic( array( array( '1', '<', '4' ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '1', '<', '4' ) ) ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			5,
 			'checkbox',
 			__( 'May we contact you about your feedback?', 'sabdah-contact-form' ),
@@ -73,13 +73,13 @@ return array(
 				'choices' => array( __( 'Yes, you may contact me', 'sabdah-contact-form' ) ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			6,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
 			array(
 				'isRequired'       => 1,
-				'conditionalLogic' => $t::logic( array( array( '5', 'is', __( 'Yes, you may contact me', 'sabdah-contact-form' ) ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '5', 'is', __( 'Yes, you may contact me', 'sabdah-contact-form' ) ) ) ),
 			)
 		),
 	),

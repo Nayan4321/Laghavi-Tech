@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
 return array(
 	'title'        => __( 'Simple Contact Form', 'sabdah-contact-form' ),
@@ -16,8 +16,8 @@ return array(
 	'icon'         => 'dashicons-email-alt',
 	'description'  => __( 'Send us a message and we will reply soon.', 'sabdah-contact-form' ),
 	'fields'       => array(
-		$t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
-		$t::field(
+		$sabdah_t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
+		$sabdah_t::field(
 			2,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -27,7 +27,7 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'textarea',
 			__( 'Message', 'sabdah-contact-form' ),

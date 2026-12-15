@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
 return array(
 	'title'             => __( 'Support Ticket', 'sabdah-contact-form' ),
@@ -16,8 +16,8 @@ return array(
 	'icon'              => 'dashicons-sos',
 	'description'       => __( 'Tell us what went wrong. The more details you give, the faster we can help.', 'sabdah-contact-form' ),
 	'fields'            => array(
-		$t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
-		$t::field(
+		$sabdah_t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
+		$sabdah_t::field(
 			2,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -28,13 +28,13 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'text',
 			__( 'Order or account number', 'sabdah-contact-form' ),
 			array( 'columnSpan' => 6 )
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'select',
 			__( 'Problem type', 'sabdah-contact-form' ),
@@ -51,7 +51,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			5,
 			'radio',
 			__( 'Priority', 'sabdah-contact-form' ),
@@ -68,7 +68,7 @@ return array(
 				'enableChoiceValue' => 1,
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			6,
 			'text',
 			__( 'Subject', 'sabdah-contact-form' ),
@@ -78,7 +78,7 @@ return array(
 				'maxLength'   => 120,
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			7,
 			'textarea',
 			__( 'What happened?', 'sabdah-contact-form' ),
@@ -88,7 +88,7 @@ return array(
 				'placeholder' => __( 'What did you do, what did you expect, and what happened instead?', 'sabdah-contact-form' ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			8,
 			'textarea',
 			__( 'Why is it urgent?', 'sabdah-contact-form' ),
@@ -96,10 +96,10 @@ return array(
 				'maxLength'   => 2000,
 				'description'      => __( 'Help us understand the impact on your work.', 'sabdah-contact-form' ),
 				'textareaHeight'   => 100,
-				'conditionalLogic' => $t::logic( array( array( '5', 'is', 'urgent' ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '5', 'is', 'urgent' ) ) ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			9,
 			'fileupload',
 			__( 'Screenshots or files', 'sabdah-contact-form' ),

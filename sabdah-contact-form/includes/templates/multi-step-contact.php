@@ -7,10 +7,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
-$page_field = static function ( $id, $next ) use ( $t ) {
-	return $t::field(
+$sabdah_page_field = static function ( $id, $next ) use ( $sabdah_t ) {
+	return $sabdah_t::field(
 		$id,
 		'page',
 		'',
@@ -36,7 +36,7 @@ return array(
 	'icon'         => 'dashicons-editor-ol',
 	'description'  => __( 'Three quick steps. It takes less than a minute.', 'sabdah-contact-form' ),
 	'fields'       => array(
-		$t::field(
+		$sabdah_t::field(
 			1,
 			'radio',
 			__( 'What can we help you with?', 'sabdah-contact-form' ),
@@ -50,8 +50,8 @@ return array(
 				),
 			)
 		),
-		$page_field( 2, __( 'Next', 'sabdah-contact-form' ) ),
-		$t::field(
+		$sabdah_page_field( 2, __( 'Next', 'sabdah-contact-form' ) ),
+		$sabdah_t::field(
 			3,
 			'textarea',
 			__( 'Tell us more', 'sabdah-contact-form' ),
@@ -60,17 +60,17 @@ return array(
 				'placeholder' => __( 'A few sentences are enough', 'sabdah-contact-form' ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'text',
 			__( 'Order number', 'sabdah-contact-form' ),
 			array(
-				'conditionalLogic' => $t::logic( array( array( '1', 'is', __( 'I need help with an order', 'sabdah-contact-form' ) ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '1', 'is', __( 'I need help with an order', 'sabdah-contact-form' ) ) ) ),
 			)
 		),
-		$page_field( 5, __( 'Last step', 'sabdah-contact-form' ) ),
-		$t::field( 6, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
-		$t::field(
+		$sabdah_page_field( 5, __( 'Last step', 'sabdah-contact-form' ) ),
+		$sabdah_t::field( 6, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
+		$sabdah_t::field(
 			7,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -80,7 +80,7 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			8,
 			'phone',
 			__( 'Phone (optional)', 'sabdah-contact-form' ),

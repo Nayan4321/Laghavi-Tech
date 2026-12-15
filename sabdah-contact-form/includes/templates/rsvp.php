@@ -7,9 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
-$yes = __( 'Yes, I will be there', 'sabdah-contact-form' );
+$sabdah_yes = __( 'Yes, I will be there', 'sabdah-contact-form' );
 
 return array(
 	'title'             => __( 'RSVP', 'sabdah-contact-form' ),
@@ -18,8 +18,8 @@ return array(
 	'icon'              => 'dashicons-calendar-alt',
 	'description'       => __( 'Please let us know if you can come.', 'sabdah-contact-form' ),
 	'fields'            => array(
-		$t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
-		$t::field(
+		$sabdah_t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
+		$sabdah_t::field(
 			2,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -28,19 +28,19 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'radio',
 			__( 'Will you come?', 'sabdah-contact-form' ),
 			array(
 				'isRequired' => 1,
 				'choices'    => array(
-					$yes,
+					$sabdah_yes,
 					__( 'Sorry, I cannot come', 'sabdah-contact-form' ),
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'select',
 			__( 'Number of guests (including you)', 'sabdah-contact-form' ),
@@ -48,10 +48,10 @@ return array(
 				'isRequired'       => 1,
 				'columnSpan'       => 6,
 				'choices'          => array( '1', '2', '3', '4', '5' ),
-				'conditionalLogic' => $t::logic( array( array( '3', 'is', $yes ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '3', 'is', $sabdah_yes ) ) ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			5,
 			'select',
 			__( 'Meal choice', 'sabdah-contact-form' ),
@@ -62,10 +62,10 @@ return array(
 					__( 'Fish', 'sabdah-contact-form' ),
 					__( 'Vegetarian', 'sabdah-contact-form' ),
 				),
-				'conditionalLogic' => $t::logic( array( array( '3', 'is', $yes ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '3', 'is', $sabdah_yes ) ) ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			6,
 			'textarea',
 			__( 'A note for the hosts', 'sabdah-contact-form' ),

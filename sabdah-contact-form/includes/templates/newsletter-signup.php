@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
 return array(
 	'title'        => __( 'Newsletter Sign-up', 'sabdah-contact-form' ),
@@ -16,7 +16,7 @@ return array(
 	'icon'         => 'dashicons-megaphone',
 	'description'  => __( 'Get our best tips and news by email. No spam, unsubscribe at any time.', 'sabdah-contact-form' ),
 	'fields'       => array(
-		$t::field(
+		$sabdah_t::field(
 			1,
 			'text',
 			__( 'First name', 'sabdah-contact-form' ),
@@ -25,7 +25,7 @@ return array(
 				'autocomplete' => 'given-name',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			2,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -37,7 +37,7 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'checkbox',
 			__( 'What would you like to hear about?', 'sabdah-contact-form' ),
@@ -51,7 +51,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'consent',
 			__( 'Consent', 'sabdah-contact-form' ),

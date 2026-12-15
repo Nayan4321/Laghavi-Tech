@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
 return array(
 	'title'        => __( 'Quote Request', 'sabdah-contact-form' ),
@@ -16,8 +16,8 @@ return array(
 	'icon'         => 'dashicons-money-alt',
 	'description'  => __( 'Tell us about your project and we will send you a free quote.', 'sabdah-contact-form' ),
 	'fields'       => array(
-		$t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
-		$t::field(
+		$sabdah_t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
+		$sabdah_t::field(
 			2,
 			'text',
 			__( 'Company', 'sabdah-contact-form' ),
@@ -26,7 +26,7 @@ return array(
 				'autocomplete' => 'organization',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -37,7 +37,7 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'phone',
 			__( 'Phone', 'sabdah-contact-form' ),
@@ -46,7 +46,7 @@ return array(
 				'columnSpan'  => 6,
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			5,
 			'website',
 			__( 'Website', 'sabdah-contact-form' ),
@@ -55,7 +55,7 @@ return array(
 				'columnSpan'  => 6,
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			6,
 			'checkbox',
 			__( 'Which services do you need?', 'sabdah-contact-form' ),
@@ -72,7 +72,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			7,
 			'select',
 			__( 'Budget', 'sabdah-contact-form' ),
@@ -88,7 +88,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			8,
 			'select',
 			__( 'When do you want to start?', 'sabdah-contact-form' ),
@@ -102,7 +102,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			9,
 			'textarea',
 			__( 'Project details', 'sabdah-contact-form' ),
@@ -111,7 +111,7 @@ return array(
 				'placeholder' => __( 'What do you need? Any deadlines or examples you like?', 'sabdah-contact-form' ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			10,
 			'fileupload',
 			__( 'Files (optional)', 'sabdah-contact-form' ),

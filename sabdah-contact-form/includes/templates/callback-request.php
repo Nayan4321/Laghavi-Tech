@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
 return array(
 	'title'        => __( 'Callback Request', 'sabdah-contact-form' ),
@@ -16,7 +16,7 @@ return array(
 	'icon'         => 'dashicons-phone',
 	'description'  => __( 'Leave your number and we will call you back.', 'sabdah-contact-form' ),
 	'fields'       => array(
-		$t::field(
+		$sabdah_t::field(
 			1,
 			'text',
 			__( 'Your name', 'sabdah-contact-form' ),
@@ -25,7 +25,7 @@ return array(
 				'autocomplete' => 'name',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			2,
 			'phone',
 			__( 'Phone number', 'sabdah-contact-form' ),
@@ -35,7 +35,7 @@ return array(
 				'autocomplete' => 'tel',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'radio',
 			__( 'Best time to call', 'sabdah-contact-form' ),
@@ -49,7 +49,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'text',
 			__( 'What is it about?', 'sabdah-contact-form' ),

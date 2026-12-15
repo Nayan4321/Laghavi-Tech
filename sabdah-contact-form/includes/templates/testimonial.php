@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
 return array(
 	'title'        => __( 'Testimonial Submission', 'sabdah-contact-form' ),
@@ -16,8 +16,8 @@ return array(
 	'icon'         => 'dashicons-format-quote',
 	'description'  => __( 'Share your experience with us. We may show it on our website.', 'sabdah-contact-form' ),
 	'fields'       => array(
-		$t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
-		$t::field(
+		$sabdah_t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
+		$sabdah_t::field(
 			2,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -28,7 +28,7 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'text',
 			__( 'Company and job title', 'sabdah-contact-form' ),
@@ -37,7 +37,7 @@ return array(
 				'columnSpan'  => 6,
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'radio',
 			__( 'Your rating', 'sabdah-contact-form' ),
@@ -54,7 +54,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			5,
 			'textarea',
 			__( 'Your testimonial', 'sabdah-contact-form' ),
@@ -64,7 +64,7 @@ return array(
 				'maxLength'   => 600,
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			6,
 			'fileupload',
 			__( 'Your photo or logo (optional)', 'sabdah-contact-form' ),
@@ -74,7 +74,7 @@ return array(
 				'maxFileSize'       => 2,
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			7,
 			'consent',
 			__( 'Permission to publish', 'sabdah-contact-form' ),

@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
 return array(
 	'title'             => __( 'Job Application', 'sabdah-contact-form' ),
@@ -16,8 +16,8 @@ return array(
 	'icon'              => 'dashicons-id-alt',
 	'description'       => __( 'Apply in three short steps. It takes about 5 minutes.', 'sabdah-contact-form' ),
 	'fields'            => array(
-		$t::field( 1, 'name', __( 'Full name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
-		$t::field(
+		$sabdah_t::field( 1, 'name', __( 'Full name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
+		$sabdah_t::field(
 			2,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -27,7 +27,7 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'phone',
 			__( 'Phone', 'sabdah-contact-form' ),
@@ -37,8 +37,8 @@ return array(
 				'phoneFormat' => 'international',
 			)
 		),
-		$t::field( 4, 'address', __( 'Address', 'sabdah-contact-form' ), array( 'addressType' => 'international' ) ),
-		$t::field(
+		$sabdah_t::field( 4, 'address', __( 'Address', 'sabdah-contact-form' ), array( 'addressType' => 'international' ) ),
+		$sabdah_t::field(
 			5,
 			'page',
 			'',
@@ -55,7 +55,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			6,
 			'select',
 			__( 'Which job are you applying for?', 'sabdah-contact-form' ),
@@ -71,14 +71,14 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			7,
 			'website',
 			__( 'Portfolio link', 'sabdah-contact-form' ),
 			array(
 				'isRequired'       => 1,
 				'placeholder'      => 'https://',
-				'conditionalLogic' => $t::logic(
+				'conditionalLogic' => $sabdah_t::logic(
 					array(
 						array( '6', 'is', __( 'Designer', 'sabdah-contact-form' ) ),
 						array( '6', 'is', __( 'Developer', 'sabdah-contact-form' ) ),
@@ -88,7 +88,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			8,
 			'radio',
 			__( 'Years of experience', 'sabdah-contact-form' ),
@@ -103,7 +103,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			9,
 			'date',
 			__( 'When can you start?', 'sabdah-contact-form' ),
@@ -113,13 +113,13 @@ return array(
 				'columnSpan' => 6,
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			10,
 			'text',
 			__( 'Expected salary', 'sabdah-contact-form' ),
 			array( 'columnSpan' => 6 )
 		),
-		$t::field(
+		$sabdah_t::field(
 			11,
 			'page',
 			'',
@@ -136,7 +136,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			12,
 			'fileupload',
 			__( 'CV / resume', 'sabdah-contact-form' ),
@@ -147,7 +147,7 @@ return array(
 				'maxFileSize'       => 5,
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			13,
 			'textarea',
 			__( 'Cover letter', 'sabdah-contact-form' ),
@@ -156,7 +156,7 @@ return array(
 				'placeholder' => __( 'Why do you want this job?', 'sabdah-contact-form' ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			14,
 			'consent',
 			__( 'Privacy', 'sabdah-contact-form' ),

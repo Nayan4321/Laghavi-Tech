@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
 return array(
 	'title'             => __( 'Volunteer Sign-up', 'sabdah-contact-form' ),
@@ -16,8 +16,8 @@ return array(
 	'icon'              => 'dashicons-groups',
 	'description'       => __( 'Thank you for wanting to help! Tell us how you would like to take part.', 'sabdah-contact-form' ),
 	'fields'            => array(
-		$t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
-		$t::field(
+		$sabdah_t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
+		$sabdah_t::field(
 			2,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -27,7 +27,7 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'phone',
 			__( 'Phone', 'sabdah-contact-form' ),
@@ -37,7 +37,7 @@ return array(
 				'phoneFormat' => 'international',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'checkbox',
 			__( 'How would you like to help?', 'sabdah-contact-form' ),
@@ -54,15 +54,15 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			5,
 			'text',
 			__( 'Tell us what else you can do', 'sabdah-contact-form' ),
 			array(
-				'conditionalLogic' => $t::logic( array( array( '4', 'is', __( 'Something else', 'sabdah-contact-form' ) ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '4', 'is', __( 'Something else', 'sabdah-contact-form' ) ) ) ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			6,
 			'checkbox',
 			__( 'Which days are you free?', 'sabdah-contact-form' ),
@@ -79,7 +79,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			7,
 			'radio',
 			__( 'Are you 18 or older?', 'sabdah-contact-form' ),
@@ -92,16 +92,16 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			8,
 			'text',
 			__( 'Parent or guardian name', 'sabdah-contact-form' ),
 			array(
 				'isRequired'       => 1,
-				'conditionalLogic' => $t::logic( array( array( '7', 'is', __( 'No', 'sabdah-contact-form' ) ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '7', 'is', __( 'No', 'sabdah-contact-form' ) ) ) ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			9,
 			'textarea',
 			__( 'Why do you want to volunteer?', 'sabdah-contact-form' ),

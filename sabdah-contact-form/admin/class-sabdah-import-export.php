@@ -446,7 +446,6 @@ class Sabdah_Import_Export {
 		if ( ! current_user_can( Sabdah_Admin::CAP ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'sabdah-contact-form' ), '', array( 'response' => 403 ) );
 		}
-		check_admin_referer( self::NONCE );
 	}
 
 	/**
@@ -478,6 +477,7 @@ class Sabdah_Import_Export {
 	 */
 	public static function handle_export_entries() {
 		self::check();
+		check_admin_referer( self::NONCE );
 		$form_id = isset( $_POST['form_id'] ) ? absint( $_POST['form_id'] ) : 0;
 		$form    = Sabdah_Forms::get( $form_id );
 		if ( ! $form ) {
@@ -583,6 +583,7 @@ class Sabdah_Import_Export {
 	 */
 	public static function handle_export_forms() {
 		self::check();
+		check_admin_referer( self::NONCE );
 		$ids = isset( $_POST['forms'] ) ? array_filter( array_map( 'absint', (array) wp_unslash( $_POST['forms'] ) ) ) : array();
 		if ( ! $ids ) {
 			self::fail( 'export_forms', 'noforms' );
@@ -740,6 +741,7 @@ class Sabdah_Import_Export {
 	 */
 	public static function handle_import_forms() {
 		self::check();
+		check_admin_referer( self::NONCE );
 		// phpcs:disable WordPress.Security.ValidatedSanitizedInput -- The upload array is checked below; only tmp_name and size are used.
 		$file = isset( $_FILES['sabdah_import'] ) && is_array( $_FILES['sabdah_import'] ) ? $_FILES['sabdah_import'] : null;
 		// phpcs:enable

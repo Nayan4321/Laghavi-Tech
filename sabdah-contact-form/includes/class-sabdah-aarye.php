@@ -383,8 +383,8 @@ class Sabdah_Aarye {
 
 		// Free.
 		echo '<article class="sabdah-aarye-card">';
-		echo '<header class="sabdah-aarye-card__head"><div class="sabdah-aarye-card__logo" aria-hidden="true">' . self::art() . '</div><div>';
-		echo '<h2 class="sabdah-aarye-card__title">' . esc_html__( 'Aarye Marketing Addon', 'sabdah-contact-form' ) . ' <span class="sabdah-badge sabdah-badge--primary">' . esc_html__( 'Free', 'sabdah-contact-form' ) . '</span></h2>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- art() is fixed markup.
+		echo '<header class="sabdah-aarye-card__head"><div class="sabdah-aarye-card__logo" aria-hidden="true">' . self::art() . '</div><div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- art() is fixed markup.
+		echo '<h2 class="sabdah-aarye-card__title">' . esc_html__( 'Aarye Marketing Addon', 'sabdah-contact-form' ) . ' <span class="sabdah-badge sabdah-badge--primary">' . esc_html__( 'Free', 'sabdah-contact-form' ) . '</span></h2>';
 		echo '<p class="sabdah-aarye-card__sub">' . esc_html__( 'Lead source tracking and spam protection for your forms.', 'sabdah-contact-form' ) . '</p>';
 		echo '<span class="sabdah-badge ' . esc_attr( $badges[ $status ][1] ) . '">' . esc_html( $badges[ $status ][0] ) . '</span>';
 		echo '</div></header>';

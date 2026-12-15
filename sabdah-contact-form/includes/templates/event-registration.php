@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
 return array(
 	'title'             => __( 'Event Registration', 'sabdah-contact-form' ),
@@ -16,8 +16,8 @@ return array(
 	'icon'              => 'dashicons-tickets-alt',
 	'description'       => __( 'Save your place at our event. Seats are limited.', 'sabdah-contact-form' ),
 	'fields'            => array(
-		$t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
-		$t::field(
+		$sabdah_t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
+		$sabdah_t::field(
 			2,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -28,7 +28,7 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'phone',
 			__( 'Phone', 'sabdah-contact-form' ),
@@ -37,13 +37,13 @@ return array(
 				'phoneFormat' => 'international',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'text',
 			__( 'Company or organisation', 'sabdah-contact-form' ),
 			array( 'autocomplete' => 'organization' )
 		),
-		$t::field(
+		$sabdah_t::field(
 			5,
 			'radio',
 			__( 'Ticket type', 'sabdah-contact-form' ),
@@ -56,7 +56,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			6,
 			'checkbox',
 			__( 'Which sessions will you join?', 'sabdah-contact-form' ),
@@ -69,7 +69,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			7,
 			'select',
 			__( 'Food needs', 'sabdah-contact-form' ),
@@ -82,10 +82,10 @@ return array(
 					__( 'Gluten free', 'sabdah-contact-form' ),
 					__( 'Other', 'sabdah-contact-form' ),
 				),
-				'conditionalLogic' => $t::logic( array( array( '6', 'is', __( 'Networking dinner', 'sabdah-contact-form' ) ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '6', 'is', __( 'Networking dinner', 'sabdah-contact-form' ) ) ) ),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			8,
 			'number',
 			__( 'Extra guests', 'sabdah-contact-form' ),
@@ -97,7 +97,7 @@ return array(
 				'size'         => 'small',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			9,
 			'list',
 			__( 'Guest names', 'sabdah-contact-form' ),
@@ -108,7 +108,7 @@ return array(
 					array( 'text' => __( 'Email', 'sabdah-contact-form' ) ),
 				),
 				'maxRows'          => 5,
-				'conditionalLogic' => $t::logic( array( array( '8', '>', '0' ) ) ),
+				'conditionalLogic' => $sabdah_t::logic( array( array( '8', '>', '0' ) ) ),
 			)
 		),
 	),

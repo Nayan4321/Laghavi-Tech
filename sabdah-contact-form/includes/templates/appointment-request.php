@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$t = 'Sabdah_New_Form';
+$sabdah_t = 'Sabdah_New_Form';
 
 return array(
 	'title'             => __( 'Appointment Request', 'sabdah-contact-form' ),
@@ -16,8 +16,8 @@ return array(
 	'icon'              => 'dashicons-clock',
 	'description'       => __( 'Pick a day and time that suits you. We will confirm by email or phone.', 'sabdah-contact-form' ),
 	'fields'            => array(
-		$t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
-		$t::field(
+		$sabdah_t::field( 1, 'name', __( 'Name', 'sabdah-contact-form' ), array( 'isRequired' => 1 ) ),
+		$sabdah_t::field(
 			2,
 			'email',
 			__( 'Email', 'sabdah-contact-form' ),
@@ -27,7 +27,7 @@ return array(
 				'autocomplete' => 'email',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			3,
 			'phone',
 			__( 'Phone', 'sabdah-contact-form' ),
@@ -36,7 +36,7 @@ return array(
 				'phoneFormat' => 'international',
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			4,
 			'select',
 			__( 'Service', 'sabdah-contact-form' ),
@@ -50,7 +50,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			5,
 			'date',
 			__( 'Preferred date', 'sabdah-contact-form' ),
@@ -61,7 +61,7 @@ return array(
 				'columnSpan' => 6,
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			6,
 			'time',
 			__( 'Preferred time', 'sabdah-contact-form' ),
@@ -71,7 +71,7 @@ return array(
 				'columnSpan' => 6,
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			7,
 			'radio',
 			__( 'How should we confirm?', 'sabdah-contact-form' ),
@@ -84,7 +84,7 @@ return array(
 				),
 			)
 		),
-		$t::field(
+		$sabdah_t::field(
 			8,
 			'textarea',
 			__( 'Anything we should know?', 'sabdah-contact-form' ),

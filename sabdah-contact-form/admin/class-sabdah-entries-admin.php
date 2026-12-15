@@ -2441,9 +2441,11 @@ class Sabdah_Entries_Admin {
 
 	/**
 	 * Check an AJAX request.
+	 *
+	 * @param bool|int $nonce_ok Result of check_ajax_referer(), called in the handler itself.
 	 */
-	private static function ajax_check() {
-		if ( ! current_user_can( Sabdah_Admin::CAP ) || ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
+	private static function ajax_check( $nonce_ok ) {
+		if ( ! $nonce_ok || ! current_user_can( Sabdah_Admin::CAP ) ) {
 			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'sabdah-contact-form' ) ), 403 );
 		}
 	}
@@ -2452,7 +2454,7 @@ class Sabdah_Entries_Admin {
 	 * Toggle star or read.
 	 */
 	public static function ajax_toggle() {
-		self::ajax_check();
+		self::ajax_check( check_ajax_referer( self::NONCE, 'nonce', false ) );
 		$id    = isset( $_POST['lid'] ) ? absint( $_POST['lid'] ) : 0;
 		$prop  = isset( $_POST['prop'] ) && 'is_read' === $_POST['prop'] ? 'is_read' : 'is_starred';
 		$entry = Sabdah_Entries::get( $id );
@@ -2469,7 +2471,7 @@ class Sabdah_Entries_Admin {
 	 * Save the list columns of a form.
 	 */
 	public static function ajax_columns() {
-		self::ajax_check();
+		self::ajax_check( check_ajax_referer( self::NONCE, 'nonce', false ) );
 		$form_id = isset( $_POST['form_id'] ) ? absint( $_POST['form_id'] ) : 0;
 		$form    = Sabdah_Forms::get( $form_id );
 		if ( ! $form ) {
@@ -2492,7 +2494,7 @@ class Sabdah_Entries_Admin {
 	 * Resend notifications for one or more entries.
 	 */
 	public static function ajax_resend() {
-		self::ajax_check();
+		self::ajax_check( check_ajax_referer( self::NONCE, 'nonce', false ) );
 		$ids    = isset( $_POST['lids'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['lids'] ) ) : array();
 		$nids   = isset( $_POST['nids'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['nids'] ) ) : array();
 		$to     = isset( $_POST['to'] ) ? sanitize_text_field( wp_unslash( $_POST['to'] ) ) : '';
