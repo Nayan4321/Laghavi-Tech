@@ -118,6 +118,11 @@
 					return;
 				}
 				var hex = ui.color.toString();
+				if ( range && '0' === range.value ) {
+					/* A colour was picked while fully see-through: make it visible. */
+					range.value = 100;
+					range.parentNode.querySelector( 'output' ).textContent = '100%';
+				}
 				var a = range ? parseInt( range.value, 10 ) / 100 : 1;
 				setValue( key, composeColor( hex, a ), true );
 			},

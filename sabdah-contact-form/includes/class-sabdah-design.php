@@ -474,7 +474,7 @@ class Sabdah_Design {
 					'input-radius'   => '14px',
 					'input-pad-y'    => '12px',
 					'input-pad-x'    => '16px',
-					'button-radius'  => '999px',
+					'button-radius'  => '50px',
 					'button-pad-x'   => '34px',
 					'button-pad-y'   => '13px',
 					'progress-track' => '#ece9f7',
@@ -994,7 +994,7 @@ class Sabdah_Design {
 					$rules[] = $sel . ' { border: 1px solid ' . self::with_alpha( $v[ $kind ], 0.3 ) . '; }';
 					break;
 				case 'outline':
-					$rules[] = $sel . ' { border: 1.5px solid ' . $c . '; background: transparent; }';
+					$rules[] = $sel . ' { border: 2px solid ' . $c . '; background: transparent; }';
 					break;
 				case 'plain':
 					$rules[] = $sel . ' { border: 0; background: transparent; padding-inline: 0; }';

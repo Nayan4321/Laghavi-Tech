@@ -493,7 +493,7 @@ class Sabdah_Design_Admin {
 		echo '<div class="sabdah-split sabdah-fs sabdah-split--design">';
 		self::nav( $form );
 		?>
-		<form method="post" class="sabdah-design" id="sabdah-design" action="<?php echo esc_url( self::url( $form['id'] ) ); ?>" data-form-id="<?php echo esc_attr( $form['id'] ); ?>">
+		<form method="post" class="sabdah-design" id="sabdah-design" novalidate action="<?php echo esc_url( self::url( $form['id'] ) ); ?>" data-form-id="<?php echo esc_attr( $form['id'] ); ?>">
 			<?php wp_nonce_field( 'sabdah_design_save_' . $form['id'] ); ?>
 			<input type="hidden" name="sabdah_design_save" value="1" />
 			<input type="hidden" name="preset" value="<?php echo esc_attr( $design['preset'] ); ?>" id="sabdah-design-preset" />

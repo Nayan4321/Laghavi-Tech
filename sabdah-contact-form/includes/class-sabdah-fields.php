@@ -640,7 +640,7 @@ abstract class Sabdah_Field {
 	 * @param array  $field   Field.
 	 * @param mixed  $value   Value; null = not submitted (default value / prepopulation is used).
 	 * @param array  $form    Form.
-	 * @param string $context front|editor.
+	 * @param string $context front|editor|admin (admin = entry edit screen: real named inputs, no logic data).
 	 * @param string $error   Validation message.
 	 * @param array  $args    'values' => array( inputName => value ) for dynamic population.
 	 * @return string
@@ -652,7 +652,8 @@ abstract class Sabdah_Field {
 		$vis     = $this->opt( $field, 'visibility', 'visible' );
 		$form_id = isset( $form['id'] ) ? (int) $form['id'] : 0;
 		$fid     = isset( $field['id'] ) ? (int) $field['id'] : 0;
-		if ( ! $editor && 'administrative' === $vis ) {
+		$front   = ! $editor && 'admin' !== $context;
+		if ( $front && 'administrative' === $vis ) {
 			return '';
 		}
 		if ( null === $value ) {
@@ -704,10 +705,10 @@ abstract class Sabdah_Field {
 			'data-type'     => $this->type,
 		);
 		$logic = $this->opt( $field, 'conditionalLogic', null );
-		if ( ! $editor && is_array( $logic ) && ! empty( $logic['rules'] ) ) {
+		if ( $front && is_array( $logic ) && ! empty( $logic['rules'] ) ) {
 			$wrap['data-sabdah-logic'] = wp_json_encode( $logic );
 		}
-		if ( ! $editor && ( 'hidden' === $vis || $this->hidden_wrapper() ) ) {
+		if ( $front && ( 'hidden' === $vis || $this->hidden_wrapper() ) ) {
 			$wrap['style'] = 'display:none';
 		}
 		if ( $fieldset && $this->state['describedby'] ) {
@@ -816,7 +817,7 @@ abstract class Sabdah_Field {
 		}
 		$this->state = array(
 			'form_id'     => $form_id,
-			'context'     => 'editor' === $context ? 'editor' : 'front',
+			'context'     => in_array( $context, array( 'editor', 'admin' ), true ) ? $context : 'front',
 			'error'       => $error,
 			'desc_id'     => $desc_id,
 			'error_id'    => $err_id,

@@ -87,7 +87,7 @@ class Sabdah_Field_Html extends Sabdah_Field {
 		 * @param bool  $run   Run.
 		 * @param array $field Field.
 		 */
-		if ( apply_filters( 'sabdah_html_field_shortcodes', true, $field ) ) {
+		if ( 'front' === $context && apply_filters( 'sabdah_html_field_shortcodes', true, $field ) ) {
 			$html = do_shortcode( $html );
 		}
 		return '<div class="sabdah-html">' . $html . '</div>';

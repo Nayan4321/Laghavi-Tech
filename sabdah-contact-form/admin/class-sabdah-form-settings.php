@@ -299,7 +299,9 @@ class Sabdah_Form_Settings {
 				'hide'         => __( 'Hide', 'sabdah-contact-form' ),
 				'all'          => __( 'All', 'sabdah-contact-form' ),
 				'any'          => __( 'Any', 'sabdah-contact-form' ),
+				/* translators: %s: the All/Any select. */
 				'ifMatch'      => __( 'if %s of the following match:', 'sabdah-contact-form' ),
+				/* translators: 1: object name (confirmation, notification), 2: the All/Any select. */
 				'sendIf'       => __( 'Use this %1$s if %2$s of the following match:', 'sabdah-contact-form' ),
 				'enterValue'   => __( 'Enter a value', 'sabdah-contact-form' ),
 				'addRule'      => __( 'Add a rule', 'sabdah-contact-form' ),
@@ -311,7 +313,6 @@ class Sabdah_Form_Settings {
 				'mergeTags'    => __( 'Insert merge tag', 'sabdah-contact-form' ),
 				'search'       => __( 'Search merge tags', 'sabdah-contact-form' ),
 				'noTags'       => __( 'No merge tags found.', 'sabdah-contact-form' ),
-				'fromWarning'  => __( 'This From Email is not on your site\'s domain (%s). Many mail servers mark such email as spam or block it. Use an address like wordpress@%s and put the visitor\'s email in Reply To.', 'sabdah-contact-form' ),
 				'toggleFailed' => __( 'Could not change the notification. Please reload the page and try again.', 'sabdah-contact-form' ),
 				'active'       => __( 'Active', 'sabdah-contact-form' ),
 				'inactive'     => __( 'Inactive', 'sabdah-contact-form' ),
@@ -1481,7 +1482,7 @@ class Sabdah_Form_Settings {
 				'name'              => 'conf[pageId]',
 				'id'                => 'sabdah-conf-page',
 				'selected'          => (int) $c['pageId'],
-				'show_option_none'  => __( 'Select a page', 'sabdah-contact-form' ),
+				'show_option_none'  => esc_html__( 'Select a page', 'sabdah-contact-form' ),
 				'option_none_value' => '0',
 				'class'             => 'sabdah-wide',
 			)

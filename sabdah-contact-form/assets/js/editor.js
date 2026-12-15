@@ -714,7 +714,7 @@
 		drag.addEventListener( 'keydown', function ( e ) {
 			if ( 'ArrowUp' === e.key || 'ArrowDown' === e.key ) {
 				e.preventDefault();
-				moveByKey( id, 'ArrowUp' === e.key ? -1 : 1 );
+				moveByKey( id, 'ArrowUp' === e.key ? -1 : 1, 'drag' );
 			}
 		} );
 		drag.addEventListener( 'pointerdown', function ( e ) {
@@ -1116,7 +1116,7 @@
 		announce( T.fieldMoved );
 	}
 
-	function moveByKey( id, dir ) {
+	function moveByKey( id, dir, focusTool ) {
 		var r = rows();
 		var ri = -1;
 		r.forEach( function ( row, i ) {
@@ -1155,10 +1155,7 @@
 		announce( T.fieldMoved );
 		var n = S.nodes[ String( id ) ];
 		if ( n ) {
-			var b = n.querySelector( '.sabdah-ed-tool--' + ( dir < 0 ? 'up' : 'down' ) );
-			if ( document.activeElement && document.activeElement.classList.contains( 'sabdah-ed-tool--drag' ) ) {
-				b = n.querySelector( '.sabdah-ed-tool--drag' );
-			}
+			var b = n.querySelector( '.sabdah-ed-tool--' + ( focusTool || ( dir < 0 ? 'up' : 'down' ) ) );
 			( b || n ).focus();
 			n.scrollIntoView( { block: 'nearest' } );
 		}

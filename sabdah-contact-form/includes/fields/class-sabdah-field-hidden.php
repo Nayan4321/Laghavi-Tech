@@ -65,7 +65,7 @@ class Sabdah_Field_Hidden extends Sabdah_Field {
 			$field,
 			'',
 			array(
-				'type'             => 'editor' === $context ? 'text' : 'hidden',
+				'type'             => 'front' === $context ? 'hidden' : 'text',
 				'value'            => is_scalar( $value ) ? (string) $value : '',
 				'class'            => 'sabdah-input sabdah-input--hidden',
 				'aria-invalid'     => null,

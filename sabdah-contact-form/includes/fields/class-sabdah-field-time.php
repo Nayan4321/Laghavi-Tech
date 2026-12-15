@@ -198,9 +198,6 @@ class Sabdah_Field_Time extends Sabdah_Field {
 				$a['placeholder']  = '' !== (string) $in['placeholder'] ? $in['placeholder'] : ( 'h' === $k ? __( 'HH', 'sabdah-contact-form' ) : __( 'MM', 'sabdah-contact-form' ) );
 				$a['autocomplete'] = 'off';
 				$control           = '<input' . $this->attrs( $a ) . ' />';
-				if ( 'h' === $k ) {
-					$control .= '<span class="sabdah-time__sep" aria-hidden="true">:</span>';
-				}
 			}
 			$html .= $this->sub_html( $field, 'time-' . $k, $control, $in['label'], $a['id'] );
 		}

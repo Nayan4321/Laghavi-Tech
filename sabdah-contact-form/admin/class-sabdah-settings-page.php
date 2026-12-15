@@ -182,6 +182,7 @@ class Sabdah_Settings_Page {
 			return;
 		}
 		$notices = array();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce is checked in save().
 		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && isset( $_POST['sabdah_gs_save'] ) ) {
 			self::save();
 			$notices[] = array( __( 'Settings saved.', 'sabdah-contact-form' ), 'success' );
