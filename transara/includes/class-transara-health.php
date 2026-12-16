@@ -125,12 +125,8 @@ class Transara_Health {
 	 */
 	private static function php_errors() {
 		$label = __( 'PHP errors', 'laghavi-transara' );
-		$log   = '';
-		if ( defined( 'WP_DEBUG_LOG' ) && WP_DEBUG_LOG ) {
-			$log = is_string( WP_DEBUG_LOG ) ? WP_DEBUG_LOG : WP_CONTENT_DIR . '/debug.log';
-		} elseif ( ini_get( 'error_log' ) ) {
-			$log = (string) ini_get( 'error_log' );
-		}
+		// WordPress points PHP's error_log setting at its debug.log when WP_DEBUG_LOG is on.
+		$log   = (string) ini_get( 'error_log' );
 		if ( '' === $log || ! is_readable( $log ) ) {
 			return array( 'info', $label, __( 'No error log to read. Turn on WP_DEBUG_LOG to have errors checked.', 'laghavi-transara' ) );
 		}

@@ -13,6 +13,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 // The plugin's own helpers: the same direct file access as the plugin (cache files belong to the web
 // server's user, and FTP details are not available here), its task list and its server rules.
+require_once __DIR__ . '/includes/class-transara-paths.php';
 require_once __DIR__ . '/includes/class-transara-cache.php';
 require_once __DIR__ . '/includes/class-transara-server-rules.php';
 
@@ -76,11 +77,16 @@ if ( Transara_Cache::dropin_is_ours() && file_exists( Transara_Cache::dropin_pat
 Transara_Cache::set_wp_cache( false );
 Transara_Server_Rules::remove();
 
-// Cached pages and minified files of every site.
+// Cached pages and minified files of every site (and the folder used before 1.2.3, if still there).
 transara_uninstall_rmdir( Transara_Cache::dir() );
-// wp-content/cache is shared with other plugins: remove it only when Transara left it empty.
-$transara_parent = dirname( Transara_Cache::dir() );
-if ( is_dir( $transara_parent ) && 'cache' === basename( $transara_parent ) && ! array_diff( (array) scandir( $transara_parent ), array( '.', '..' ) ) ) {
-	Transara_Cache::fs()->rmdir( $transara_parent );
+$transara_old = Transara_Paths::content() . '/cache/transara';
+if ( is_dir( $transara_old ) ) {
+	transara_uninstall_rmdir( $transara_old );
+	// wp-content/cache is shared with other plugins: remove it only when Transara left it empty.
+	$transara_parent = dirname( $transara_old );
+	if ( is_dir( $transara_parent ) && ! array_diff( (array) scandir( $transara_parent ), array( '.', '..' ) ) ) {
+		Transara_Cache::fs()->rmdir( $transara_parent );
+	}
+	unset( $transara_parent );
 }
-unset( $transara_parent );
+unset( $transara_old );

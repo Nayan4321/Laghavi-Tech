@@ -167,10 +167,9 @@ class Transara_Html {
 		$list    = array(
 			array( $uploads['baseurl'], $uploads['basedir'] ),
 			array( get_theme_root_uri(), get_theme_root() ),
-			array( plugins_url(), WP_PLUGIN_DIR ),
-			array( plugins_url( '', WPMU_PLUGIN_DIR . '/index.php' ), WPMU_PLUGIN_DIR ),
-			array( content_url(), WP_CONTENT_DIR ),
-			array( includes_url(), ABSPATH . WPINC ), // WordPress core: no function returns this folder.
+			array( plugins_url(), Transara_Paths::plugins() ),
+			array( content_url(), Transara_Paths::content() ),
+			array( includes_url(), Transara_Paths::wordpress() . WPINC ),
 		);
 		$roots = array();
 		foreach ( $list as $item ) {

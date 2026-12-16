@@ -4,7 +4,7 @@ Tags: cache, performance, uptime monitor, security, optimization
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,12 @@ Transara only contacts the services below, and only when the feature that needs 
 5. Tools: development mode, settings export and import, and rules for Nginx.
 
 == Changelog ==
+
+= 1.2.3 =
+* Change: cache for logged-in users now uses Transara's own random cookie, made when a user logs in. WordPress's log-in cookies are never read or hashed.
+* Change: cached pages and minified files are now kept in the uploads folder (uploads/transara-cache). The old wp-content/cache/transara folder is removed after the update.
+* Change: folders and files are now found with WordPress functions (wp_upload_dir(), plugin_dir_path() and the files WordPress loaded), not with ABSPATH.
+* Change: the health check reads PHP's error log setting, which WordPress points at debug.log.
 
 = 1.2.2 =
 * Fix: on activation, every part of Transara is now loaded before the page cache file is written, so cached pages send the security headers from the start.

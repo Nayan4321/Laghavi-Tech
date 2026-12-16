@@ -32,14 +32,13 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 	}
 
 	/**
-	 * Name of the log-in cookie (LOGGED_IN_COOKIE, or the start of WordPress's default name).
+	 * Name of Transara's own cookie for logged-in visitors. It holds a random value Transara makes when a
+	 * user logs in (nothing from WordPress's log-in cookies), so each user gets their own cached copies.
 	 *
-	 * @param array $config Cache settings.
 	 * @return string
 	 */
-	function transara_cache_login_cookie( $config ) {
-		$name = isset( $config['login_cookie'] ) ? (string) preg_replace( '/[^A-Za-z0-9_\-.]/', '', (string) $config['login_cookie'] ) : '';
-		return '' === $name ? 'wordpress_logged_in_' : $name;
+	function transara_cache_session_cookie() {
+		return 'transara_session';
 	}
 
 	/**
@@ -86,16 +85,22 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 				return '';
 			}
 		}
-		$user  = '';
-		$login = transara_cache_login_cookie( $config );
+		$user      = '';
+		$logged_in = false;
 		foreach ( (array) $request['cookies'] as $name => $value ) {
 			$name = (string) $name;
-			if ( 0 === strpos( $name, $login ) ) {
+			if ( transara_cache_session_cookie() === $name ) {
 				// No key yet (a drop-in from before 1.2.0): don't cache logged-in visits until it is rewritten.
-				if ( empty( $config['logged_in'] ) || empty( $config['key'] ) ) {
+				if ( empty( $config['logged_in'] ) || empty( $config['key'] ) || '' === (string) $value ) {
 					return '';
 				}
 				$user = substr( md5( (string) $value . $config['key'] ), 0, 16 );
+				continue;
+			}
+			// Only the cookie's name is compared (its value is never read): a logged-in visitor without
+			// Transara's cookie is never sent or saved a cached copy.
+			if ( 0 === strpos( $name, 'wordpress_logged_in_' ) ) {
+				$logged_in = true;
 				continue;
 			}
 			foreach ( (array) $config['reject_cookies'] as $prefix ) {
@@ -103,6 +108,9 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 					return '';
 				}
 			}
+		}
+		if ( $logged_in && '' === $user ) {
+			return '';
 		}
 		// Query strings: tracking parameters are ignored; allowed ones get their own file; any other skips the cache.
 		$query = '';
@@ -153,7 +161,7 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 	/**
 	 * The current request, read from the server variables.
 	 *
-	 * @param array $config Cache settings (for the log-in cookie's name).
+	 * @param array $config Cache settings (not used; kept for older drop-ins).
 	 * @return array
 	 */
 	function transara_cache_current_request( $config = array() ) {
@@ -168,15 +176,15 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 			return substr( (string) $v, 0, $max );
 		};
 		$cookies = array();
-		$login   = transara_cache_login_cookie( $config );
+		$session = transara_cache_session_cookie();
 		if ( is_array( $_COOKIE ) ) {
 			foreach ( $_COOKIE as $name => $value ) {
 				$name = preg_replace( '/[^A-Za-z0-9_\-.]/', '', (string) $name );
 				if ( '' === $name ) {
 					continue;
 				}
-				// Only the log-in cookie's value is used (hashed, to give each user their own cache copy).
-				$cookies[ $name ] = 0 === strpos( $name, $login ) ? $text( $value, 1024 ) : '';
+				// Only Transara's own cookie's value is used (a random value, hashed into the file name).
+				$cookies[ $name ] = $session === $name ? (string) preg_replace( '/[^A-Za-z0-9]/', '', $text( $value, 64 ) ) : '';
 			}
 		}
 		$https = isset( $_SERVER['HTTPS'] ) ? strtolower( $text( $_SERVER['HTTPS'], 10 ) ) : '';

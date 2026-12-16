@@ -372,11 +372,16 @@ class Transara_Scanner {
 			return self::sum_failed( $s, 'WordPress' );
 		}
 		$checked = 0;
+		$root    = Transara_Paths::wordpress();
+		if ( '' === $root ) {
+			$s['counts']['core'] = -1;
+			return self::sum_failed( $s, 'WordPress' );
+		}
 		foreach ( $sums as $file => $md5 ) {
 			if ( 0 === strpos( $file, 'wp-content/' ) || in_array( $file, array( 'readme.html', 'license.txt', 'wp-config-sample.php' ), true ) ) {
 				continue;
 			}
-			$path = ABSPATH . $file;
+			$path = $root . $file;
 			if ( ! is_file( $path ) ) {
 				continue;
 			}
@@ -403,14 +408,18 @@ class Transara_Scanner {
 		if ( ! is_array( $sums ) || ! $sums ) {
 			return $s;
 		}
+		$root = Transara_Paths::wordpress();
+		if ( '' === $root ) {
+			return $s;
+		}
 		foreach ( array( 'wp-admin', WPINC ) as $dir ) {
 			// CATCH_GET_CHILD: an unreadable folder is skipped instead of stopping the scan.
-			$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( ABSPATH . $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
+			$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
 			foreach ( $it as $f ) {
 				if ( ! $f->isFile() ) {
 					continue;
 				}
-				$rel = $dir . '/' . str_replace( '\\', '/', substr( $f->getPathname(), strlen( ABSPATH . $dir ) + 1 ) );
+				$rel = $dir . '/' . str_replace( '\\', '/', substr( $f->getPathname(), strlen( $root . $dir ) + 1 ) );
 				if ( ! isset( $sums[ $rel ] ) && preg_match( '/\.(php|phtml|js|html?|ico)$/i', $rel ) ) {
 					$s = self::add( $s, 'core_unknown', 'medium', $rel, __( 'This file is not part of WordPress. Files added to wp-admin or wp-includes are often left by attackers.', 'laghavi-transara' ), (string) md5_file( $f->getPathname() ) );
 				}
@@ -447,7 +456,7 @@ class Transara_Scanner {
 		$out = array();
 		foreach ( get_plugins() as $file => $data ) {
 			if ( isset( $org[ $file ] ) && false !== strpos( $file, '/' ) ) {
-				$out[ $org[ $file ] ] = array( $file, (string) $data['Version'], WP_PLUGIN_DIR . '/' . dirname( $file ) );
+				$out[ $org[ $file ] ] = array( $file, (string) $data['Version'], Transara_Paths::plugins() . '/' . dirname( $file ) );
 			}
 		}
 		return $out;
@@ -680,7 +689,7 @@ class Transara_Scanner {
 	 * @return string
 	 */
 	private static function content_rel( $path ) {
-		$root = trailingslashit( wp_normalize_path( WP_CONTENT_DIR ) );
+		$root = trailingslashit( Transara_Paths::content() );
 		return 0 === strpos( $path, $root ) ? 'wp-content/' . substr( $path, strlen( $root ) ) : ltrim( $path, '/' );
 	}
 
@@ -694,7 +703,7 @@ class Transara_Scanner {
 		$skip  = wp_normalize_path( TRANSARA_DIR );
 		$cache = trailingslashit( wp_normalize_path( Transara_Cache::dir() ) );
 		// CATCH_GET_CHILD: an unreadable folder (a root-owned backup, for example) is skipped instead of stopping the scan.
-		$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( WP_CONTENT_DIR, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
+		$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( Transara_Paths::content(), FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
 		foreach ( $it as $f ) {
 			$path = wp_normalize_path( $f->getPathname() );
 			if ( ! $f->isFile() || 0 === strpos( $path, $skip ) || 0 === strpos( $path, $cache ) ) {

@@ -79,6 +79,75 @@ class Transara_Cache {
 			add_action( $hook, array( __CLASS__, 'purge_all_quietly' ) );
 		}
 		add_action( 'shutdown', array( __CLASS__, 'preload_cleared' ) );
+
+		// Transara's own cookie for logged-in visitors (see session_cookie()).
+		add_action( 'wp_login', array( __CLASS__, 'on_login' ) );
+		add_action( 'clear_auth_cookie', array( __CLASS__, 'clear_session_cookie' ) );
+		add_action( 'init', array( __CLASS__, 'ensure_session_cookie' ) );
+	}
+
+	/**
+	 * Send or remove Transara's cookie for logged-in visitors. It holds a random value made here, so
+	 * each logged-in user gets their own cached copies; nothing is taken from WordPress's log-in cookies.
+	 *
+	 * @param string $value  Value ('' removes it).
+	 * @param int    $expire When it ends (0 = when the browser closes; a new one is made on the next visit).
+	 */
+	private static function session_cookie( $value, $expire ) {
+		if ( headers_sent() ) {
+			return;
+		}
+		$name = transara_cache_session_cookie();
+		setcookie(
+			$name,
+			$value,
+			array(
+				'expires'  => '' === $value ? time() - YEAR_IN_SECONDS : (int) $expire,
+				'path'     => COOKIEPATH,
+				'domain'   => COOKIE_DOMAIN,
+				'secure'   => is_ssl(),
+				'httponly' => true,
+				'samesite' => 'Lax',
+			)
+		);
+		if ( '' === $value ) {
+			unset( $_COOKIE[ $name ] );
+		} else {
+			$_COOKIE[ $name ] = $value;
+		}
+	}
+
+	/**
+	 * A user logged in: give them a new random value (only when logged-in pages are cached).
+	 */
+	public static function on_login() {
+		if ( Transara_Settings::on( 'cache_enabled' ) && Transara_Settings::on( 'cache_logged_in' ) ) {
+			self::session_cookie( wp_generate_password( 32, false, false ), 0 );
+		}
+	}
+
+	/**
+	 * The user logged out.
+	 */
+	public static function clear_session_cookie() {
+		if ( isset( $_COOKIE[ transara_cache_session_cookie() ] ) ) {
+			self::session_cookie( '', 0 );
+		}
+	}
+
+	/**
+	 * Users who were logged in before logged-in caching was turned on get their value on their next
+	 * page that is not served from the cache. Until then their pages are not cached.
+	 */
+	public static function ensure_session_cookie() {
+		$has = isset( $_COOKIE[ transara_cache_session_cookie() ] );
+		if ( is_user_logged_in() ) {
+			if ( ! $has && Transara_Settings::on( 'cache_enabled' ) && Transara_Settings::on( 'cache_logged_in' ) ) {
+				self::session_cookie( wp_generate_password( 32, false, false ), 0 );
+			}
+		} elseif ( $has ) {
+			self::session_cookie( '', 0 );
+		}
 	}
 
 	/**
@@ -105,7 +174,8 @@ class Transara_Cache {
 		 *
 		 * @param string $dir Folder.
 		 */
-		return (string) apply_filters( 'transara_cache_dir', WP_CONTENT_DIR . '/cache/transara' );
+		$up = Transara_Paths::uploads();
+		return (string) apply_filters( 'transara_cache_dir', $up['basedir'] . '/transara-cache' );
 	}
 
 	/**
@@ -115,14 +185,14 @@ class Transara_Cache {
 	 */
 	public static function url() {
 		$dir     = wp_normalize_path( untrailingslashit( self::dir() ) );
-		$content = wp_normalize_path( untrailingslashit( WP_CONTENT_DIR ) );
+		$up      = Transara_Paths::uploads();
 		$url     = '';
-		if ( 0 === strpos( $dir . '/', $content . '/' ) ) {
-			$url = content_url( substr( $dir, strlen( $content ) ) );
+		if ( 0 === strpos( $dir . '/', $up['basedir'] . '/' ) ) {
+			$url = $up['baseurl'] . substr( $dir, strlen( $up['basedir'] ) );
 		}
 		/**
 		 * Web address of the cache folder. Needed when the "transara_cache_dir" filter moves the
-		 * folder outside wp-content; files are then only served from it when this returns its address.
+		 * folder outside the uploads folder; files are then only served from it when this returns its address.
 		 *
 		 * @param string $url Address ('' = the folder is not reachable on the web).
 		 * @param string $dir Folder.
@@ -141,11 +211,12 @@ class Transara_Cache {
 			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
 			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
 			// The same permissions WordPress uses (normally set by WP_Filesystem()).
+			$root = Transara_Paths::wordpress();
 			if ( ! defined( 'FS_CHMOD_DIR' ) ) {
-				define( 'FS_CHMOD_DIR', ( fileperms( ABSPATH ) & 0777 | 0755 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- WordPress core constant.
+				define( 'FS_CHMOD_DIR', ( ( '' !== $root ? fileperms( $root ) : 0755 ) & 0777 | 0755 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- WordPress core constant.
 			}
 			if ( ! defined( 'FS_CHMOD_FILE' ) ) {
-				define( 'FS_CHMOD_FILE', ( fileperms( ABSPATH . 'index.php' ) & 0777 | 0644 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- WordPress core constant.
+				define( 'FS_CHMOD_FILE', ( ( '' !== $root && file_exists( $root . 'index.php' ) ? fileperms( $root . 'index.php' ) : 0644 ) & 0777 | 0644 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- WordPress core constant.
 			}
 			$fs = new WP_Filesystem_Direct( null );
 		}
@@ -182,7 +253,6 @@ class Transara_Cache {
 				'ignore_params'  => self::IGNORE,
 				'dir'            => self::dir(),
 				'hosts'          => self::hosts(),
-				'login_cookie'   => defined( 'LOGGED_IN_COOKIE' ) ? LOGGED_IN_COOKIE : 'wordpress_logged_in_',
 				'key'            => self::cache_key(),
 				'key_file'       => TRANSARA_DIR . 'includes/cache-key.php',
 			)
@@ -328,7 +398,7 @@ class Transara_Cache {
 	 * @return string
 	 */
 	public static function dropin_path() {
-		return WP_CONTENT_DIR . '/advanced-cache.php';
+		return Transara_Paths::content() . '/advanced-cache.php';
 	}
 
 	/**
@@ -370,7 +440,7 @@ class Transara_Cache {
 	 * downloadable by their address. The minified files (min/) and used CSS (ucss/) stay reachable.
 	 *
 	 * Nginx does not read .htaccess; there the same is done with:
-	 * location ~* /wp-content/cache/transara/.+/index[^/]*\.(html|gz|json|tmp)$ { deny all; }
+	 * location ~* /wp-content/uploads/transara-cache/.+/index[^/]*\.(html|gz|json|tmp)$ { deny all; }
 	 * Every folder also gets an index.php, so folders are never listed.
 	 */
 	private static function protect_dir() {
@@ -468,6 +538,24 @@ class Transara_Cache {
 	public static function maybe_upgrade() {
 		if ( get_option( 'transara_cache_version' ) !== TRANSARA_VERSION && current_user_can( 'manage_options' ) && self::may_write_network_files() ) {
 			self::install();
+			self::remove_old_dir();
+		}
+	}
+
+	/**
+	 * Before 1.2.3 the cache was kept in wp-content/cache/transara; it now lives in the uploads folder.
+	 * The old folder (and wp-content/cache, when Transara left it empty) is removed once.
+	 */
+	private static function remove_old_dir() {
+		$old = Transara_Paths::content() . '/cache/transara';
+		if ( wp_normalize_path( untrailingslashit( self::dir() ) ) === $old || ! is_dir( $old ) ) {
+			return;
+		}
+		$fs = self::fs();
+		$fs->rmdir( $old, true );
+		$parent = dirname( $old );
+		if ( is_dir( $parent ) && ! array_diff( (array) scandir( $parent ), array( '.', '..' ) ) ) {
+			$fs->rmdir( $parent );
 		}
 	}
 
@@ -516,18 +604,12 @@ class Transara_Cache {
 	}
 
 	/**
-	 * wp-config.php, found the same way WordPress finds it (wp-load.php): in the WordPress folder, or
-	 * one folder up when that folder is not another WordPress install. No function returns this file.
+	 * The wp-config.php WordPress loaded for this request.
 	 *
 	 * @return string '' when not found.
 	 */
 	private static function wp_config_path() {
-		$path = '';
-		if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
-			$path = ABSPATH . 'wp-config.php';
-		} elseif ( file_exists( dirname( ABSPATH ) . '/wp-config.php' ) && ! file_exists( dirname( ABSPATH ) . '/wp-settings.php' ) ) {
-			$path = dirname( ABSPATH ) . '/wp-config.php';
-		}
+		$path = Transara_Paths::wp_config();
 		/**
 		 * Location of wp-config.php, where the WP_CACHE line is added.
 		 *
@@ -797,7 +879,8 @@ class Transara_Cache {
 		if ( is_404() || is_search() || is_preview() || is_customize_preview() || self::builder_preview() || ( is_singular() && post_password_required() ) ) {
 			return false;
 		}
-		if ( is_user_logged_in() && ! Transara_Settings::on( 'cache_logged_in' ) ) {
+		// A logged-in user's page is only saved as their own copy, named from Transara's cookie.
+		if ( is_user_logged_in() && ( ! Transara_Settings::on( 'cache_logged_in' ) || empty( $_COOKIE[ transara_cache_session_cookie() ] ) ) ) {
 			return false;
 		}
 		if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {
