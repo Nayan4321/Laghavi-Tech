@@ -303,7 +303,9 @@ class Parichaya_Store {
 	/**
 	 * List visitors.
 	 *
-	 * @param array $args search, source, page, per_page, all (no paging).
+	 * @param array $args search, source, country, verified (yes|no), company (yes|no), page_has (text in
+	 *                    the last page), date_field (first|last), from, to (Y-m-d, site time), page,
+	 *                    per_page, all (no paging).
 	 * @return array rows, total.
 	 */
 	public static function query( $args = array() ) {
@@ -311,9 +313,16 @@ class Parichaya_Store {
 		$args  = wp_parse_args(
 			$args,
 			array(
-				'search'   => '',
-				'source'   => '',
-				'page'     => 1,
+				'search'     => '',
+				'source'     => '',
+				'country'    => '',
+				'verified'   => '',
+				'company'    => '',
+				'page_has'   => '',
+				'date_field' => 'last',
+				'from'       => '',
+				'to'         => '',
+				'page'       => 1,
 				'per_page' => 50,
 				'all'      => false,
 			)
@@ -330,6 +339,34 @@ class Parichaya_Store {
 			$where[] = 'source = %s';
 			$vals[]  = $args['source'];
 		}
+		if ( '' !== $args['country'] ) {
+			$where[] = 'country = %s';
+			$vals[]  = $args['country'];
+		}
+		if ( 'yes' === $args['verified'] || 'no' === $args['verified'] ) {
+			$where[] = 'verified = %d';
+			$vals[]  = 'yes' === $args['verified'] ? 1 : 0;
+		}
+		if ( 'yes' === $args['company'] ) {
+			$where[] = "company <> ''";
+		} elseif ( 'no' === $args['company'] ) {
+			$where[] = "company = ''";
+		}
+		if ( '' !== $args['page_has'] ) {
+			$like    = '%' . $wpdb->esc_like( $args['page_has'] ) . '%';
+			$where[] = '(last_page LIKE %s OR last_page_title LIKE %s)';
+			$vals[]  = $like;
+			$vals[]  = $like;
+		}
+		// Dates are picked in the site's time zone; the table keeps UTC.
+		$col = 'first' === $args['date_field'] ? 'first_seen' : 'last_seen';
+		foreach ( array( 'from' => '>=', 'to' => '<' ) as $key => $op ) {
+			if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $args[ $key ] ) ) {
+				$day = 'to' === $key ? gmdate( 'Y-m-d', strtotime( $args[ $key ] . ' +1 day' ) ) : $args[ $key ];
+				$where[] = "{$col} {$op} %s";
+				$vals[]  = get_gmt_from_date( $day . ' 00:00:00' );
+			}
+		}
 		$sql = implode( ' AND ', $where );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Own table; WHERE parts are fixed strings with placeholders.
 		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE {$sql}", $vals ) );
@@ -345,6 +382,18 @@ class Parichaya_Store {
 			'rows'  => (array) $rows,
 			'total' => $total,
 		);
+	}
+
+	/**
+	 * Countries that visitors are from (for the filter).
+	 *
+	 * @return string[]
+	 */
+	public static function countries() {
+		global $wpdb;
+		$table = Parichaya_Install::table( 'visitors' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table, no input.
+		return array_map( 'strval', (array) $wpdb->get_col( "SELECT DISTINCT country FROM {$table} WHERE country <> '' ORDER BY country" ) );
 	}
 
 	/**
@@ -457,15 +506,25 @@ class Parichaya_Store {
 	}
 
 	/**
-	 * A returning visitor: count the visit (once per browser session, from the front end).
+	 * A page viewed by a returning visitor: the last page they saw, and a new visit once per browser session.
 	 *
-	 * @param int $id Visitor ID.
+	 * @param int    $id    Visitor ID.
+	 * @param bool   $visit Whether this page starts a new visit.
+	 * @param string $page  Page address ('' when unknown).
+	 * @param string $title Page title.
 	 */
-	public static function seen( $id ) {
+	public static function seen( $id, $visit = true, $page = '', $title = '' ) {
 		global $wpdb;
 		$table = Parichaya_Install::table( 'visitors' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET visits = visits + 1, last_seen = %s WHERE id = %d", current_time( 'mysql', true ), (int) $id ) );
+		$now   = current_time( 'mysql', true );
+		$add   = $visit ? 1 : 0;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+		if ( '' === $page ) {
+			$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET visits = visits + %d, last_seen = %s WHERE id = %d", $add, $now, (int) $id ) );
+		} else {
+			$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET visits = visits + %d, last_seen = %s, last_page = %s, last_page_title = %s, last_page_at = %s, pages = pages + 1 WHERE id = %d", $add, $now, substr( $page, 0, 255 ), $title, $now, (int) $id ) );
+		}
+		// phpcs:enable
 	}
 
 	/**

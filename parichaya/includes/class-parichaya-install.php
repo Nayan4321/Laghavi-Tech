@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Parichaya_Install {
 
-	const DB_VERSION = '4';
+	const DB_VERSION = '5';
 
 	/**
 	 * Hooks.
@@ -69,6 +69,10 @@ class Parichaya_Install {
 				first_seen datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
 				last_seen datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
 				visits int(10) unsigned NOT NULL DEFAULT 1,
+				last_page varchar(255) NOT NULL DEFAULT '',
+				last_page_title varchar(191) NOT NULL DEFAULT '',
+				last_page_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+				pages int(10) unsigned NOT NULL DEFAULT 0,
 				PRIMARY KEY  (id),
 				UNIQUE KEY email (email),
 				KEY source (source),

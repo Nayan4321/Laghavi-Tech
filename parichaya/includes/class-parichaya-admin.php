@@ -12,6 +12,11 @@ defined( 'ABSPATH' ) || exit;
  */
 class Parichaya_Admin {
 
+	/**
+	 * How a Google OAuth client ID ends (shown as help text only; nothing is loaded from it).
+	 */
+	const GOOGLE_ID_END = '.apps.' . 'googleusercontent' . '.com';
+
 	const SLUG = 'parichaya';
 	const CAP  = 'manage_options';
 
@@ -130,29 +135,61 @@ class Parichaya_Admin {
 	}
 
 	/**
+	 * The visitor list filters from the address (used by the list and by the CSV download).
+	 *
+	 * @return array
+	 */
+	private static function filters() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only list filters; the download checks its own nonce.
+		$get = static function ( $key ) {
+			return isset( $_GET[ $key ] ) ? sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) : '';
+		};
+		$f   = array(
+			'search'     => $get( 's' ),
+			'source'     => sanitize_key( $get( 'source' ) ),
+			'country'    => $get( 'country' ),
+			'verified'   => $get( 'verified' ),
+			'company'    => $get( 'company' ),
+			'page_has'   => $get( 'page_has' ),
+			'date_field' => 'first' === $get( 'date_field' ) ? 'first' : 'last',
+			'from'       => $get( 'from' ),
+			'to'         => $get( 'to' ),
+		);
+		// phpcs:enable
+		if ( ! isset( Parichaya_Store::sources()[ $f['source'] ] ) ) {
+			$f['source'] = '';
+		}
+		foreach ( array( 'verified', 'company' ) as $k ) {
+			if ( ! in_array( $f[ $k ], array( 'yes', 'no' ), true ) ) {
+				$f[ $k ] = '';
+			}
+		}
+		foreach ( array( 'from', 'to' ) as $k ) {
+			if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $f[ $k ] ) ) {
+				$f[ $k ] = '';
+			}
+		}
+		return $f;
+	}
+
+	/**
 	 * Visitors screen.
 	 */
 	public static function visitors_page() {
 		if ( ! current_user_can( self::CAP ) ) {
 			return;
 		}
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
-		$search = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
-		$source = isset( $_GET['source'] ) ? sanitize_key( wp_unslash( $_GET['source'] ) ) : '';
-		$paged  = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
-		// phpcs:enable
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only paging.
+		$paged   = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
+		$f       = self::filters();
+		$search  = $f['search'];
+		$source  = $f['source'];
 		$sources = Parichaya_Store::sources();
-		if ( ! isset( $sources[ $source ] ) ) {
-			$source = '';
-		}
-		$stats = Parichaya_Store::stats( 30 );
-		$list  = Parichaya_Store::query(
-			array(
-				'search' => $search,
-				'source' => $source,
-				'page'   => $paged,
-			)
-		);
+		$stats   = Parichaya_Store::stats( 30 );
+		$list    = Parichaya_Store::query( array_merge( $f, array( 'page' => $paged ) ) );
+		$active  = (bool) array_filter( array_diff_key( $f, array( 'date_field' => 1 ) ) );
+		$args    = array_filter( array_merge( $f, array( 's' => $f['search'] ) ) );
+		unset( $args['search'] );
 		self::header( self::SLUG, __( 'Parichaya visitors', 'parichaya' ) );
 		?>
 		<div class="parichaya-cards">
@@ -190,8 +227,53 @@ class Parichaya_Admin {
 					<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $source, $k ); ?>><?php echo esc_html( $label ); ?></option>
 				<?php endforeach; ?>
 			</select>
+			<label class="screen-reader-text" for="parichaya-country"><?php esc_html_e( 'Country', 'parichaya' ); ?></label>
+			<select id="parichaya-country" name="country">
+				<option value=""><?php esc_html_e( 'All countries', 'parichaya' ); ?></option>
+				<?php foreach ( Parichaya_Store::countries() as $parichaya_c ) : ?>
+					<option value="<?php echo esc_attr( $parichaya_c ); ?>" <?php selected( $f['country'], $parichaya_c ); ?>><?php echo esc_html( $parichaya_c ); ?></option>
+				<?php endforeach; ?>
+			</select>
+			<label class="screen-reader-text" for="parichaya-verified"><?php esc_html_e( 'Confirmed', 'parichaya' ); ?></label>
+			<select id="parichaya-verified" name="verified">
+				<option value=""><?php esc_html_e( 'Confirmed or not', 'parichaya' ); ?></option>
+				<option value="yes" <?php selected( $f['verified'], 'yes' ); ?>><?php esc_html_e( 'Confirmed only', 'parichaya' ); ?></option>
+				<option value="no" <?php selected( $f['verified'], 'no' ); ?>><?php esc_html_e( 'Not confirmed only', 'parichaya' ); ?></option>
+			</select>
+			<label class="screen-reader-text" for="parichaya-company"><?php esc_html_e( 'Company', 'parichaya' ); ?></label>
+			<select id="parichaya-company" name="company">
+				<option value=""><?php esc_html_e( 'With or without company', 'parichaya' ); ?></option>
+				<option value="yes" <?php selected( $f['company'], 'yes' ); ?>><?php esc_html_e( 'With a company', 'parichaya' ); ?></option>
+				<option value="no" <?php selected( $f['company'], 'no' ); ?>><?php esc_html_e( 'Without a company', 'parichaya' ); ?></option>
+			</select>
+			<label class="screen-reader-text" for="parichaya-page-has"><?php esc_html_e( 'Last page contains', 'parichaya' ); ?></label>
+			<input type="search" id="parichaya-page-has" name="page_has" value="<?php echo esc_attr( $f['page_has'] ); ?>" placeholder="<?php esc_attr_e( 'Last page contains…', 'parichaya' ); ?>" />
+			<span class="parichaya-dates">
+				<label class="screen-reader-text" for="parichaya-date-field"><?php esc_html_e( 'Date of', 'parichaya' ); ?></label>
+				<select id="parichaya-date-field" name="date_field">
+					<option value="last" <?php selected( $f['date_field'], 'last' ); ?>><?php esc_html_e( 'Last visit', 'parichaya' ); ?></option>
+					<option value="first" <?php selected( $f['date_field'], 'first' ); ?>><?php esc_html_e( 'Allowed on', 'parichaya' ); ?></option>
+				</select>
+				<label for="parichaya-from"><?php esc_html_e( 'from', 'parichaya' ); ?></label>
+				<input type="date" id="parichaya-from" name="from" value="<?php echo esc_attr( $f['from'] ); ?>" />
+				<label for="parichaya-to"><?php esc_html_e( 'to', 'parichaya' ); ?></label>
+				<input type="date" id="parichaya-to" name="to" value="<?php echo esc_attr( $f['to'] ); ?>" />
+			</span>
 			<button class="button"><?php esc_html_e( 'Filter', 'parichaya' ); ?></button>
-			<a class="button button-primary parichaya-export" href="<?php echo esc_url( wp_nonce_url( add_query_arg( array( 'action' => 'parichaya_export', 's' => $search, 'source' => $source ), admin_url( 'admin-post.php' ) ), 'parichaya_export' ) ); ?>"><?php esc_html_e( 'Download CSV', 'parichaya' ); ?></a>
+			<?php if ( $active ) : ?>
+				<a class="button-link" href="<?php echo esc_url( add_query_arg( 'page', self::SLUG, admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Clear filters', 'parichaya' ); ?></a>
+			<?php endif; ?>
+			<a class="button button-primary parichaya-export" href="<?php echo esc_url( wp_nonce_url( add_query_arg( array_merge( array( 'action' => 'parichaya_export' ), $args ), admin_url( 'admin-post.php' ) ), 'parichaya_export' ) ); ?>">
+				<?php
+				echo esc_html(
+					$active
+						/* translators: %s: number of visitors. */
+						? sprintf( _n( 'Download CSV (%s filtered visitor)', 'Download CSV (%s filtered visitors)', $list['total'], 'parichaya' ), number_format_i18n( $list['total'] ) )
+						/* translators: %s: number of visitors. */
+						: sprintf( _n( 'Download CSV (all %s visitor)', 'Download CSV (all %s visitors)', $list['total'], 'parichaya' ), number_format_i18n( $list['total'] ) )
+				);
+				?>
+			</a>
 		</form>
 
 		<table class="widefat striped parichaya-table">
@@ -203,12 +285,13 @@ class Parichaya_Admin {
 				<th scope="col"><?php esc_html_e( 'Shared from', 'parichaya' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Allowed on', 'parichaya' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Last visit', 'parichaya' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Last page seen', 'parichaya' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Visits', 'parichaya' ); ?></th>
 				<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'parichaya' ); ?></span></th>
 			</tr></thead>
 			<tbody>
 			<?php if ( ! $list['rows'] ) : ?>
-				<tr><td colspan="9"><?php echo $search || $source ? esc_html__( 'No visitors match.', 'parichaya' ) : esc_html__( 'No visitors yet. When visitors click Allow in the popup, they appear here.', 'parichaya' ); ?></td></tr>
+				<tr><td colspan="10"><?php echo $active ? esc_html__( 'No visitors match.', 'parichaya' ) : esc_html__( 'No visitors yet. When visitors click Allow in the popup, they appear here.', 'parichaya' ); ?></td></tr>
 			<?php endif; ?>
 			<?php foreach ( $list['rows'] as $row ) : ?>
 				<tr>
@@ -246,6 +329,25 @@ class Parichaya_Admin {
 					</td>
 					<td data-label="<?php esc_attr_e( 'Allowed on', 'parichaya' ); ?>"><?php echo esc_html( self::date( $row->first_seen ) ); ?></td>
 					<td data-label="<?php esc_attr_e( 'Last visit', 'parichaya' ); ?>"><?php echo esc_html( self::date( $row->last_seen ) ); ?></td>
+					<td data-label="<?php esc_attr_e( 'Last page seen', 'parichaya' ); ?>">
+						<?php
+						$parichaya_lp = self::last_page( $row );
+						if ( '' === $parichaya_lp['url'] ) :
+							echo '—';
+						else :
+							?>
+							<a href="<?php echo esc_url( $parichaya_lp['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $parichaya_lp['label'] ); ?></a>
+							<span class="parichaya-sub">
+							<?php
+							echo esc_html( $parichaya_lp['time'] );
+							if ( (int) $row->pages ) {
+								/* translators: %s: number of pages. */
+								echo ' · ' . esc_html( sprintf( _n( '%s page viewed', '%s pages viewed', (int) $row->pages, 'parichaya' ), number_format_i18n( (int) $row->pages ) ) );
+							}
+							?>
+							</span>
+						<?php endif; ?>
+					</td>
 					<td data-label="<?php esc_attr_e( 'Visits', 'parichaya' ); ?>"><?php echo esc_html( number_format_i18n( (int) $row->visits ) ); ?></td>
 					<td>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="parichaya-delete">
@@ -262,6 +364,32 @@ class Parichaya_Admin {
 		<?php
 		self::pagination( $list['total'], $paged, 50 );
 		echo '</div>';
+	}
+
+	/**
+	 * The last page a visitor saw (the page where they allowed, until they view another).
+	 *
+	 * @param object $row Visitor row.
+	 * @return array url, label, time.
+	 */
+	private static function last_page( $row ) {
+		$url  = isset( $row->last_page ) ? (string) $row->last_page : '';
+		$time = isset( $row->last_page_at ) ? (string) $row->last_page_at : '';
+		$name = isset( $row->last_page_title ) ? (string) $row->last_page_title : '';
+		if ( '' === $url ) {
+			$url  = (string) $row->consent_page;
+			$time = (string) $row->first_seen;
+			$name = '';
+		}
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$q    = (string) wp_parse_url( $url, PHP_URL_QUERY );
+		return array(
+			'url'   => $url,
+			'label' => '' !== $name ? $name : ( '' !== $path ? $path : '/' ) . ( '' !== $q ? '?' . $q : '' ),
+			'path'  => ( '' !== $path ? $path : '/' ) . ( '' !== $q ? '?' . $q : '' ),
+			'time'  => '' !== $url ? self::date( $time ) : '',
+			'raw'   => $time,
+		);
 	}
 
 	/**
@@ -738,7 +866,12 @@ class Parichaya_Admin {
 					<code class="parichaya-copy"><?php echo esc_html( $origin ); ?></code>
 					<?php esc_html_e( 'If your site also opens without "www" (or with it), add that address too. No redirect address is needed.', 'parichaya' ); ?>
 				</li>
-				<li><?php echo wp_kses_post( __( 'Press <strong>Create</strong>, copy the <strong>Client ID</strong> (it ends in <code>.apps.googleusercontent.com</code>) and paste it below. You do not need the client secret.', 'parichaya' ) ); ?></li>
+				<li>
+				<?php
+				/* translators: %s: how a Google client ID ends. */
+				echo wp_kses_post( sprintf( __( 'Press <strong>Create</strong>, copy the <strong>Client ID</strong> (it ends in <code>%s</code>) and paste it below. You do not need the client secret.', 'parichaya' ), esc_html( self::GOOGLE_ID_END ) ) );
+				?>
+				</li>
 			</ol>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<?php wp_nonce_field( 'parichaya_save' ); ?>
@@ -748,7 +881,7 @@ class Parichaya_Admin {
 				self::hidden_settings( array( 'google_client' ) );
 				?>
 				<p><label for="parichaya-client"><strong><?php esc_html_e( 'Google Client ID', 'parichaya' ); ?></strong></label><br />
-				<input type="text" class="large-text code" id="parichaya-client" name="parichaya[google_client]" value="<?php echo esc_attr( $s['google_client'] ); ?>" placeholder="1234567890-abc123.apps.googleusercontent.com" /></p>
+				<input type="text" class="large-text code" id="parichaya-client" name="parichaya[google_client]" value="<?php echo esc_attr( $s['google_client'] ); ?>" placeholder="<?php echo esc_attr( '1234567890-abc123' . self::GOOGLE_ID_END ); ?>" /></p>
 				<?php if ( '' !== $s['google_client'] ) : ?>
 					<p class="parichaya-ok">&#10003; <?php esc_html_e( 'Google is set up. Visitors who click Allow and are signed in to Google in their browser will see Google\'s small "Use this site with Google" window.', 'parichaya' ); ?></p>
 				<?php endif; ?>
@@ -777,28 +910,21 @@ class Parichaya_Admin {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'parichaya' ) );
 		}
 		check_admin_referer( 'parichaya_export' );
-		$search  = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
-		$source  = isset( $_GET['source'] ) ? sanitize_key( wp_unslash( $_GET['source'] ) ) : '';
 		$sources = Parichaya_Store::sources();
-		$list    = Parichaya_Store::query(
-			array(
-				'search' => $search,
-				'source' => isset( $sources[ $source ] ) ? $source : '',
-				'all'    => true,
-			)
-		);
+		$list    = Parichaya_Store::query( array_merge( self::filters(), array( 'all' => true ) ) );
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename=parichaya-visitors-' . gmdate( 'Y-m-d' ) . '.csv' );
 		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streaming the download.
 		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- UTF-8 mark for Excel.
-		fputcsv( $out, array( 'Name', 'First name', 'Last name', 'Email', 'Phone', 'Company domain', 'City', 'Region', 'Country', 'Location', 'IP address', 'Source', 'Confirmed', 'Allowed on (UTC)', 'Last visit (UTC)', 'Visits', 'Wording version', 'Consent page' ) );
+		fputcsv( $out, array( 'Name', 'First name', 'Last name', 'Email', 'Phone', 'Company domain', 'City', 'Region', 'Country', 'Location', 'IP address', 'Source', 'Confirmed', 'Allowed on (UTC)', 'Last visit (UTC)', 'Visits', 'Last page seen', 'Last page title', 'Last page seen at (UTC)', 'Pages viewed', 'Wording version', 'Consent page' ) );
 		foreach ( $list['rows'] as $r ) {
+			$lp = self::last_page( $r );
 			fputcsv(
 				$out,
 				array_map(
 					array( __CLASS__, 'cell' ),
-					array( $r->name, $r->first_name, $r->last_name, $r->email, $r->phone, $r->company, $r->city, $r->region, $r->country, Parichaya_Geo::label( $r ), $r->ip, isset( $sources[ $r->source ] ) ? $sources[ $r->source ] : $r->source, (int) $r->verified ? 'yes' : 'no', $r->first_seen, $r->last_seen, (int) $r->visits, $r->consent_version, $r->consent_page )
+					array( $r->name, $r->first_name, $r->last_name, $r->email, $r->phone, $r->company, $r->city, $r->region, $r->country, Parichaya_Geo::label( $r ), $r->ip, isset( $sources[ $r->source ] ) ? $sources[ $r->source ] : $r->source, (int) $r->verified ? 'yes' : 'no', $r->first_seen, $r->last_seen, (int) $r->visits, $lp['url'], (string) $r->last_page_title, '' !== $lp['url'] ? $lp['raw'] : '', (int) $r->pages, $r->consent_version, $r->consent_page )
 				)
 			);
 		}

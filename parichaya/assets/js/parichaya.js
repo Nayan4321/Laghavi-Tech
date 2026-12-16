@@ -619,9 +619,11 @@
 		if ( 0 === c.indexOf( 'a.' ) ) {
 			if ( cfg.sync && 'a.' + cfg.version + '.p' === c ) {
 				sync();
-			} else if ( ! sget( 'parichaya_seen' ) ) {
+			} else {
+				// Every page of a visitor who allowed: the page they saw last is kept (a new visit is counted once per browser session).
+				var visit = ! sget( 'parichaya_seen' );
 				sset( 'parichaya_seen', '1' );
-				api( 'seen', 'POST', {} ).catch( function () {} );
+				api( 'seen', 'POST', { page: location.href, title: document.title, visit: visit } ).catch( function () {} );
 			}
 			return;
 		}

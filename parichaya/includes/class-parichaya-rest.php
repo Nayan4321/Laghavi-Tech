@@ -545,14 +545,17 @@ class Parichaya_Rest {
 	}
 
 	/**
-	 * Return visit.
+	 * A page viewed by a visitor who allowed: keeps the last page they saw, and counts a new visit once
+	 * per browser session.
 	 *
+	 * @param WP_REST_Request $req Request.
 	 * @return array
 	 */
-	public static function seen() {
+	public static function seen( $req ) {
 		$id = Parichaya_Store::cookie_visitor();
-		if ( $id && ! self::limited( 'seen', 60 ) ) {
-			Parichaya_Store::seen( $id );
+		if ( $id && ! self::limited( 'seen', 600 ) ) {
+			$title = sanitize_text_field( (string) $req->get_param( 'title' ) );
+			Parichaya_Store::seen( $id, (bool) $req->get_param( 'visit' ), self::page( $req ), function_exists( 'mb_substr' ) ? mb_substr( $title, 0, 191 ) : substr( $title, 0, 191 ) );
 		}
 		return array( 'known' => (bool) $id );
 	}
