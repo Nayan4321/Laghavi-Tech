@@ -349,7 +349,12 @@ class Sabdah_New_Form {
 		wp_send_json_success(
 			array(
 				'id'  => $id,
-				'url' => Sabdah_Admin::url( array( 'id' => $id ) ),
+				'url' => Sabdah_Admin::url(
+					array(
+						'id'      => $id,
+						'created' => 1,
+					)
+				),
 			)
 		);
 	}

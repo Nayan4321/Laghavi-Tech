@@ -71,7 +71,14 @@ a.sabdah-forms-table__title:hover, a.sabdah-forms-table__title:focus { color: va
 .sabdah-conv__bar span { display: block; height: 100%; background: var(--sabdah-primary); }
 .sabdah-table__none td { padding: 32px 12px; text-align: center; color: var(--sabdah-muted); }
 
+th.sabdah-col-shortcode, td.sabdah-col-shortcode { width: 1%; white-space: nowrap; }
+.sabdah-forms-table tbody .sabdah-col-shortcode { padding-top: 13px; }
+.sabdah-forms-table .sabdah-chip { min-height: 28px; padding: 2px 7px 2px 9px; }
+.sabdah-forms-table .sabdah-chip__code { font-size: 12px; }
+@media (max-width: 1500px) { .sabdah-col-num { width: 84px; } .sabdah-col-status { width: 124px; } }
+
 @media (max-width: 782px) {
+	.sabdah-forms-table td.sabdah-col-shortcode { width: auto; padding: 6px 0; }
 	.sabdah-page .sabdah-search__field input[type="search"] { width: 100%; }
 	.sabdah-forms-table thead { display: none; }
 	.sabdah-forms-table, .sabdah-forms-table tbody, .sabdah-forms-table tr, .sabdah-forms-table td, .sabdah-forms-table th { display: block; width: auto; }

@@ -126,6 +126,8 @@ class Sabdah_Settings_Page {
 			'dashboard_widget'         => empty( $in['dashboard_widget'] ) ? 0 : 1,
 			'no_conflict'              => empty( $in['no_conflict'] ) ? 0 : 1,
 			'delete_data'              => empty( $in['delete_data'] ) ? 0 : 1,
+			'embed_anywhere'           => empty( $in['embed_anywhere'] ) ? 0 : 1,
+			'embed_sites'              => isset( $in['embed_sites'] ) && class_exists( 'Sabdah_Frame' ) ? Sabdah_Frame::sanitize_sites( sanitize_textarea_field( (string) $in['embed_sites'] ) ) : '',
 		);
 		if ( isset( $in['akismet_shown'] ) ) {
 			$values['akismet'] = empty( $in['akismet'] ) ? 0 : 1;
@@ -302,6 +304,15 @@ class Sabdah_Settings_Page {
 			! empty( $s['no_conflict'] ),
 			__( 'Enable No-Conflict mode', 'sabdah-contact-form' )
 		);
+
+		// Embedding on other websites (HTML code / iframe).
+		echo '<section class="sabdah-card" id="sabdah-gs-embed"><div class="sabdah-card__head"><h2 class="sabdah-card__title">' . esc_html__( 'Embedding on Other Websites', 'sabdah-contact-form' ) . '</h2></div><div class="sabdah-card__body">';
+		echo '<p>' . esc_html__( 'The HTML code and iframe on each form\'s Embed tab show the form on any page, also on other websites. Turn this off to allow them only on this site.', 'sabdah-contact-form' ) . '</p>';
+		Sabdah_Form_Settings::toggle( 'sabdah_gs[embed_anywhere]', ! empty( $s['embed_anywhere'] ), __( 'Allow embedding on other websites', 'sabdah-contact-form' ), 'sabdah-gs-input-embed_anywhere' );
+		echo '<div class="sabdah-sub"><label class="sabdah-label" for="sabdah-gs-embed-sites">' . esc_html__( 'Only these websites (optional)', 'sabdah-contact-form' ) . '</label>';
+		echo '<textarea id="sabdah-gs-embed-sites" name="sabdah_gs[embed_sites]" rows="3" class="sabdah-wide" placeholder="https://example.com&#10;*.example.org" spellcheck="false">' . esc_textarea( (string) $s['embed_sites'] ) . '</textarea>';
+		echo '<p class="description">' . esc_html__( 'One website per line. Leave empty to allow every website.', 'sabdah-contact-form' ) . '</p></div>';
+		echo '</div></section>';
 
 		if ( class_exists( 'Sabdah_Akismet' ) && Sabdah_Akismet::plugin_active() ) {
 			echo '<section class="sabdah-card" id="sabdah-gs-akismet"><div class="sabdah-card__head"><h2 class="sabdah-card__title">' . esc_html__( 'Akismet Integration', 'sabdah-contact-form' ) . '</h2></div><div class="sabdah-card__body">';

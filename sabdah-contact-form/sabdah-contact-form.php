@@ -3,7 +3,7 @@
  * Plugin Name:       Sabdah Contact Form
  * Plugin URI:        https://laghavi.site/sabdah-contact-form/
  * Description:       Drag-and-drop form builder with entries, notifications, confirmations, conditional logic, multi-page forms and a full design panel for colours, fonts and sizes.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Laghavi Digital
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SABDAH_VERSION', '1.0.0' );
+define( 'SABDAH_VERSION', '1.0.1' );
 define( 'SABDAH_FILE', __FILE__ );
 define( 'SABDAH_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SABDAH_URL', plugin_dir_url( __FILE__ ) );
@@ -44,6 +44,7 @@ function sabdah_modules() {
 		'includes/class-sabdah-submit.php'                        => 'Sabdah_Submit',
 		'includes/class-sabdah-design.php'                        => 'Sabdah_Design',
 		'includes/class-sabdah-preview.php'                       => 'Sabdah_Preview',
+		'includes/class-sabdah-frame.php'                         => 'Sabdah_Frame',
 		'includes/class-sabdah-block.php'                         => 'Sabdah_Block',
 		'includes/class-sabdah-elementor.php'                     => 'Sabdah_Elementor',
 		'includes/class-sabdah-privacy.php'                       => 'Sabdah_Privacy',

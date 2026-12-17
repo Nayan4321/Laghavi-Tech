@@ -1888,7 +1888,11 @@
 
 	SabdahForm.prototype.confirm = function ( c ) {
 		if ( c.type === 'redirect' && c.url ) {
-			window.location.href = c.url;
+			// Pages that show the form in a frame can take over the redirect (embed page).
+			var go = this.wrap.dispatchEvent( new CustomEvent( 'sabdah:redirect', { bubbles: true, cancelable: true, detail: { form: this.cfg.id, url: c.url } } ) );
+			if ( go ) {
+				window.location.href = c.url;
+			}
 			return;
 		}
 		var wrap = this.wrap;

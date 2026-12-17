@@ -625,6 +625,9 @@ class Sabdah_Editor {
 				<div class="sabdah-ed-bar__end">
 					<span class="sabdah-ed-status" id="sabdah-ed-status" aria-hidden="true"></span>
 					<?php
+					if ( class_exists( 'Sabdah_Embed' ) && method_exists( 'Sabdah_Embed', 'chip' ) ) {
+						echo Sabdah_Embed::chip( $form['id'], 'sabdah-chip--bar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in chip().
+					}
 					if ( class_exists( 'Sabdah_Embed' ) && method_exists( 'Sabdah_Embed', 'button' ) ) {
 						echo Sabdah_Embed::button( $form ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Sabdah_Embed.
 					}
@@ -642,6 +645,24 @@ class Sabdah_Editor {
 					</button>
 				</div>
 			</div>
+
+			<?php
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- One-time display flag after the form was created.
+			if ( isset( $_GET['created'] ) && class_exists( 'Sabdah_Embed' ) && method_exists( 'Sabdah_Embed', 'chip' ) ) :
+				?>
+			<div class="sabdah-created sabdah-dismissible" role="status">
+				<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
+				<p class="sabdah-created__text">
+					<strong><?php esc_html_e( 'Form saved.', 'sabdah-contact-form' ); ?></strong>
+					<?php esc_html_e( 'Shortcode:', 'sabdah-contact-form' ); ?>
+					<?php echo Sabdah_Embed::chip( $form['id'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in chip(). ?>
+					<span class="sabdah-created__sep" aria-hidden="true">&middot;</span>
+					<?php esc_html_e( 'More ways to show it:', 'sabdah-contact-form' ); ?>
+					<a class="sabdah-link" href="<?php echo esc_url( Sabdah_Embed::tab_url( $form['id'] ) ); ?>"><?php esc_html_e( 'Embed tab', 'sabdah-contact-form' ); ?></a>
+				</p>
+				<button type="button" class="sabdah-created__close" data-sabdah-dismiss="1"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( 'Dismiss', 'sabdah-contact-form' ); ?></span></button>
+			</div>
+			<?php endif; ?>
 
 			<div class="sabdah-ed-main">
 				<div class="sabdah-ed-canvas-wrap" id="sabdah-ed-canvas-wrap">

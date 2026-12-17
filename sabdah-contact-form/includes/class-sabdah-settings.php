@@ -46,6 +46,8 @@ class Sabdah_Settings {
 			'delete_data'              => 0,
 			'default_design'           => array(),
 			'date_display'             => 'site',
+			'embed_anywhere'           => 1,
+			'embed_sites'              => '',
 		);
 	}
 

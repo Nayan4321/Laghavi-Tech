@@ -474,6 +474,7 @@ class Sabdah_Forms_List {
 		echo '<td class="sabdah-col-cb"><label class="screen-reader-text" for="sabdah-cb-all">' . esc_html__( 'Select all', 'sabdah-contact-form' ) . '</label><input type="checkbox" id="sabdah-cb-all" data-sabdah-check-all="1" /></td>';
 		self::th( 'status', __( 'Status', 'sabdah-contact-form' ), $orderby, $order, $base );
 		self::th( 'title', __( 'Title', 'sabdah-contact-form' ), $orderby, $order, $base, 'column-primary' );
+		echo '<th scope="col" class="sabdah-col-shortcode">' . esc_html__( 'Shortcode', 'sabdah-contact-form' ) . '</th>';
 		self::th( 'id', __( 'ID', 'sabdah-contact-form' ), $orderby, $order, $base, 'sabdah-col-num' );
 		self::th( 'entries', __( 'Entries', 'sabdah-contact-form' ), $orderby, $order, $base, 'sabdah-col-num' );
 		self::th( 'views', __( 'Views', 'sabdah-contact-form' ), $orderby, $order, $base, 'sabdah-col-num' );
@@ -488,7 +489,7 @@ class Sabdah_Forms_List {
 			} else {
 				$none = __( 'No forms here.', 'sabdah-contact-form' );
 			}
-			echo '<tr class="sabdah-table__none"><td colspan="7">' . esc_html( $none ) . '</td></tr>';
+			echo '<tr class="sabdah-table__none"><td colspan="8">' . esc_html( $none ) . '</td></tr>';
 		}
 		foreach ( $rows as $r ) {
 			self::row( $r, 'trash' === $status );
@@ -546,6 +547,9 @@ class Sabdah_Forms_List {
 			) . '">' . esc_html__( 'Settings', 'sabdah-contact-form' ) . '</a>';
 			$actions['entries']   = '<a href="' . esc_url( $entries ) . '">' . esc_html__( 'Entries', 'sabdah-contact-form' ) . '</a>';
 			$actions['preview']   = '<a href="' . esc_url( self::preview_url( $id ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Preview', 'sabdah-contact-form' ) . '</a>';
+			if ( class_exists( 'Sabdah_Embed' ) && method_exists( 'Sabdah_Embed', 'tab_url' ) ) {
+				$actions['embed'] = '<a href="' . esc_url( Sabdah_Embed::tab_url( $id ) ) . '">' . esc_html__( 'Embed', 'sabdah-contact-form' ) . '</a>';
+			}
 			$actions['duplicate'] = '<a href="' . esc_url( self::action_url( 'duplicate', $id ) ) . '">' . esc_html__( 'Duplicate', 'sabdah-contact-form' ) . '</a>';
 			$actions['trash']     = '<a class="sabdah-danger" href="' . esc_url( self::action_url( 'trash', $id ) ) . '">' . esc_html__( 'Trash', 'sabdah-contact-form' ) . '</a>';
 		}
@@ -559,6 +563,11 @@ class Sabdah_Forms_List {
 		echo '<div class="sabdah-row-actions">' . implode( '<span class="sabdah-row-actions__sep" aria-hidden="true">|</span>', $actions ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Links escaped above.
 		echo '</td>';
 
+		echo '<td class="sabdah-col-shortcode" data-label="' . esc_attr__( 'Shortcode', 'sabdah-contact-form' ) . '">';
+		if ( class_exists( 'Sabdah_Embed' ) && method_exists( 'Sabdah_Embed', 'chip' ) ) {
+			echo Sabdah_Embed::chip( $id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in chip().
+		}
+		echo '</td>';
 		echo '<td class="sabdah-col-num" data-label="' . esc_attr__( 'ID', 'sabdah-contact-form' ) . '">' . esc_html( $id ) . '</td>';
 		echo '<td class="sabdah-col-num" data-label="' . esc_attr__( 'Entries', 'sabdah-contact-form' ) . '">';
 		$count = number_format_i18n( $r['entries'] );

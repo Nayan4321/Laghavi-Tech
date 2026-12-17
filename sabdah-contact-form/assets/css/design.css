@@ -190,6 +190,10 @@
 .sabdah-embed__empty { padding: 10px 12px; font-size: 12.5px; color: var(--sabdah-muted); }
 .sabdah-embed__code { flex: 1 1 260px; display: block; padding: 9px 12px; border: 1px dashed #cfc6ff; border-radius: 8px; background: #faf9ff; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: var(--sabdah-ink); user-select: all; }
 .sabdah-embed__msg { margin: 10px 0 0; font-size: 12.5px; }
+.sabdah-embed__checks { gap: 6px 16px; margin-bottom: 10px; }
+.sabdah-embed__checks label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sabdah-ink); }
+.sabdah-embed__more { margin: 10px 0 0; font-size: 13px; }
+.sabdah-embed__more a { font-weight: 600; }
 .sabdah-embed__msg.is-error { color: var(--sabdah-error); }
 .sabdah-embed__msg.is-ok { color: #0b6b3c; }
 .sabdah-embed__msg a { font-weight: 600; }

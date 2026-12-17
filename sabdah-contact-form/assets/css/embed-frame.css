@@ -1,0 +1,7 @@
+/* Sabdah embed page (/?sabdah_embed=ID): only the form, on a transparent page, sized by its content. */
+html.sabdah-embed-html { margin: 0 !important; padding: 0; height: auto; min-height: 0; background: transparent; }
+body.sabdah-embed-page { margin: 0; padding: 0; height: auto; min-height: 0; background: transparent; color: #2b2f3a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 16px; line-height: 1.5; overflow-x: hidden; }
+.sabdah-embed-main { position: relative; display: flow-root; box-sizing: border-box; padding: 4px; }
+.sabdah-embed-main > .sabdah-wrap { margin-top: 0; margin-bottom: 0; }
+.sabdah-embed-missing { padding: 16px 18px; border: 1px solid #e9ebf2; border-radius: 8px; background: #fff; color: #646a7a; font-size: 15px; }
+.sabdah-embed-missing p { margin: 0; }

@@ -4,7 +4,7 @@ Tags: contact form, form builder, forms, custom form design, multi-page form
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,13 +83,37 @@ Sabdah builds forms and keeps entries. For marketing tools, add the free **Aarye
 1. In WordPress go to **Plugins > Add New**, search for "Sabdah Contact Form", then click **Install** and **Activate**.
 2. Open **Sabdah > New Form** and pick a template or start with a blank form.
 3. Add or change fields, then click **Save Form**.
-4. Click **Embed** in the editor to copy the shortcode or add the form to a page. You can also use the Sabdah block or the Elementor widget.
+4. Copy the shortcode from the forms list (Shortcode column) or the editor top bar, or click **Embed / Shortcode** to add the form to a page. Form settings > **Embed** has every other way: PHP for themes, HTML code, iframe and a direct link. You can also use the Sabdah block or the Elementor widget.
 
 == Frequently Asked Questions ==
 
 = How do I add a form to a page? =
 
 Use the shortcode `[sabdah_form id="1"]` (the form ID is on the forms list), the "Sabdah Form" block in the block editor, or the Sabdah widget in Elementor. The **Embed** button in the form editor can also add the form to a new or existing page for you.
+
+= Which shortcode options are there? =
+
+`[sabdah_form id="1" title="false" description="false" ajax="true" field_values="name=Ana&city=Pune"]`
+
+* `id`: the form ID (required). It is on the forms list.
+* `title`: `false` hides the form title. Default `true`.
+* `description`: `false` hides the form description. Default `true`.
+* `ajax`: `true` sends the form without reloading the page, `false` with a reload. Default: the form's own setting.
+* `field_values`: fills fields that allow it, by their parameter name.
+
+Form settings > **Embed** has the same "Show title" and "Show description" options for every kind of code.
+
+= How do I show a form where the editor doesn't work? =
+
+Open the form, then Settings > **Embed**. There you can copy:
+
+* The shortcode, for Text and Custom HTML widgets and page builders that run shortcodes.
+* PHP for theme files: `<?php sabdah_form( 1 ); ?>` (or `sabdah_form( 1, array( 'title' => false, 'description' => false ) )`), or `<?php echo do_shortcode( '[sabdah_form id="1"]' ); ?>`.
+* HTML code that works anywhere HTML is allowed, also on other websites and static HTML pages. It shows the form in an iframe that grows with the form. Use `data-title="false"` or `data-description="false"` on the div to hide them.
+* A plain iframe, if scripts are not allowed.
+* A direct link to a page with only the form, for emails and QR codes. Add `&title=0` or `&description=0` to hide the title or description.
+
+Sabdah Settings > **Embedding on Other Websites** turns embedding on other sites off, or allows it only on the websites you list.
 
 = Does it work with Elementor? =
 
@@ -149,6 +173,14 @@ Sabdah does not connect to any outside service by default.
 **Akismet** (only when you turn it on): when the Akismet plugin is active and you turn on Akismet in Sabdah's settings, each new entry is checked for spam through the Akismet plugin's own functions. The entry's text, the visitor's IP address, browser user agent and the page address are sent to Akismet by that plugin. Akismet is a service by Automattic: [terms of service](https://akismet.com/tos/), [privacy policy](https://automattic.com/privacy/).
 
 == Changelog ==
+
+= 1.0.1 =
+* New: Embed tab in each form's settings with the shortcode, PHP for theme templates (new `sabdah_form()` template tag), HTML code for any page or website, a plain iframe and a direct link. "Show title" and "Show description" options change all codes at once.
+* New: public form page (`/?sabdah_embed=ID`) that resizes its iframe automatically. A confirmation redirect leaves the iframe.
+* New: setting to allow or limit embedding on other websites.
+* New: click-to-copy shortcode in the forms list and the editor top bar, and a note with the shortcode after a new form is created.
+* New: the Custom HTML widget runs the `[sabdah_form]` shortcode.
+* New: title and description options in the Embed window.
 
 = 1.0.0 =
 * First release: drag-and-drop editor, 22 field types, multi-page forms, conditional logic, per-field spam rules (maximum characters and link rules), entries, emails, confirmations, design screen with presets, 15 templates, import and export, block and Elementor widget.

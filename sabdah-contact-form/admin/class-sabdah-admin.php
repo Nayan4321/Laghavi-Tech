@@ -185,6 +185,8 @@ class Sabdah_Admin {
 				$sub = '' !== $c['subview'] ? $c['subview'] : 'settings';
 				if ( 'design' === $sub ) {
 					self::call( 'Sabdah_Design_Admin', 'render', array( $form ) );
+				} elseif ( 'embed' === $sub && class_exists( 'Sabdah_Embed' ) ) {
+					self::call( 'Sabdah_Embed', 'render_tab', array( $form ) );
 				} else {
 					self::call( 'Sabdah_Form_Settings', 'render', array( $form, $sub ) );
 				}
@@ -335,6 +337,9 @@ class Sabdah_Admin {
 				echo '<a class="sabdah-toolbar__tab' . ( $key === $active ? ' is-active' : '' ) . '" href="' . esc_url( $tab[1] ) . '"' . ( $key === $active ? ' aria-current="page"' : '' ) . '>' . esc_html( $tab[0] ) . '</a>';
 			}
 			echo '</nav><div class="sabdah-toolbar__end">';
+			if ( class_exists( 'Sabdah_Embed' ) && method_exists( 'Sabdah_Embed', 'chip' ) ) {
+				echo Sabdah_Embed::chip( $form['id'], 'sabdah-chip--bar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in chip().
+			}
 			$preview = class_exists( 'Sabdah_Preview' ) ? Sabdah_Preview::url( $form['id'] ) : '';
 			if ( $preview ) {
 				echo '<a class="sabdah-btn sabdah-btn--ghost" href="' . esc_url( $preview ) . '" target="_blank" rel="noopener"><span class="dashicons dashicons-visibility" aria-hidden="true"></span> ' . esc_html__( 'Preview', 'sabdah-contact-form' ) . '</a>';

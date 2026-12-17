@@ -109,7 +109,11 @@
 		formId = parseInt( this.getAttribute( 'data-sabdah-embed' ), 10 );
 		var title = this.getAttribute( 'data-sabdah-title' ) || '';
 		modal.querySelector( '.sabdah-embed__form-name' ).textContent = title ? '“' + title + '”' : '';
-		modal.querySelector( '#sabdah-embed-code' ).textContent = '[sabdah_form id="' + formId + '"]';
+		updateCode();
+		var more = modal.querySelector( '#sabdah-embed-more' );
+		if ( more && cfg.tabUrl ) {
+			more.href = cfg.tabUrl.replace( '999999999', String( formId ) );
+		}
 		var newTitle = modal.querySelector( '.sabdah-embed__title' );
 		if ( newTitle ) {
 			newTitle.value = title;
@@ -121,6 +125,20 @@
 		openModal( modal );
 		search();
 	} );
+
+	function updateCode() {
+		var modal = document.getElementById( 'sabdah-embed-modal' );
+		if ( ! modal ) {
+			return;
+		}
+		var ti = modal.querySelector( '#sabdah-embed-m-title' );
+		var de = modal.querySelector( '#sabdah-embed-m-desc' );
+		modal.querySelector( '#sabdah-embed-code' ).textContent = '[sabdah_form id="' + formId + '"' +
+			( ti && ! ti.checked ? ' title="false"' : '' ) +
+			( de && ! de.checked ? ' description="false"' : '' ) + ']';
+	}
+
+	$( document ).on( 'change', '#sabdah-embed-m-title, #sabdah-embed-m-desc', updateCode );
 
 	$( document ).on( 'click', '.sabdah-modal [data-sabdah-close]', function () {
 		closeModal( this.closest( '.sabdah-modal' ) );

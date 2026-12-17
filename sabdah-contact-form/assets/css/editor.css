@@ -324,6 +324,7 @@
 	.sabdah-ed-bar { padding-inline: 16px; }
 	.sabdah-ed-bar .sabdah-switcher__select { min-width: 160px; }
 	.sabdah-ed-status { display: none; }
+	.sabdah-ed-bar__end .sabdah-chip { display: none; }
 }
 @media (max-width: 782px) {
 	.sabdah-editor { height: auto; min-height: 0; overflow: visible; }

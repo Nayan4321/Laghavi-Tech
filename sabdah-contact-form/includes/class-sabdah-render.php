@@ -1087,3 +1087,15 @@ if ( ! function_exists( 'sabdah_get_form' ) ) {
 		return Sabdah_Render::get_form( $id, $args );
 	}
 }
+
+if ( ! function_exists( 'sabdah_form' ) ) {
+	/**
+	 * Print a form. Template tag for theme files: <?php sabdah_form( 3, array( 'title' => false ) ); ?>
+	 *
+	 * @param int   $id   Form id.
+	 * @param array $args title (bool), description (bool), ajax (bool), values (prefill).
+	 */
+	function sabdah_form( $id, $args = array() ) {
+		echo Sabdah_Render::get_form( $id, (array) $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Form markup is escaped by the renderer.
+	}
+}

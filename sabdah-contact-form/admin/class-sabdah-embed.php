@@ -1,7 +1,8 @@
 <?php
 /**
- * Embed tools: the "Embed" button + modal (copy shortcode, add to a page, create a page)
- * and the "Add Form" button of the classic editor.
+ * Embed tools: the "Embed" button + modal (copy shortcode, add to a page, create a page),
+ * the per-form "Embed" settings tab (shortcode, PHP, HTML code, iframe, direct link),
+ * the click-to-copy shortcode chip and the "Add Form" button of the classic editor.
  *
  * @package Sabdah
  */
@@ -37,6 +38,239 @@ class Sabdah_Embed {
 		add_action( 'wp_ajax_sabdah_embed_search', array( __CLASS__, 'ajax_search' ) );
 		add_action( 'wp_ajax_sabdah_embed_insert', array( __CLASS__, 'ajax_insert' ) );
 		add_action( 'wp_ajax_sabdah_embed_create', array( __CLASS__, 'ajax_create' ) );
+		add_filter( 'sabdah_form_settings_tabs', array( __CLASS__, 'add_tab' ), 30, 2 );
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Embed tab
+	 * ------------------------------------------------------------------- */
+
+	/**
+	 * Embed tab URL.
+	 *
+	 * @param int $form_id Form id.
+	 * @return string
+	 */
+	public static function tab_url( $form_id ) {
+		return Sabdah_Admin::url(
+			array(
+				'id'      => absint( $form_id ),
+				'view'    => 'settings',
+				'subview' => 'embed',
+			)
+		);
+	}
+
+	/**
+	 * Is the Embed tab open.
+	 *
+	 * @return bool
+	 */
+	public static function is_tab() {
+		if ( ! class_exists( 'Sabdah_Admin' ) ) {
+			return false;
+		}
+		$c = Sabdah_Admin::current();
+		return 'sabdah' === $c['page'] && $c['id'] && 'settings' === $c['view'] && 'embed' === $c['subview'];
+	}
+
+	/**
+	 * Add "Embed" to the form settings nav (after Design).
+	 *
+	 * @param array $tabs Tabs.
+	 * @param array $form Form.
+	 * @return array
+	 */
+	public static function add_tab( $tabs, $form = null ) {
+		$tabs    = is_array( $tabs ) ? $tabs : array();
+		$form_id = is_array( $form ) && isset( $form['id'] ) ? (int) $form['id'] : Sabdah_Admin::current()['id'];
+		$item    = array(
+			'key'   => 'embed',
+			'label' => __( 'Embed', 'sabdah-contact-form' ),
+			'icon'  => 'dashicons-shortcode',
+			'url'   => self::tab_url( $form_id ),
+		);
+		if ( array_keys( $tabs ) !== range( 0, count( $tabs ) - 1 ) ) {
+			$tabs['embed'] = $item;
+		} else {
+			$tabs[] = $item;
+		}
+		return $tabs;
+	}
+
+	/**
+	 * Click-to-copy shortcode chip.
+	 *
+	 * @param int    $form_id Form id.
+	 * @param string $class   Extra classes.
+	 * @return string
+	 */
+	public static function chip( $form_id, $class = '' ) {
+		$code = self::shortcode( $form_id );
+		return '<button type="button" class="sabdah-chip ' . esc_attr( $class ) . '" data-sabdah-copy="' . esc_attr( $code ) . '" data-sabdah-copied="' . esc_attr__( 'Copied', 'sabdah-contact-form' ) . '" title="' . esc_attr__( 'Copy shortcode', 'sabdah-contact-form' ) . '"><code class="sabdah-chip__code">' . esc_html( $code ) . '</code><span class="sabdah-chip__icon dashicons dashicons-admin-page" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__( 'Copy shortcode', 'sabdah-contact-form' ) . '</span></button>';
+	}
+
+	/**
+	 * All code snippets for a form (the Embed tab script builds the same in the browser).
+	 *
+	 * @param array $form  Form.
+	 * @param bool  $title Show title.
+	 * @param bool  $desc  Show description.
+	 * @param bool  $ajax  Use AJAX.
+	 * @return array key => code
+	 */
+	public static function snippets( $form, $title = true, $desc = true, $ajax = null ) {
+		$id       = (int) $form['id'];
+		$def_ajax = ! empty( $form['settings']['ajax'] );
+		$ajax     = null === $ajax ? $def_ajax : (bool) $ajax;
+		$sc       = '[sabdah_form id="' . $id . '"' . ( $title ? '' : ' title="false"' ) . ( $desc ? '' : ' description="false"' ) . ( $ajax === $def_ajax ? '' : ' ajax="' . ( $ajax ? 'true' : 'false' ) . '"' ) . ']';
+		$args     = array();
+		if ( ! $title ) {
+			$args[] = "'title' => false";
+		}
+		if ( ! $desc ) {
+			$args[] = "'description' => false";
+		}
+		if ( $ajax !== $def_ajax ) {
+			$args[] = "'ajax' => " . ( $ajax ? 'true' : 'false' );
+		}
+		$link   = Sabdah_Frame::url(
+			$id,
+			array(
+				'title'       => $title,
+				'description' => $desc,
+			)
+		);
+		$name   = '' !== $form['title'] ? $form['title'] : __( 'Form', 'sabdah-contact-form' );
+		$attrs  = ( $title ? '' : ' data-title="false"' ) . ( $desc ? '' : ' data-description="false"' );
+		$height = self::frame_height( $form );
+		return array(
+			'shortcode' => $sc,
+			'php'       => "<?php echo do_shortcode( '" . $sc . "' ); ?>",
+			'tag'       => "<?php if ( function_exists( 'sabdah_form' ) ) { sabdah_form( " . $id . ( $args ? ', array( ' . implode( ', ', $args ) . ' )' : '' ) . ' ); } ?>',
+			// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- Text of a code sample the admin copies to another page; it is escaped and never printed as a script here.
+			'html'      => '<div class="sabdah-embed" data-sabdah-form="' . $id . '" data-sabdah-site="' . esc_attr( home_url( '/' ) ) . '"' . $attrs . "></div>\n" . '<script src="' . esc_attr( Sabdah_Frame::loader_url() ) . '" async></script>',
+			'iframe'    => '<iframe src="' . esc_attr( $link ) . '" title="' . esc_attr( $name ) . '" width="100%" height="' . $height . '" style="border:0;width:100%;max-width:100%;" loading="lazy"></iframe>',
+			'link'      => $link,
+		);
+	}
+
+	/**
+	 * A fixed iframe height that fits most of the form (for the plain iframe code).
+	 *
+	 * @param array $form Form.
+	 * @return int
+	 */
+	private static function frame_height( $form ) {
+		$pages = array( 0 );
+		foreach ( (array) $form['fields'] as $f ) {
+			$type = isset( $f['type'] ) ? $f['type'] : '';
+			if ( 'page' === $type ) {
+				$pages[] = 0;
+			} elseif ( ! in_array( $type, array( 'hidden', 'section' ), true ) ) {
+				++$pages[ count( $pages ) - 1 ];
+			}
+		}
+		return (int) min( 1600, max( 400, 220 + 95 * max( $pages ) ) );
+	}
+
+	/**
+	 * One copy box.
+	 *
+	 * @param string $key   Snippet key.
+	 * @param string $code  Code.
+	 * @param string $label Accessible label.
+	 * @param bool   $multi Code can wrap over lines.
+	 */
+	private static function copy_box( $key, $code, $label, $multi = false ) {
+		$id = 'sabdah-code-' . $key;
+		echo '<div class="sabdah-copybox' . ( $multi ? ' sabdah-copybox--multi' : '' ) . '">';
+		echo '<pre class="sabdah-copybox__code" id="' . esc_attr( $id ) . '" data-sabdah-snippet="' . esc_attr( $key ) . '" tabindex="0" aria-label="' . esc_attr( $label ) . '">' . esc_html( $code ) . '</pre>';
+		echo '<button type="button" class="sabdah-btn sabdah-btn--ghost sabdah-btn--small sabdah-copybox__btn" data-sabdah-copy-target="' . esc_attr( $id ) . '" data-sabdah-copied="' . esc_attr__( 'Copied', 'sabdah-contact-form' ) . '"><span class="dashicons dashicons-clipboard" aria-hidden="true"></span><span class="sabdah-copy__label">' . esc_html__( 'Copy', 'sabdah-contact-form' ) . '</span><span class="screen-reader-text"> ' . esc_html( $label ) . '</span></button>';
+		echo '</div>';
+	}
+
+	/**
+	 * Card with a heading, a "use this when" line and content.
+	 *
+	 * @param string $icon  Dashicon class.
+	 * @param string $title Title.
+	 * @param string $hint  Hint.
+	 * @param string $id    Anchor id.
+	 */
+	private static function card_open( $icon, $title, $hint, $id ) {
+		echo '<section class="sabdah-card sabdah-embedtab__card" id="' . esc_attr( $id ) . '"><div class="sabdah-card__head"><h2 class="sabdah-card__title"><span class="dashicons ' . esc_attr( $icon ) . '" aria-hidden="true"></span> ' . esc_html( $title ) . '</h2></div><div class="sabdah-card__body">';
+		echo '<p class="sabdah-embedtab__hint">' . esc_html( $hint ) . '</p>';
+	}
+
+	/**
+	 * Render the Embed tab.
+	 *
+	 * @param array $form Form.
+	 */
+	public static function render_tab( $form ) {
+		if ( ! current_user_can( Sabdah_Admin::CAP ) || ! class_exists( 'Sabdah_Form_Settings' ) || ! class_exists( 'Sabdah_Frame' ) ) {
+			return;
+		}
+		$id       = (int) $form['id'];
+		$def_ajax = ! empty( $form['settings']['ajax'] );
+		$code     = self::snippets( $form );
+		Sabdah_Form_Settings::open( $form, 'embed' );
+		echo '<div class="sabdah-embedtab" id="sabdah-embedtab" data-id="' . esc_attr( $id ) . '" data-site="' . esc_url( home_url( '/' ) ) . '" data-loader="' . esc_url( Sabdah_Frame::loader_url() ) . '" data-name="' . esc_attr( '' !== $form['title'] ? $form['title'] : __( 'Form', 'sabdah-contact-form' ) ) . '" data-height="' . esc_attr( self::frame_height( $form ) ) . '" data-ajax="' . ( $def_ajax ? '1' : '0' ) . '">';
+
+		echo '<div class="sabdah-embedtab__head"><h1 class="sabdah-embedtab__title">' . esc_html__( 'Embed', 'sabdah-contact-form' ) . '</h1>';
+		echo '<p class="sabdah-embedtab__lead">' . esc_html__( 'Copy the code for the place where you want the form: a page, a widget, a theme file, a page builder or another website.', 'sabdah-contact-form' ) . '</p></div>';
+
+		if ( empty( $form['is_active'] ) ) {
+			echo Sabdah_Admin::notice( __( 'This form is not active. Visitors do not see it until you turn it on in the forms list.', 'sabdah-contact-form' ), 'warning' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in notice().
+		}
+
+		// Options for all codes.
+		echo '<section class="sabdah-card sabdah-embedtab__opts"><div class="sabdah-card__body">';
+		echo '<fieldset class="sabdah-embedtab__checks"><legend class="sabdah-label">' . esc_html__( 'Options for all codes below', 'sabdah-contact-form' ) . '</legend>';
+		echo '<label><input type="checkbox" id="sabdah-embed-opt-title" checked /> ' . esc_html__( 'Show title', 'sabdah-contact-form' ) . '</label>';
+		echo '<label><input type="checkbox" id="sabdah-embed-opt-desc" checked /> ' . esc_html__( 'Show description', 'sabdah-contact-form' ) . '</label>';
+		echo '<label><input type="checkbox" id="sabdah-embed-opt-ajax"' . checked( $def_ajax, true, false ) . ' /> ' . esc_html__( 'Use AJAX (send without page reload)', 'sabdah-contact-form' ) . '</label>';
+		echo '</fieldset>';
+		echo '<p class="sabdah-embedtab__note">' . esc_html__( 'Add title="false" or description="false" to the shortcode to hide them. AJAX applies to the shortcode and PHP codes; the HTML code and the link always send without reload.', 'sabdah-contact-form' ) . '</p>';
+		echo '</div></section>';
+
+		echo '<div class="sabdah-embedtab__grid">';
+
+		self::card_open( 'dashicons-shortcode', __( 'Shortcode', 'sabdah-contact-form' ), __( 'Use this in pages, posts, the classic editor, Text and Custom HTML widgets, and page builders that run shortcodes.', 'sabdah-contact-form' ), 'sabdah-embed-shortcode' );
+		self::copy_box( 'shortcode', $code['shortcode'], __( 'Shortcode', 'sabdah-contact-form' ) );
+		echo '</div></section>';
+
+		self::card_open( 'dashicons-editor-code', __( 'PHP for theme templates', 'sabdah-contact-form' ), __( 'Use this in theme files (header.php, footer.php, page templates) where there is no editor.', 'sabdah-contact-form' ), 'sabdah-embed-php' );
+		echo '<p class="sabdah-embedtab__sub">' . esc_html__( 'Template tag', 'sabdah-contact-form' ) . '</p>';
+		self::copy_box( 'tag', $code['tag'], __( 'PHP template tag', 'sabdah-contact-form' ), true );
+		echo '<p class="sabdah-embedtab__sub">' . esc_html__( 'Or with do_shortcode', 'sabdah-contact-form' ) . '</p>';
+		self::copy_box( 'php', $code['php'], __( 'PHP do_shortcode code', 'sabdah-contact-form' ), true );
+		echo '</div></section>';
+
+		self::card_open( 'dashicons-html', __( 'HTML code', 'sabdah-contact-form' ), __( 'Use this anywhere HTML is allowed: page builders that do not run shortcodes, HTML blocks, other websites and static HTML pages. The form is as tall as its content.', 'sabdah-contact-form' ), 'sabdah-embed-html' );
+		if ( ! Sabdah_Frame::embedding_allowed() ) {
+			echo '<div class="sabdah-notice sabdah-notice--warning"><p>' . esc_html__( 'Embedding on other websites is turned off in Sabdah Settings, so this code works only on this site.', 'sabdah-contact-form' ) . ' <a class="sabdah-link" href="' . esc_url( Sabdah_Admin::url( array( 'page' => 'sabdah_settings' ) ) . '#sabdah-gs-embed' ) . '">' . esc_html__( 'Change', 'sabdah-contact-form' ) . '</a></p></div>';
+		}
+		self::copy_box( 'html', $code['html'], __( 'HTML embed code', 'sabdah-contact-form' ), true );
+		echo '<details class="sabdah-embedtab__more"><summary>' . esc_html__( 'Plain iframe (if scripts are not allowed)', 'sabdah-contact-form' ) . '</summary>';
+		echo '<p class="sabdah-embedtab__hint">' . esc_html__( 'The height is fixed. Change the height number to fit your form, or use the HTML code above for an automatic height.', 'sabdah-contact-form' ) . '</p>';
+		self::copy_box( 'iframe', $code['iframe'], __( 'iframe code', 'sabdah-contact-form' ), true );
+		echo '</details>';
+		if ( ! empty( $form['settings']['requireLogin'] ) ) {
+			echo '<p class="sabdah-embedtab__note">' . esc_html__( 'This form needs a login. On other websites browsers do not share the login, so visitors see the login message there.', 'sabdah-contact-form' ) . '</p>';
+		}
+		echo '</div></section>';
+
+		self::card_open( 'dashicons-admin-links', __( 'Direct link', 'sabdah-contact-form' ), __( 'A page with only the form. Use it in emails, social posts, buttons and QR codes.', 'sabdah-contact-form' ), 'sabdah-embed-link' );
+		self::copy_box( 'link', $code['link'], __( 'Direct link', 'sabdah-contact-form' ) );
+		echo '<p class="sabdah-embedtab__actions"><a class="sabdah-btn sabdah-btn--ghost sabdah-btn--small" id="sabdah-embed-open" href="' . esc_url( $code['link'] ) . '" target="_blank" rel="noopener"><span class="dashicons dashicons-external" aria-hidden="true"></span> ' . esc_html__( 'Open link', 'sabdah-contact-form' ) . '</a></p>';
+		echo '</div></section>';
+
+		echo '</div>';
+		echo '<p class="sabdah-embedtab__foot">' . esc_html__( 'In the block editor you can also add the "Sabdah Form" block, and in Elementor the "Sabdah Form" widget.', 'sabdah-contact-form' ) . '</p>';
+		echo '</div>';
+		Sabdah_Form_Settings::close();
 	}
 
 	/**
@@ -85,7 +319,7 @@ class Sabdah_Embed {
 		}
 		self::$need_modal = true;
 		self::enqueue();
-		return '<button type="button" class="' . esc_attr( $class ) . ' sabdah-embed-btn" data-sabdah-embed="' . esc_attr( $id ) . '" data-sabdah-title="' . esc_attr( $title ) . '" aria-haspopup="dialog"><span class="dashicons dashicons-editor-code" aria-hidden="true"></span> ' . esc_html__( 'Embed', 'sabdah-contact-form' ) . '</button>';
+		return '<button type="button" class="' . esc_attr( $class ) . ' sabdah-embed-btn" data-sabdah-embed="' . esc_attr( $id ) . '" data-sabdah-title="' . esc_attr( $title ) . '" aria-haspopup="dialog"><span class="dashicons dashicons-editor-code" aria-hidden="true"></span> ' . esc_html__( 'Embed / Shortcode', 'sabdah-contact-form' ) . '</button>';
 	}
 
 	/**
@@ -105,6 +339,7 @@ class Sabdah_Embed {
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'sabdah_embed' ),
+				'tabUrl'  => class_exists( 'Sabdah_Admin' ) ? self::tab_url( 999999999 ) : '',
 				'i18n'    => array(
 					'copied'     => __( 'Copied!', 'sabdah-contact-form' ),
 					'copy'       => __( 'Copy', 'sabdah-contact-form' ),
@@ -140,6 +375,10 @@ class Sabdah_Embed {
 		}
 		if ( in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
 			self::enqueue();
+		}
+		if ( self::is_tab() ) {
+			$js = 'assets/js/embed-tab.js';
+			wp_enqueue_script( 'sabdah-embed-tab', SABDAH_URL . $js, array(), SABDAH_VERSION . '.' . ( is_readable( SABDAH_DIR . $js ) ? filemtime( SABDAH_DIR . $js ) : '' ), true );
 		}
 	}
 
@@ -213,10 +452,15 @@ class Sabdah_Embed {
 						<section class="sabdah-embed__card" data-embed="code">
 							<h3><span class="dashicons dashicons-shortcode" aria-hidden="true"></span><?php esc_html_e( 'Shortcode', 'sabdah-contact-form' ); ?></h3>
 							<p><?php esc_html_e( 'Paste this into any page, post or widget. In the block editor you can also add the "Sabdah Form" block.', 'sabdah-contact-form' ); ?></p>
+							<div class="sabdah-embed__row sabdah-embed__checks">
+								<label><input type="checkbox" id="sabdah-embed-m-title" checked /> <?php esc_html_e( 'Show title', 'sabdah-contact-form' ); ?></label>
+								<label><input type="checkbox" id="sabdah-embed-m-desc" checked /> <?php esc_html_e( 'Show description', 'sabdah-contact-form' ); ?></label>
+							</div>
 							<div class="sabdah-embed__row">
 								<code class="sabdah-embed__code" id="sabdah-embed-code"></code>
 								<button type="button" class="sabdah-btn sabdah-btn--ghost" data-embed-action="copy"><span class="dashicons dashicons-clipboard" aria-hidden="true"></span><span class="sabdah-embed__copy-text"><?php esc_html_e( 'Copy', 'sabdah-contact-form' ); ?></span></button>
 							</div>
+							<p class="sabdah-embed__more"><a class="sabdah-link" id="sabdah-embed-more" href="#"><?php esc_html_e( 'More ways to show it: HTML code, PHP for themes, direct link', 'sabdah-contact-form' ); ?> <span aria-hidden="true">&rarr;</span></a></p>
 						</section>
 					</div>
 				</div>
