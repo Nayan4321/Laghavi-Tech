@@ -18,3 +18,4 @@ foreach ( array( 'rinnovo_stripe_webhook_test', 'rinnovo_stripe_webhook_live' ) 
 global $wpdb;
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
 $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( 'rinnovo_lock_' ) . '%' ) );
+delete_metadata( 'user', 0, 'rinnovo_dismissed_recommendations', '', true );

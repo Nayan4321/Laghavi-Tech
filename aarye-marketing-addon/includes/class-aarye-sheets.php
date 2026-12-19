@@ -252,7 +252,7 @@ class AARYE_Sheets {
 			/* translators: %s: error from Google. */
 			return sprintf( __( 'The script stopped with an error: %s. Paste the script from this page again, save, and deploy a new version.', 'aarye-marketing-addon' ), mb_substr( wp_strip_all_tags( $text ), 0, 200 ) );
 		}
-		$title = preg_match( '#<title[^>]*>(.*?)</title>#is', $text, $m ) ? trim( wp_strip_all_tags( html_entity_decode( $m[1] ) ) ) : trim( mb_substr( wp_strip_all_tags( $text ), 0, 120 ) );
+		$title = preg_match( '#<title[^>]*>(.*?)</title>#is', $text, $m ) ? trim( wp_strip_all_tags( html_entity_decode( $m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ) : trim( mb_substr( wp_strip_all_tags( $text ), 0, 120 ) );
 		/* translators: 1: HTTP status code, 2: what Google sent back. */
 		return sprintf( __( 'Google did not answer as expected (HTTP %1$d: "%2$s"). Check that the web app is deployed with access "Anyone", that you pasted the /exec address, and that you deployed a new version after pasting the script.', 'aarye-marketing-addon' ), $code, '' !== $title ? $title : __( 'empty reply', 'aarye-marketing-addon' ) );
 	}

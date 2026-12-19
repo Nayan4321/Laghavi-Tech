@@ -4,7 +4,7 @@ Tags: mobile menu, menu design, responsive menu, elementor menu, hamburger menu
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,11 @@ No. The plugin does not connect to any external service and does not load fonts 
 5. The list of designs, each with its design per device.
 
 == Changelog ==
+
+= 1.4.1 =
+* New: Appearance › Manohara: more plugins lists the other free Laghavi plugins, with Install, Activate and Details buttons that use WordPress's own installer.
+* The box on the Manohara screen now links to that page.
+* Tested with WordPress 7.2.
 
 = 1.4.0 =
 * New: Appearance › Manohara Pro shows what Manohara Menu Design Pro adds, with a "Get Pro" link on the Plugins screen. Both are hidden when Pro is active.

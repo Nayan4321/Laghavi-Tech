@@ -4,7 +4,7 @@ Tags: subscriptions, recurring payments, stripe, license manager, woocommerce
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,7 +71,7 @@ Rinnovo Subscriptions & Licenses turns WooCommerce into a subscription shop, wit
 
 * Only buyers can review: only logged-in customers who bought a product can review it.
 * Each review shows when the reviewer bought the product, as month and year: "Purchased in March 2026".
-* Tick "Show downloads" on a product to show "1,234 downloads" under its price, counted from paid orders. `[rinnovo_downloads]` shows it anywhere.
+* Tick "Show count" on a product to show "1,234 downloads" (counted from paid orders) or "1,234 active licenses" under its price. `[rinnovo_downloads]` shows it anywhere; add `show="downloads"` or `show="licenses"` to choose.
 
 == Installation ==
 
@@ -162,6 +162,12 @@ Separate Pro plugins add invoices and tax invoices, free trials and first-paymen
 6. WooCommerce > Licenses.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: products can show the number of active licenses instead of the number of downloads (Count to show, in the product's General tab). Active means not expired, not revoked and, for keys sold with a subscription, while it is paid. [rinnovo_downloads show="licenses"] shows it anywhere.
+* Fix: the count now also shows on block themes (under the price block), not only on classic themes.
+* New: WooCommerce › Rinnovo: more plugins lists the other free Laghavi plugins, with Install, Activate and Details buttons that use WordPress's own installer.
+* Tested with WordPress 7.2 and WooCommerce 11.4.
 
 = 1.1.2 =
 * Links to the step-by-step guides on the settings tab, the Subscriptions screen, the License guide and the Plugins list.

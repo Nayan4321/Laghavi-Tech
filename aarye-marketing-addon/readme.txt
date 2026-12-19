@@ -4,7 +4,7 @@ Tags: utm tracking, lead tracking, lead source, contact form 7, marketing attrib
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -235,6 +235,11 @@ The plugin also makes a background request to your own website (wp-admin/admin-p
 5. Google Sheets: each lead as a row with its source.
 
 == Changelog ==
+
+= 1.3.3 =
+* New: Aarye Leads › Recommended plugins lists the other free Laghavi plugins, with Install, Activate and Details buttons that use WordPress's own installer. A small box on Aarye's screens shows the ones not active yet and can be dismissed per plugin.
+* Fix: CSV exports no longer cause PHP 8.4+ deprecation notices.
+* Tested with WordPress 7.2.
 
 = 1.3.2 =
 * New: Sabdah Contact Form support (lead capture, past-entry import, security question).

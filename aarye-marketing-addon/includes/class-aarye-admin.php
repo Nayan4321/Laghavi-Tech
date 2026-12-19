@@ -777,7 +777,7 @@ class AARYE_Admin {
 		header( 'Content-Disposition: attachment; filename="leads-' . gmdate( 'Y-m-d' ) . '.csv"' );
 		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streaming CSV.
 		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- UTF-8 BOM so Excel shows Arabic, Russian etc. correctly.
-		fputcsv( $out, array_keys( $heads ) );
+		fputcsv( $out, array_keys( $heads ), ',', '"', '' );
 		foreach ( $rows as $row ) {
 			$line = array();
 			foreach ( array_keys( $heads ) as $h ) {
@@ -788,7 +788,7 @@ class AARYE_Admin {
 				}
 				$line[] = $value;
 			}
-			fputcsv( $out, $line );
+			fputcsv( $out, $line, ',', '"', '' );
 		}
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		exit;

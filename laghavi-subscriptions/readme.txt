@@ -4,7 +4,7 @@ Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
 WC requires at least: 8.0
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 
 Subscription products with automatic Stripe renewals, reminder emails, a better My Account, checkout without a cart page, and "Ask for price" products. No other subscription plugin needed.
@@ -60,7 +60,7 @@ Subscription products with automatic Stripe renewals, reminder emails, a better 
 
 * Only buyers can review: only logged-in customers who bought a product (or one of its variations) can leave a review for it. Everyone else sees a short note instead of the form, and reviews sent anyway are refused (WooCommerce > Settings > Subscriptions > Reviews).
 * Each review shows when the reviewer bought the product, as month and year only: "Purchased in March 2026".
-* Download count: tick "Show downloads" in a product's General tab to show "1,234 downloads" under its price. It counts paid orders (renewals and refunded or cancelled orders don't count). Use "Add to downloads" for downloads from elsewhere, e.g. WordPress.org. `[lsub_downloads]` or `[lsub_downloads id="123"]` shows it anywhere.
+* Download or license count: tick "Show count" in a product's General tab and pick "Number of downloads" (paid orders; renewals and refunded or cancelled orders don't count) or "Number of active licenses" (license keys from Laghavi License Manager that are active now). Use "Add to the count" for numbers from elsewhere, e.g. WordPress.org. `[lsub_downloads]` or `[lsub_downloads id="123" show="licenses"]` shows it anywhere.
 
 **Admin**
 
@@ -87,6 +87,11 @@ Subscription products with automatic Stripe renewals, reminder emails, a better 
 * WooCommerce's built-in Analytics adds up orders without converting currencies; use WooCommerce > Subscriptions for recurring revenue in your store currency.
 
 == Changelog ==
+
+= 1.0.4 =
+* New: products can show the number of active licenses (from Laghavi License Manager) instead of the number of downloads. [lsub_downloads show="licenses"] shows it anywhere.
+* Fix: the count now also shows on block themes (under the price block).
+* Requires WordPress 6.2 or later.
 
 = 1.0.3 =
 * LiteSpeed Cache keeps a separate copy of each page per chosen currency, so cached pages show the visitor's currency.

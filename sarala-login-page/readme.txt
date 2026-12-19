@@ -4,7 +4,7 @@ Tags: social login, google login, limit login attempts, hide login, woocommerce 
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -185,6 +185,10 @@ The plugin stores the visitor's provider account ID and email on their WordPress
 5. Connected accounts on the user's profile.
 
 == Changelog ==
+
+= 1.2.3 =
+* New: Sarala Login Page › Recommended plugins lists the other free Laghavi plugins, with Install, Activate and Details buttons that use WordPress's own installer. The box on Sarala's screens now shows them all and can be dismissed per plugin.
+* Tested with WordPress 7.2.
 
 = 1.2.2 =
 * The Pro features screen lists Pro's new password policy, active sessions and suspicious login alerts.

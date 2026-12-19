@@ -140,7 +140,7 @@ class LSUB_Downloads {
 				$table = LLM_Licenses::tables()['licenses'];
 				$in    = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 				// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Plugin's own table; placeholders built above; cached for an hour.
-				$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, order_id, status, expires_at FROM {$table} WHERE status = 'active' AND product_id IN ({$in})", $ids ) );
+				$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, order_id, status, expires_at FROM %i WHERE status = 'active' AND product_id IN ({$in})", array_merge( array( $table ), $ids ) ) );
 				// phpcs:enable
 				foreach ( (array) $rows as $license ) {
 					if ( 'active' === LLM_Licenses::status( $license ) ) {

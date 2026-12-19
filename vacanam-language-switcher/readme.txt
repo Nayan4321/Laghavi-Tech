@@ -4,7 +4,7 @@ Tags: multilingual, language switcher, translation, rtl, arabic
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -163,6 +163,11 @@ Flags: [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis
 7. Settings: addresses, SEO, synchronization.
 
 == Changelog ==
+
+= 1.3.1 =
+* New: Languages › Recommended plugins lists the other free Laghavi plugins, with Install, Activate and Details buttons that use WordPress's own installer.
+* The box on Vacanam's screens now links to that page.
+* Tested with WordPress 7.2.
 
 = 1.3.0 =
 * New: Languages › Upgrade to Pro shows what Vacanam Language Switcher Pro adds (hidden when Pro is active).

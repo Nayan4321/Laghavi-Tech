@@ -57,3 +57,4 @@ if ( is_multisite() ) {
 
 // Review request answers (user meta is shared by all sites of a network).
 delete_metadata( 'user', 0, 'aarye_review', '', true );
+delete_metadata( 'user', 0, 'aarye_dismissed_recommendations', '', true );
