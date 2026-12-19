@@ -72,7 +72,7 @@ class Transara_Settings {
 							'cache_logged_in'      => array(
 								'type'        => 'checkbox',
 								'label'       => __( 'Cache for logged-in users', 'laghavi-transara' ),
-								'description' => __( 'Each logged-in session gets its own copies. Useful for membership sites; leave off if pages show live, personal data.', 'laghavi-transara' ),
+								'description' => __( 'Each logged-in session gets its own copies, sent only after WordPress has checked the log-in. Useful for membership sites; leave off if pages show live, personal data.', 'laghavi-transara' ),
 								'default'     => 0,
 							),
 							'cache_lifespan'       => array(
