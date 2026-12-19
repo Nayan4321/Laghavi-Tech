@@ -4,7 +4,7 @@ Tags: cache, performance, uptime monitor, security, optimization
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,11 @@ Transara only contacts the services below, and only when the feature that needs 
 5. Tools: development mode, settings export and import, and rules for Nginx.
 
 == Changelog ==
+
+= 1.2.4 =
+* Security: cached pages for logged-in users are only sent after WordPress has checked the log-in, so an expired, logged-out or revoked session never gets one. The page cache file (advanced-cache.php) never sends or saves a page for a visitor with a log-in cookie or Transara's cookie; a user's copy is named from their user ID as well as Transara's cookie.
+* Fix: no PHP warning on a fresh activation (the cache folder's .htaccess is only read when it exists).
+* The cache is cleared once after the update, because logged-in users' copies are named differently.
 
 = 1.2.3 =
 * Change: cache for logged-in users now uses Transara's own random cookie, made when a user logs in. WordPress's log-in cookies are never read or hashed.

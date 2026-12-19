@@ -22,6 +22,13 @@ class Transara_Cache {
 	 */
 	public static $deactivating = false;
 
+	/**
+	 * Whether this request's cache file is a logged-in user's own copy, named after WordPress checked the log-in.
+	 *
+	 * @var bool
+	 */
+	private static $user_copy = false;
+
 	const MARK = 'Transara page cache drop-in';
 
 	/**
@@ -84,6 +91,31 @@ class Transara_Cache {
 		add_action( 'wp_login', array( __CLASS__, 'on_login' ) );
 		add_action( 'clear_auth_cookie', array( __CLASS__, 'clear_session_cookie' ) );
 		add_action( 'init', array( __CLASS__, 'ensure_session_cookie' ) );
+		add_action( 'init', array( __CLASS__, 'serve_logged_in' ), 20 );
+	}
+
+	/**
+	 * Logged-in users' own cached copies. advanced-cache.php runs before WordPress and never serves or
+	 * names a page for a visitor with a log-in cookie or Transara's cookie; this runs once WordPress has
+	 * checked the log-in (is_user_logged_in() rejects expired, logged-out and revoked sessions), so a
+	 * cookie on its own never gets a cached page. The copy's name includes the user's ID.
+	 */
+	public static function serve_logged_in() {
+		if ( defined( 'TRANSARA_CACHE_FILE' ) || is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return;
+		}
+		if ( ! is_user_logged_in() || ! Transara_Settings::on( 'cache_enabled' ) || ! Transara_Settings::on( 'cache_logged_in' ) || ! function_exists( 'transara_cache_request_file' ) ) {
+			return;
+		}
+		$config  = self::config();
+		$request = transara_cache_current_request( $config );
+		$request['user'] = get_current_user_id();
+		$ignored = false;
+		$file    = transara_cache_request_file( $config, $request, $ignored );
+		if ( '' !== $file ) {
+			self::$user_copy = true;
+			transara_cache_serve( $config, $file, $ignored );
+		}
 	}
 
 	/**
@@ -457,7 +489,8 @@ class Transara_Cache {
 			. "\t<IfModule mod_authz_core.c>\n\t\tRequire all denied\n\t</IfModule>\n"
 			. "\t<IfModule !mod_authz_core.c>\n\t\tOrder allow,deny\n\t\tDeny from all\n\t</IfModule>\n"
 			. "</FilesMatch>\n";
-		if ( $fs->get_contents( $dir . '/.htaccess' ) !== $rules ) {
+		// On a fresh install there is no .htaccess yet: it is only read when it exists.
+		if ( ! $fs->is_file( $dir . '/.htaccess' ) || $fs->get_contents( $dir . '/.htaccess' ) !== $rules ) {
 			$fs->put_contents( $dir . '/.htaccess', $rules );
 		}
 	}
@@ -539,6 +572,8 @@ class Transara_Cache {
 		if ( get_option( 'transara_cache_version' ) !== TRANSARA_VERSION && current_user_can( 'manage_options' ) && self::may_write_network_files() ) {
 			self::install();
 			self::remove_old_dir();
+			// Logged-in users' copies are named differently from 1.2.4 on: start with an empty cache.
+			self::purge_all();
 		}
 	}
 
@@ -575,31 +610,7 @@ class Transara_Cache {
 			. "require_once \$transara_config['key_file'];\n"
 			. "\$transara_ignored = false;\n"
 			. "\$transara_file    = transara_cache_request_file( \$transara_config, transara_cache_current_request( \$transara_config ), \$transara_ignored );\n"
-			. "if ( '' === \$transara_file ) {\n\treturn;\n}\n"
-			. "define( 'TRANSARA_CACHE_FILE', \$transara_file );\n"
-			. "if ( \$transara_ignored ) {\n\t// A tracking parameter was ignored: a cached copy may be sent, but this visit's page is not saved.\n\tdefine( 'TRANSARA_CACHE_IGNORED', true );\n}\n"
-			. "\$transara_vary = 'Vary: Accept-Encoding, Cookie' . ( empty( \$transara_config['mobile'] ) ? '' : ', User-Agent' );\n"
-			. "\$transara_html = \$transara_file . '.html';\n"
-			. "if ( ! is_file( \$transara_html ) ) {\n\theader( \$transara_vary );\n\theader( 'X-Transara-Cache: MISS' );\n\treturn;\n}\n"
-			. "\$transara_time = (int) filemtime( \$transara_html );\n"
-			. "if ( \$transara_config['lifespan'] > 0 && \$transara_time + \$transara_config['lifespan'] < time() ) {\n\theader( \$transara_vary );\n\theader( 'X-Transara-Cache: EXPIRED' );\n\treturn;\n}\n"
-			. "\$transara_since = isset( \$_SERVER['HTTP_IF_MODIFIED_SINCE'] ) ? strtotime( (string) \$_SERVER['HTTP_IF_MODIFIED_SINCE'] ) : false;\n"
-			. "header( 'Content-Type: text/html; charset=UTF-8' );\n"
-			. "header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', \$transara_time ) . ' GMT' );\n"
-			. "header( \$transara_vary );\n"
-			. "header( 'X-Transara-Cache: HIT' );\n"
-			. "foreach ( isset( \$transara_config['headers'] ) ? (array) \$transara_config['headers'] : array() as \$transara_header ) {\n\theader( \$transara_header );\n}\n"
-			. "// Headers other plugins sent with the page (X-Robots-Tag, Link…), saved beside it.\n"
-			. "if ( is_file( \$transara_file . '.json' ) ) {\n"
-			. "\t\$transara_saved = json_decode( (string) file_get_contents( \$transara_file . '.json' ), true );\n"
-			. "\tforeach ( is_array( \$transara_saved ) ? \$transara_saved : array() as \$transara_header ) {\n"
-			. "\t\tif ( is_string( \$transara_header ) && ! preg_match( '/[\\r\\n]/', \$transara_header ) ) {\n\t\t\theader( \$transara_header, false );\n\t\t}\n\t}\n}\n"
-			. "if ( \$transara_since && \$transara_since >= \$transara_time ) {\n\thttp_response_code( 304 );\n\texit;\n}\n"
-			. "\$transara_gzip = isset( \$_SERVER['HTTP_ACCEPT_ENCODING'] ) && false !== strpos( (string) \$_SERVER['HTTP_ACCEPT_ENCODING'], 'gzip' ) && is_file( \$transara_html . '.gz' ) && ! ini_get( 'zlib.output_compression' );\n"
-			. "if ( \$transara_gzip ) {\n\theader( 'Content-Encoding: gzip' );\n\t\$transara_html .= '.gz';\n}\n"
-			. "header( 'Content-Length: ' . filesize( \$transara_html ) );\n"
-			. "if ( ! isset( \$_SERVER['REQUEST_METHOD'] ) || 'HEAD' !== \$_SERVER['REQUEST_METHOD'] ) {\n\treadfile( \$transara_html );\n}\n"
-			. "exit;\n";
+			. "transara_cache_serve( \$transara_config, \$transara_file, \$transara_ignored );\n";
 		// phpcs:enable
 	}
 
@@ -879,8 +890,8 @@ class Transara_Cache {
 		if ( is_404() || is_search() || is_preview() || is_customize_preview() || self::builder_preview() || ( is_singular() && post_password_required() ) ) {
 			return false;
 		}
-		// A logged-in user's page is only saved as their own copy, named from Transara's cookie.
-		if ( is_user_logged_in() && ( ! Transara_Settings::on( 'cache_logged_in' ) || empty( $_COOKIE[ transara_cache_session_cookie() ] ) ) ) {
+		// A logged-in user's page is only saved as their own copy, named once WordPress checked the log-in.
+		if ( is_user_logged_in() && ( ! self::$user_copy || ! Transara_Settings::on( 'cache_logged_in' ) ) ) {
 			return false;
 		}
 		if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {

@@ -216,7 +216,9 @@ class Transara_Ucss {
 				$config = Transara_Cache::config();
 				// Used CSS also works when the page cache is off; the address rules are the same.
 				$config['enabled'] = true;
-				$file              = (string) transara_cache_request_file( $config, transara_cache_current_request( $config ) );
+				$request           = transara_cache_current_request( $config );
+				$request['user']   = get_current_user_id();
+				$file              = (string) transara_cache_request_file( $config, $request );
 				if ( '' !== $file ) {
 					self::$page_key = md5( get_current_blog_id() . '|' . strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) . '|' . $file );
 				}

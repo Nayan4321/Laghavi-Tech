@@ -85,20 +85,15 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 				return '';
 			}
 		}
-		$user      = '';
+		$session   = '';
 		$logged_in = false;
 		foreach ( (array) $request['cookies'] as $name => $value ) {
 			$name = (string) $name;
 			if ( transara_cache_session_cookie() === $name ) {
-				// No key yet (a drop-in from before 1.2.0): don't cache logged-in visits until it is rewritten.
-				if ( empty( $config['logged_in'] ) || empty( $config['key'] ) || '' === (string) $value ) {
-					return '';
-				}
-				$user = substr( md5( (string) $value . $config['key'] ), 0, 16 );
+				$session = (string) $value;
 				continue;
 			}
-			// Only the cookie's name is compared (its value is never read): a logged-in visitor without
-			// Transara's cookie is never sent or saved a cached copy.
+			// Only the cookie's name is compared (its value is never read).
 			if ( 0 === strpos( $name, 'wordpress_logged_in_' ) ) {
 				$logged_in = true;
 				continue;
@@ -109,8 +104,21 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 				}
 			}
 		}
-		if ( $logged_in && '' === $user ) {
-			return '';
+		/*
+		 * Visitors who are (or look) logged in. A cookie never decides on its own which cached page is
+		 * sent: 'user' is only set by the plugin, after WordPress has checked the visitor's log-in
+		 * (is_user_logged_in(), which also rejects expired or revoked sessions). Without it, as in
+		 * advanced-cache.php that runs before WordPress, such a visit is never served from or saved
+		 * to the cache. A user's copy is named from their user ID and Transara's random value for
+		 * their browser, hashed with the site's own secret key.
+		 */
+		$user = '';
+		if ( $logged_in || '' !== $session ) {
+			$user_id = isset( $request['user'] ) ? (int) $request['user'] : 0;
+			if ( $user_id < 1 || '' === $session || empty( $config['logged_in'] ) || empty( $config['key'] ) ) {
+				return '';
+			}
+			$user = substr( md5( $user_id . '|' . $session . '|' . $config['key'] ), 0, 16 );
 		}
 		// Query strings: tracking parameters are ignored; allowed ones get their own file; any other skips the cache.
 		$query = '';
@@ -198,8 +206,77 @@ if ( ! function_exists( 'transara_cache_request_file' ) ) {
 			'method'  => isset( $_SERVER['REQUEST_METHOD'] ) ? preg_replace( '/[^A-Z]/', '', strtoupper( $text( $_SERVER['REQUEST_METHOD'], 10 ) ) ) : 'GET',
 			'cookies' => $cookies,
 			'ua'      => isset( $_SERVER['HTTP_USER_AGENT'] ) ? $text( $_SERVER['HTTP_USER_AGENT'], 512 ) : '',
+			// Never read from the request: only the plugin sets it, after WordPress checked the log-in.
+			'user'    => 0,
 		);
 		// phpcs:enable
 		return $req;
+	}
+
+	/**
+	 * Send a request's cached page and stop, or note that there is none so this visit's page is saved.
+	 * Used by advanced-cache.php (visitors who are not logged in) and by the plugin (logged-in users,
+	 * once WordPress has checked their log-in).
+	 *
+	 * @param array  $config  Cache settings.
+	 * @param string $file    Cache file without extension (from transara_cache_request_file()).
+	 * @param bool   $ignored Whether a tracking parameter was removed from the address.
+	 */
+	function transara_cache_serve( $config, $file, $ignored = false ) {
+		if ( '' === (string) $file || defined( 'TRANSARA_CACHE_FILE' ) ) {
+			return;
+		}
+		define( 'TRANSARA_CACHE_FILE', $file );
+		if ( $ignored ) {
+			// A tracking parameter was ignored: a cached copy may be sent, but this visit's page is not saved.
+			define( 'TRANSARA_CACHE_IGNORED', true );
+		}
+		$vary = 'Vary: Accept-Encoding, Cookie' . ( empty( $config['mobile'] ) ? '' : ', User-Agent' );
+		$html = $file . '.html';
+		if ( ! is_file( $html ) ) {
+			header( $vary );
+			header( 'X-Transara-Cache: MISS' );
+			return;
+		}
+		$time = (int) filemtime( $html );
+		if ( ! empty( $config['lifespan'] ) && $time + (int) $config['lifespan'] < time() ) {
+			header( $vary );
+			header( 'X-Transara-Cache: EXPIRED' );
+			return;
+		}
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput -- Only compared, never printed (WordPress may not be loaded yet).
+		$since = isset( $_SERVER['HTTP_IF_MODIFIED_SINCE'] ) ? strtotime( (string) $_SERVER['HTTP_IF_MODIFIED_SINCE'] ) : false;
+		$gzip  = isset( $_SERVER['HTTP_ACCEPT_ENCODING'] ) && false !== strpos( (string) $_SERVER['HTTP_ACCEPT_ENCODING'], 'gzip' ) && is_file( $html . '.gz' ) && ! ini_get( 'zlib.output_compression' );
+		$head  = isset( $_SERVER['REQUEST_METHOD'] ) && 'HEAD' === $_SERVER['REQUEST_METHOD'];
+		// phpcs:enable
+		header( 'Content-Type: text/html; charset=UTF-8' );
+		header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', $time ) . ' GMT' );
+		header( $vary );
+		header( 'X-Transara-Cache: HIT' );
+		foreach ( isset( $config['headers'] ) ? (array) $config['headers'] : array() as $header ) {
+			header( $header );
+		}
+		// Headers other plugins sent with the page (X-Robots-Tag, Link…), saved beside it.
+		if ( is_file( $file . '.json' ) ) {
+			$saved = json_decode( (string) file_get_contents( $file . '.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading a local file (WordPress may not be loaded yet).
+			foreach ( is_array( $saved ) ? $saved : array() as $header ) {
+				if ( is_string( $header ) && ! preg_match( '/[\r\n]/', $header ) ) {
+					header( $header, false );
+				}
+			}
+		}
+		if ( $since && $since >= $time ) {
+			http_response_code( 304 );
+			exit;
+		}
+		if ( $gzip ) {
+			header( 'Content-Encoding: gzip' );
+			$html .= '.gz';
+		}
+		header( 'Content-Length: ' . filesize( $html ) );
+		if ( ! $head ) {
+			readfile( $html ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Sends the cached page.
+		}
+		exit;
 	}
 }
