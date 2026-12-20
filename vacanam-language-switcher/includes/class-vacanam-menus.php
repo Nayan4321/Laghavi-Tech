@@ -479,7 +479,7 @@ class Vacanam_Menus {
 		$item->current          = false;
 		$title                  = '';
 		if ( $s['flags'] && $lang['flag'] ) {
-			$title .= '<img class="vacanam-flag" src="' . esc_url( $lang['flag'] ) . '" alt="' . esc_attr( 'none' === $s['names'] ? $lang['name'] : '' ) . '" width="20" height="15" />';
+			$title .= '<img class="vacanam-flag skip-lazy" data-no-lazy="1" loading="eager" src="' . esc_url( $lang['flag'] ) . '" alt="' . esc_attr( 'none' === $s['names'] ? $lang['name'] : '' ) . '" width="20" height="15" />';
 		}
 		if ( 'none' !== $s['names'] || ! $s['flags'] || ! $lang['flag'] ) {
 			$text   = 'code' === $s['names'] ? $lang['code'] : $lang['name'];

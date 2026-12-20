@@ -4,7 +4,7 @@ Tags: multilingual, language switcher, translation, rtl, arabic
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -164,6 +164,17 @@ Flags: [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis
 
 == Changelog ==
 
+= 1.4.0 =
+* New: dropdown switchers with many languages (8 or more) open as a panel with 2 columns (3 columns from 15 languages) that scrolls on its own, instead of one very long list.
+* New: from 10 languages the panel has a search box. It finds a language by its own name, its English name or its code; Enter opens the first match.
+* New: dropdowns stay on screen. Near the edge of the screen they shift inward, and near the bottom they open upward.
+* New: on phones the floating switcher opens as a wide panel at the bottom of the screen.
+* New: the floating switcher set to "pills" becomes a dropdown when there are many languages, so it does not cover the page.
+* New: Languages › Switcher › Many languages: choose "Columns with search" (default) or "One list" (the old look). The numbers can be changed with the vacanam_switcher_threshold filter.
+* Fix: the floating switcher in a right corner opened its list towards the right, so part of it was off the screen.
+* Fix: flags in a closed dropdown could stay empty with lazy-loading plugins; the switcher's flags now load straight away.
+* Fix: themes no longer underline the languages in a dropdown.
+
 = 1.3.1 =
 * New: Languages › Recommended plugins lists the other free Laghavi plugins, with Install, Activate and Details buttons that use WordPress's own installer.
 * The box on Vacanam's screens now links to that page.
@@ -217,6 +228,9 @@ Flags: [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis
 * First release.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Better layout for sites with many languages: columns, search, and dropdowns that stay on screen.
 
 = 1.1.3 =
 Security hardening of the admin screens.

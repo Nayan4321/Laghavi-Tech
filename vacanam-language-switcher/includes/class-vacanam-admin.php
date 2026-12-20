@@ -885,6 +885,10 @@ class Vacanam_Admin {
 						<tr><th><?php esc_html_e( 'Dropdown opens on', 'vacanam-language-switcher' ); ?></th><td>
 							<label><input type="radio" name="s[open_on]" value="click" <?php checked( $s['open_on'], 'click' ); ?> /> <?php esc_html_e( 'Click', 'vacanam-language-switcher' ); ?></label>
 							&nbsp; <label><input type="radio" name="s[open_on]" value="hover" <?php checked( $s['open_on'], 'hover' ); ?> /> <?php esc_html_e( 'Hover', 'vacanam-language-switcher' ); ?></label></td></tr>
+						<tr><th><?php esc_html_e( 'Many languages', 'vacanam-language-switcher' ); ?></th><td>
+							<label><input type="radio" name="s[many]" value="grid" <?php checked( $s['many'], 'grid' ); ?> /> <?php esc_html_e( 'Columns with search', 'vacanam-language-switcher' ); ?></label>
+							&nbsp; <label><input type="radio" name="s[many]" value="list" <?php checked( $s['many'], 'list' ); ?> /> <?php esc_html_e( 'One list', 'vacanam-language-switcher' ); ?></label>
+							<p class="description"><?php echo esc_html( sprintf( /* translators: 1: number of languages, 2: number of languages. */ __( 'Dropdowns with %1$d or more languages show them in columns that scroll, and from %2$d languages a search box (native names, English names and codes). On phones the floating switcher opens as a panel at the bottom of the screen.', 'vacanam-language-switcher' ), Vacanam_Switcher::threshold( 'many' ), Vacanam_Switcher::threshold( 'search' ) ) ); ?></p></td></tr>
 						<?php
 						$colors = array(
 							'text'        => __( 'Text', 'vacanam-language-switcher' ),

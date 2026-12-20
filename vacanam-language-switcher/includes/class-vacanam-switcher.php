@@ -64,6 +64,7 @@ class Vacanam_Switcher {
 			'font_size'    => 0,
 			'label'        => '',
 			'open_on'      => 'click',
+			'many'         => 'grid',
 		);
 		$saved = Vacanam_Settings::get( 'switcher' );
 		return array_merge( $base, is_array( $saved ) ? array_intersect_key( $saved, $base ) : array() );
@@ -92,6 +93,9 @@ class Vacanam_Switcher {
 					break;
 				case 'open_on':
 					$out[ $key ] = 'hover' === $value ? 'hover' : 'click';
+					break;
+				case 'many':
+					$out[ $key ] = 'list' === $value ? 'list' : 'grid';
 					break;
 				case 'flags':
 				case 'hide_current':
@@ -126,6 +130,7 @@ class Vacanam_Switcher {
 	public static function items( $args = array() ) {
 		$current = vacanam_current_language();
 		$items   = array();
+		$catalog = Vacanam_Languages::catalog();
 		foreach ( Vacanam_Languages::all() as $slug => $lang ) {
 			if ( ! $lang['active'] && ! current_user_can( 'edit_posts' ) ) {
 				continue;
@@ -147,6 +152,8 @@ class Vacanam_Switcher {
 				'current'  => $is_current,
 				'rtl'      => $lang['rtl'],
 				'hreflang' => Vacanam_Languages::hreflang( $lang ),
+				// Words the search box of long lists finds it by: native and English name, codes.
+				'search'   => implode( ' ', array_filter( array( $lang['name'], isset( $lang['locale'], $catalog[ $lang['locale'] ] ) ? $catalog[ $lang['locale'] ][2] : '', $slug, isset( $lang['locale'] ) ? $lang['locale'] : '', Vacanam_Languages::hreflang( $lang ) ) ) ),
 			);
 		}
 		/**
@@ -259,11 +266,22 @@ class Vacanam_Switcher {
 			return $html . '</select></div>';
 		}
 
+		$many = 'dropdown' === $args['style'] && self::is_many( count( $items ), $args );
 		$list = '<ul class="vacanam-list">';
 		foreach ( $items as $item ) {
-			$list .= '<li class="vacanam-item vacanam-item-' . esc_attr( $item['slug'] ) . ( $item['current'] ? ' vacanam-current-lang' : '' ) . ( ! empty( $item['missing'] ) ? ' vacanam-item-missing' : '' ) . '">' . self::link( $item, 'flags' === $args['style'] ? array_merge( $args, array( 'names' => 'none' ) ) : $args ) . '</li>';
+			$extra = $many ? ' data-search="' . esc_attr( function_exists( 'mb_strtolower' ) ? mb_strtolower( isset( $item['search'] ) ? $item['search'] : $item['name'] ) : strtolower( isset( $item['search'] ) ? $item['search'] : $item['name'] ) ) . '" title="' . esc_attr( $item['name'] ) . '"' : '';
+			$list .= '<li class="vacanam-item vacanam-item-' . esc_attr( $item['slug'] ) . ( $item['current'] ? ' vacanam-current-lang' : '' ) . ( ! empty( $item['missing'] ) ? ' vacanam-item-missing' : '' ) . '"' . $extra . '>' . self::link( $item, 'flags' === $args['style'] ? array_merge( $args, array( 'names' => 'none' ) ) : $args ) . '</li>';
 		}
 		$list .= '</ul>';
+		if ( $many ) {
+			// Long lists: columns that scroll, with a search box once there are many to look through.
+			$count   = count( $items );
+			$search  = $count >= self::threshold( 'search' ) ? '<input type="search" class="vacanam-search" placeholder="' . esc_attr__( 'Search languages', 'vacanam-language-switcher' ) . '" aria-label="' . esc_attr__( 'Search languages', 'vacanam-language-switcher' ) . '" autocomplete="off" spellcheck="false" />' : '';
+			$list    = '<div class="vacanam-panel">' . $search . $list . ( '' !== $search ? '<p class="vacanam-none" hidden>' . esc_html__( 'No language found.', 'vacanam-language-switcher' ) . '</p>' : '' ) . '</div>';
+			$classes[] = 'vacanam-many';
+			$classes[] = 'vacanam-cols-' . ( $count >= self::threshold( 'three_columns' ) ? 3 : 2 );
+			$html      = '<div class="' . esc_attr( implode( ' ', $classes ) ) . '"' . ( '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>';
+		}
 
 		if ( 'dropdown' === $args['style'] ) {
 			$current = isset( $items[ vacanam_current_language() ] ) ? $items[ vacanam_current_language() ] : null;
@@ -285,6 +303,39 @@ class Vacanam_Switcher {
 	}
 
 	/**
+	 * Numbers of languages from which long lists change.
+	 *
+	 * @param string $what "many" (columns), "search" (search box) or "three_columns".
+	 * @return int
+	 */
+	public static function threshold( $what ) {
+		$defaults = array(
+			'many'          => 8,
+			'search'        => 10,
+			'three_columns' => 15,
+		);
+		/**
+		 * Number of languages from which a dropdown shows columns ("many"), a search box ("search")
+		 * or three columns ("three_columns").
+		 *
+		 * @param int    $number Number of languages.
+		 * @param string $what   Which.
+		 */
+		return max( 2, (int) apply_filters( 'vacanam_switcher_threshold', isset( $defaults[ $what ] ) ? $defaults[ $what ] : 8, $what ) );
+	}
+
+	/**
+	 * Whether a dropdown with this many languages uses the layout for long lists.
+	 *
+	 * @param int   $count Languages shown.
+	 * @param array $args  Settings.
+	 * @return bool
+	 */
+	public static function is_many( $count, $args ) {
+		return 'list' !== ( isset( $args['many'] ) ? $args['many'] : 'grid' ) && $count >= self::threshold( 'many' );
+	}
+
+	/**
 	 * Flag and name of a language.
 	 *
 	 * @param array $item Item.
@@ -295,7 +346,8 @@ class Vacanam_Switcher {
 		$out  = '';
 		$name = 'code' === $args['names'] ? $item['code'] : $item['name'];
 		if ( $args['flags'] && ! empty( $item['flag'] ) ) {
-			$out .= '<img class="vacanam-flag" src="' . esc_url( $item['flag'] ) . '" alt="' . esc_attr( 'none' === $args['names'] ? $item['name'] : '' ) . '" width="' . (int) $args['flag_size'] . '" height="' . (int) round( $args['flag_size'] * ( 'rect' === $args['flag_shape'] ? 0.75 : 1 ) ) . '" decoding="async" />';
+			// Flags are tiny and sit in lists that open later: never lazy loaded (they would show empty when opened).
+			$out .= '<img class="vacanam-flag skip-lazy" data-no-lazy="1" loading="eager" src="' . esc_url( $item['flag'] ) . '" alt="' . esc_attr( 'none' === $args['names'] ? $item['name'] : '' ) . '" width="' . (int) $args['flag_size'] . '" height="' . (int) round( $args['flag_size'] * ( 'rect' === $args['flag_shape'] ? 0.75 : 1 ) ) . '" decoding="async" />';
 		}
 		if ( 'none' !== $args['names'] || ! $args['flags'] || empty( $item['flag'] ) ) {
 			$out .= '<span class="vacanam-name" lang="' . esc_attr( $item['hreflang'] ) . '" data-name="' . esc_attr( $item['name'] ) . '" data-code="' . esc_attr( $item['code'] ) . '">' . esc_html( 'none' === $args['names'] ? $item['code'] : $name ) . '</span>';
@@ -431,9 +483,14 @@ class Vacanam_Switcher {
 		if ( ! empty( $f['mirror'] ) && is_rtl() ) {
 			$side = 'right' === $side ? 'left' : 'right';
 		}
+		$style = 'select' === $f['style'] ? 'select' : ( 'pills' === $f['style'] ? 'pills' : 'dropdown' );
+		// A row of many buttons would cover the page: with many languages the corner opens a list instead.
+		if ( 'pills' === $style && self::is_many( count( self::items( self::clean( array() ) ) ), self::defaults() ) ) {
+			$style = 'dropdown';
+		}
 		$html = self::render(
 			array(
-				'style' => 'select' === $f['style'] ? 'select' : ( 'pills' === $f['style'] ? 'pills' : 'dropdown' ),
+				'style' => $style,
 				'class' => 'vacanam-floating vacanam-floating-' . $vertical . '-' . $side . ( empty( $f['mobile'] ) ? ' vacanam-hide-mobile' : '' ),
 			)
 		);
