@@ -101,6 +101,7 @@ To upload Lottie JSON files to the media library, turn on Elementor → Settings
 * New: 3 full page templates in the library under Pages: Property Rental, Asset Management and Real Estate. Only the page body; your header and footer stay as they are.
 * New: Counter can show the text after the number small and raised (like 20⁺ or 1.2ᵇⁿ).
 * Fix: templates did not insert on sites where Elementor's Container feature is off (sites first set up with Elementor older than 3.16). The library now says so and lets an administrator turn on Container and Nested Elements with one click.
+* Fix: a template did not insert at all if it held a widget the site does not have (for example the header's Cart Icon without WooCommerce, or a Laghavi widget that is turned off). Such widgets are now left out, the rest is inserted, and a note says what was left out.
 
 = 1.0.2 =
 * New: Laghavi Templates library inside the Elementor editor. Browse every section with preview pictures, filter by category, search, and insert with one click where you want it. The old import screen under Laghavi Addons is removed.
