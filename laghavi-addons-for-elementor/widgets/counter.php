@@ -257,6 +257,16 @@ class LGAE_Widget_Counter extends LGAE_Widget {
 		$this->color_control( 'num_color', __( 'Number colour', 'laghavi-addons-for-elementor' ), '.lgae-counter__number', 'color' );
 		$this->font_control( 'num_type', __( 'Number font', 'laghavi-addons-for-elementor' ), '.lgae-counter__number' );
 		$this->color_control( 'affix_color', __( 'Prefix and suffix colour', 'laghavi-addons-for-elementor' ), '.lgae-counter__affix', 'color' );
+		$this->add_control(
+			'affix_raise',
+			array(
+				'label'        => __( 'Small, raised text after the number', 'laghavi-addons-for-elementor' ),
+				'description'  => __( 'Shows the text after the number small and raised, like 20⁺.', 'laghavi-addons-for-elementor' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'return_value' => 'yes',
+				'selectors'    => array( '{{WRAPPER}} .lgae-counter__affix--after' => 'font-size: .42em; vertical-align: top; position: relative; top: .2em; margin-inline-start: .08em; line-height: 1;' ),
+			)
+		);
 		$this->color_control( 'title_color', __( 'Title colour', 'laghavi-addons-for-elementor' ), '.lgae-counter__title', 'color', '', array( 'separator' => 'before' ) );
 		$this->font_control( 'title_type', __( 'Title font', 'laghavi-addons-for-elementor' ), '.lgae-counter__title' );
 		$this->end_controls_section();
@@ -314,7 +324,7 @@ class LGAE_Widget_Counter extends LGAE_Widget {
 		}
 		echo '<span class="lgae-counter__value" data-lgae-counter="' . esc_attr( wp_json_encode( $data ) ) . '">' . esc_html( $final ) . '</span>';
 		if ( '' !== (string) $s['suffix'] ) {
-			echo '<span class="lgae-counter__affix">' . esc_html( $s['suffix'] ) . '</span>';
+			echo '<span class="lgae-counter__affix lgae-counter__affix--after">' . esc_html( $s['suffix'] ) . '</span>';
 		}
 		echo '</span></div>';
 		if ( '' !== (string) $s['title'] ) {

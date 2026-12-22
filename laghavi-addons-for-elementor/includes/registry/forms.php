@@ -9,6 +9,13 @@ defined( 'ABSPATH' ) || exit;
 
 return array(
 	'widgets' => array(
+		'contact-form' => array(
+			'title'    => __( 'Contact Form', 'laghavi-addons-for-elementor' ),
+			'group'    => 'forms',
+			'class'    => 'LGAE_Widget_Contact_Form',
+			'file'     => 'widgets/contact-form.php',
+			'keywords' => array( 'contact', 'form', 'email', 'enquiry', 'message' ),
+		),
 		'form-cf7'     => array(
 			'title'    => __( 'Contact Form 7 Styler', 'laghavi-addons-for-elementor' ),
 			'group'    => 'forms',

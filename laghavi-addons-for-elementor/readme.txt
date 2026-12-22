@@ -4,11 +4,11 @@ Tags: elementor, elementor addons, elementor widgets, header footer builder, tea
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-78 Elementor widgets, 18 extensions, a header and footer builder and 29 ready sections you can import in one click. Turn on only what you use.
+79 Elementor widgets, 18 extensions, a header and footer builder, 29 ready sections and 3 full page templates you can insert in one click. Turn on only what you use.
 
 == Description ==
 
@@ -22,7 +22,7 @@ Laghavi Addons for Elementor adds widgets, extensions and ready-made sections to
 * **Posts and listings (9):** Post Grid (filters, load more), Post Timeline, Post Ticker, Data Table, CSV Table, Code Snippet, Event Calendar, Tag Cloud, Login / Register Form.
 * **Header, footer and site (11):** Navigation Menu, Search Form, Breadcrumbs, Site Logo, Site Title, Site Tagline, Copyright, Page Title, Post Info, Retina Image, Cart Icon.
 * **WooCommerce (16):** Product Grid (quick view, load more), Product Carousel, Product List, Add to Cart Button, Cart Page, Checkout Page, Product Compare, and single product parts: Title, Price, Rating, Short Description, Description, Tabs, Images, Meta, Stock.
-* **Form stylers (6):** Contact Form 7, WPForms, Fluent Forms, Gravity Forms, Ninja Forms and weForms.
+* **Forms (7):** a built-in Contact Form (no other form plugin needed; sends by email, with spam protection), and stylers for Contact Form 7, WPForms, Fluent Forms, Gravity Forms, Ninja Forms and weForms.
 
 WooCommerce and form widgets appear only when that plugin is active.
 
@@ -36,7 +36,7 @@ Build your header, footer or a block before the footer with Elementor and choose
 
 = Templates =
 
-Open a page in Elementor and click the pink Laghavi button next to the + and folder icons. The Laghavi Templates library opens with a preview picture of every section, categories and a search box. Click Insert and the section is added to your page right where you clicked, ready to edit. There are 29 sections: team, hero, features, call to action, pricing, FAQ, stats, testimonials, gallery, logos, video, blog, timeline, headers, footers, page header, shop grid and more.
+Open a page in Elementor and click the pink Laghavi button next to the + and folder icons. The Laghavi Templates library opens with a preview picture of every section, categories and a search box. Click Insert and the section is added to your page right where you clicked, ready to edit. There are 29 sections: team, hero, features, call to action, pricing, FAQ, stats, testimonials, gallery, logos, video, blog, timeline, headers, footers, page header, shop grid and more. Under Pages there are 3 full page bodies (Property Rental, Asset Management, Real Estate). They are built only from Elementor and Laghavi widgets, so every heading, button, number and photo can be edited in the panel. The photos are free stock photos meant to be replaced with your own.
 
 All images in the templates are made for this plugin and can be used freely.
 
@@ -90,10 +90,16 @@ Some widgets connect to outside services, but only when you add them to a page a
 == Third-party code ==
 
 * lottie-web 5.13.0 (light player), MIT licence, by Airbnb – https://github.com/airbnb/lottie-web – the full source is in that repository; the licence is in assets/vendor/lottie-LICENSE.txt.
+* Sample photos in assets/img/pages/ (used by the 3 page templates) are from Unsplash, under the Unsplash License – https://unsplash.com/license. Replace them with your own photos.
 
 To upload Lottie JSON files to the media library, turn on Elementor → Settings → Advanced → "Enable unfiltered file uploads", or link to the file instead.
 
 == Changelog ==
+
+= 1.0.3 =
+* New: Contact Form widget. Add fields (text, email, phone, number, link, message, dropdown), set the width of each, choose who gets the email, and style labels, fields, button and messages. It sends with WordPress email, checks fields on the server, and has spam protection (hidden trap field, time check and a limit per visitor).
+* New: 3 full page templates in the library under Pages: Property Rental, Asset Management and Real Estate. Only the page body; your header and footer stay as they are.
+* New: Counter can show the text after the number small and raised (like 20⁺ or 1.2ᵇⁿ).
 
 = 1.0.2 =
 * New: Laghavi Templates library inside the Elementor editor. Browse every section with preview pictures, filter by category, search, and insert with one click where you want it. The old import screen under Laghavi Addons is removed.

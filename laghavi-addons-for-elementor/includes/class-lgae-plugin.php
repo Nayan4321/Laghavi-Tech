@@ -21,6 +21,7 @@ class LGAE_Plugin {
 		LGAE_Admin::init();
 		LGAE_Templates::init();
 		LGAE_Library::init();
+		LGAE_Contact_Form::init();
 		if ( ! did_action( 'elementor/loaded' ) ) {
 			add_action( 'admin_notices', array( __CLASS__, 'need_elementor' ) );
 			return;
