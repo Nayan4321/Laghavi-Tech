@@ -77,7 +77,7 @@ class LGAE_Library {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			return;
 		}
-		wp_enqueue_script( 'lgae-library', LGAE_URL . 'assets/js/library.js', array( 'jquery', 'elementor-editor' ), LGAE_VERSION, true );
+		wp_enqueue_script( 'lgae-library', LGAE_URL . 'assets/js/library.js', array( 'jquery', 'elementor-editor' ), LGAE_VERSION . '.' . filemtime( LGAE_DIR . 'assets/js/library.js' ), true );
 		$list = array();
 		foreach ( LGAE_Templates::all() as $slug => $t ) {
 			$list[] = array(
@@ -114,6 +114,7 @@ class LGAE_Library {
 					'none'     => __( 'No templates match your search.', 'laghavi-addons-for-elementor' ),
 					'error'    => __( 'The template could not be inserted. Please try again.', 'laghavi-addons-for-elementor' ),
 					'count'    => __( 'templates', 'laghavi-addons-for-elementor' ),
+					'skipped'  => __( 'Inserted. Left out because they are not available on this site (a needed plugin is missing or the widget is turned off):', 'laghavi-addons-for-elementor' ),
 					'features' => __( 'Laghavi templates are built with Elementor containers, but the Container feature is turned off on this site (Elementor → Settings → Features). Turn on Container and Nested Elements now? Your existing sections keep working. The editor will reload, so save your changes first.', 'laghavi-addons-for-elementor' ),
 					'featAsk'  => __( 'Laghavi templates need Elementor\'s Container and Nested Elements features. Please ask an administrator to turn them on in Elementor → Settings → Features.', 'laghavi-addons-for-elementor' ),
 				),

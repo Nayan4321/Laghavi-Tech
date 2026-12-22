@@ -216,6 +216,33 @@
 		return false;
 	}
 
+	// Elementor rejects a whole template if one widget is unknown on this site (for example the Cart Icon
+	// without WooCommerce, or a Laghavi widget that is turned off). Leave such widgets out.
+	function dropUnknown( elements, skipped ) {
+		var known = ( window.elementor && elementor.widgetsCache ) || null;
+		if ( ! known ) {
+			return elements;
+		}
+		return elements.filter( function ( el ) {
+			if ( 'widget' === el.elType && ! known[ el.widgetType ] ) {
+				skipped[ el.widgetType ] = true;
+				return false;
+			}
+			if ( el.elements && el.elements.length ) {
+				el.elements = dropUnknown( el.elements, skipped );
+			}
+			return true;
+		} );
+	}
+
+	function notice( message ) {
+		try {
+			elementor.notifications.showToast( { message: message } );
+		} catch ( e ) {
+			window.alert( message );
+		}
+	}
+
 	function insert( slug ) {
 		if ( ! featuresReady() ) {
 			return;
@@ -228,6 +255,9 @@
 					$busy.prop( 'hidden', true );
 					return;
 				}
+				var skipped = {};
+				r.data.content = dropUnknown( r.data.content, skipped );
+				skipped = Object.keys( skipped );
 				var options = { withPageSettings: false };
 				if ( 'number' === typeof state.at ) {
 					options.at = state.at;
@@ -242,6 +272,12 @@
 				}
 				state.opener = null;
 				close();
+				if ( skipped.length ) {
+					notice( t.skipped + ' ' + skipped.map( function ( w ) {
+						var c = elementor.widgetsCache && elementor.widgetsCache[ w ];
+						return ( c && c.title ) || w.replace( /^lgae-/, '' ).replace( /-/g, ' ' );
+					} ).join( ', ' ) );
+				}
 			} )
 			.fail( function () {
 				window.alert( t.error );

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T08:04:22+00:00\n"
+"POT-Creation-Date: 2026-12-22T08:14:25+00:00\n"
 "Project-Id-Version: Laghavi Addons for Elementor 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laghavi-addons-for-elementor\n"
 "X-Domain: laghavi-addons-for-elementor\n"
@@ -209,10 +209,14 @@ msgid "templates"
 msgstr ""
 
 #: includes/class-lgae-library.php:117
-msgid "Laghavi templates are built with Elementor containers, but the Container feature is turned off on this site (Elementor → Settings → Features). Turn on Container and Nested Elements now? Your existing sections keep working. The editor will reload, so save your changes first."
+msgid "Inserted. Left out because they are not available on this site (a needed plugin is missing or the widget is turned off):"
 msgstr ""
 
 #: includes/class-lgae-library.php:118
+msgid "Laghavi templates are built with Elementor containers, but the Container feature is turned off on this site (Elementor → Settings → Features). Turn on Container and Nested Elements now? Your existing sections keep working. The editor will reload, so save your changes first."
+msgstr ""
+
+#: includes/class-lgae-library.php:119
 msgid "Laghavi templates need Elementor's Container and Nested Elements features. Please ask an administrator to turn them on in Elementor → Settings → Features."
 msgstr ""
 
