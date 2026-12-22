@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T07:36:31+00:00\n"
+"POT-Creation-Date: 2026-12-22T08:04:22+00:00\n"
 "Project-Id-Version: Laghavi Addons for Elementor 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laghavi-addons-for-elementor\n"
 "X-Domain: laghavi-addons-for-elementor\n"
@@ -80,7 +80,7 @@ msgstr ""
 
 #: includes/class-lgae-admin.php:116
 #: includes/class-lgae-admin.php:138
-#: includes/class-lgae-library.php:76
+#: includes/class-lgae-library.php:112
 #: widgets/data-table.php:250
 msgid "Pro"
 msgstr ""
@@ -149,12 +149,16 @@ msgstr ""
 msgid "Sorry, the message could not be sent. Please try again later."
 msgstr ""
 
-#: includes/class-lgae-library.php:68
-#: includes/class-lgae-library.php:69
+#: includes/class-lgae-library.php:51
+msgid "Only an administrator can turn this on."
+msgstr ""
+
+#: includes/class-lgae-library.php:104
+#: includes/class-lgae-library.php:105
 msgid "Laghavi Templates"
 msgstr ""
 
-#: includes/class-lgae-library.php:70
+#: includes/class-lgae-library.php:106
 #: widgets/gallery.php:293
 #: widgets/gallery.php:727
 #: widgets/post-grid.php:343
@@ -162,23 +166,23 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: includes/class-lgae-library.php:71
+#: includes/class-lgae-library.php:107
 msgid "Search templates"
 msgstr ""
 
-#: includes/class-lgae-library.php:72
+#: includes/class-lgae-library.php:108
 msgid "Insert"
 msgstr ""
 
-#: includes/class-lgae-library.php:73
+#: includes/class-lgae-library.php:109
 msgid "Preview"
 msgstr ""
 
-#: includes/class-lgae-library.php:74
+#: includes/class-lgae-library.php:110
 msgid "Back to library"
 msgstr ""
 
-#: includes/class-lgae-library.php:75
+#: includes/class-lgae-library.php:111
 #: includes/woo/class-lgae-woo-widget.php:1173
 #: widgets/event-calendar.php:379
 #: widgets/event-calendar.php:411
@@ -188,20 +192,28 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: includes/class-lgae-library.php:77
+#: includes/class-lgae-library.php:113
 msgid "Inserting…"
 msgstr ""
 
-#: includes/class-lgae-library.php:78
+#: includes/class-lgae-library.php:114
 msgid "No templates match your search."
 msgstr ""
 
-#: includes/class-lgae-library.php:79
+#: includes/class-lgae-library.php:115
 msgid "The template could not be inserted. Please try again."
 msgstr ""
 
-#: includes/class-lgae-library.php:80
+#: includes/class-lgae-library.php:116
 msgid "templates"
+msgstr ""
+
+#: includes/class-lgae-library.php:117
+msgid "Laghavi templates are built with Elementor containers, but the Container feature is turned off on this site (Elementor → Settings → Features). Turn on Container and Nested Elements now? Your existing sections keep working. The editor will reload, so save your changes first."
+msgstr ""
+
+#: includes/class-lgae-library.php:118
+msgid "Laghavi templates need Elementor's Container and Nested Elements features. Please ask an administrator to turn them on in Elementor → Settings → Features."
 msgstr ""
 
 #: includes/class-lgae-plugin.php:46

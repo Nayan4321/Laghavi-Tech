@@ -20,6 +20,40 @@ class LGAE_Library {
 		add_action( 'elementor/editor/after_enqueue_scripts', array( __CLASS__, 'editor_scripts' ) );
 		add_action( 'elementor/editor/after_enqueue_styles', array( __CLASS__, 'editor_styles' ) );
 		add_action( 'elementor/preview/enqueue_styles', array( __CLASS__, 'preview_styles' ) );
+		add_action( 'wp_ajax_lgae_library_features', array( __CLASS__, 'ajax_features' ) );
+	}
+
+	/**
+	 * Elementor features the templates are built with. Sites first set up with Elementor older
+	 * than 3.16 have them off, and Elementor then cannot insert the templates.
+	 *
+	 * @return string[] Feature names that are off.
+	 */
+	public static function missing_features() {
+		$missing = array();
+		if ( ! class_exists( '\Elementor\Plugin' ) || empty( \Elementor\Plugin::$instance->experiments ) ) {
+			return $missing;
+		}
+		foreach ( array( 'container', 'nested-elements' ) as $feature ) {
+			if ( ! \Elementor\Plugin::$instance->experiments->is_feature_active( $feature ) ) {
+				$missing[] = $feature;
+			}
+		}
+		return $missing;
+	}
+
+	/**
+	 * Turns on Elementor's Container and Nested Elements features (administrators only).
+	 */
+	public static function ajax_features() {
+		check_ajax_referer( 'lgae_library', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Only an administrator can turn this on.', 'laghavi-addons-for-elementor' ) ), 403 );
+		}
+		foreach ( self::missing_features() as $feature ) {
+			update_option( 'elementor_experiment-' . $feature, 'active' );
+		}
+		wp_send_json_success();
 	}
 
 	/**
@@ -64,6 +98,8 @@ class LGAE_Library {
 				'nonce'      => wp_create_nonce( 'lgae_library' ),
 				'templates'  => $list,
 				'categories' => $cats,
+				'missing'    => self::missing_features(),
+				'canEnable'  => current_user_can( 'manage_options' ),
 				'i18n'       => array(
 					'button'   => __( 'Laghavi Templates', 'laghavi-addons-for-elementor' ),
 					'title'    => __( 'Laghavi Templates', 'laghavi-addons-for-elementor' ),
@@ -78,6 +114,8 @@ class LGAE_Library {
 					'none'     => __( 'No templates match your search.', 'laghavi-addons-for-elementor' ),
 					'error'    => __( 'The template could not be inserted. Please try again.', 'laghavi-addons-for-elementor' ),
 					'count'    => __( 'templates', 'laghavi-addons-for-elementor' ),
+					'features' => __( 'Laghavi templates are built with Elementor containers, but the Container feature is turned off on this site (Elementor → Settings → Features). Turn on Container and Nested Elements now? Your existing sections keep working. The editor will reload, so save your changes first.', 'laghavi-addons-for-elementor' ),
+					'featAsk'  => __( 'Laghavi templates need Elementor\'s Container and Nested Elements features. Please ask an administrator to turn them on in Elementor → Settings → Features.', 'laghavi-addons-for-elementor' ),
 				),
 			)
 		);

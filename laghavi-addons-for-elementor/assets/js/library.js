@@ -191,7 +191,35 @@
 		}
 	}
 
+	// Elementor cannot insert containers while its Container feature is off (sites first set up before Elementor 3.16).
+	function featuresReady() {
+		if ( ! L.missing || ! L.missing.length ) {
+			return true;
+		}
+		if ( ! L.canEnable ) {
+			window.alert( t.featAsk );
+			return false;
+		}
+		if ( window.confirm( t.features ) ) {
+			$.post( L.ajax, { action: 'lgae_library_features', nonce: L.nonce } )
+				.done( function ( r ) {
+					if ( r && r.success ) {
+						window.location.reload();
+					} else {
+						window.alert( ( r && r.data && r.data.message ) || t.error );
+					}
+				} )
+				.fail( function () {
+					window.alert( t.error );
+				} );
+		}
+		return false;
+	}
+
 	function insert( slug ) {
+		if ( ! featuresReady() ) {
+			return;
+		}
 		var $busy = $lib.find( '.lgae-lib__busy' ).prop( 'hidden', false );
 		$.post( L.ajax, { action: 'lgae_library_template', nonce: L.nonce, template: slug } )
 			.done( function ( r ) {

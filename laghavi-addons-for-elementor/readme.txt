@@ -100,6 +100,7 @@ To upload Lottie JSON files to the media library, turn on Elementor → Settings
 * New: Contact Form widget. Add fields (text, email, phone, number, link, message, dropdown), set the width of each, choose who gets the email, and style labels, fields, button and messages. It sends with WordPress email, checks fields on the server, and has spam protection (hidden trap field, time check and a limit per visitor).
 * New: 3 full page templates in the library under Pages: Property Rental, Asset Management and Real Estate. Only the page body; your header and footer stay as they are.
 * New: Counter can show the text after the number small and raised (like 20⁺ or 1.2ᵇⁿ).
+* Fix: templates did not insert on sites where Elementor's Container feature is off (sites first set up with Elementor older than 3.16). The library now says so and lets an administrator turn on Container and Nested Elements with one click.
 
 = 1.0.2 =
 * New: Laghavi Templates library inside the Elementor editor. Browse every section with preview pictures, filter by category, search, and insert with one click where you want it. The old import screen under Laghavi Addons is removed.
