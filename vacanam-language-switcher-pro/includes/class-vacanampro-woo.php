@@ -482,9 +482,20 @@ class VACANAMPRO_Woo {
 			$target->save();
 			if ( $is_main && $source->is_type( 'variable' ) ) {
 				self::copy_variations( $id, (int) $tr, (string) $lang, true );
-				foreach ( $source->get_children() as $variation ) {
-					self::share_variation( (int) $variation );
-				}
+			}
+		}
+		// Each variation is shared with its copies in every language once, after all copies exist
+		// (doing it inside the loop above repeated it for every language and timed out on big sites).
+		if ( $is_main && $source->is_type( 'variable' ) ) {
+			foreach ( $source->get_children() as $variation ) {
+				self::share_variation( (int) $variation );
+			}
+		}
+		foreach ( $group as $tr ) {
+			if ( (int) $tr === (int) $id ) {
+				continue;
+			}
+			if ( $is_main && $source->is_type( 'variable' ) ) {
 				WC_Product_Variable::sync( (int) $tr );
 			}
 			wc_delete_product_transients( (int) $tr );
