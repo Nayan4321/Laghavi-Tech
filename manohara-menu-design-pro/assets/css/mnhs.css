@@ -72,7 +72,7 @@
 .mnhs-start{display:flex;align-items:center}
 
 /* Desktop menu in the bar */
-.mnhs-h-bar-nav .mnhs-menu{display:flex;align-items:center;gap:2px}
+.mnhs-h-bar-nav .mnhs-menu{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px}.mnhs-nav-left .mnhs-h-bar-nav .mnhs-menu{justify-content:flex-start}.mnhs-tight .mnhs-h-bar-nav .mnhs-menu>li>a{padding:6px 9px}
 .mnhs-h-bar-nav .mnhs-menu li{position:relative}
 .mnhs-h-bar-nav .mnhs-menu>li>a{position:relative;display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:var(--mnhs-r);font-weight:500;transition:background-color .2s,color .2s,opacity .2s}
 .mnhs-h-bar-nav .mnhs-menu>li>a:hover,.mnhs-h-bar-nav .mnhs-menu>li:focus-within>a,.mnhs-h-bar-nav .mnhs-menu>li.mnhp-open>a{background:color-mix(in srgb,currentColor 8%,transparent)}

@@ -75,17 +75,54 @@
 
 		// Phone and tablet layout for the "bar" sets: the menu becomes a drawer.
 		var compactQuery = window.matchMedia( '(max-width: ' + bp + 'px)' );
-		function compact() {
-			var on = compactQuery.matches;
+		var menuList = nav ? nav.querySelector( '.mnhs-menu' ) : null;
+		function layout( on ) {
 			header.classList.toggle( 'mnhs-compact', on );
 			if ( isBar && nav ) {
 				nav.classList.toggle( 'mnhs-h-bar-nav', ! on );
 				nav.classList.toggle( 'is-panel', on );
 			}
+		}
+		// Rows the bar menu needs (long words in some languages make it wrap).
+		function rows() {
+			var tops = [];
+			Array.prototype.forEach.call( menuList.children, function ( li ) {
+				var t = li.offsetTop;
+				if ( li.offsetWidth && tops.indexOf( t ) < 0 ) {
+					tops.push( t );
+				}
+			} );
+			return tops.length;
+		}
+		function compact() {
+			var on = compactQuery.matches;
+			layout( on );
+			// The bar fits itself to the words of each language: items move to a second line with less
+			// space between them, and when two lines are not enough the phone menu is used at that width.
+			if ( ! on && isBar && menuList ) {
+				header.classList.remove( 'mnhs-tight' );
+				if ( rows() > 1 ) {
+					header.classList.add( 'mnhs-tight' );
+				}
+				if ( rows() > 2 || menuList.scrollWidth > nav.clientWidth + 1 ) {
+					on = true;
+					layout( true );
+				}
+			}
+			header.classList.toggle( 'mnhs-fit-compact', on && ! compactQuery.matches );
 			if ( ! on && isBar ) {
 				setOpen( false, true );
 			}
 			measure();
+		}
+		var fitTimer = 0;
+		function refit() {
+			window.clearTimeout( fitTimer );
+			fitTimer = window.setTimeout( function () {
+				if ( ! header.classList.contains( 'is-open' ) ) {
+					compact();
+				}
+			}, 120 );
 		}
 
 		// Height, used to hide the header and to place the see-through header.
@@ -236,7 +273,11 @@
 			compactQuery.addListener( compact );
 		}
 		window.addEventListener( 'resize', measure, { passive: true } );
-		window.addEventListener( 'load', measure );
+		window.addEventListener( 'resize', refit, { passive: true } );
+		window.addEventListener( 'load', compact );
+		if ( document.fonts && document.fonts.ready ) {
+			document.fonts.ready.then( compact );
+		}
 		compact();
 		onScroll();
 	}
