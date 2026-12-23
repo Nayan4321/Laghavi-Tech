@@ -1411,7 +1411,7 @@ class TRP_Backups {
 		}
 		if ( 0 === strpos( $name, 'wp-content/' ) ) {
 			$rel = ltrim( substr( $name, 11 ), '/' );
-			if ( '' === $rel || preg_match( '#^(plugins/transara(-pro)?(/|$)|transara-backups|cache(/|$))#', $rel ) ) {
+			if ( '' === $rel || preg_match( '#^(plugins/(laghavi-)?transara(-pro)?(/|$)|transara-backups|cache(/|$))#', $rel ) ) {
 				return '';
 			}
 			return WP_CONTENT_DIR . '/' . $rel;

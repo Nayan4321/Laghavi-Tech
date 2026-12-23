@@ -4,7 +4,7 @@ Tags: firewall, malware, backups, monitoring, performance
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,10 @@ Added to Transara's hourly health checks and alerted like them:
 * Real visitor speed, the slow plugin finder and the object cache send nothing outside your own server.
 
 == Changelog ==
+
+= 1.1.2 =
+* Works with the free plugin from WordPress.org, now named Laghavi Transara (folder laghavi-transara). WordPress no longer asks for the old "transara" plugin before Pro can be activated.
+* Backups skip the laghavi-transara folder as well.
 
 = 1.1.1 =
 * Lazy loading of iframes and turning off XML-RPC now run fully inside Transara Pro (needs Transara 1.1.1 or later; update both).
