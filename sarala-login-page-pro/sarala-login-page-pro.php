@@ -3,7 +3,7 @@
  * Plugin Name:       Sarala Login Page Pro
  * Plugin URI:        https://laghavi.site/sarala-login-page/
  * Description:       Pro add-on for Sarala Login Page: a protected super admin who manages the other admins, a log of every user's activity, and per-role or per-user control over admin menus, editor blocks and panels, custom fields, and front-end blocks and widgets, login redirects per role, an AJAX login widget, custom profile pictures and control over disconnecting social accounts, login page templates, button styles and brand colours, Slack, TikTok, Twitch, VK, Patreon, Amazon and Disqus login, CAPTCHA with a security question backup, encrypted provider keys, blocked redirects, strong passwords and password expiry per role, password reset protection, active session management with session limits, and suspicious login alerts.
- * Version:           1.4.0
+ * Version:           1.4.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  sarala-login-page
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SLPP_VERSION', '1.4.0' );
+define( 'SLPP_VERSION', '1.4.1' );
 define( 'SLPP_FILE', __FILE__ );
 define( 'SLPP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SLPP_URL', plugin_dir_url( __FILE__ ) );
@@ -36,6 +36,7 @@ require_once SLPP_DIR . 'includes/class-slpp-activity.php';
 require_once SLPP_DIR . 'includes/class-slpp-restrictions.php';
 require_once SLPP_DIR . 'includes/class-slpp-visibility.php';
 require_once SLPP_DIR . 'includes/class-slpp-login-design.php';
+require_once SLPP_DIR . 'includes/class-slpp-account-pages.php';
 require_once SLPP_DIR . 'includes/class-slpp-redirects.php';
 require_once SLPP_DIR . 'includes/class-slpp-login-widget.php';
 require_once SLPP_DIR . 'includes/class-slpp-profiles.php';
@@ -72,6 +73,7 @@ add_action(
 		SLPP_Restrictions::init();
 		SLPP_Visibility::init();
 		SLPP_Login_Design::init();
+		SLPP_Account_Pages::init();
 		SLPP_Redirects::init();
 		SLPP_Login_Box::init();
 		SLPP_Profiles::init();

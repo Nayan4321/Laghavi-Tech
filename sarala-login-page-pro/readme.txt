@@ -4,7 +4,7 @@ Tags: super admin, activity log, password policy, session management, login secu
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -197,6 +197,9 @@ Only the IP address is sent, nothing else about the user. Mention it in your pri
 For the new security features Pro stores, on your own site: each user's last 20 login places (IP address, country, network and device), the time of their last password change, hashes of their last passwords (when password expiry is on), and a list of the last 100 suspicious logins. Sessions keep a "last seen" time and country next to WordPress's own session data. Everything is removed when Pro is deleted.
 
 == Changelog ==
+
+= 1.4.1 =
+* New: "Use this login page everywhere" (Login design, on by default). Logged-out visitors who open WooCommerce My Account, or a theme link to it, log in, sign up and reset their password on the Sarala login page and then return to where they were. Password reset links that WooCommerce sent earlier keep working.
 
 = 1.4.0 =
 * New: strong passwords per role: minimum length, the 1,000 most common passwords refused, no username, name or email in the password. Checked on WordPress and WooCommerce forms.

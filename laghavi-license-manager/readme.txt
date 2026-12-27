@@ -2,7 +2,7 @@
 Contributors: nayan4321
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 
 Sell your plugins with WooCommerce on laghavi.site: license keys, site activations and automatic updates.
@@ -40,6 +40,13 @@ Namespace `laghavi-licenses/v1`, all with `license_key`, `site_url` and `slug`:
 * `GET /download` – the zip, for sites allowed to update
 
 == Changelog ==
+
+= 1.4.0 =
+* Guides use Lekhana Blog Manager's layouts when it is active: each guide is printed with Lekhana's article layout (reading time, sticky table of contents, reading progress, breadcrumbs and the Lekhana design), and /guides/ is printed inside Lekhana's page. Guides built in Elementor keep their own layout.
+* New guides list: search, filters (Free, Pro, Open for me and one per plugin), cards with the plugin, access status and reading time.
+* Guide pages show Free / Pro badges, the product, and whether the reader can open it; a guide switcher above the guide and a "keep going" box after it.
+* New log-in box on locked guides. "Create a free account" now opens the WordPress sign-up screen (designed by Sarala Login Page) when "Anyone can register" is on, and WooCommerce My Account otherwise.
+* A locked guide's page and the list show its intro as a teaser.
 
 = 1.3.0 =
 * Multilingual stores (Vacanam, Polylang, WPML): a translated product uses the original product's License tab. Keys bought on any language's page belong to the original product, so plugin slug, file, version, sites, days, updates and guides are set once. Product names in the account, emails and guides show in the visitor's language.

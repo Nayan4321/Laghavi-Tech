@@ -101,6 +101,7 @@ class SLPP_Login_Design {
 	public static function defaults() {
 		return array(
 			'enabled'            => 0,
+			'own_pages'          => 1,
 			'template'           => 'split',
 			'primary'            => '',
 			'secondary'          => '',
@@ -537,7 +538,7 @@ class SLPP_Login_Design {
 		$clean = array();
 		foreach ( self::defaults() as $key => $default ) {
 			$value = isset( $in[ $key ] ) ? $in[ $key ] : '';
-			if ( 0 === strpos( $key, 'hide_' ) || 'enabled' === $key ) {
+			if ( 0 === strpos( $key, 'hide_' ) || 'enabled' === $key || 'own_pages' === $key ) {
 				$clean[ $key ] = empty( $value ) ? 0 : 1;
 			} elseif ( in_array( $key, array( 'primary', 'secondary', 'page_bg', 'panel_bg', 'panel_text' ), true ) ) {
 				$clean[ $key ] = (string) sanitize_hex_color( $value );
@@ -688,6 +689,10 @@ class SLPP_Login_Design {
 
 				<div class="saralopa-card">
 					<?php self::check( 'enabled', __( 'Use a custom design for the login page', 'sarala-login-page-pro' ) ); ?>
+					<?php self::check( 'own_pages', __( 'Use this login page everywhere: visitors who open WooCommerce My Account (or a theme log-in link) log in, sign up and reset their password here', 'sarala-login-page-pro' ) ); ?>
+					<?php if ( ! get_option( 'users_can_register' ) ) : ?>
+						<p class="description"><?php esc_html_e( 'To let visitors sign up on this page, tick "Anyone can register" in Settings › General.', 'sarala-login-page-pro' ); ?></p>
+					<?php endif; ?>
 				</div>
 
 				<div class="saralopa-card">

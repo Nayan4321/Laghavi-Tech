@@ -27,6 +27,13 @@ class LLM_Guides {
 	const TD   = 'laghavi-license-manager';
 
 	/**
+	 * True while the guides list is built.
+	 *
+	 * @var bool
+	 */
+	private static $listing = false;
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -186,18 +193,19 @@ class LLM_Guides {
 	}
 
 	/**
-	 * Where visitors create a free account: the WooCommerce My Account page when it allows sign-up,
-	 * otherwise the WordPress registration page when anyone can register. Empty when sign-up is off.
+	 * Where visitors create a free account: the WordPress registration screen (designed by Sarala Login
+	 * Page when it is active) when anyone can register, otherwise the WooCommerce My Account page when it
+	 * allows sign-up. Empty when sign-up is off.
 	 *
 	 * @param string $back Page to come back to.
 	 * @return string
 	 */
 	public static function register_url( $back = '' ) {
 		$url = '';
-		if ( function_exists( 'wc_get_page_permalink' ) && 'yes' === get_option( 'woocommerce_enable_myaccount_registration' ) ) {
-			$url = wc_get_page_permalink( 'myaccount' );
-		} elseif ( get_option( 'users_can_register' ) ) {
+		if ( get_option( 'users_can_register' ) ) {
 			$url = wp_registration_url();
+		} elseif ( function_exists( 'wc_get_page_permalink' ) && 'yes' === get_option( 'woocommerce_enable_myaccount_registration' ) ) {
+			$url = wc_get_page_permalink( 'myaccount' );
 		}
 		if ( $url && $back ) {
 			$url = add_query_arg( 'redirect_to', rawurlencode( $back ), $url );
@@ -501,15 +509,19 @@ class LLM_Guides {
 		foreach ( $need as $pid ) {
 			$p = function_exists( 'wc_get_product' ) ? wc_get_product( LLM_Product::local_id( $pid ) ) : null;
 			if ( $p && 'publish' === $p->get_status() ) {
-				$links[] = '<a class="button" href="' . esc_url( $p->get_permalink() ) . '">' . esc_html( sprintf( /* translators: %s: product. */ __( 'Get %s', self::TD ), $p->get_name() ) ) . '</a>';
+				$links[] = '<a class="llm-btn llm-btn--ghost" href="' . esc_url( $p->get_permalink() ) . '">' . esc_html( sprintf( /* translators: %s: product. */ __( 'Get %s', self::TD ), $p->get_name() ) ) . '</a>';
 			}
 		}
-		$html = '<div class="llm-guide-locked" style="border:1px solid #dcdcde;border-radius:10px;padding:20px;margin:16px 0;background:#f6f7f7">';
+		$back = get_permalink( $post_id );
+		$icon = '<span class="llm-locked__icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>';
+		$html = '<div class="llm-locked llm-guide-locked">' . $icon;
 		if ( ! is_user_logged_in() ) {
-			$reg   = $need ? '' : self::register_url( get_permalink( $post_id ) );
-			$html .= '<p><strong>' . esc_html( $need ? __( 'This guide is for customers with an active license.', self::TD ) : __( 'Please log in to read this guide. Accounts are free.', self::TD ) ) . '</strong></p><p><a class="button button-primary" href="' . esc_url( wp_login_url( get_permalink( $post_id ) ) ) . '">' . esc_html__( 'Log in to read it', self::TD ) . '</a> ' . ( $reg ? '<a class="button" href="' . esc_url( $reg ) . '">' . esc_html__( 'Create a free account', self::TD ) . '</a> ' : '' ) . implode( ' ', $links ) . '</p>';
+			$reg   = self::register_url( $back );
+			$html .= '<p class="llm-locked__title">' . esc_html( $need ? __( 'This guide is for customers with an active license', self::TD ) : __( 'Log in to read this guide', self::TD ) ) . '</p>';
+			$html .= '<p class="llm-locked__text">' . esc_html( $need ? __( 'Log in with the account you bought the plugin with. Your guide opens as soon as you are back.', self::TD ) : __( 'Guides for our free plugins are free. Create an account in a minute, or log in, and you come straight back here.', self::TD ) ) . '</p>';
+			$html .= '<p class="llm-locked__actions"><a class="llm-btn" href="' . esc_url( wp_login_url( $back ) ) . '">' . esc_html__( 'Log in to read it', self::TD ) . '</a>' . ( $reg ? '<a class="llm-btn llm-btn--ghost" href="' . esc_url( $reg ) . '">' . esc_html__( 'Create a free account', self::TD ) . '</a>' : '' ) . implode( '', $links ) . '</p>';
 		} else {
-			$html .= '<p><strong>' . esc_html__( 'Access denied: this guide needs an active license.', self::TD ) . '</strong></p><p>' . esc_html__( 'Your account has no active license for this product. If your license expired, renew it to read the guide again.', self::TD ) . '</p><p>' . implode( ' ', $links ) . ( function_exists( 'wc_get_account_endpoint_url' ) ? ' <a href="' . esc_url( wc_get_account_endpoint_url( 'dashboard' ) ) . '">' . esc_html__( 'My account', self::TD ) . '</a>' : '' ) . '</p>';
+			$html .= '<p class="llm-locked__title">' . esc_html__( 'This guide needs an active license', self::TD ) . '</p><p class="llm-locked__text">' . esc_html__( 'Your account has no active license for this product. If your license expired, renew it to read the guide again.', self::TD ) . '</p><p class="llm-locked__actions">' . implode( '', $links ) . ( function_exists( 'wc_get_account_endpoint_url' ) ? '<a class="llm-btn llm-btn--link" href="' . esc_url( wc_get_account_endpoint_url( 'dashboard' ) ) . '">' . esc_html__( 'My account', self::TD ) . '</a>' : '' ) . '</p>';
 		}
 		return $html . '</div>';
 	}
@@ -574,10 +586,23 @@ class LLM_Guides {
 		if ( ! is_singular( self::TYPE ) && ! is_post_type_archive( self::TYPE ) && ! is_tax( self::TAX ) ) {
 			return;
 		}
+		if ( LLM_Guides_Lekhana::active() ) {
+			$list = is_post_type_archive( self::TYPE ) || is_tax( self::TAX );
+			wp_register_style( 'llm-guides-lk', false, array(), LLM_VERSION );
+			wp_enqueue_style( 'llm-guides-lk' );
+			wp_add_inline_style( 'llm-guides-lk', $list ? self::archive_css() : self::lekhana_css() );
+			wp_register_script( 'llm-guides-lk', false, array(), LLM_VERSION, true );
+			wp_enqueue_script( 'llm-guides-lk' );
+			wp_add_inline_script( 'llm-guides-lk', $list ? self::archive_js() : self::lekhana_js() );
+			return;
+		}
 		if ( is_post_type_archive( self::TYPE ) || is_tax( self::TAX ) ) {
 			wp_register_style( 'llm-guides-full', false, array(), LLM_VERSION );
 			wp_enqueue_style( 'llm-guides-full' );
-			wp_add_inline_style( 'llm-guides-full', self::boxed_css() . self::archive_css() );
+			wp_add_inline_style( 'llm-guides-full', self::archive_css() );
+			wp_register_script( 'llm-guides-list', false, array(), LLM_VERSION, true );
+			wp_enqueue_script( 'llm-guides-list' );
+			wp_add_inline_script( 'llm-guides-list', self::archive_js() );
 			return;
 		}
 		if ( is_singular( self::TYPE ) && 'builder' === get_post_meta( get_queried_object_id(), '_elementor_edit_mode', true ) ) {
@@ -605,6 +630,10 @@ class LLM_Guides {
 	public static function layout( $content ) {
 		$id = get_the_ID();
 		if ( ! $id || ! is_singular( self::TYPE ) || ! in_the_loop() || ! is_main_query() || get_queried_object_id() !== $id || ! self::can_read( $id ) ) {
+			return $content;
+		}
+		// Lekhana prints the guide (table of contents, switcher) itself.
+		if ( LLM_Guides_Lekhana::active() ) {
 			return $content;
 		}
 		// Guides designed in Elementor (or pasted guide widgets) bring their own layout.
@@ -653,7 +682,7 @@ class LLM_Guides {
 	 * @param int $current Current guide.
 	 * @return string
 	 */
-	private static function switcher( $current ) {
+	public static function switcher( $current ) {
 		$guides = get_posts(
 			array(
 				'post_type'        => self::TYPE,
@@ -717,13 +746,101 @@ class LLM_Guides {
 	}
 
 	/**
-	 * The guides list: a header, then every guide grouped by guide category, with its access status.
+	 * The plugin family of a guide: its top guide category ("Transara" for "Transara Pro guide").
+	 *
+	 * @param int $post_id Guide.
+	 * @return string
+	 */
+	public static function family( $post_id ) {
+		$terms = get_the_terms( $post_id, self::TAX );
+		if ( ! is_array( $terms ) || ! $terms ) {
+			return __( 'Guides', self::TD );
+		}
+		$t = $terms[0];
+		while ( $t->parent ) {
+			$parent = get_term( $t->parent, self::TAX );
+			if ( ! $parent instanceof WP_Term ) {
+				break;
+			}
+			$t = $parent;
+		}
+		return $t->name;
+	}
+
+	/**
+	 * Minutes to read a guide.
+	 *
+	 * @param WP_Post $post Guide.
+	 * @return int
+	 */
+	private static function minutes( $post ) {
+		$words = str_word_count( wp_strip_all_tags( (string) $post->post_content ) );
+		return max( 1, (int) round( $words / 220 ) );
+	}
+
+	/**
+	 * Access badges for a guide (under its title): Free / Pro, the product, and what the reader can do.
+	 *
+	 * @param int $post_id Guide.
+	 * @return string
+	 */
+	public static function badges( $post_id ) {
+		$need = self::needs( $post_id );
+		$can  = self::can_read( $post_id );
+		$out  = '<div class="llm-badges">';
+		$out .= $need ? '<span class="llm-badge llm-badge--pro">' . esc_html__( 'Pro guide', self::TD ) . '</span>' : '<span class="llm-badge llm-badge--free">' . esc_html__( 'Free guide', self::TD ) . '</span>';
+		foreach ( array_slice( $need, 0, 1 ) as $pid ) {
+			$p = function_exists( 'wc_get_product' ) ? wc_get_product( LLM_Product::local_id( $pid ) ) : null;
+			if ( $p ) {
+				$out .= '<a class="llm-badge llm-badge--product" href="' . esc_url( $p->get_permalink() ) . '">' . esc_html( $p->get_name() ) . '</a>';
+			}
+		}
+		if ( $can ) {
+			$out .= '<span class="llm-badge llm-badge--ok">✓ ' . esc_html( $need ? __( 'Your license', self::TD ) : __( 'Unlocked', self::TD ) ) . '</span>';
+		} else {
+			$out .= '<span class="llm-badge llm-badge--lock">' . self::lock() . esc_html( $need ? __( 'License needed', self::TD ) : __( 'Log in to read', self::TD ) ) . '</span>';
+		}
+		return $out . '</div>';
+	}
+
+	/**
+	 * Box after a readable guide: more guides and help.
+	 *
+	 * @param int $post_id Guide.
+	 * @return string
+	 */
+	public static function guide_footer( $post_id ) {
+		$fam   = self::family( $post_id );
+		$links = '<a class="llm-btn" href="' . esc_url( get_post_type_archive_link( self::TYPE ) ) . '">' . esc_html__( 'All guides', self::TD ) . '</a>';
+		$terms = get_the_terms( $post_id, self::TAX );
+		if ( is_array( $terms ) && $terms && $terms[0]->parent ) {
+			$top = get_term( $terms[0]->parent, self::TAX );
+			if ( $top instanceof WP_Term ) {
+				$link   = get_term_link( $top );
+				$links .= is_wp_error( $link ) ? '' : '<a class="llm-btn llm-btn--ghost" href="' . esc_url( $link ) . '">' . esc_html( sprintf( /* translators: %s: plugin. */ __( 'More %s guides', self::TD ), $top->name ) ) . '</a>';
+			}
+		}
+		if ( self::needs( $post_id ) && function_exists( 'wc_get_account_endpoint_url' ) ) {
+			$links .= '<a class="llm-btn llm-btn--link" href="' . esc_url( wc_get_account_endpoint_url( 'dashboard' ) ) . '">' . esc_html__( 'My account: downloads and licenses', self::TD ) . '</a>';
+		}
+		/**
+		 * Links in the box after a guide.
+		 *
+		 * @param string $links   HTML links.
+		 * @param int    $post_id Guide.
+		 */
+		$links = (string) apply_filters( 'llm_guide_footer_links', $links, $post_id );
+		return '<aside class="llm-guide-end"><p class="llm-guide-end__title">' . esc_html( sprintf( /* translators: %s: plugin. */ __( 'Done with this guide? Keep going with %s', self::TD ), $fam ) ) . '</p><p class="llm-guide-end__links">' . $links . '</p></aside>';
+	}
+
+	/**
+	 * The guides list: a header, search and filters, then every guide as a card with its access status.
 	 *
 	 * @return string
 	 */
 	public static function archive_html() {
-		$term   = is_tax( self::TAX ) ? get_queried_object() : null;
-		$args   = array(
+		$term = is_tax( self::TAX ) ? get_queried_object() : null;
+		$args = array(
 			'post_type'        => self::TYPE,
 			'numberposts'      => 500,
 			'orderby'          => array(
@@ -735,60 +852,82 @@ class LLM_Guides {
 		if ( $term instanceof WP_Term ) {
 			$args['tax_query'] = array( array( 'taxonomy' => self::TAX, 'field' => 'term_id', 'terms' => $term->term_id ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 		}
-		$groups = array();
-		$posts  = get_posts( $args );
-		// Free guides (open with a free account) first.
-		$free   = array_filter( $posts, array( __CLASS__, 'is_free_guide' ) );
-		$posts  = array_merge( $free, array_udiff( $posts, $free, static function ( $a, $b ) {
-			return $a->ID - $b->ID;
-		} ) );
+		self::$listing = true;
+		$posts         = get_posts( $args );
+		$logged        = is_user_logged_in();
+		$families      = array();
+		$cards         = '';
+		$n_free        = 0;
+		$n_pro         = 0;
+		$n_open        = 0;
 		foreach ( $posts as $g ) {
-			$terms = get_the_terms( $g, self::TAX );
-			$name  = is_array( $terms ) && $terms ? $terms[0]->name : __( 'More guides', self::TD );
-			$groups[ $name ][] = $g;
+			$can  = self::can_read( $g->ID );
+			$need = self::needs( $g->ID );
+			$fam  = self::family( $g->ID );
+			$key  = sanitize_title( $fam );
+			$families[ $key ] = $fam;
+			$need ? $n_pro++ : $n_free++;
+			$can && $n_open++;
+			if ( $can ) {
+				$pill = '<span class="lga-pill lga-pill--ok">✓ ' . esc_html( $need ? __( 'Your license', self::TD ) : __( 'Free guide', self::TD ) ) . '</span>';
+				$btn  = esc_html__( 'Read the guide', self::TD ) . ' →';
+			} elseif ( ! $logged ) {
+				$pill = $need ? '<span class="lga-pill lga-pill--pro">' . self::lock() . esc_html__( 'Pro guide', self::TD ) . '</span>' : '<span class="lga-pill lga-pill--free">' . esc_html__( 'Free with an account', self::TD ) . '</span>';
+				$btn  = esc_html__( 'Log in to read', self::TD ) . ' →';
+			} else {
+				$pill = '<span class="lga-pill lga-pill--pro">' . self::lock() . esc_html__( 'License needed', self::TD ) . '</span>';
+				$btn  = esc_html__( 'See how to get it', self::TD ) . ' →';
+			}
+			$text   = has_excerpt( $g ) ? wp_trim_words( get_the_excerpt( $g ), 26 ) : '';
+			$search = strtolower( wp_strip_all_tags( $g->post_title . ' ' . $fam . ' ' . $text ) );
+			$cards .= '<a class="lga-card' . ( $can ? '' : ' is-locked' ) . '" href="' . esc_url( get_permalink( $g ) ) . '" data-fam="' . esc_attr( $key ) . '" data-kind="' . ( $need ? 'pro' : 'free' ) . '" data-open="' . ( $can ? '1' : '0' ) . '" data-text="' . esc_attr( $search ) . '">'
+				. '<span class="lga-top"><span class="lga-fam"><i aria-hidden="true">' . esc_html( function_exists( 'mb_substr' ) ? mb_substr( $fam, 0, 1 ) : substr( $fam, 0, 1 ) ) . '</i>' . esc_html( $fam ) . '</span>' . $pill . '</span>'
+				. '<span class="lga-title">' . esc_html( get_the_title( $g ) ) . '</span>'
+				. ( '' !== $text ? '<span class="lga-text">' . esc_html( $text ) . '</span>' : '' )
+				. '<span class="lga-foot"><span class="lga-go">' . $btn . '</span><span class="lga-min">' . esc_html( sprintf( /* translators: %d: minutes. */ _n( '%d min read', '%d min read', self::minutes( $g ), self::TD ), self::minutes( $g ) ) ) . '</span></span></a>';
 		}
-		// One guide per category: show them all in one grid, with the category on each card.
-		if ( count( $groups ) > 1 && max( array_map( 'count', $groups ) ) < 2 ) {
-			$groups = array( '' => array_merge( ...array_values( $groups ) ) );
-		}
-		$logged = is_user_logged_in();
-		$html   = '<div id="lg-archive"><header class="lga-hero"><span class="lga-badge">' . esc_html__( 'Customer guides', self::TD ) . '</span><h1>' . esc_html( $term instanceof WP_Term ? $term->name : __( 'Guides', self::TD ) ) . '</h1><p>' . esc_html__( 'Step-by-step guides for installing, setting up and getting the most from our plugins. Guides for free plugins open with a free account; guides for a Pro plugin open while its license is active.', self::TD ) . '</p>';
+		self::$listing = false;
+
+		$html  = '<div id="lg-archive" class="lga" style="' . esc_attr( '--brand:' . ( class_exists( 'LLM_Guides_Lekhana' ) ? LLM_Guides_Lekhana::accent() : '#4f46e5' ) ) . '">';
+		$html .= '<header class="lga-hero"><span class="lga-badge">' . esc_html__( 'Help centre', self::TD ) . '</span><h1>' . esc_html( $term instanceof WP_Term ? $term->name : __( 'Plugin guides', self::TD ) ) . '</h1>';
+		$html .= '<p>' . esc_html__( 'Step-by-step guides for installing, setting up and getting the most from our plugins. Guides for free plugins open with a free account. Guides for a Pro plugin open while your license for it is active.', self::TD ) . '</p>';
+		$html .= '<ul class="lga-stats"><li><b>' . count( $posts ) . '</b> ' . esc_html__( 'guides', self::TD ) . '</li><li><b>' . $n_free . '</b> ' . esc_html__( 'free', self::TD ) . '</li><li><b>' . $n_pro . '</b> ' . esc_html__( 'Pro', self::TD ) . '</li>' . ( $logged ? '<li><b>' . $n_open . '</b> ' . esc_html__( 'open for you', self::TD ) . '</li>' : '' ) . '</ul>';
 		if ( ! $logged ) {
-			$reg   = self::register_url( get_post_type_archive_link( self::TYPE ) );
-			$html .= '<p class="lga-cta"><a class="lga-btn" href="' . esc_url( wp_login_url( get_post_type_archive_link( self::TYPE ) ) ) . '">' . esc_html__( 'Log in to read the guides', self::TD ) . '</a>' . ( $reg ? ' <a class="lga-btn lga-btn--ghost" href="' . esc_url( $reg ) . '">' . esc_html__( 'Create a free account', self::TD ) . '</a>' : '' ) . '</p>';
+			$back  = get_post_type_archive_link( self::TYPE );
+			$reg   = self::register_url( $back );
+			$html .= '<p class="lga-cta"><a class="lga-btn" href="' . esc_url( wp_login_url( $back ) ) . '">' . esc_html__( 'Log in', self::TD ) . '</a>' . ( $reg ? '<a class="lga-btn lga-btn--ghost" href="' . esc_url( $reg ) . '">' . esc_html__( 'Create a free account', self::TD ) . '</a>' : '' ) . '</p>';
 		}
 		if ( $term instanceof WP_Term ) {
 			$html .= '<p class="lga-cta"><a class="lga-link" href="' . esc_url( get_post_type_archive_link( self::TYPE ) ) . '">← ' . esc_html__( 'All guides', self::TD ) . '</a></p>';
 		}
 		$html .= '</header>';
-		if ( ! $groups ) {
-			$html .= '<p class="lga-empty">' . esc_html__( 'No guides yet.', self::TD ) . '</p>';
+		if ( ! $posts ) {
+			return $html . '<p class="lga-empty">' . esc_html__( 'No guides yet.', self::TD ) . '</p></div>';
 		}
-		foreach ( $groups as $name => $items ) {
-			$html .= '<section class="lga-group">' . ( '' !== $name ? '<h2>' . esc_html( $name ) . '</h2>' : '' ) . '<div class="lga-grid">';
-			foreach ( $items as $g ) {
-				$can  = self::can_read( $g->ID );
-				$need = self::needs( $g->ID );
-				$free = ! $need && self::is_free_guide( $g->ID );
-				if ( $can ) {
-					$pill = $need ? '<span class="lga-pill lga-pill--ok">✓ ' . esc_html__( 'Your license', self::TD ) . '</span>' : '<span class="lga-pill lga-pill--ok">' . esc_html( $free ? __( 'Free guide', self::TD ) : __( 'Open', self::TD ) ) . '</span>';
-					$btn  = '<a class="lga-btn" href="' . esc_url( get_permalink( $g ) ) . '">' . esc_html__( 'Read the guide', self::TD ) . ' →</a>';
-				} elseif ( ! $logged ) {
-					$pill = $free ? '<span class="lga-pill lga-pill--free">' . esc_html__( 'Free with an account', self::TD ) . '</span>' : '<span class="lga-pill">' . self::lock() . esc_html( $need ? __( 'License needed', self::TD ) : __( 'Log in to read', self::TD ) ) . '</span>';
-					$btn  = '<a class="lga-btn lga-btn--line" href="' . esc_url( wp_login_url( get_permalink( $g ) ) ) . '">' . esc_html__( 'Log in to read', self::TD ) . '</a>';
-				} else {
-					$pill = '<span class="lga-pill">' . self::lock() . esc_html__( 'License needed', self::TD ) . '</span>';
-					$p    = $need && function_exists( 'wc_get_product' ) ? wc_get_product( LLM_Product::local_id( $need[0] ) ) : null;
-					$btn  = $p ? '<a class="lga-btn lga-btn--line" href="' . esc_url( $p->get_permalink() ) . '">' . esc_html__( 'Get a license', self::TD ) . '</a>' : '';
-				}
-				$text  = $can && has_excerpt( $g ) ? '<p>' . esc_html( wp_trim_words( get_the_excerpt( $g ), 28 ) ) . '</p>' : '';
-				$cats  = get_the_terms( $g, self::TAX );
-				$cat   = is_array( $cats ) && $cats ? '<span class="lga-cat">' . esc_html( $cats[0]->name ) . '</span>' : '';
-				$html .= '<article class="lga-card' . ( $can ? '' : ' is-locked' ) . '"><div class="lga-top">' . $pill . $cat . '</div><h3><a href="' . esc_url( $can ? get_permalink( $g ) : ( $logged ? get_permalink( $g ) : wp_login_url( get_permalink( $g ) ) ) ) . '">' . esc_html( get_the_title( $g ) ) . '</a></h3>' . $text . '<div class="lga-foot">' . $btn . '</div></article>';
+		$html .= '<div class="lga-tools"><label class="lga-search"><span class="screen-reader-text">' . esc_html__( 'Search guides', self::TD ) . '</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="' . esc_attr__( 'Search the guides, for example “license key” or “menu”', self::TD ) . '" /></label>';
+		$html .= '<div class="lga-chips" role="toolbar" aria-label="' . esc_attr__( 'Filter guides', self::TD ) . '"><button type="button" class="is-on" data-f="all">' . esc_html__( 'All', self::TD ) . '</button><button type="button" data-f="kind:free">' . esc_html__( 'Free guides', self::TD ) . '</button><button type="button" data-f="kind:pro">' . esc_html__( 'Pro guides', self::TD ) . '</button>' . ( $logged ? '<button type="button" data-f="open:1">' . esc_html__( 'Open for me', self::TD ) . '</button>' : '' );
+		if ( count( $families ) > 1 ) {
+			asort( $families );
+			$html .= '<span class="lga-sep" aria-hidden="true"></span>';
+			foreach ( $families as $k => $name ) {
+				$html .= '<button type="button" data-f="fam:' . esc_attr( $k ) . '">' . esc_html( $name ) . '</button>';
 			}
-			$html .= '</div></section>';
 		}
+		$html .= '</div></div>';
+		$html .= '<div class="lga-grid">' . $cards . '</div><p class="lga-none" hidden>' . esc_html__( 'No guide matches. Try another word or filter.', self::TD ) . '</p>';
 		return $html . '</div>';
+	}
+
+	/**
+	 * Guides list script: search and filters.
+	 *
+	 * @return string
+	 */
+	private static function archive_js() {
+		return '(function(){var root=document.getElementById("lg-archive");if(!root)return;var input=root.querySelector(".lga-search input"),chips=[].slice.call(root.querySelectorAll(".lga-chips button")),cards=[].slice.call(root.querySelectorAll(".lga-card")),none=root.querySelector(".lga-none"),f="all";
+function run(){var q=(input&&input.value||"").toLowerCase().trim(),shown=0;cards.forEach(function(c){var ok=true;if(f!=="all"){var p=f.split(":");ok=c.getAttribute("data-"+p[0])===p[1];}if(ok&&q){ok=q.split(/\s+/).every(function(w){return c.getAttribute("data-text").indexOf(w)>-1;});}c.hidden=!ok;if(ok)shown++;});if(none)none.hidden=shown>0;}
+chips.forEach(function(b){b.addEventListener("click",function(){f=b.getAttribute("data-f");chips.forEach(function(x){x.classList.toggle("is-on",x===b);x.setAttribute("aria-pressed",x===b?"true":"false");});run();});});
+if(input)input.addEventListener("input",run);})();';
 	}
 
 	/**
@@ -798,36 +937,119 @@ class LLM_Guides {
 	 */
 	private static function archive_css() {
 		return '
-#lg-archive{--ink:#0f172a;--muted:#5b6476;--line:#e6e8f0;--brand:#ea580c;--brand2:#db2777;max-width:1180px;margin:0 auto;padding:24px 16px 64px;box-sizing:border-box;font-family:inherit;color:var(--ink);line-height:1.6}
+#lg-archive{--ink:#0f172a;--muted:#5b6476;--line:#e6e8f0;--soft:#f7f8fc;--brand:#4f46e5;max-width:1180px;margin:0 auto;padding:28px 16px 72px;box-sizing:border-box;font-family:inherit;color:var(--ink);line-height:1.6}
 #lg-archive *{box-sizing:border-box}
-#lg-archive h1,#lg-archive h2,#lg-archive h3,#lg-archive p{margin:0;font-family:inherit;text-transform:none;letter-spacing:normal}
+#lg-archive h1,#lg-archive p,#lg-archive ul{margin:0;font-family:inherit;text-transform:none;letter-spacing:normal}
 #lg-archive a{text-decoration:none;box-shadow:none;border:0}
-#lg-archive .lga-hero{border-radius:22px;padding:clamp(26px,4vw,44px);color:#fff;background:radial-gradient(700px 380px at 95% 0%,rgba(219,39,119,.45),transparent 60%),radial-gradient(600px 400px at 0% 120%,rgba(234,88,12,.4),transparent 60%),linear-gradient(135deg,#140f3a,#24185a)}
-#lg-archive .lga-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fed7aa}
-#lg-archive .lga-hero h1{font-size:clamp(30px,4.6vw,46px);font-weight:800;line-height:1.1;margin-top:14px;color:#fff}
-#lg-archive .lga-hero p{color:#d6d9f5;margin-top:12px;font-size:16.5px;max-width:760px}
-#lg-archive .lga-hero .lga-cta{margin-top:20px}
-#lg-archive .lga-link{color:#fdba74!important;font-weight:700}
-#lg-archive .lga-group{margin-top:40px}
-#lg-archive .lga-group h2{font-size:clamp(20px,2.4vw,24px);font-weight:800;color:var(--ink);margin-bottom:16px;padding:0;border:0;background:none}
-#lg-archive .lga-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-#lg-archive .lga-card{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;transition:transform .2s,box-shadow .2s,border-color .2s}
-#lg-archive .lga-card:hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:0 16px 30px -18px rgba(15,23,42,.45)}
-#lg-archive .lga-card h3{font-size:18px;font-weight:800;line-height:1.3}
-#lg-archive .lga-card h3 a{color:var(--ink)!important}
-#lg-archive .lga-card p{color:var(--muted);font-size:14.5px}
-#lg-archive .lga-card.is-locked h3 a{color:#475569!important}
-#lg-archive .lga-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#lg-archive .lga-cat{font-size:12px;color:var(--muted);font-weight:600}
-#lg-archive .lga-pill{align-self:flex-start;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fff7ed;color:#c2410c}
+#lg-archive .lga-hero{position:relative;overflow:hidden;border-radius:24px;padding:clamp(28px,4.5vw,52px);background:radial-gradient(640px 320px at 100% 0%,color-mix(in srgb,var(--brand) 22%,transparent),transparent 70%),radial-gradient(520px 300px at 0% 100%,color-mix(in srgb,var(--brand) 14%,transparent),transparent 70%),var(--soft);border:1px solid var(--line)}
+#lg-archive .lga-badge{display:inline-flex;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--brand)}
+#lg-archive .lga-hero h1{font-size:clamp(32px,4.8vw,50px);font-weight:800;letter-spacing:-.02em;line-height:1.08;margin-top:14px;color:var(--ink)}
+#lg-archive .lga-hero p{color:var(--muted);margin-top:12px;font-size:17px;max-width:720px}
+#lg-archive .lga-stats{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin-top:20px}
+#lg-archive .lga-stats li{margin:0;padding:6px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;color:var(--muted)}
+#lg-archive .lga-stats b{color:var(--ink)}
+#lg-archive .lga-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+#lg-archive .lga-btn{display:inline-flex;align-items:center;padding:11px 20px;border-radius:12px;font-weight:700;font-size:15px;background:var(--brand);color:#fff!important;transition:filter .15s,transform .15s}
+#lg-archive .lga-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+#lg-archive .lga-btn--ghost{background:#fff;color:var(--brand)!important;border:1.5px solid color-mix(in srgb,var(--brand) 45%,#fff)}
+#lg-archive .lga-link{color:var(--brand)!important;font-weight:700}
+#lg-archive .lga-tools{position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:12px;margin:26px 0 22px;padding:14px 0;background:color-mix(in srgb,#fff 92%,transparent);backdrop-filter:blur(6px)}
+.admin-bar #lg-archive .lga-tools{top:32px}
+#lg-archive .lga-search{display:flex;align-items:center;gap:10px;padding:0 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--muted);transition:border-color .15s,box-shadow .15s}
+#lg-archive .lga-search:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 14%,transparent)}
+#lg-archive .lga-search input{flex:1;min-width:0;border:0!important;outline:0;box-shadow:none!important;background:transparent!important;padding:14px 0!important;font:inherit;font-size:16px;color:var(--ink);margin:0;height:auto}
+#lg-archive .lga-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+#lg-archive .lga-chips button{flex:none;cursor:pointer;font:600 14px/1 inherit;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#374151;transition:all .15s;text-transform:none;letter-spacing:normal;box-shadow:none}
+#lg-archive .lga-chips button:hover{border-color:var(--brand);color:var(--brand)}
+#lg-archive .lga-chips button.is-on{background:var(--ink);border-color:var(--ink);color:#fff}
+#lg-archive .lga-sep{flex:none;width:1px;background:var(--line);margin:4px 4px}
+#lg-archive .lga-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+#lg-archive .lga-card{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;color:var(--ink)!important;transition:transform .2s,box-shadow .2s,border-color .2s}
+#lg-archive .lga-card[hidden]{display:none}
+#lg-archive .lga-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--brand) 50%,#fff);box-shadow:0 18px 36px -22px rgba(15,23,42,.45)}
+#lg-archive .lga-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#lg-archive .lga-fam{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+#lg-archive .lga-fam i{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;font-style:normal;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 55%,#ec4899))}
+#lg-archive .lga-title{font-size:18.5px;font-weight:800;line-height:1.3;color:var(--ink)}
+#lg-archive .lga-text{color:var(--muted);font-size:14.5px}
+#lg-archive .lga-pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fff7ed;color:#c2410c}
 #lg-archive .lga-pill--ok{background:#dcfce7;color:#15803d}
 #lg-archive .lga-pill--free{background:#e0f2fe;color:#0369a1}
-#lg-archive .lga-foot{margin-top:auto;padding-top:6px}
-#lg-archive .lga-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;font-weight:700;font-size:14.5px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff!important}
-#lg-archive .lga-btn--line{background:#fff;color:var(--brand)!important;border:2px solid var(--brand)}
-#lg-archive .lga-hero .lga-btn{background:#fff;color:#140f3a!important}
-#lg-archive .lga-empty{margin-top:30px;color:var(--muted)}
-#lg-archive .lga-hero .lga-btn.lga-btn--ghost{background:transparent;color:#fff!important;border:2px solid rgba(255,255,255,.75);margin:8px 0 0 8px}';
+#lg-archive .lga-pill--pro{background:#f3e8ff;color:#7e22ce}
+#lg-archive .lga-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:14px}
+#lg-archive .lga-go{font-weight:700;color:var(--brand)}
+#lg-archive .lga-min{color:var(--muted);font-size:13px}
+#lg-archive .is-locked .lga-title{color:#475569}
+#lg-archive .lga-none,#lg-archive .lga-empty{margin-top:30px;text-align:center;color:var(--muted)}
+@media (max-width:600px){#lg-archive .lga-grid{grid-template-columns:1fr}#lg-archive .lga-hero{border-radius:18px}}
+@media (prefers-reduced-motion:reduce){#lg-archive *{transition:none!important}}' . self::boxed_css();
+	}
+
+	/**
+	 * Extra styles for guides printed with Lekhana: guide parts (steps, tables, notes, code), badges,
+	 * the guide switcher, the end box and the log-in box.
+	 *
+	 * @return string
+	 */
+	private static function lekhana_css() {
+		return '
+.llm-lk{--llm-ac:#4f46e5}
+.llm-lk .lekhana-article__content h2{scroll-margin-top:110px;margin-top:2.2em;padding-top:1.1em;border-top:1px solid #eceef4}
+.llm-lk .lekhana-article__content h2:first-of-type{margin-top:1em}
+.llm-lk .lekhana-article__content h3{scroll-margin-top:110px;margin-top:1.6em}
+.llm-lk .llm-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.llm-lk .llm-badge{display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:#f3f4f6;color:#374151;text-decoration:none!important;line-height:1.2}
+.llm-lk .llm-badge--free{background:#e0f2fe;color:#0369a1}
+.llm-lk .llm-badge--pro{background:#f3e8ff;color:#7e22ce}
+.llm-lk .llm-badge--product{background:#fff;border:1px solid #e5e7eb;color:var(--llm-ac)}
+.llm-lk .llm-badge--ok{background:#dcfce7;color:#15803d}
+.llm-lk .llm-badge--lock{background:#fff7ed;color:#c2410c}
+.llm-lk .llm-guide__bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 26px;padding:12px 14px;border:1px solid #e6e8f0;border-radius:14px;background:#f8f9fc}
+.llm-lk .llm-guide__bar label{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;font-size:14px;font-weight:700;color:#374151;flex:1 1 300px}
+.llm-lk .llm-guide__bar select{flex:1 1 220px;min-width:0;max-width:460px;padding:9px 12px;border:1px solid #d7dbe6;border-radius:10px;background:#fff;color:#111827;font:600 15px/1.3 inherit;height:auto}
+.llm-lk .llm-guide__bar a{font-size:14px;font-weight:700;color:var(--llm-ac)!important;text-decoration:none!important}
+.llm-lk ol.steps{list-style:none;margin:1em 0 1.3em;padding:0;counter-reset:st}
+.llm-lk ol.steps>li{position:relative;margin:10px 0;padding:12px 14px 12px 54px;border-radius:12px;background:#f7f8fc;border:1px solid #eef0f6}
+.llm-lk ol.steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:11px;width:26px;height:26px;border-radius:8px;background:var(--llm-ac);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+.llm-lk .lekhana-article__content table{width:100%;border-collapse:separate;border-spacing:0;margin:1em 0 1.4em;font-size:15px;border:1px solid #e6e8f0;border-radius:12px;overflow:hidden;display:block;overflow-x:auto}
+.llm-lk .lekhana-article__content table tbody,.llm-lk .lekhana-article__content table thead{display:table;width:100%;border-collapse:collapse}
+.llm-lk .lekhana-article__content th,.llm-lk .lekhana-article__content td{padding:10px 13px;text-align:left;vertical-align:top;border:0;border-top:1px solid #eef0f4}
+.llm-lk .lekhana-article__content tr:first-child th{border-top:0;background:#f7f8fc;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:#5b6476}
+.llm-lk .lekhana-article__content td:first-child{font-weight:600;color:#111827}
+.llm-lk .note{margin:1.2em 0;padding:14px 16px 14px 48px;position:relative;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;color:#78350f}
+.llm-lk .note::before{content:"i";position:absolute;left:15px;top:14px;width:22px;height:22px;border-radius:50%;background:#f59e0b;color:#fff;font:800 13px/22px Georgia,serif;text-align:center}
+.llm-lk .code{margin:1em 0 1.4em;border-radius:12px;overflow:hidden;background:#0f172a;border:1px solid #1e293b}
+.llm-lk .code__bar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#111c33;color:#cbd5e1;font-size:12.5px;font-weight:700}
+.llm-lk .code__copy{cursor:pointer;border:1px solid #334155;background:transparent;color:#e2e8f0;border-radius:8px;padding:4px 10px;font:600 12px/1.2 inherit}
+.llm-lk .code pre{margin:0;padding:14px 16px;overflow:auto;background:transparent;border:0;color:#e2e8f0;font-size:13.5px;line-height:1.55}
+.llm-lk .code code{background:none;color:inherit;padding:0;font-size:inherit}
+.llm-lk .tabs__bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:1em}
+.llm-lk .tabs__btn{cursor:pointer;border:1px solid #e6e8f0;background:#fff;border-radius:999px;padding:7px 13px;font:600 13px/1 inherit;color:#374151}
+.llm-lk .tabs__btn.is-on{background:#0f172a;border-color:#0f172a;color:#fff}
+.llm-lk .llm-works{margin-top:2em;padding:18px 20px;border-radius:14px;background:#f8f9fc;border:1px solid #e6e8f0}
+.llm-lk .llm-works ul{margin:.5em 0 0}
+.llm-guide-end{margin:40px 0 10px;padding:22px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--llm-ac) 10%,#fff),#fff);border:1px solid color-mix(in srgb,var(--llm-ac) 25%,#fff)}
+.llm-guide-end__title{margin:0 0 12px!important;font-size:17px;font-weight:800;color:#0f172a}
+.llm-guide-end__links,.llm-locked__actions{display:flex;flex-wrap:wrap;gap:10px;margin:0!important}
+.llm-btn{display:inline-flex;align-items:center;padding:10px 18px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.2;background:var(--llm-ac,#4f46e5);color:#fff!important;text-decoration:none!important;border:1.5px solid transparent;transition:filter .15s,transform .15s}
+.llm-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.llm-btn--ghost{background:#fff;color:var(--llm-ac,#4f46e5)!important;border-color:color-mix(in srgb,var(--llm-ac,#4f46e5) 40%,#fff)}
+.llm-btn--link{background:transparent;color:var(--llm-ac,#4f46e5)!important;padding-left:6px;padding-right:6px}
+.llm-locked{margin:10px 0 30px;padding:clamp(22px,4vw,36px);border-radius:20px;text-align:center;background:radial-gradient(420px 200px at 50% 0%,color-mix(in srgb,var(--llm-ac,#4f46e5) 12%,transparent),transparent 70%),#f8f9fc;border:1px solid #e6e8f0}
+.llm-locked__icon{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:18px;background:#fff;border:1px solid #e6e8f0;color:var(--llm-ac,#4f46e5);box-shadow:0 10px 24px -16px rgba(15,23,42,.5)}
+.llm-locked__title{margin:16px 0 6px!important;font-size:21px;font-weight:800;color:#0f172a}
+.llm-locked__text{margin:0 auto 18px!important;max-width:520px;color:#5b6476}
+.llm-locked__actions{justify-content:center}';
+	}
+
+	/**
+	 * Script for guides printed with Lekhana: code tabs and copy buttons.
+	 *
+	 * @return string
+	 */
+	private static function lekhana_js() {
+		return '(function(){document.querySelectorAll(".llm-lk .tabs").forEach(function(t){var bs=t.querySelectorAll(".tabs__btn"),ps=t.querySelectorAll(".tabs__pane");bs.forEach(function(b){b.addEventListener("click",function(){bs.forEach(function(x){x.classList.toggle("is-on",x===b);});ps.forEach(function(p){p.hidden=p.getAttribute("data-pane")!==b.getAttribute("data-tab");});});});});
+document.querySelectorAll(".llm-lk .code__copy").forEach(function(b){b.addEventListener("click",function(){var c=b.closest(".code").querySelector("code").innerText,done=function(){var o=b.textContent;b.textContent="✓";setTimeout(function(){b.textContent=o;},1400);};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(c).then(done);}else{var a=document.createElement("textarea");a.value=c;document.body.appendChild(a);a.select();try{document.execCommand("copy");done();}catch(e){}document.body.removeChild(a);}});});})();';
 	}
 
 	/**
@@ -911,7 +1133,10 @@ window.addEventListener("scroll",mark,{passive:true});mark();})();';
 	 */
 	public static function excerpt( $excerpt, $post = null ) {
 		$id = $post ? $post->ID : get_the_ID();
-		return $id && ! self::can_read( $id ) ? __( 'This guide is for customers with an active license.', self::TD ) : $excerpt;
+		if ( ! $id || self::can_read( $id ) || ( self::TYPE === get_post_type( $id ) && has_excerpt( $id ) && ( LLM_Guides_Lekhana::rendering() || self::$listing ) ) ) {
+			return $excerpt;
+		}
+		return self::needs( $id ) ? __( 'This guide is for customers with an active license.', self::TD ) : __( 'Log in to read this guide. Accounts are free.', self::TD );
 	}
 
 	/**
