@@ -1,11 +1,12 @@
 <?php
 /**
  * Plugin Name: Laghavi guides sync (one-off)
- * Description: Creates or updates the Guide posts from wp-content/uploads/llm-guides-sync.json (made by
- * website/rinnovo-guides/src/lekhana.py), then removes itself and the file. Existing Elementor guides are
+ * Description: Creates or updates the Guide posts from guides.json (made by
+ * website/rinnovo-guides/src/lekhana.py, read from one commit of the repository and checked by hash), then
+ * removes itself. Existing Elementor guides are
  * switched to the block content (their Elementor data stays saved, so "Edit with Elementor" can bring it back).
  *
- * Put it in wp-content/mu-plugins/ with the JSON in wp-content/uploads/ and open any page of the site.
+ * Put it in wp-content/mu-plugins/ and open any page of the site. Set $url and $sha for each new guides.json.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -13,15 +14,23 @@ defined( 'ABSPATH' ) || exit;
 add_action(
 	'init',
 	static function () {
-		$file = WP_CONTENT_DIR . '/uploads/llm-guides-sync.json';
-		if ( ! class_exists( 'LLM_Guides' ) || ! is_readable( $file ) || get_transient( 'llm_guides_sync_lock' ) ) {
-			return;
-		}
-		$data = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-		if ( ! is_array( $data ) || empty( $data['guides'] ) || get_option( 'llm_guides_sync_v' ) === $data['version'] ) {
+		// The guides file of one exact commit of the public repository, checked against its SHA-256.
+		$url  = 'https://raw.githubusercontent.com/Nayan4321/Laghavi-Tech/93507275a8ab7aec26c6943b5b460e10a4d7fabb/website/rinnovo-guides/lekhana/guides.json';
+		$sha  = 'fdc67c7c393d4503a7bfba9333a0f6ce7ac8b378a63ae8e3ed43779c022f1154';
+		if ( ! class_exists( 'LLM_Guides' ) || get_option( 'llm_guides_sync_sha' ) === $sha || get_transient( 'llm_guides_sync_lock' ) ) {
 			return;
 		}
 		set_transient( 'llm_guides_sync_lock', 1, 600 );
+		$res  = wp_remote_get( $url, array( 'timeout' => 30 ) );
+		$body = is_wp_error( $res ) ? '' : (string) wp_remote_retrieve_body( $res );
+		if ( '' === $body || ! hash_equals( $sha, hash( 'sha256', $body ) ) ) {
+			update_option( 'llm_guides_sync_log', array( 'download failed or hash mismatch' ), false );
+			return;
+		}
+		$data = json_decode( $body, true );
+		if ( ! is_array( $data ) || empty( $data['guides'] ) ) {
+			return;
+		}
 		kses_remove_filters();
 		$log = array();
 		$tax = LLM_Guides::TAX;
@@ -126,10 +135,9 @@ add_action(
 		if ( method_exists( 'LLM_Guides', 'purge_caches' ) ) {
 			LLM_Guides::purge_caches();
 		}
-		update_option( 'llm_guides_sync_v', $data['version'], false );
+		update_option( 'llm_guides_sync_sha', $sha, false );
 		update_option( 'llm_guides_sync_log', $log, false );
 		delete_transient( 'llm_guides_sync_lock' );
-		wp_delete_file( $file );
 		wp_delete_file( __FILE__ );
 	},
 	100

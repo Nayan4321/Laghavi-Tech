@@ -319,8 +319,13 @@ class LLM_Guides {
 	 * @return array
 	 */
 	public static function protected_terms() {
+		// Before "init" the guide category is not registered yet: never remember that empty answer, or
+		// every Pro guide would open for any logged-in user until the cache ran out.
+		if ( ! taxonomy_exists( self::TAX ) ) {
+			return array();
+		}
 		$cached = get_transient( 'llm_guide_terms' );
-		if ( is_array( $cached ) ) {
+		if ( is_array( $cached ) && $cached ) {
 			return $cached;
 		}
 		$out = array();
@@ -480,6 +485,10 @@ class LLM_Guides {
 	 */
 	public static function filter_query( $q ) {
 		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || $q->is_singular() && $q->is_main_query() ) {
+			return;
+		}
+		// Our own guide list and switcher show every guide, locked ones marked (titles only).
+		if ( self::$listing && self::TYPE === $q->get( 'post_type' ) ) {
 			return;
 		}
 		// domain.com/guides/ (and its topics) lists every guide: locked ones show only their title with a "License needed" mark.
@@ -683,7 +692,8 @@ class LLM_Guides {
 	 * @return string
 	 */
 	public static function switcher( $current ) {
-		$guides = get_posts(
+		self::$listing = true;
+		$guides        = get_posts(
 			array(
 				'post_type'        => self::TYPE,
 				'numberposts'      => 300,
@@ -694,6 +704,7 @@ class LLM_Guides {
 				'suppress_filters' => true,
 			)
 		);
+		self::$listing = false;
 		if ( count( $guides ) < 2 ) {
 			return '';
 		}
