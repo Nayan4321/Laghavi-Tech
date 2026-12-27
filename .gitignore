@@ -3,3 +3,4 @@ node_modules/
 *.log
 php/config.php
 php/data/*.json
+__pycache__/
