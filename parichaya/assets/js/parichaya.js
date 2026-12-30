@@ -314,6 +314,10 @@
 		status( ( t.othersGo || '' ).replace( '%s', list[ 0 ].name || '' ) || t.working );
 		// Asked once: never show the popup again, even if the visitor does not come back.
 		setCookie( 'a.' + cfg.version + '.p' );
+		// The other accounts are tried in turn if this one shares nothing.
+		sset( 'parichaya_next', JSON.stringify( list.slice( 1 ).map( function ( p ) {
+			return p.id;
+		} ) ) );
 		setTimeout( function () {
 			location.href = startUrl( list[ 0 ].id, 'redirect' );
 		}, 900 );
@@ -543,6 +547,17 @@
 			history.replaceState( history.state, '', url.toString() );
 		}
 		setCookie( 'saved' === done ? 'a.' + cfg.version : 'a.' + cfg.version + '.p' );
+		var next = [];
+		try {
+			next = JSON.parse( sget( 'parichaya_next' ) || '[]' ) || [];
+		} catch ( e ) {}
+		if ( 'saved' !== done && next.length ) {
+			// Nothing from that account: quietly try the next one (no message to the visitor).
+			sset( 'parichaya_next', JSON.stringify( next.slice( 1 ) ) );
+			location.href = startUrl( next[ 0 ], 'redirect' );
+			return true;
+		}
+		sset( 'parichaya_next', null );
 		if ( 'saved' !== done ) {
 			api( 'none', 'POST', { page: location.href } ).catch( function () {} );
 		}
@@ -621,7 +636,9 @@
 	/* ---------------- Start ---------------- */
 	function start() {
 		captureHint();
-		returned();
+		if ( returned() ) {
+			return;
+		}
 		document.querySelectorAll( '[data-parichaya-me]' ).forEach( fill );
 		if ( cfg.boxOnly ) {
 			return;
