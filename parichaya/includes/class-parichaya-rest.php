@@ -368,6 +368,7 @@ class Parichaya_Rest {
 				'id'    => $k,
 				/* translators: %s: Microsoft, Apple or Yahoo. */
 				'label' => sprintf( __( 'Continue with %s', 'parichaya' ), Parichaya_Oauth::label( $k ) ),
+				'name'  => Parichaya_Oauth::label( $k ),
 			);
 		}
 		return $out;

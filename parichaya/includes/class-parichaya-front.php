@@ -66,6 +66,9 @@ class Parichaya_Front {
 			'privacyUrl'  => $s['privacy_link'] && $privacy && 'publish' === get_post_status( $privacy ) ? get_permalink( $privacy ) : '',
 			'sync'        => (bool) $s['sync_return'],
 			'othersWait'  => (int) apply_filters( 'parichaya_others_wait', 60 ),
+			// One question only: after Allow, go straight on to Microsoft, Apple or Yahoo when no Google
+			// account is found, instead of asking again with "Continue with …" buttons.
+			'autoOthers'  => (bool) apply_filters( 'parichaya_auto_others', true ),
 			'cookiePath'  => COOKIEPATH ? COOKIEPATH : '/',
 			'secure'      => is_ssl(),
 			'text'        => array(
@@ -79,6 +82,8 @@ class Parichaya_Front {
 				'nogoogle'    => __( 'Thank you! We could not find an account to share from in this browser. Your choice is saved, and we will match it with your details if you share them with us later.', 'parichaya' ),
 				'others'      => __( 'No Google account was found in this browser. You can share your name and email through another account, or skip.', 'parichaya' ),
 				'othersWorking' => __( 'Please finish in the window that opened.', 'parichaya' ),
+				/* translators: %s: Microsoft, Apple or Yahoo. */
+				'othersGo'    => __( 'Thank you! Taking you to %s to share your name and email…', 'parichaya' ),
 				'othersNone'  => __( 'Nothing was shared. You can try another account, or skip.', 'parichaya' ),
 				'skip'        => __( 'Skip', 'parichaya' ),
 				'pending'     => __( 'Thank you! Your choice is saved. Nothing else was shared for now.', 'parichaya' ),

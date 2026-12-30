@@ -4,7 +4,7 @@ Tags: visitor details, consent, gdpr, google one tap, sign in with apple
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -136,6 +136,9 @@ No other outside services are used.
 7. Microsoft, Apple and Yahoo setup.
 
 == Changelog ==
+
+= 1.3.5 =
+* Visitors are asked only once. After they click Allow and no Google account is found, Parichaya goes straight on to Microsoft (or Apple or Yahoo, whichever is set up first) instead of showing a second question with "Continue with …" and "Skip" buttons. Developers can bring the buttons back with the parichaya_auto_others filter.
 
 = 1.3.4 =
 * New: for visitors who clicked Allow, the last page they viewed (address, title and time) and the number of pages they viewed are kept. Shown in the Visitors list, the CSV download and the personal data export.

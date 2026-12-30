@@ -302,8 +302,28 @@
 		api( 'none', 'POST', { page: location.href } ).catch( function () {} );
 		nothing( t.pending );
 	}
+	/* The visitor already allowed in the popup: go straight on to the next account (Microsoft, Apple
+	   or Yahoo) instead of asking a second time. This runs after a network answer, not a click, so a
+	   pop-up window would be blocked: the provider opens in this window and brings the visitor back. */
+	function goOthers( list ) {
+		if ( ! box || ! list || ! list.length ) {
+			return false;
+		}
+		box.root.classList.add( 'is-others' );
+		busy( true );
+		status( ( t.othersGo || '' ).replace( '%s', list[ 0 ].name || '' ) || t.working );
+		// Asked once: never show the popup again, even if the visitor does not come back.
+		setCookie( 'a.' + cfg.version + '.p' );
+		setTimeout( function () {
+			location.href = startUrl( list[ 0 ].id, 'redirect' );
+		}, 900 );
+		return true;
+	}
 	function showOthers( list ) {
 		if ( ! box ) {
+			return;
+		}
+		if ( cfg.autoOthers && goOthers( list ) ) {
 			return;
 		}
 		busy( false );
