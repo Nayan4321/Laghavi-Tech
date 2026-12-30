@@ -19,6 +19,7 @@
 		}
 	}
 	var session = store( 'sessionStorage' );
+	var allowing = false; // True from the Allow click until the details are saved or nothing is found.
 	function sget( k ) {
 		try {
 			return session ? session.getItem( k ) : null;
@@ -165,14 +166,6 @@
 		}
 		box = null;
 	}
-	function finish( msg, wait ) {
-		busy( true );
-		box.root.classList.add( 'is-done' );
-		status( msg );
-		setTimeout( function () {
-			close();
-		}, wait || 3000 );
-	}
 	function onKey( e ) {
 		if ( 'Tab' === e.key && box && box.modal ) {
 			var f = box.root.querySelectorAll( 'button:not([disabled]), a[href]' );
@@ -251,7 +244,7 @@
 		busy( true );
 		setCookie( 'd.' + Date.now() );
 		api( 'decide', 'POST', { choice: 'deny', page: location.href } ).catch( function () {} );
-		finish( t.denied, 1600 );
+		close();
 	}
 
 	function saved( res ) {
@@ -259,28 +252,28 @@
 		sset( 'parichaya_seen', '1' );
 		sset( 'parichaya_hint', null );
 		var first = res && res.first ? res.first : '';
-		if ( ! box ) {
-			document.dispatchEvent( new CustomEvent( 'parichaya:saved', { detail: { first: first } } ) );
-			return;
+		if ( box ) {
+			close();
 		}
-		var line = ( t.thanks || '' ).replace( '%s', first ).replace( /\s+([,!.])/g, '$1' ).replace( /\s{2,}/g, ' ' );
-		finish( line, 3200 );
 		document.dispatchEvent( new CustomEvent( 'parichaya:saved', { detail: { first: first } } ) );
 	}
 
 	function failed() {
-		if ( ! box ) {
-			return;
+		if ( allowing ) {
+			allowing = false;
+			setCookie( '' );
 		}
-		busy( false );
-		status( t.error );
+		if ( box ) {
+			close();
+		}
 	}
 
 	/* Allowed, but no account was found: keep the consent and try again quietly on later visits. */
 	function nothing( msg ) {
 		setCookie( 'a.' + cfg.version + '.p' );
+		allowing = false;
 		if ( box ) {
-			finish( msg, 4500 );
+			close();
 		}
 	}
 
@@ -295,7 +288,7 @@
 		return u.toString();
 	}
 	function skipOthers() {
-		if ( ! box || box.root.classList.contains( 'is-done' ) ) {
+		if ( ! box ) {
 			return;
 		}
 		clearTimeout( box.timer );
@@ -306,28 +299,25 @@
 	   or Yahoo) instead of asking a second time. This runs after a network answer, not a click, so a
 	   pop-up window would be blocked: the provider opens in this window and brings the visitor back. */
 	function goOthers( list ) {
-		if ( ! box || ! list || ! list.length ) {
+		if ( ! list || ! list.length ) {
 			return false;
 		}
-		box.root.classList.add( 'is-others' );
-		busy( true );
-		status( ( t.othersGo || '' ).replace( '%s', list[ 0 ].name || '' ) || t.working );
+		allowing = false;
 		// Asked once: never show the popup again, even if the visitor does not come back.
 		setCookie( 'a.' + cfg.version + '.p' );
 		// The other accounts are tried in turn if this one shares nothing.
 		sset( 'parichaya_next', JSON.stringify( list.slice( 1 ).map( function ( p ) {
 			return p.id;
 		} ) ) );
-		setTimeout( function () {
-			location.href = startUrl( list[ 0 ].id, 'redirect' );
-		}, 900 );
+		location.href = startUrl( list[ 0 ].id, 'redirect' );
 		return true;
 	}
 	function showOthers( list ) {
-		if ( ! box ) {
+		if ( cfg.autoOthers && goOthers( list ) ) {
 			return;
 		}
-		if ( cfg.autoOthers && goOthers( list ) ) {
+		if ( ! box ) {
+			nothing();
 			return;
 		}
 		busy( false );
@@ -410,19 +400,22 @@
 
 	function onAllow() {
 		box.answered = true;
-		busy( true );
-		status( t.working );
+		allowing = true;
+		// Asked once: the popup closes now and everything else happens quietly.
+		setCookie( 'a.' + cfg.version + '.p' );
 		var h = hint();
+		close();
 		api( 'decide', 'POST', { choice: 'allow', page: location.href, email: h.email || '', name: h.name || '', first: h.first || '', last: h.last || '', phone: h.phone || '' } )
 			.then( function ( res ) {
 				if ( 'saved' === res.status ) {
+					allowing = false;
 					saved( res );
 				} else if ( 'google' === res.status ) {
 					askGoogle( res );
 				} else if ( 'others' === res.status ) {
 					showOthers( res.others || [] );
 				} else {
-					nothing( t.nothing );
+					nothing();
 				}
 			} )
 			.catch( failed );
@@ -447,19 +440,23 @@
 	}
 
 	function noGoogle( res ) {
-		if ( ! box || box.root.classList.contains( 'is-done' ) || box.root.classList.contains( 'is-others' ) ) {
+		if ( res.handled ) {
 			return;
 		}
-		if ( res && res.others && res.others.length ) {
+		res.handled = true;
+		if ( ! allowing ) {
+			// A quiet try on a later visit: nothing to do.
+			return;
+		}
+		if ( res.others && res.others.length ) {
 			showOthers( res.others );
 			return;
 		}
 		api( 'none', 'POST', { page: location.href } ).catch( function () {} );
-		nothing( t.nogoogle );
+		nothing();
 	}
 
 	function askGoogle( res ) {
-		status( t.google );
 		var answered = false;
 		loadGoogle( res.script )
 			.then( function () {
@@ -477,7 +474,7 @@
 							noGoogle( res );
 							return;
 						}
-						status( t.working );
+						res.handled = true;
 						api( 'google', 'POST', { credential: r.credential, page: location.href } ).then( saved ).catch( failed );
 					},
 				} );

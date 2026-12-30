@@ -4,7 +4,7 @@ Tags: visitor details, consent, gdpr, google one tap, sign in with apple
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.6
+Stable tag: 1.3.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -136,6 +136,10 @@ No other outside services are used.
 7. Microsoft, Apple and Yahoo setup.
 
 == Changelog ==
+
+= 1.3.7 =
+* The popup closes as soon as the visitor clicks Allow or Deny. No more messages after that (no "thank you", "taking you to…" or "nothing found"): details are shared in the background. Google's own account window may still appear, and Microsoft, Apple or Yahoo open their sign-in page when no Google account is found.
+* If saving the answer fails, the popup simply comes back on the next page.
 
 = 1.3.6 =
 * Visitors are never told that no account or no details were found. When nothing can be shared they simply see "Thank you! Your choice is saved."
